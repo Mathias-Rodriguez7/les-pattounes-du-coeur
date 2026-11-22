@@ -46,7 +46,10 @@
 		scrollToRow,
 		takeNewParam
 	} from '#lib/navigation/entityLink.ts';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
+	import TaskOverview, { type OverviewItem } from '#lib/components/tasks/TaskOverview.svelte';
+	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
+	import { taskHref } from '#lib/navigation/taskHref.ts';
 
 	const { data } = $props();
 
@@ -129,6 +132,33 @@
 	function handleCandidateResent(invitationId: string) {
 		selectedVolunteerId = invitationId;
 		rememberSelection(invitationId);
+	}
+
+	// ===== LA VUE D'ENSEMBLE : ce qu'il y a à faire (quand aucune ligne n'est choisie) =====
+	const overviewItems = $derived<OverviewItem[]>(
+		data.overviewTasks.map((task) => ({
+			task,
+			name: task.short,
+			// Une bénévole ou une invitation : ici ; une candidature : dans Formulaires
+			external: task.link.kind !== 'volunteer'
+		}))
+	);
+
+	// Une bénévole (ou une invitation) s'ouvre ici ; une candidature sur sa page, panneau ouvert
+	function openTask(task: Task) {
+		if (task.link.kind === 'volunteer') {
+			openFromLink(task.link.id);
+			rememberSelection(task.link.id);
+		} else {
+			goto(taskHref(task.link, data.isAdmin));
+		}
+	}
+
+	// La croix du panneau : retour à la vue d'ensemble
+	function closePanel() {
+		selectedVolunteerId = null;
+		mobilePanelOpen = false;
+		rememberSelection(null);
 	}
 
 	function selectVolunteer(volunteerId: string) {
@@ -463,32 +493,50 @@
 			{/snippet}
 
 			{#snippet detail()}
-				{#if selectedCandidate}
-					<CandidatePanel
-						candidate={selectedCandidate}
-						documentName="le Manuel de la gestionnaire"
-						isAdmin={data.isAdmin}
-						onResent={handleCandidateResent}
-						onCancelled={handleCandidateCancelled}
-					>
-						{#snippet details()}
-							<div class="flex items-center gap-2">
-								<span class="text-muted-foreground">Rôle prévu :</span>
-								<Badge class={selectedCandidate.role ? roleColors[selectedCandidate.role] : ''}>
-									{VOLUNTEER_ROLE_OPTIONS.find((r) => r.value === selectedCandidate.role)?.label ??
-										'—'}
-								</Badge>
-							</div>
-						{/snippet}
-					</CandidatePanel>
-				{:else}
-					<VolunteerPanel
-						volunteer={selectedVolunteer}
-						isAdmin={data.isAdmin}
-						tasks={selectedVolunteer ? tasksOf(selectedVolunteer.id) : []}
-						snoozed={selectedVolunteer ? snoozedOf(selectedVolunteer.id) : []}
-					/>
-				{/if}
+				<div class="relative h-full">
+					{#if selectedCandidate || selectedVolunteer}
+						<PanelCloseButton onclick={closePanel} />
+					{/if}
+					{#if selectedCandidate}
+						<CandidatePanel
+							candidate={selectedCandidate}
+							documentName="le Manuel de la gestionnaire"
+							isAdmin={data.isAdmin}
+							onResent={handleCandidateResent}
+							onCancelled={handleCandidateCancelled}
+						>
+							{#snippet details()}
+								<div class="flex items-center gap-2">
+									<span class="text-muted-foreground">Rôle prévu :</span>
+									<Badge class={selectedCandidate.role ? roleColors[selectedCandidate.role] : ''}>
+										{VOLUNTEER_ROLE_OPTIONS.find((r) => r.value === selectedCandidate.role)
+											?.label ?? '—'}
+									</Badge>
+								</div>
+							{/snippet}
+						</CandidatePanel>
+					{:else if selectedVolunteer}
+						<VolunteerPanel
+							volunteer={selectedVolunteer}
+							isAdmin={data.isAdmin}
+							tasks={selectedVolunteer ? tasksOf(selectedVolunteer.id) : []}
+							snoozed={selectedVolunteer ? snoozedOf(selectedVolunteer.id) : []}
+						/>
+					{:else}
+						<TaskOverview title="À faire sur les bénévoles" items={overviewItems} onOpen={openTask}>
+							{#snippet empty()}
+								<p class="text-sm text-muted-foreground">Tout est à jour 🎉</p>
+								<Button
+									variant="outline"
+									class="rounded-full"
+									onclick={() => (newVolunteerOpen = true)}
+								>
+									Inviter une bénévole
+								</Button>
+							{/snippet}
+						</TaskOverview>
+					{/if}
+				</div>
 			{/snippet}
 		</ListDetailLayout>
 	</div>

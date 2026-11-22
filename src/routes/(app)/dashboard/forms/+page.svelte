@@ -28,6 +28,10 @@
 	import { untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { linkedId, rememberSelection, scrollToRow } from '#lib/navigation/entityLink.ts';
+	import TaskOverview, { type OverviewItem } from '#lib/components/tasks/TaskOverview.svelte';
+	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
+	import { taskHref } from '#lib/navigation/taskHref.ts';
+	import type { Task } from '#lib/tasks/tasks.ts';
 
 	const { data } = $props();
 
@@ -174,6 +178,28 @@
 		scrollToRow(id);
 	}
 
+	// ===== LA VUE D'ENSEMBLE : ce qu'il y a à faire (quand aucune demande n'est choisie) =====
+	const overviewItems = $derived<OverviewItem[]>(
+		data.overviewTasks.map((task) => ({ task, name: task.short }))
+	);
+
+	// La demande est dans la liste : elle s'ouvre ici ; sinon (« Toutes les demandes ») on y va
+	function openTask(task: Task) {
+		if (forms.some((form) => form.id === task.link.id)) {
+			openFromLink(task.link.id);
+			rememberSelection(task.link.id);
+		} else {
+			goto(taskHref(task.link, data.isAdmin));
+		}
+	}
+
+	// La croix du panneau : retour à la vue d'ensemble
+	function closePanel() {
+		selectedFormId = null;
+		mobilePanelOpen = false;
+		rememberSelection(null);
+	}
+
 	function clearFilters() {
 		typeFilter = '';
 		statusFilter = OPEN;
@@ -303,13 +329,26 @@
 			{/snippet}
 
 			{#snippet detail()}
-				<FormPanel
-					cats={data.cats}
-					form={selectedForm}
-					volunteers={data.volunteers}
-					isAdmin={data.isAdmin}
-					currentUserId={data.userId}
-				/>
+				{#if selectedForm}
+					<div class="relative h-full">
+						<PanelCloseButton onclick={closePanel} />
+						<FormPanel
+							cats={data.cats}
+							form={selectedForm}
+							volunteers={data.volunteers}
+							isAdmin={data.isAdmin}
+							currentUserId={data.userId}
+						/>
+					</div>
+				{:else}
+					<TaskOverview title="À faire sur les demandes" items={overviewItems} onOpen={openTask}>
+						{#snippet empty()}
+							<p class="text-sm text-muted-foreground">
+								Aucune demande en attente de votre côté 🎉
+							</p>
+						{/snippet}
+					</TaskOverview>
+				{/if}
 			{/snippet}
 		</ListDetailLayout>
 	</div>

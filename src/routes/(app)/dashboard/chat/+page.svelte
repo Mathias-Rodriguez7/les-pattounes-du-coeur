@@ -23,6 +23,8 @@
 	} from '#lib/permissions/publication.ts';
 	import CatPanel from '#lib/components/cats/CatPanel.svelte';
 	import CatOverviewPanel from '#lib/components/cats/CatOverviewPanel.svelte';
+	import { focusSection, taskSection } from '#lib/tasks/catTaskMode.ts';
+	import type { Task } from '#lib/tasks/tasks.ts';
 	import CatRow from '#lib/components/cats/CatRow.svelte';
 	import { ASSO_CAT_STATUS, CAT_AGE, CAT_SEX } from '#lib/constants/cat.js';
 	import { fade, fly } from 'svelte/transition';
@@ -434,12 +436,21 @@
 		])
 	);
 
-	// Le panneau vide : les 5 derniers chats modifiés de la liste affichée
-	const recentCats = $derived(
-		[...scopedCats]
-			.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-			.slice(0, 5)
-	);
+	// ===== LA VUE D'ENSEMBLE : ses tâches =====
+	// Un clic ouvre la fiche du chat, descendue à la rubrique où se fait la tâche
+	function openTask(task: Task) {
+		openFromLink(task.link.id);
+		rememberSelection(task.link.id);
+		// La fiche s'affiche, puis on descend à la bonne rubrique
+		setTimeout(() => focusSection(taskSection(task.rule)), 150);
+	}
+
+	// La croix de la fiche : retour à la vue d'ensemble, pour continuer la liste
+	function closeCat() {
+		selectedCatId = null;
+		mobilePanelOpen = false;
+		rememberSelection(null);
+	}
 </script>
 
 <svelte:head>
@@ -630,11 +641,8 @@
 					<!-- Aucun chat choisi : ses tâches et les derniers chats modifiés -->
 					<CatOverviewPanel
 						tasks={data.catTasks}
-						{recentCats}
-						onSelect={(id) => {
-							openFromLink(id);
-							rememberSelection(id);
-						}}
+						{cats}
+						onOpen={openTask}
 						onCreate={() => (newCatKindOpen = true)}
 					/>
 				{:else}
@@ -645,6 +653,7 @@
 						veterinarians={data.veterinarians}
 						linkableSos={data.linkableSos}
 						isAdmin={data.isAdmin}
+						onClose={closeCat}
 					/>
 				{/if}
 			{/snippet}

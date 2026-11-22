@@ -10,12 +10,13 @@ import { pendingVolunteerInvitations } from '#lib/server/invitations/queries.ts'
 import { cancelInvitationAction, resendInvitationAction } from '#lib/server/invitations/actions.ts';
 import { activeBlacklistArgs } from '#lib/types/blacklist.ts';
 import { hasAdminRole, requireAdmin } from '#lib/server/permissions/roles.ts';
+import { pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 import { allTasks, snoozesByVolunteer } from '#lib/server/tasks.ts';
 import { tasksByVolunteer } from '#lib/tasks/board.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	// Page réservée à l'admin (avant le try : redirect() lance une exception)
-	requireAdmin(locals);
+	const user = requireAdmin(locals);
 
 	try {
 		// 🔍 Récupérer les filtres depuis les query params
@@ -143,6 +144,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		});
 
 		return {
+			// La vue d'ensemble : les bénévoles surchargées, les candidatures, les invitations
+			overviewTasks: await pageTasks(user, (task) => ['B3', 'B1', 'B2'].includes(task.rule)),
 			volunteers,
 			// Ce que chaque bénévole a à faire : colonne « À faire », filtre « Tâches », son panneau
 			tasksByVolunteer: tasksByVolunteer(await allTasks()),

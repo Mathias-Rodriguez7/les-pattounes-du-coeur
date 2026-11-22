@@ -44,7 +44,12 @@
 		scrollToRow,
 		takeNewParam
 	} from '#lib/navigation/entityLink.ts';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
+	import TaskOverview, { type OverviewItem } from '#lib/components/tasks/TaskOverview.svelte';
+	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
+	import { taskHref } from '#lib/navigation/taskHref.ts';
+	import { publicMediaUrl } from '#lib/media/urls.ts';
+	import type { Task } from '#lib/tasks/tasks.ts';
 
 	const { data } = $props();
 
@@ -103,6 +108,38 @@
 	function handleCandidateResent(invitationId: string) {
 		selectedHostId = invitationId;
 		rememberSelection(invitationId);
+	}
+
+	// ===== LA VUE D'ENSEMBLE : ce qu'il y a à faire (quand aucune ligne n'est choisie) =====
+	const overviewItems = $derived<OverviewItem[]>(
+		data.overviewTasks.map((task) => {
+			const cat = task.link.kind === 'cat' ? data.overviewCats[task.link.id] : null;
+			return {
+				task,
+				name: cat?.name ?? task.short,
+				sub: cat?.catNumber,
+				photo: cat ? (cat.photoKey ? publicMediaUrl(cat.photoKey) : '/img/logo.png') : null,
+				// Une FA ou une candidature FA en attente : ici ; un chat, une demande : ailleurs
+				external: task.link.kind !== 'host'
+			};
+		})
+	);
+
+	// Une FA (ou une candidature) s'ouvre ici ; le reste sur sa page, panneau ouvert
+	function openTask(task: Task) {
+		if (task.link.kind === 'host') {
+			openFromLink(task.link.id);
+			rememberSelection(task.link.id);
+		} else {
+			goto(taskHref(task.link, data.isAdmin));
+		}
+	}
+
+	// La croix du panneau : retour à la vue d'ensemble
+	function closePanel() {
+		selectedHostId = null;
+		mobilePanelOpen = false;
+		rememberSelection(null);
 	}
 
 	function selectHost(hostId: string) {
@@ -421,33 +458,51 @@
 			{/snippet}
 
 			{#snippet detail()}
-				{#if selectedCandidate}
-					<CandidatePanel
-						candidate={selectedCandidate}
-						documentName="la Convention FA"
-						isAdmin={data.isAdmin}
-						onResent={handleCandidateResent}
-						onCancelled={handleCandidateCancelled}
-					>
-						{#snippet details()}
-							{#if selectedCandidate.host}
-								<div class="flex items-center gap-2">
-									<span class="text-muted-foreground">Type d'accueil prévu :</span>
-									<Badge variant="outline">
-										{selectedCandidate.host.type
-											? HOST_TYPES[selectedCandidate.host.type].label
-											: '—'}
-									</Badge>
-								</div>
-								<HostProfile host={selectedCandidate.host} />
-								<Separator />
-								<HostDescriptions host={selectedCandidate.host} />
-							{/if}
-						{/snippet}
-					</CandidatePanel>
-				{:else}
-					<HostPanel host={selectedHost} isAdmin={data.isAdmin} />
-				{/if}
+				<div class="relative h-full">
+					{#if selectedCandidate || selectedHost}
+						<PanelCloseButton onclick={closePanel} />
+					{/if}
+					{#if selectedCandidate}
+						<CandidatePanel
+							candidate={selectedCandidate}
+							documentName="la Convention FA"
+							isAdmin={data.isAdmin}
+							onResent={handleCandidateResent}
+							onCancelled={handleCandidateCancelled}
+						>
+							{#snippet details()}
+								{#if selectedCandidate.host}
+									<div class="flex items-center gap-2">
+										<span class="text-muted-foreground">Type d'accueil prévu :</span>
+										<Badge variant="outline">
+											{selectedCandidate.host.type
+												? HOST_TYPES[selectedCandidate.host.type].label
+												: '—'}
+										</Badge>
+									</div>
+									<HostProfile host={selectedCandidate.host} />
+									<Separator />
+									<HostDescriptions host={selectedCandidate.host} />
+								{/if}
+							{/snippet}
+						</CandidatePanel>
+					{:else if selectedHost}
+						<HostPanel host={selectedHost} isAdmin={data.isAdmin} />
+					{:else}
+						<TaskOverview
+							title="À faire sur les familles d'accueil"
+							items={overviewItems}
+							onOpen={openTask}
+						>
+							{#snippet empty()}
+								<p class="text-sm text-muted-foreground">Tout est à jour 🎉</p>
+								<Button variant="outline" class="rounded-full" onclick={() => (newHostOpen = true)}>
+									Ajouter une famille d'accueil
+								</Button>
+							{/snippet}
+						</TaskOverview>
+					{/if}
+				</div>
 			{/snippet}
 		</ListDetailLayout>
 	</div>

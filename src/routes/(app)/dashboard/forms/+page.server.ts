@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
+import { linksTo, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 import { FormType, FormStatus, type Prisma } from '@prisma/client';
 import {
 	updateForm,
@@ -125,6 +126,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	});
 
 	return {
+		// La vue d'ensemble : ses demandes à confier, à étudier, les adoptions sans réponse
+		overviewTasks: await pageTasks(user, linksTo('form')),
 		forms,
 		volunteers,
 		cats,

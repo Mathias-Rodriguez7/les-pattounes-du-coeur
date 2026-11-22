@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { VolunteerRole } from '@prisma/client';
-	import { resolve } from '$app/paths';
 	import { slide } from 'svelte/transition';
 	import {
 		ArrowRight,
@@ -13,7 +12,7 @@
 		Siren,
 		Stethoscope
 	} from '@lucide/svelte';
-	import { ENTITY_PAGES, ENTITY_PARAM } from '#lib/navigation/entityLink.ts';
+	import { taskHref as sharedTaskHref } from '#lib/navigation/taskHref.ts';
 	import {
 		TASK_URGENCY,
 		type TaskBoardCard,
@@ -86,16 +85,8 @@
 		openRows = openRows.includes(key) ? openRows.filter((k) => k !== key) : [...openRows, key];
 	}
 
-	/** Le lien d'une tâche : la fiche, panneau ouvert. L'admin voit toutes les demandes */
-	function taskHref(link: TaskLink) {
-		const id = encodeURIComponent(link.id);
-		if (link.kind === 'form') {
-			return link.allForms || isAdmin
-				? resolve(`dashboard/forms?${ENTITY_PARAM}=${id}&scope=all`)
-				: resolve(`dashboard/forms?${ENTITY_PARAM}=${id}`);
-		}
-		return resolve(`${ENTITY_PAGES[link.kind]}?${ENTITY_PARAM}=${id}`);
-	}
+	// Le lien d'une tâche : la fiche, panneau ouvert. L'admin voit toutes les demandes
+	const taskHref = (link: TaskLink) => sharedTaskHref(link, isAdmin);
 </script>
 
 <section class="flex flex-col gap-4">
