@@ -19,12 +19,14 @@
 		Siren,
 		ExternalLink
 	} from '@lucide/svelte';
-	import type { Component } from 'svelte';
+	import { tick, type Component } from 'svelte';
 	import LoginForm from '#lib/components/auth/LoginForm.svelte';
+	import PawPrint from '#lib/components/icons/PawPrint.svelte';
 
-	// LE COLLIER : la barre est un collier de chat, le logo est sa médaille qui pend dessous.
-	// En défilant, la médaille remonte se ranger dans le collier (qui s'affine).
-	// La connexion reste cachée : c'est le chat qui dort, à droite.
+	// LE CHEMIN : de la rue au foyer. Des empreintes traversent la barre, de la gauche jusqu'à
+	// la maison où dort le chat (la connexion, cachée). Le logo est posé au centre ; en défilant,
+	// il rentre dans la barre (qui s'affine).
+	// L'empreinte rose marque la rubrique en cours, et suit la souris : le chemin se colore jusqu'à elle.
 
 	/** Les chats visibles et disponibles : affichés dans le sous-menu « Adoptions » */
 	let { adoptableCatsCount = 0 }: { adoptableCatsCount?: number } = $props();
@@ -39,7 +41,7 @@
 		loginOpen = false;
 	});
 
-	// La médaille remonte dès qu'on a un peu défilé
+	// Le logo rentre dans la barre dès qu'on a un peu défilé
 	let scrollY = $state(0);
 	const scrolled = $derived(scrollY > 24);
 
@@ -149,9 +151,58 @@
 	);
 
 	const triggerClass = (active: boolean) =>
-		`h-10 rounded-full px-4 text-lg font-medium ${
-			active ? 'bg-primary/10 text-primary hover:bg-primary/15 focus:bg-primary/15' : ''
-		}`;
+		`h-10 rounded-full px-4 text-lg font-medium ${active ? 'text-primary' : ''}`;
+
+	// ===== LE CHEMIN D'EMPREINTES (ordinateur) =====
+	let bar = $state<HTMLElement>();
+	let barWidth = $state(0);
+	// Où est posée l'empreinte rose (en px depuis la gauche de la barre) ; null = nulle part
+	let pawX = $state<number | null>(null);
+
+	// Une empreinte tous les 46 px, en zigzag ; pas derrière le logo ni sur la maison
+	const PAW_GAP = 46;
+	const trail = $derived(
+		Array.from({ length: Math.floor(barWidth / PAW_GAP) }, (_, i) => ({
+			x: 28 + i * PAW_GAP,
+			up: i % 2 === 0
+		})).filter((paw) => paw.x < barWidth - 130 && Math.abs(paw.x - barWidth / 2) > 72)
+	);
+
+	// LA MARCHE : les empreintes s'allument une à une, de gauche à droite, jusqu'à la maison,
+	// puis le chat repart. 3 tours à l'arrivée sur la page, puis repos (une animation qui ne
+	// s'arrête jamais distrait : WCAG 2.2.2) ; elle repart quand la souris entre dans la barre.
+	const PAW_STEP = 0.22; // secondes entre deux empreintes
+	const PAW_REST = 1.6; // la pause, une fois arrivé à la maison
+	const WALK_TURNS = 3;
+	const walkDuration = $derived(trail.length * PAW_STEP + PAW_REST);
+	let walkRun = $state(0);
+
+	/** Le milieu d'un lien du menu, en px depuis la gauche de la barre */
+	function centerOf(element: Element): number | null {
+		if (!bar) return null;
+		const box = element.getBoundingClientRect();
+		return box.left + box.width / 2 - bar.getBoundingClientRect().left;
+	}
+
+	// Sans survol : l'empreinte revient sous la rubrique en cours (ou disparaît)
+	function pawToCurrent() {
+		const current = bar?.querySelector('[data-paw][data-current]');
+		pawX = current ? centerOf(current) : null;
+	}
+
+	// Survol ou focus clavier d'un lien : l'empreinte s'y pose
+	function pawToTarget(event: Event) {
+		const link = (event.target as Element | null)?.closest('[data-paw]');
+		if (link) pawX = centerOf(link);
+	}
+
+	// À chaque page (et quand la barre change de taille), l'empreinte retrouve sa rubrique
+	$effect(() => {
+		void path;
+		void barWidth;
+		void scrolled;
+		tick().then(pawToCurrent);
+	});
 </script>
 
 <svelte:window bind:scrollY />
@@ -185,20 +236,66 @@
 	Aller au contenu
 </a>
 
-<!-- Le collier flotte : il ne touche pas les bords, ses extrémités sont arrondies -->
+<!-- La barre flotte : elle ne touche pas les bords, ses extrémités sont arrondies -->
 <header class="sticky top-0 z-50 w-full px-3 pt-2 md:px-6 md:pt-3">
-	<!-- ================= LE COLLIER (ordinateur) ================= -->
+	<!-- ================= LA BARRE (ordinateur) ================= -->
+	<!-- Le survol ne fait que déplacer l'empreinte décorative : les liens du menu gardent
+	     leur propre clavier (le focus la déplace aussi, avec onfocusin) -->
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
+		bind:this={bar}
+		bind:clientWidth={barWidth}
+		onpointerover={pawToTarget}
+		onpointerenter={() => walkRun++}
+		onfocusin={pawToTarget}
+		onpointerleave={pawToCurrent}
+		onfocusout={pawToCurrent}
 		class="relative hidden rounded-full border border-accent/40 bg-accent/70 shadow-md backdrop-blur-lg transition-[height] duration-300 md:block {scrolled
 			? 'h-12'
 			: 'h-16'}"
 	>
-		<!-- Trois colonnes : la médaille est TOUJOURS au centre exact, entre les deux moitiés du menu -->
+		<!-- Le chemin : des empreintes de la rue (gauche) à la maison (droite), qui s'allument
+		     une à une comme des pas. Décor seulement : rien à lire ni à cliquer -->
+		<div
+			aria-hidden="true"
+			class="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+		>
+			<!-- {#key} : changer walkRun relance la marche depuis le début -->
+			{#key walkRun}
+				{#each trail as paw, index (paw.x)}
+					<span
+						class="paw-step absolute block text-primary {paw.up ? 'top-[18%]' : 'bottom-[18%]'}"
+						style="left: {paw.x -
+							6}px; animation-duration: {walkDuration}s; animation-delay: {index *
+							PAW_STEP}s; animation-iteration-count: {WALK_TURNS};"
+					>
+						<PawPrint class="size-3 rotate-90" />
+					</span>
+				{/each}
+			{/key}
+		</div>
+
+		<!-- L'empreinte rose : sous la rubrique en cours, et sous le lien survolé -->
+		{#if pawX !== null}
+			<span
+				aria-hidden="true"
+				class="pointer-events-none absolute bottom-0.5 z-10 block text-primary transition-[left] duration-300 ease-out motion-reduce:transition-none"
+				style="left: {pawX - 7}px"
+			>
+				<PawPrint class="size-3.5" />
+			</span>
+		{/if}
+
+		<!-- Trois colonnes : le logo est TOUJOURS au centre exact, entre les deux moitiés du menu -->
 		<div class="grid h-full grid-cols-[1fr_auto_1fr] items-center">
 			<NavigationMenu.Root viewport={false} class="justify-self-end">
 				<NavigationMenu.List class="flex items-center gap-2">
 					<NavigationMenu.Item>
-						<NavigationMenu.Trigger class={triggerClass(isIn('/adoptions'))}>
+						<NavigationMenu.Trigger
+							data-paw
+							data-current={isIn('/adoptions') || undefined}
+							class={triggerClass(isIn('/adoptions'))}
+						>
 							Adoptions
 						</NavigationMenu.Trigger>
 						<NavigationMenu.Content class="shadow-md">
@@ -211,6 +308,8 @@
 					<!-- « Nous soutenir » : le bouton plein, toujours visible -->
 					<NavigationMenu.Item>
 						<NavigationMenu.Trigger
+							data-paw
+							data-current={isIn('/don') || undefined}
 							class="h-10 rounded-full bg-primary px-4 text-base font-medium text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground focus:bg-primary/90 focus:text-primary-foreground data-open:bg-primary/90 data-open:hover:bg-primary/90 data-open:focus:bg-primary/90 data-popup-open:bg-primary/90 data-popup-open:hover:bg-primary/90"
 						>
 							<Heart class="mr-1.5 size-4" />
@@ -225,8 +324,7 @@
 				</NavigationMenu.List>
 			</NavigationMenu.Root>
 
-			<!-- LA MÉDAILLE : accrochée au collier par un anneau, elle pend en dessous ;
-			     en défilant, elle remonte se ranger dans le collier -->
+			<!-- LE LOGO : posé au centre, il déborde sous la barre ; en défilant, il rentre dedans -->
 			<div class="relative mx-6 h-full w-24">
 				<a
 					href={resolve('')}
@@ -234,17 +332,10 @@
 					aria-current={path === '/' ? 'page' : undefined}
 					class="group absolute left-1/2 z-10 flex -translate-x-1/2 flex-col items-center transition-all duration-300 {scrolled
 						? 'top-1'
-						: 'top-[calc(100%-1.75rem)]'}"
+						: 'top-[calc(100%-2.25rem)]'}"
 				>
-					<!-- L'anneau -->
 					<span
-						aria-hidden="true"
-						class="-mb-1.5 size-4 rounded-full border-[3px] border-amber-400 transition-opacity duration-300 {scrolled
-							? 'h-0 opacity-0'
-							: 'opacity-100'}"
-					></span>
-					<span
-						class="rounded-full bg-background p-1 shadow-md ring-4 ring-amber-300 transition-all duration-300 group-hover:ring-amber-400 {scrolled
+						class="rounded-full bg-background p-1 shadow-md ring-3 ring-primary/70 transition-all duration-300 group-hover:ring-primary {scrolled
 							? 'size-10'
 							: 'size-16 group-hover:rotate-6'}"
 					>
@@ -256,7 +347,11 @@
 			<NavigationMenu.Root viewport={false} class="justify-self-start">
 				<NavigationMenu.List class="flex items-center gap-2">
 					<NavigationMenu.Item>
-						<NavigationMenu.Trigger class={triggerClass(isIn('/association'))}>
+						<NavigationMenu.Trigger
+							data-paw
+							data-current={isIn('/association') || undefined}
+							class={triggerClass(isIn('/association'))}
+						>
 							Association
 						</NavigationMenu.Trigger>
 						<NavigationMenu.Content class="shadow-md">
@@ -270,8 +365,10 @@
 						<NavigationMenu.Link
 							href="/agir"
 							active={isIn('/agir')}
+							data-paw
+							data-current={isIn('/agir') || undefined}
 							class="h-10 justify-center rounded-full px-4 text-base font-medium {isIn('/agir')
-								? 'bg-primary/10 text-primary'
+								? 'text-primary'
 								: ''}"
 						>
 							Agir
@@ -281,23 +378,37 @@
 			</NavigationMenu.Root>
 		</div>
 
-		<!-- Le chat qui dort : la connexion (cachée, mais il se réveille un peu au survol) -->
+		<!-- Au bout du chemin, la maison : le chat y dort, c'est la connexion
+		     (cachée, mais il se réveille un peu au survol) -->
 		<button
 			type="button"
 			onclick={() => (loginOpen = true)}
 			aria-label="Espace bénévole"
 			title="Psst… espace bénévole"
-			class="absolute top-1/2 right-6 -translate-y-1/2 transition-transform duration-300 hover:scale-110 hover:-rotate-6 focus-visible:scale-110 focus-visible:-rotate-6"
+			class="group absolute right-5 bottom-1 transition-transform duration-300 hover:scale-105 focus-visible:scale-105"
 		>
+			<svg
+				viewBox="0 0 60 50"
+				aria-hidden="true"
+				class="w-auto text-primary transition-all duration-300 {scrolled ? 'h-10' : 'h-14'}"
+			>
+				<path
+					d="M3 22 L30 3 L57 22 V48 H3 Z"
+					class="fill-background/80"
+					stroke="currentColor"
+					stroke-width="2.5"
+					stroke-linejoin="round"
+				/>
+			</svg>
 			<img
 				src="/img/cat-sleeping.webp"
 				alt=""
-				class="w-auto transition-all duration-300 {scrolled ? 'h-9' : 'h-12'}"
+				class="absolute bottom-1 left-1/2 w-[78%] -translate-x-1/2 transition-transform duration-300 group-hover:-rotate-6"
 			/>
 		</button>
 	</div>
 
-	<!-- ================= MOBILE : en haut, juste la médaille et le nom ================= -->
+	<!-- ================= MOBILE : en haut, le logo, le nom et le petit chemin ================= -->
 	<div
 		class="flex h-14 items-center gap-2 rounded-full border border-accent/40 bg-accent/70 px-2 shadow-md backdrop-blur-lg md:hidden"
 	>
@@ -307,10 +418,25 @@
 			aria-current={path === '/' ? 'page' : undefined}
 			class="flex flex-1 items-center justify-center gap-2"
 		>
-			<span class="block size-9 shrink-0 rounded-full bg-background p-0.5 ring-2 ring-amber-300">
+			<span class="block size-9 shrink-0 rounded-full bg-background p-0.5 ring-2 ring-primary/70">
 				<img src="/img/logo.png" alt="" class="size-full rounded-full object-contain" />
 			</span>
 			<span class="truncate font-semibold">Pattounes du Cœur</span>
+			<!-- Le chemin, en petit : trois empreintes vers la maison -->
+			<span aria-hidden="true" class="flex shrink-0 items-center gap-1">
+				<PawPrint class="size-2.5 -translate-y-1 rotate-90 text-foreground/20" />
+				<PawPrint class="size-2.5 translate-y-1 rotate-90 text-primary/40" />
+				<PawPrint class="size-2.5 -translate-y-1 rotate-90 text-primary/70" />
+				<svg viewBox="0 0 60 50" class="ml-0.5 h-5 w-auto text-primary">
+					<path
+						d="M3 22 L30 3 L57 22 V48 H3 Z"
+						class="fill-background/80"
+						stroke="currentColor"
+						stroke-width="4"
+						stroke-linejoin="round"
+					/>
+				</svg>
+			</span>
 		</a>
 	</div>
 </header>
@@ -342,6 +468,10 @@
 				>
 					<item.icon class="size-5" />
 					{item.label}
+					<!-- L'onglet en cours : marqué par l'empreinte, comme sur ordinateur -->
+					<PawPrint
+						class="size-2.5 {isTabActive(item.match) ? 'text-primary' : 'text-transparent'}"
+					/>
 				</a>
 			</li>
 		{/snippet}
@@ -356,11 +486,12 @@
 				class="-mt-8 flex flex-col items-center gap-0.5 text-[11px] font-semibold text-primary"
 			>
 				<span
-					class="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-amber-300"
+					class="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-background/80"
 				>
 					<Heart class="size-6" />
 				</span>
 				Soutenir
+				<PawPrint class="size-2.5 {isIn('/don') ? 'text-primary' : 'text-transparent'}" />
 			</a>
 		</li>
 
@@ -376,6 +507,7 @@
 				>
 					<Menu class="size-5" />
 					Plus
+					<PawPrint class="size-2.5 {moreActive ? 'text-primary' : 'text-transparent'}" />
 				</Sheet.Trigger>
 
 				<Sheet.Content
@@ -462,3 +594,34 @@
 		</div>
 	</Sheet.Content>
 </Sheet.Root>
+
+<style>
+	/* Un pas : l'empreinte s'allume en rose, puis s'efface doucement ; au repos, à peine visible */
+	.paw-step {
+		opacity: 0.12;
+		animation-name: paw-step;
+		animation-timing-function: ease-out;
+		animation-fill-mode: both;
+	}
+	@keyframes paw-step {
+		0% {
+			opacity: 0.12;
+		}
+		4% {
+			opacity: 0.75;
+			transform: scale(1.15);
+		}
+		22% {
+			opacity: 0.12;
+			transform: scale(1);
+		}
+		100% {
+			opacity: 0.12;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.paw-step {
+			animation: none;
+		}
+	}
+</style>
