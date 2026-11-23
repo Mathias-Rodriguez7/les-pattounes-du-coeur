@@ -47,6 +47,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import TaskOverview, { type OverviewItem } from '#lib/components/tasks/TaskOverview.svelte';
 	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
+	import LongPauseList from '#lib/components/tasks/LongPauseList.svelte';
 	import { taskHref } from '#lib/navigation/taskHref.ts';
 	import { publicMediaUrl } from '#lib/media/urls.ts';
 	import { resolve } from '$app/paths';
@@ -129,9 +130,6 @@
 		const days = Math.floor((Date.now() - new Date(date).getTime()) / DAY);
 		return days <= 0 ? "aujourd'hui" : days === 1 ? 'hier' : `il y a ${days} j`;
 	}
-	/** « 5 mois » */
-	const months = (date: Date | string) =>
-		`${Math.floor((Date.now() - new Date(date).getTime()) / (30 * DAY))} mois`;
 	const initials = (name: string) =>
 		name
 			.split(/\s+/)
@@ -613,34 +611,5 @@
 
 <!-- Les FA en pause depuis plus de 3 mois, sans date de fin : à recontacter -->
 {#snippet pausesBlock()}
-	<ul class="flex flex-col gap-2">
-		{#each data.overview.pauses as host (host.id)}
-			<li>
-				<button
-					type="button"
-					onclick={() => openHost(host.id)}
-					class="flex w-full items-center gap-3 rounded-r-xl border border-l-4 border-l-orange-500 bg-card px-3 py-2.5 text-left transition-colors hover:bg-muted/60"
-				>
-					<span
-						aria-hidden="true"
-						class="flex size-10 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xs font-semibold text-orange-800"
-					>
-						{initials(host.name)}
-					</span>
-					<span class="min-w-0 flex-1">
-						<span class="block truncate text-sm font-semibold">{host.name}</span>
-						<span class="block text-xs text-muted-foreground">
-							en pause depuis le {new Date(host.since).toLocaleDateString('fr-FR')} · à recontacter
-						</span>
-					</span>
-					<span
-						class="shrink-0 rounded-md bg-orange-100 px-1.5 text-xs font-medium text-orange-800"
-					>
-						{months(host.since)}
-					</span>
-					<ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-				</button>
-			</li>
-		{/each}
-	</ul>
+	<LongPauseList people={data.overview.pauses} onOpen={openHost} />
 {/snippet}

@@ -49,6 +49,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import TaskOverview, { type OverviewItem } from '#lib/components/tasks/TaskOverview.svelte';
 	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
+	import LongPauseList from '#lib/components/tasks/LongPauseList.svelte';
 	import { taskHref } from '#lib/navigation/taskHref.ts';
 
 	const { data } = $props();
@@ -523,16 +524,22 @@
 							snoozed={selectedVolunteer ? snoozedOf(selectedVolunteer.id) : []}
 						/>
 					{:else}
-						<TaskOverview title="À faire sur les bénévoles" items={overviewItems} onOpen={openTask}>
+						<TaskOverview
+							title="À faire sur les bénévoles"
+							items={overviewItems}
+							listTitle="Surcharge et invitations"
+							sections={[
+								{
+									family: 'PAUSE',
+									title: 'En pause depuis plus de 3 mois, sans date de fin',
+									count: data.longPauses.length,
+									content: pausesBlock
+								}
+							]}
+							onOpen={openTask}
+						>
 							{#snippet empty()}
 								<p class="text-sm text-muted-foreground">Tout est à jour 🎉</p>
-								<Button
-									variant="outline"
-									class="rounded-full"
-									onclick={() => (newVolunteerOpen = true)}
-								>
-									Inviter une bénévole
-								</Button>
 							{/snippet}
 						</TaskOverview>
 					{/if}
@@ -548,3 +555,14 @@
 		newVolunteerOpen = false;
 	}}
 />
+
+<!-- Les bénévoles en pause depuis plus de 3 mois, sans date de fin : leur fiche s'ouvre ici -->
+{#snippet pausesBlock()}
+	<LongPauseList
+		people={data.longPauses}
+		onOpen={(id) => {
+			openFromLink(id);
+			rememberSelection(id);
+		}}
+	/>
+{/snippet}

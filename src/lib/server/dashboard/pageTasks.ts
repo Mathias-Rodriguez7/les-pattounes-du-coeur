@@ -133,3 +133,21 @@ export async function hostOverview() {
 		}))
 	};
 }
+
+/** Les bénévoles en pause depuis plus de 3 mois, sans date de fin : à recontacter */
+export async function longVolunteerPauses() {
+	const volunteers = await prisma.volunteer.findMany({
+		where: {
+			actif: 'BREAK',
+			breakEnd: null,
+			breakStart: { lt: new Date(Date.now() - LONG_PAUSE) }
+		},
+		select: { id: true, breakStart: true, profil: { select: { firstName: true, lastName: true } } },
+		orderBy: { breakStart: 'asc' }
+	});
+	return volunteers.map((volunteer) => ({
+		id: volunteer.id,
+		name: shortName(volunteer.profil.firstName, volunteer.profil.lastName),
+		since: volunteer.breakStart as Date
+	}));
+}

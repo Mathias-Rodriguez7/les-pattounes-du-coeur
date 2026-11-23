@@ -10,7 +10,7 @@ import { pendingVolunteerInvitations } from '#lib/server/invitations/queries.ts'
 import { cancelInvitationAction, resendInvitationAction } from '#lib/server/invitations/actions.ts';
 import { activeBlacklistArgs } from '#lib/types/blacklist.ts';
 import { hasAdminRole, requireAdmin } from '#lib/server/permissions/roles.ts';
-import { pageTasks } from '#lib/server/dashboard/pageTasks.ts';
+import { longVolunteerPauses, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 import { allTasks, snoozesByVolunteer } from '#lib/server/tasks.ts';
 import { tasksByVolunteer } from '#lib/tasks/board.ts';
 
@@ -147,6 +147,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			// La vue d'ensemble : les bénévoles surchargées, les invitations
 			// (les candidatures se traitent dans Formulaires)
 			overviewTasks: await pageTasks(user, (task) => ['B3', 'B2'].includes(task.rule)),
+			// … et les bénévoles en pause depuis plus de 3 mois, sans date de fin
+			longPauses: await longVolunteerPauses(),
 			volunteers,
 			// Ce que chaque bénévole a à faire : colonne « À faire », filtre « Tâches », son panneau
 			tasksByVolunteer: tasksByVolunteer(await allTasks()),
