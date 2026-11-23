@@ -179,8 +179,19 @@
 	}
 
 	// ===== LA VUE D'ENSEMBLE : ce qu'il y a à faire (quand aucune demande n'est choisie) =====
+	// À côté du nom, le type de la demande (la règle de la tâche le dit) : « Marc B. · Bénévole »
+	const FORM_KIND: Partial<Record<Task['rule'], string>> = {
+		F4: 'FA',
+		F1: 'FA',
+		B1: 'Bénévole',
+		A3: 'Adoption'
+	};
 	const overviewItems = $derived<OverviewItem[]>(
-		data.overviewTasks.map((task) => ({ task, name: task.short }))
+		data.overviewTasks.map((task) => ({
+			task,
+			name: task.short,
+			sub: FORM_KIND[task.rule] ? `· ${FORM_KIND[task.rule]}` : null
+		}))
 	);
 
 	// La demande est dans la liste : elle s'ouvre ici ; sinon (« Toutes les demandes ») on y va

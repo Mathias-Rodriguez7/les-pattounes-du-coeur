@@ -1,5 +1,5 @@
 <script lang="ts">
-	import FormInProgressButton from '../FormInProgressButton.svelte';
+	import SectionNav, { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import PersonProfileView from '#lib/components/person/PersonProfileView.svelte';
@@ -140,10 +140,24 @@
 		showCreateDialog = false;
 		selectedCatId = '';
 	}
+
+	// La barre d'ancres : les rubriques de la demande (le chat demandé, les décisions : selon le cas)
+	const SECTIONS = $derived([
+		{ id: 'form-personne', label: 'Personne' },
+		{ id: 'form-foyer', label: 'Foyer' },
+		{ id: 'form-notes', label: 'Notes' },
+		...(form?.type === 'ADOPTION_SPECIFIC' && catData
+			? [{ id: 'form-chat', label: 'Le chat' }]
+			: []),
+		...(form && OPEN_FORM_STATUSES.includes(form.status)
+			? [{ id: 'form-decision', label: 'Décision' }]
+			: [])
+	]);
 </script>
 
 {#if form}
-	<Card.Root class="h-full">
+	<!-- overflow-clip (et pas hidden) : la barre d'ancres peut rester collée en haut -->
+	<Card.Root class="h-full overflow-clip">
 		{#if isEditing}
 			<Card.Content class="space-y-6 overflow-y-auto">
 				<AdoptionEditFormPanel
@@ -172,13 +186,18 @@
 
 			<Card.Content class="@container flex flex-col gap-6 text-sm">
 				<Separator />
+				<!-- La barre d'ancres : aller directement à une rubrique -->
+				<SectionNav sections={SECTIONS} />
 
 				<!-- Blacklist : tout en haut, impossible à manquer -->
 				{#if blacklist}
 					<AdoptionBlacklistAlert {blacklist} {isAdmin} />
 				{/if}
 
-				<section class="grid grid-cols-1 gap-4 @lg:grid-cols-2 @2xl:grid-cols-10">
+				<section
+					id="form-personne"
+					class="{SECTION_SCROLL_MARGIN} grid grid-cols-1 gap-4 @lg:grid-cols-2 @2xl:grid-cols-10"
+				>
 					<PersonProfileView
 						firstName={adoptionData.firstName}
 						lastName={adoptionData.lastName}
@@ -201,90 +220,97 @@
 
 				<Separator />
 
-				<!-- Uniquement l'ADOPTANT ici : 3 blocs (demande libre) ou 2 (demande précise) -->
-				<section
-					class="grid grid-cols-1 gap-4 @lg:grid-cols-2 {form.type === 'ADOPTION_FLEXIBLE'
-						? '@2xl:grid-cols-3'
-						: ''}"
-				>
-					<!-- Demande libre : le chat RECHERCHÉ. Demande précise : le chat a sa section, plus bas -->
-					{#if form.type === 'ADOPTION_FLEXIBLE'}
-						<AdoptionCatWanted data={adoptionData} />
-					{/if}
-					<AdoptionHomeSummary data={adoptionData} />
-				</section>
-
-				{#if form.type === 'ADOPTION_FLEXIBLE'}
-					<SectionCard
-						icon={ADOPTION_SECTION_CONFIG.temperament.icon}
-						title={ADOPTION_SECTION_CONFIG.temperament.label}
-						color={ADOPTION_SECTION_CONFIG.temperament.color}
+				<div id="form-foyer" class="flex flex-col gap-6 {SECTION_SCROLL_MARGIN}">
+					<!-- Uniquement l'ADOPTANT ici : 3 blocs (demande libre) ou 2 (demande précise) -->
+					<section
+						class="grid grid-cols-1 gap-4 @lg:grid-cols-2 {form.type === 'ADOPTION_FLEXIBLE'
+							? '@2xl:grid-cols-3'
+							: ''}"
 					>
-						<div class="space-y-1">
-							<p class="font-medium text-muted-foreground">Caractère recherché</p>
-							<p class="font-medium">{adoptionData.temperament}</p>
-						</div>
-					</SectionCard>
-				{/if}
+						<!-- Demande libre : le chat RECHERCHÉ. Demande précise : le chat a sa section, plus bas -->
+						{#if form.type === 'ADOPTION_FLEXIBLE'}
+							<AdoptionCatWanted data={adoptionData} />
+						{/if}
+						<AdoptionHomeSummary data={adoptionData} />
+					</section>
+
+					{#if form.type === 'ADOPTION_FLEXIBLE'}
+						<SectionCard
+							icon={ADOPTION_SECTION_CONFIG.temperament.icon}
+							title={ADOPTION_SECTION_CONFIG.temperament.label}
+							color={ADOPTION_SECTION_CONFIG.temperament.color}
+						>
+							<div class="space-y-1">
+								<p class="font-medium text-muted-foreground">Caractère recherché</p>
+								<p class="font-medium">{adoptionData.temperament}</p>
+							</div>
+						</SectionCard>
+					{/if}
+				</div>
 
 				<Separator />
 
-				<SectionCard
-					icon={FORM_SECTION_CONFIG.notes.icon}
-					title={FORM_SECTION_CONFIG.notes.label}
-					color={FORM_SECTION_CONFIG.notes.color}
-				>
-					<div class="ml-6 space-y-3">
-						<p class="font-medium">{form.notes || '—'}</p>
-					</div>
-				</SectionCard>
+				<div id="form-notes" class={SECTION_SCROLL_MARGIN}>
+					<SectionCard
+						icon={FORM_SECTION_CONFIG.notes.icon}
+						title={FORM_SECTION_CONFIG.notes.label}
+						color={FORM_SECTION_CONFIG.notes.color}
+					>
+						<div class="ml-6 space-y-3">
+							<p class="font-medium">{form.notes || '—'}</p>
+						</div>
+					</SectionCard>
+				</div>
 
 				<!-- Demande précise : le profil du chat demandé, pour juger si l'adoptant lui convient -->
 				{#if form.type === 'ADOPTION_SPECIFIC' && catData}
 					<Separator />
-					<SectionCard title="Le chat demandé : {catData.name ?? 'sans nom'}" variant="plain">
-						{#snippet action()}
-							<EntityLink kind="cat" id={catData.id} class="text-sm text-muted-foreground">
-								Ouvrir sa fiche →
-							</EntityLink>
-						{/snippet}
-						<CatProfileSummary cat={catData} />
-					</SectionCard>
+					<div id="form-chat" class={SECTION_SCROLL_MARGIN}>
+						<SectionCard title="Le chat demandé : {catData.name ?? 'sans nom'}" variant="plain">
+							{#snippet action()}
+								<EntityLink kind="cat" id={catData.id} class="text-sm text-muted-foreground">
+									Ouvrir sa fiche →
+								</EntityLink>
+							{/snippet}
+							<CatProfileSummary cat={catData} />
+						</SectionCard>
+					</div>
 				{/if}
 
 				<!-- Les décisions en bas : la bénévole a tout lu avant d'accepter ou de refuser.
 				     Une demande déjà acceptée ou refusée ne se traite plus -->
 				{#if OPEN_FORM_STATUSES.includes(form.status)}
 					<Separator />
-					{#if canManage}
-						<!-- « Je commence » : la demande passe « en cours de traitement » -->
-						<div class="flex justify-end">
-							<FormInProgressButton {form} canManage />
-						</div>
-						<AdoptionRequestActions
-							{form}
-							hasCat={!!adoptionCatId}
-							isBlocked={isBlockedByBlacklist}
-							onCreate={() => (showCreateDialog = true)}
-							onPickCat={() => (showCatPicker = true)}
-						/>
-					{:else}
-						<!-- Pas (encore) la sienne : elle se l'attribue d'abord -->
-						<div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted p-3">
-							<p class="text-sm text-muted-foreground">
-								{#if assignedName}
-									Demande suivie par
-									<EntityLink kind="volunteer" id={form.assignedToId}>{assignedName}</EntityLink>.
-								{:else}
-									Personne ne suit cette demande.
+					<div id="form-decision" class="flex flex-col gap-3 {SECTION_SCROLL_MARGIN}">
+						{#if canManage}
+							<!-- « Je commence » est dans l'en-tête ; ici, les décisions -->
+							<AdoptionRequestActions
+								{form}
+								hasCat={!!adoptionCatId}
+								isBlocked={isBlockedByBlacklist}
+								onCreate={() => (showCreateDialog = true)}
+								onPickCat={() => (showCatPicker = true)}
+							/>
+						{:else}
+							<!-- Pas (encore) la sienne : elle se l'attribue d'abord -->
+							<div
+								class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted p-3"
+							>
+								<p class="text-sm text-muted-foreground">
+									{#if assignedName}
+										Demande suivie par
+										<EntityLink kind="volunteer" id={form.assignedToId}>{assignedName}</EntityLink>.
+									{:else}
+										Personne ne suit cette demande.
+									{/if}
+									{form.canTake ? 'Attribuez-la-vous pour la traiter.' : ''}
+								</p>
+								{#if form.canTake && currentUserId}
+									<AssignToMeButton formId={form.id} userId={currentUserId} />
 								{/if}
-								{form.canTake ? 'Attribuez-la-vous pour la traiter.' : ''}
-							</p>
-							{#if form.canTake && currentUserId}
-								<AssignToMeButton formId={form.id} userId={currentUserId} />
-							{/if}
-						</div>
-					{/if}
+							</div>
+						{/if}
+					</div>
 				{/if}
 			</Card.Content>
 		{/if}

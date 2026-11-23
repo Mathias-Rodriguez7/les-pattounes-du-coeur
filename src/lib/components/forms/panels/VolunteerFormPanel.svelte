@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SectionNav, { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import PeopleChips from '#lib/components/people/PeopleChips.svelte';
 	import FormInProgressButton from '../FormInProgressButton.svelte';
 	import PersonProfileView from '#lib/components/person/PersonProfileView.svelte';
@@ -9,7 +10,10 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Pencil } from '@lucide/svelte';
+	import { CalendarDays, HandHeart } from '@lucide/svelte';
+	import PanelHeader from '#lib/components/panels/PanelHeader.svelte';
+	import PanelMetaItem from '#lib/components/panels/PanelMetaItem.svelte';
+	import { formatAge } from '#lib/utils/age.ts';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import {
 		VOLUNTEER_SECTION_CONFIG,
@@ -75,60 +79,79 @@
 	const handleCancelEdit = () => {
 		isEditing = false;
 	};
+
+	// La barre d'ancres : les rubriques de la candidature
+	const SECTIONS = [
+		{ id: 'form-personne', label: 'Personne' },
+		{ id: 'form-profil', label: 'Profil' },
+		{ id: 'form-parcours', label: 'Parcours' },
+		{ id: 'form-notes', label: 'Notes' }
+	];
 </script>
 
 {#if form}
-	<Card.Root>
+	<!-- overflow-clip (et pas hidden) : la barre d'ancres peut rester collée en haut -->
+	<Card.Root class="overflow-clip">
 		{#if !isEditing}
-			<Card.Header>
-				<section class="flex flex-wrap justify-between gap-4">
-					<div class="grid gap-2 text-base">
-						<Card.Title class="text-2xl">
-							{VolunteerData.firstName}
-							{VolunteerData.lastName}
-						</Card.Title>
-						<Card.Description class="flex gap-2">
-							<Badge class={statusColors[form.status]?.color || 'bg-gray-100 text-gray-800'}>
-								{statusColors[form.status]?.label}
-							</Badge>
-						</Card.Description>
-					</div>
-					<div class="flex flex-col justify-center gap-2 text-right text-sm text-muted-foreground">
-						<p>{formatDate(form.createdAt)}</p>
-						<!-- « Je commence » : la demande passe « en cours de traitement » -->
-						<FormInProgressButton {form} />
-						<!-- Les admins qui suivent la candidature (plusieurs possibles) -->
-						<div class="flex flex-col items-end gap-1">
-							<span class="text-xs">Suivie par</span>
-							<PeopleChips
-								people={assignees}
-								choices={admins}
-								idName="formId"
-								id={form.id}
-								addAction="?/addFormAssignee"
-								removeAction="?/removeFormAssignee"
-								addLabel="Ajouter une admin"
-								canAdd={isAdmin}
-								canRemove={() => isAdmin}
-								empty="Toutes les admins"
-							/>
-						</div>
-					</div>
-					<div class="grid justify-items-end gap-2">
-						<Button variant="ghost" size="icon" onclick={startEditing} class="shrink-0">
-							<Pencil class="h-5 w-5" />
-						</Button>
-						<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
-							Créer le bénévole
-						</Button>
-					</div>
-				</section>
-			</Card.Header>
+			<PanelHeader
+				title="{VolunteerData.firstName} {VolunteerData.lastName}"
+				icon={HandHeart}
+				iconClass="bg-violet-100 text-violet-700"
+				onEdit={startEditing}
+				editLabel="Modifier la candidature"
+			>
+				{#snippet titleExtra()}
+					{#if VolunteerData.birthDate}
+						<Badge class="bg-blue-100 text-blue-700"
+							>{formatAge(new Date(VolunteerData.birthDate))}</Badge
+						>
+					{/if}
+				{/snippet}
+				{#snippet badges()}
+					<Badge class={statusColors[form.status]?.color || 'bg-gray-100 text-gray-800'}>
+						{statusColors[form.status]?.label}
+					</Badge>
+					<Badge class="bg-violet-100 text-violet-800">Candidature bénévole</Badge>
+				{/snippet}
+				{#snippet meta()}
+					<PanelMetaItem icon={CalendarDays}>Reçue le {formatDate(form.createdAt)}</PanelMetaItem>
+					<!-- Les admins qui suivent la candidature (plusieurs possibles) -->
+					<span class="inline-flex flex-wrap items-center gap-1.5">
+						Suivie par
+						<PeopleChips
+							people={assignees}
+							choices={admins}
+							idName="formId"
+							id={form.id}
+							addAction="?/addFormAssignee"
+							removeAction="?/removeFormAssignee"
+							addLabel="Ajouter une admin"
+							canAdd={isAdmin}
+							canRemove={() => isAdmin}
+							empty="Toutes les admins"
+						/>
+					</span>
+				{/snippet}
+				{#snippet actions()}
+					<!-- « Je commence » : la demande passe « en cours de traitement » -->
+					<FormInProgressButton {form} />
+				{/snippet}
+				{#snippet primary()}
+					<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
+						Créer le bénévole
+					</Button>
+				{/snippet}
+			</PanelHeader>
 
 			<Card.Content class="@container flex flex-col gap-6 text-sm">
 				<Separator />
+				<!-- La barre d'ancres : aller directement à une rubrique -->
+				<SectionNav sections={SECTIONS} />
 
-				<section class="grid grid-cols-1 gap-4 @lg:grid-cols-2 @2xl:grid-cols-10">
+				<section
+					id="form-personne"
+					class="{SECTION_SCROLL_MARGIN} grid grid-cols-1 gap-4 @lg:grid-cols-2 @2xl:grid-cols-10"
+				>
 					<PersonProfileView
 						firstName={VolunteerData.firstName}
 						lastName={VolunteerData.lastName}
@@ -152,7 +175,10 @@
 				<Separator />
 
 				<!-- 🏆 SECTION EXPÉRIENCE -->
-				<section class="grid grid-cols-1 gap-4 @lg:grid-cols-2 @2xl:grid-cols-3">
+				<section
+					id="form-profil"
+					class="{SECTION_SCROLL_MARGIN} grid grid-cols-1 gap-4 @lg:grid-cols-2 @2xl:grid-cols-3"
+				>
 					<!-- 🐾 SECTION ANIMAUX À LA MAISON -->
 					<SectionCard
 						icon={VOLUNTEER_SECTION_CONFIG.experience.icon}
@@ -234,92 +260,96 @@
 
 				<Separator />
 
-				<SectionCard
-					icon={VOLUNTEER_SECTION_CONFIG.experience.icon}
-					title={VOLUNTEER_SECTION_CONFIG.experience.label}
-					color={VOLUNTEER_SECTION_CONFIG.experience.color}
-				>
-					<div class="grid gap-4">
-						{#if VolunteerData.hasCatExperience}
-							<!-- content here -->
+				<div id="form-parcours" class="flex flex-col gap-6 {SECTION_SCROLL_MARGIN}">
+					<SectionCard
+						icon={VOLUNTEER_SECTION_CONFIG.experience.icon}
+						title={VOLUNTEER_SECTION_CONFIG.experience.label}
+						color={VOLUNTEER_SECTION_CONFIG.experience.color}
+					>
+						<div class="grid gap-4">
+							{#if VolunteerData.hasCatExperience}
+								<!-- content here -->
 
-							<div>
-								<p class="text-muted-foreground">Experience avec des chats</p>
-								<p class="font-medium">
-									{VolunteerData.catExperienceDescription}
-								</p>
-							</div>
-						{/if}
-						{#if VolunteerData.hasAssociationExperience}
-							<Separator />
-							<div>
-								<p class="text-muted-foreground">Experience avec association</p>
-								<p class="font-medium">
-									{VolunteerData.associationExperienceDescription}
-								</p>
-							</div>
-						{/if}
+								<div>
+									<p class="text-muted-foreground">Experience avec des chats</p>
+									<p class="font-medium">
+										{VolunteerData.catExperienceDescription}
+									</p>
+								</div>
+							{/if}
+							{#if VolunteerData.hasAssociationExperience}
+								<Separator />
+								<div>
+									<p class="text-muted-foreground">Experience avec association</p>
+									<p class="font-medium">
+										{VolunteerData.associationExperienceDescription}
+									</p>
+								</div>
+							{/if}
 
-						{#if VolunteerData.hasMedicalCareExperience}
-							<Separator />
-							<div>
-								<p class="text-muted-foreground">Experience soins</p>
-								<p class="font-medium">
-									{VolunteerData.medicalCareDescription}
-								</p>
-							</div>
-						{/if}
-					</div>
-				</SectionCard>
+							{#if VolunteerData.hasMedicalCareExperience}
+								<Separator />
+								<div>
+									<p class="text-muted-foreground">Experience soins</p>
+									<p class="font-medium">
+										{VolunteerData.medicalCareDescription}
+									</p>
+								</div>
+							{/if}
+						</div>
+					</SectionCard>
 
-				<SectionCard
-					icon={VOLUNTEER_SECTION_CONFIG.capacity.icon}
-					title={VOLUNTEER_SECTION_CONFIG.capacity.label}
-					color={VOLUNTEER_SECTION_CONFIG.capacity.color}
-				>
-					<div>
-						<p class="mb-2 text-muted-foreground">Compétence</p>
-						<p class="font-medium">{VolunteerData.skills}</p>
-					</div>
-				</SectionCard>
+					<SectionCard
+						icon={VOLUNTEER_SECTION_CONFIG.capacity.icon}
+						title={VOLUNTEER_SECTION_CONFIG.capacity.label}
+						color={VOLUNTEER_SECTION_CONFIG.capacity.color}
+					>
+						<div>
+							<p class="mb-2 text-muted-foreground">Compétence</p>
+							<p class="font-medium">{VolunteerData.skills}</p>
+						</div>
+					</SectionCard>
 
-				<!-- 💬 SECTION MOTIVATION -->
-				<SectionCard
-					icon={VOLUNTEER_SECTION_CONFIG.motivation.icon}
-					title={VOLUNTEER_SECTION_CONFIG.motivation.label}
-					color={VOLUNTEER_SECTION_CONFIG.motivation.color}
-				>
-					<div>
-						<p class="mb-2 text-muted-foreground">Motivation</p>
-						<p class="font-medium">{VolunteerData.motivation}</p>
-					</div>
-				</SectionCard>
+					<!-- 💬 SECTION MOTIVATION -->
+					<SectionCard
+						icon={VOLUNTEER_SECTION_CONFIG.motivation.icon}
+						title={VOLUNTEER_SECTION_CONFIG.motivation.label}
+						color={VOLUNTEER_SECTION_CONFIG.motivation.color}
+					>
+						<div>
+							<p class="mb-2 text-muted-foreground">Motivation</p>
+							<p class="font-medium">{VolunteerData.motivation}</p>
+						</div>
+					</SectionCard>
 
-				<SectionCard
-					icon={VOLUNTEER_SECTION_CONFIG.additionalInformation.icon}
-					title={VOLUNTEER_SECTION_CONFIG.additionalInformation.label}
-					color={VOLUNTEER_SECTION_CONFIG.additionalInformation.color}
-				>
-					<div>
-						<p class="mb-2 text-muted-foreground">Information additionnelle</p>
-						<p class="font-medium">
-							{VolunteerData.additionalInformation}
-						</p>
-					</div>
-				</SectionCard>
+					<SectionCard
+						icon={VOLUNTEER_SECTION_CONFIG.additionalInformation.icon}
+						title={VOLUNTEER_SECTION_CONFIG.additionalInformation.label}
+						color={VOLUNTEER_SECTION_CONFIG.additionalInformation.color}
+					>
+						<div>
+							<p class="mb-2 text-muted-foreground">Information additionnelle</p>
+							<p class="font-medium">
+								{VolunteerData.additionalInformation}
+							</p>
+						</div>
+					</SectionCard>
+				</div>
 
 				<Separator />
 
 				<!-- 📝 SECTION NOTES -->
-				<SectionCard
-					icon={VOLUNTEER_SECTION_CONFIG.notes.icon}
-					title={VOLUNTEER_SECTION_CONFIG.notes.label}
-					color={VOLUNTEER_SECTION_CONFIG.notes.color}
-				>
-					<div class="ml-6 space-y-3">
-						<p class="font-medium">{form.notes || '—'}</p>
-					</div>
-				</SectionCard>
+				<div id="form-notes" class={SECTION_SCROLL_MARGIN}>
+					<SectionCard
+						icon={VOLUNTEER_SECTION_CONFIG.notes.icon}
+						title={VOLUNTEER_SECTION_CONFIG.notes.label}
+						color={VOLUNTEER_SECTION_CONFIG.notes.color}
+					>
+						<div class="ml-6 space-y-3">
+							<p class="font-medium">{form.notes || '—'}</p>
+						</div>
+					</SectionCard>
+				</div>
 			</Card.Content>
 		{:else}
 			<Card.Content class="space-y-6 overflow-y-auto">
