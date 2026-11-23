@@ -9,7 +9,19 @@
 	import SosAssignDialog from './SosAssignDialog.svelte';
 	import SosDismissDialog from './SosDismissDialog.svelte';
 	import PeopleChips from '#lib/components/people/PeopleChips.svelte';
-	import { Cat, Hand, Mail, MapPin, Pencil, Phone, Plus, Siren } from '@lucide/svelte';
+	import {
+		Cat,
+		Hand,
+		Mail,
+		MapPin,
+		Megaphone,
+		Phone,
+		Plus,
+		Siren,
+		UserRoundX
+	} from '@lucide/svelte';
+	import PanelHeader from '#lib/components/panels/PanelHeader.svelte';
+	import PanelMetaItem from '#lib/components/panels/PanelMetaItem.svelte';
 	import { SOS_CATEGORY, SOS_DISMISS_REASON, SOS_SOURCE, SOS_STATUS } from '#lib/constants/sos.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
 	import { districtLabel } from '#lib/utils/districts.ts';
@@ -63,75 +75,71 @@
 
 {#if sos}
 	<Card.Root class="@container flex h-full flex-col">
-		<!-- ===== EN-TÊTE : statut, qui, quand ; prendre en charge, confier, modifier ===== -->
-		<Card.Header class="gap-3">
-			<div class="flex flex-wrap items-start justify-between gap-3">
-				<div class="min-w-0">
-					<div class="flex flex-wrap items-center gap-2">
-						<Badge class={SOS_STATUS[sos.status].color}>{SOS_STATUS[sos.status].label}</Badge>
-						{#if sos.category}
-							<Badge class={SOS_CATEGORY[sos.category].color}>
-								{SOS_CATEGORY[sos.category].label}
-							</Badge>
-						{/if}
-					</div>
-					<Card.Title class="mt-2 text-xl font-bold">
-						SOS du {formatDateNum(sos.reportedAt)} · {sos.reporterFirstName}
-						{sos.reporterLastName}
-					</Card.Title>
-					<Card.Description class="mt-1">{SOS_SOURCE[sos.source]}</Card.Description>
-					<!-- Qui le traite : la responsable et ses renforts (l'admin ajoute et retire les renforts) -->
-					<div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-						<span class="text-muted-foreground">Traité par</span>
-						{#if sos.handledById}
-							<PeopleChips
-								people={[
-									{
-										id: sos.handledById,
-										name: sos.handledByName ?? '—',
-										tag: sos.helpers.length > 0 ? 'responsable' : undefined,
-										locked: true
-									},
-									...sos.helpers
-								]}
-								choices={volunteers.filter((v) => v.id !== sos.handledById)}
-								idName="sosId"
-								id={sos.id}
-								addAction="?/addSosHelper"
-								removeAction="?/removeSosHelper"
-								addLabel="Ajouter une bénévole"
-								canAdd={isAdmin && sos.status !== 'DISMISSED'}
-								canRemove={() => isAdmin}
-							/>
-						{:else}
-							<span class="font-medium">personne encore</span>
-						{/if}
-					</div>
-				</div>
-
-				<div class="flex flex-wrap items-center gap-2">
-					{#if sos.canTake}
-						<form method="POST" action="?/takeSos" use:enhance={withToast}>
-							<input type="hidden" name="sosId" value={sos.id} />
-							<Button type="submit"><Hand class="size-4" /> Je le prends en charge</Button>
-						</form>
-					{/if}
-					{#if isAdmin && sos.status !== 'DISMISSED' && !isEditing}
-						<SosAssignDialog sosId={sos.id} currentId={sos.handledById} {volunteers} />
-					{/if}
-					{#if canEdit && !isEditing}
-						<Button
-							variant="ghost"
-							size="icon"
-							onclick={() => (isEditing = true)}
-							aria-label="Modifier le SOS"
-						>
-							<Pencil class="size-5" />
-						</Button>
-					{/if}
-				</div>
-			</div>
-		</Card.Header>
+		<!-- ===== EN-TÊTE (l'en-tête commun des fiches) : statut, qui, quand, qui le traite ;
+		     prendre en charge, confier, modifier ===== -->
+		<PanelHeader
+			title="SOS du {formatDateNum(
+				sos.reportedAt
+			)} · {sos.reporterFirstName} {sos.reporterLastName}"
+			icon={Siren}
+			iconClass="bg-red-100 text-red-700"
+			onEdit={canEdit && !isEditing ? () => (isEditing = true) : undefined}
+			editLabel="Modifier le SOS"
+			hasActions={sos.canTake || (isAdmin && sos.status !== 'DISMISSED' && !isEditing)}
+			actionsInline
+		>
+			{#snippet badges()}
+				<Badge class={SOS_STATUS[sos.status].color}>{SOS_STATUS[sos.status].label}</Badge>
+				{#if sos.category}
+					<Badge class={SOS_CATEGORY[sos.category].color}>
+						{SOS_CATEGORY[sos.category].label}
+					</Badge>
+				{/if}
+			{/snippet}
+			{#snippet meta()}
+				<PanelMetaItem icon={Megaphone}>{SOS_SOURCE[sos.source]}</PanelMetaItem>
+				<!-- Qui le traite : la responsable et ses renforts (l'admin ajoute et retire les renforts) -->
+				{#if sos.handledById}
+					<span class="inline-flex flex-wrap items-center gap-1.5">
+						Traité par
+						<PeopleChips
+							people={[
+								{
+									id: sos.handledById,
+									name: sos.handledByName ?? '—',
+									tag: sos.helpers.length > 0 ? 'responsable' : undefined,
+									locked: true
+								},
+								...sos.helpers
+							]}
+							choices={volunteers.filter((v) => v.id !== sos.handledById)}
+							idName="sosId"
+							id={sos.id}
+							addAction="?/addSosHelper"
+							removeAction="?/removeSosHelper"
+							addLabel="Ajouter une bénévole"
+							canAdd={isAdmin && sos.status !== 'DISMISSED'}
+							canRemove={() => isAdmin}
+						/>
+					</span>
+				{:else if sos.status !== 'DISMISSED'}
+					<PanelMetaItem icon={UserRoundX} alert>Personne ne s'en occupe</PanelMetaItem>
+				{/if}
+			{/snippet}
+			{#snippet actions()}
+				{#if isAdmin && sos.status !== 'DISMISSED' && !isEditing}
+					<SosAssignDialog sosId={sos.id} currentId={sos.handledById} {volunteers} />
+				{/if}
+			{/snippet}
+			{#snippet primary()}
+				{#if sos.canTake}
+					<form method="POST" action="?/takeSos" use:enhance={withToast}>
+						<input type="hidden" name="sosId" value={sos.id} />
+						<Button type="submit"><Hand class="size-4" /> Je le prends en charge</Button>
+					</form>
+				{/if}
+			{/snippet}
+		</PanelHeader>
 
 		<Card.Content class="flex flex-col gap-6 text-sm">
 			<Separator />
