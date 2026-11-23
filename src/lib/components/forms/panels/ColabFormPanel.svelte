@@ -82,6 +82,7 @@
 				iconClass="bg-amber-100 text-amber-700"
 				onEdit={startEditing}
 				editLabel="Modifier la candidature"
+				hasActions={form.status === 'PENDING'}
 			>
 				{#snippet badges()}
 					<Badge class={statusColors[form.status]?.color || 'bg-gray-100 text-gray-800'}>

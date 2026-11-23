@@ -6,10 +6,11 @@
 	// puis qui apparaît en fondu : plus de bloc vide qui saute d'un coup.
 
 	type Props = HTMLImgAttributes & {
-		/** La boîte qui garde la place de l'image (taille, position) */
+		/** La boîte qui garde la place de l'image (taille, position). Par défaut « relative » ;
+		 *  « absolute inset-0 » pour remplir un cadre (la photo de l'en-tête d'un chat) */
 		wrapperClass?: string;
 	};
-	let { wrapperClass = '', class: className = '', ...rest }: Props = $props();
+	let { wrapperClass = 'relative', class: className = '', ...rest }: Props = $props();
 
 	let img = $state<HTMLImageElement | null>(null);
 	let loaded = $state(false);
@@ -20,7 +21,9 @@
 	});
 </script>
 
-<span class="relative block overflow-hidden {wrapperClass}">
+<!-- Pas de « relative » écrit en dur : avec « absolute » à côté, c'est « relative » qui gagnait,
+     la boîte perdait sa hauteur et la photo ne remplissait plus son cadre (cadrage sans effet) -->
+<span class="block overflow-hidden {wrapperClass}">
 	{#if !loaded}
 		<Skeleton class="absolute inset-0 rounded-none" aria-hidden="true" />
 	{/if}

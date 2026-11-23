@@ -47,6 +47,8 @@
 	iconClass="bg-pink-100 text-pink-700"
 	onEdit={canEdit ? onEdit : undefined}
 	editLabel="Modifier la demande"
+	hasActions={(canEdit && form.status === 'PENDING') ||
+		(form.type === 'ADOPTION_FLEXIBLE' && canReassign && volunteers.length > 0)}
 >
 	{#snippet before()}
 		{#if onClose}

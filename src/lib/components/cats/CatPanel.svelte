@@ -1,8 +1,6 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Icon from '#lib/components/Icon.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Pencil } from '@lucide/svelte';
 	import type { CatFull, CatEditData } from '#lib/types/cat.ts';
 	import type { HostFull } from '#lib/types/host.ts';
 	import type { VolunteerBasic } from '#lib/types/volunteer.ts';
@@ -179,7 +177,8 @@
 	{:else}
 		<!-- overflow-clip (et pas hidden) : la photo garde ses coins arrondis, et la barre d'ancres
 		     peut rester collée en haut pendant qu'on défile -->
-		<Card.Root class={!isEditing && !editingImage ? 'overflow-clip pt-0' : ''}>
+		<!-- gap-0 : la photo de l'en-tête descend jusqu'au trait qui suit -->
+		<Card.Root class={!isEditing && !editingImage ? 'gap-0 overflow-clip pt-0' : ''}>
 			{#if !isEditing && !editingImage}
 				<!-- ============================================================ -->
 				<!-- 1. EN-TÊTE : qui est ce chat ?                                 -->
@@ -193,10 +192,12 @@
 					{canAdopt}
 					onEditPhoto={() => (editingImage = true)}
 					onAdopt={() => (showAdoptDialog = true)}
+					onEdit={startEditing}
 				/>
 
 				{#if isFree}
 					<Card.Content class="flex flex-col gap-4 text-sm">
+						<Separator />
 						<SectionNav sections={FREE_SECTIONS} />
 						<section id="cat-suivi" class="grid gap-4 {SCROLL_MARGIN}">
 							<CatVolunteers {cat} volunteers={volunteers ?? []} {isAdmin} />
@@ -257,17 +258,8 @@
 						<!-- 3. PROFIL DU CHAT : comment est-il ?                           -->
 						<!-- ============================================================ -->
 						<div id="cat-profil" class={SCROLL_MARGIN}>
+							<!-- Le crayon est dans l'en-tête de la fiche -->
 							<SectionCard title="Profil du chat" variant="plain">
-								{#snippet action()}
-									<Button
-										variant="ghost"
-										size="icon"
-										onclick={startEditing}
-										aria-label="Modifier le chat"
-									>
-										<Pencil class="h-5 w-5" />
-									</Button>
-								{/snippet}
 								<div class="grid gap-4">
 									<!-- PC : 1 + 1 + 2 | Tablette : 2 colonnes | Mobile : 1 -->
 									<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

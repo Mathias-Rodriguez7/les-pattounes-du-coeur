@@ -32,6 +32,14 @@
 		before?: Snippet;
 		onEdit?: () => void;
 		editLabel?: string;
+		/** Vrai : les actions vont au bout de la ligne d'infos, à droite, sans trait
+		 *  (à côté d'une grande photo : pas de ligne en plus, pas de vide) */
+		actionsInline?: boolean;
+		/** Faux : pas de barre d'actions (ses boutons ne s'affichent pas dans ce cas) */
+		hasActions?: boolean;
+		/** Classes en plus : de l'en-tête, et de la colonne des infos (ex : la fiche Chat) */
+		class?: string;
+		contentClass?: string;
 	}
 
 	let {
@@ -46,13 +54,17 @@
 		primary,
 		before,
 		onEdit,
-		editLabel = 'Modifier'
+		editLabel = 'Modifier',
+		hasActions = true,
+		actionsInline = false,
+		class: className = '',
+		contentClass = ''
 	}: Props = $props();
 
 	const Icon = $derived(icon);
 </script>
 
-<Card.Header class="gap-0">
+<Card.Header class="gap-0 {className}">
 	{@render before?.()}
 
 	<div class="flex items-start gap-4">
@@ -67,7 +79,7 @@
 			</span>
 		{/if}
 
-		<div class="min-w-0 flex-1">
+		<div class="min-w-0 flex-1 {contentClass}">
 			<!-- 1. Le nom, et le crayon toujours à droite -->
 			<div class="flex items-start gap-2">
 				<div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
@@ -93,17 +105,25 @@
 				<div class="mt-2 flex flex-wrap items-center gap-1.5">{@render badges()}</div>
 			{/if}
 
-			<!-- 3. La ligne d'infos -->
-			{#if meta}
-				<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-					{@render meta()}
+			<!-- 3. La ligne d'infos (et, à côté d'une photo, les actions au bout, à droite) -->
+			{#if meta || (actionsInline && hasActions && (actions || primary))}
+				<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+					<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+						{@render meta?.()}
+					</div>
+					{#if actionsInline && hasActions && (actions || primary)}
+						<div class="ml-auto flex flex-wrap items-center gap-2">
+							{@render actions?.()}
+							{@render primary?.()}
+						</div>
+					{/if}
 				</div>
 			{/if}
 		</div>
 	</div>
 
 	<!-- 4. Les actions : les secondaires à gauche, la principale à droite -->
-	{#if actions || primary}
+	{#if !actionsInline && hasActions && (actions || primary)}
 		<Separator class="mt-4" />
 		<div class="mt-4 flex flex-wrap items-center gap-2">
 			{@render actions?.()}
