@@ -159,13 +159,16 @@
 	// Où est posée l'empreinte rose (en px depuis la gauche de la barre) ; null = nulle part
 	let pawX = $state<number | null>(null);
 
-	// Une empreinte tous les 46 px, en zigzag ; pas derrière le logo ni sur la maison
-	const PAW_GAP = 46;
+	// Une empreinte tous les 44 px, en zigzag, du bord gauche jusqu'à la maison (la marche
+	// passe derrière le logo, qui la cache, puis reprend de l'autre côté : un seul chemin)
+	const PAW_GAP = 44;
+	/** La place que prend la maison, à droite : le chemin s'arrête juste avant sa porte */
+	const HOUSE_SPACE = 95;
 	const trail = $derived(
 		Array.from({ length: Math.floor(barWidth / PAW_GAP) }, (_, i) => ({
-			x: 28 + i * PAW_GAP,
+			x: 22 + i * PAW_GAP,
 			up: i % 2 === 0
-		})).filter((paw) => paw.x < barWidth - 130 && Math.abs(paw.x - barWidth / 2) > 72)
+		})).filter((paw) => paw.x < barWidth - HOUSE_SPACE)
 	);
 
 	// LA MARCHE : les empreintes s'allument une à une, de gauche à droite, jusqu'à la maison,
@@ -264,12 +267,12 @@
 			{#key walkRun}
 				{#each trail as paw, index (paw.x)}
 					<span
-						class="paw-step absolute block text-primary {paw.up ? 'top-[18%]' : 'bottom-[18%]'}"
+						class="paw-step absolute block text-primary {paw.up ? 'top-[10%]' : 'bottom-[10%]'}"
 						style="left: {paw.x -
-							6}px; animation-duration: {walkDuration}s; animation-delay: {index *
+							10}px; animation-duration: {walkDuration}s; animation-delay: {index *
 							PAW_STEP}s; animation-iteration-count: {WALK_TURNS};"
 					>
-						<PawPrint class="size-3 rotate-90" />
+						<PawPrint class="size-5 rotate-90" />
 					</span>
 				{/each}
 			{/key}
@@ -598,25 +601,25 @@
 <style>
 	/* Un pas : l'empreinte s'allume en rose, puis s'efface doucement ; au repos, à peine visible */
 	.paw-step {
-		opacity: 0.12;
+		opacity: 0.2;
 		animation-name: paw-step;
 		animation-timing-function: ease-out;
 		animation-fill-mode: both;
 	}
 	@keyframes paw-step {
 		0% {
-			opacity: 0.12;
+			opacity: 0.2;
 		}
 		4% {
-			opacity: 0.75;
+			opacity: 0.85;
 			transform: scale(1.15);
 		}
 		22% {
-			opacity: 0.12;
+			opacity: 0.2;
 			transform: scale(1);
 		}
 		100% {
-			opacity: 0.12;
+			opacity: 0.2;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
