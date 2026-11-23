@@ -144,8 +144,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		});
 
 		return {
-			// La vue d'ensemble : les bénévoles surchargées, les candidatures, les invitations
-			overviewTasks: await pageTasks(user, (task) => ['B3', 'B1', 'B2'].includes(task.rule)),
+			// La vue d'ensemble : les bénévoles surchargées, les invitations
+			// (les candidatures se traitent dans Formulaires)
+			overviewTasks: await pageTasks(user, (task) => ['B3', 'B2'].includes(task.rule)),
 			volunteers,
 			// Ce que chaque bénévole a à faire : colonne « À faire », filtre « Tâches », son panneau
 			tasksByVolunteer: tasksByVolunteer(await allTasks()),

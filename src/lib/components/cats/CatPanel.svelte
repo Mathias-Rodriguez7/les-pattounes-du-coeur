@@ -41,8 +41,6 @@
 		/** Les SOS auxquels rattacher le chat (carte « Signalement ») */
 		linkableSos?: LinkableSos[];
 		isAdmin?: boolean;
-		/** La croix de l'en-tête : fermer la fiche (retour à la vue d'ensemble) */
-		onClose?: () => void;
 	}
 
 	const {
@@ -51,8 +49,7 @@
 		volunteers = [],
 		veterinarians = [],
 		linkableSos = [],
-		isAdmin = false,
-		onClose
+		isAdmin = false
 	}: Props = $props();
 
 	let isEditing = $state(false);
@@ -196,7 +193,6 @@
 					{canAdopt}
 					onEditPhoto={() => (editingImage = true)}
 					onAdopt={() => (showAdoptDialog = true)}
-					{onClose}
 				/>
 
 				{#if isFree}

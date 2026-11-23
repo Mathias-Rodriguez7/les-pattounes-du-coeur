@@ -12,6 +12,15 @@
 		/** La tâche se règle sur une autre page : la flèche le montre */
 		external?: boolean;
 	}
+
+	/** Un bloc à part, avant la liste (ex : les propositions en cours, regroupées par chat) */
+	export interface OverviewSection {
+		family: import('#lib/tasks/overview.ts').TaskFamily;
+		title: string;
+		/** Le nombre affiché dans sa pastille */
+		count: number;
+		content: import('svelte').Snippet;
+	}
 </script>
 
 <script lang="ts">
@@ -35,25 +44,36 @@
 	interface Props {
 		title: string;
 		items: OverviewItem[];
+		/** Des blocs à part, avant la liste ; chacun a sa pastille de filtre */
+		sections?: OverviewSection[];
+		/** Le titre de la liste, quand il y a des blocs avant elle */
+		listTitle?: string;
 		onOpen: (task: Task) => void;
 		/** Rien à faire : un mot et un raccourci utile */
 		empty: Snippet;
 	}
 
-	let { title, items, onOpen, empty }: Props = $props();
+	let { title, items, sections = [], listTitle, onOpen, empty }: Props = $props();
+
+	const visibleSections = $derived(sections.filter((section) => section.count > 0));
 
 	// Chaque ligne avec sa famille (la liste arrive triée, la plus urgente d'abord)
 	const rows = $derived(
 		items.map((item) => ({ ...item, kind: taskKind(item.task.rule, item.task.title) }))
 	);
 
-	// Les pastilles : seulement les familles qui ont des tâches
+	// Les pastilles : seulement les familles qui ont des tâches (ou un bloc à part)
 	const families = $derived(
 		TASK_FAMILY_ORDER.map((family) => ({
 			family,
-			count: rows.filter((row) => row.kind.family === family).length
+			count:
+				rows.filter((row) => row.kind.family === family).length +
+				visibleSections
+					.filter((section) => section.family === family)
+					.reduce((sum, section) => sum + section.count, 0)
 		})).filter((entry) => entry.count > 0)
 	);
+	const total = $derived(families.reduce((sum, entry) => sum + entry.count, 0));
 
 	let filter = $state<TaskFamily | null>(null);
 	// Le filtre choisi n'a plus de tâches (toutes faites) : retour à « Tout »
@@ -61,6 +81,9 @@
 		if (filter && !families.some((entry) => entry.family === filter)) filter = null;
 	});
 	const shown = $derived(filter ? rows.filter((row) => row.kind.family === filter) : rows);
+	const shownSections = $derived(
+		filter ? visibleSections.filter((section) => section.family === filter) : visibleSections
+	);
 
 	const initials = (name: string) =>
 		name
@@ -75,7 +98,7 @@
 <Card.Root class="h-full gap-0 py-0">
 	<Card.Header class="px-5 py-4">
 		<Card.Title class="text-base font-semibold">{title}</Card.Title>
-		{#if items.length > 0}
+		{#if total > 0}
 			<p class="text-sm text-muted-foreground">
 				Le plus urgent en haut. Un clic ouvre la fiche au bon endroit.
 			</p>
@@ -84,7 +107,7 @@
 	</Card.Header>
 
 	<Card.Content class="flex flex-col gap-4 px-5 pb-5">
-		{#if items.length === 0}
+		{#if total === 0}
 			<div class="flex flex-col items-center gap-3 py-8 text-center">
 				{@render empty()}
 			</div>
@@ -99,7 +122,7 @@
 						? 'bg-foreground text-background'
 						: 'bg-muted text-muted-foreground hover:text-foreground'}"
 				>
-					Tout · {rows.length}
+					Tout · {total}
 				</button>
 				{#each families as { family, count } (family)}
 					{@const meta = TASK_FAMILIES[family]}
@@ -117,6 +140,22 @@
 					</button>
 				{/each}
 			</div>
+
+			<!-- Les blocs à part (propositions, pauses…) -->
+			{#each shownSections as section (section.family)}
+				{@const meta = TASK_FAMILIES[section.family]}
+				<section class="flex flex-col gap-2" aria-labelledby="overview-{section.family}">
+					<h3 id="overview-{section.family}" class="flex items-center gap-2 text-sm font-semibold">
+						<meta.icon class="size-4 {meta.iconClass}" />
+						{section.title}
+					</h3>
+					{@render section.content()}
+				</section>
+			{/each}
+
+			{#if shownSections.length > 0 && shown.length > 0 && listTitle}
+				<h3 class="text-sm font-semibold">{listTitle}</h3>
+			{/if}
 
 			<!-- La liste : une ligne par tâche, bord coloré selon la famille -->
 			<ul class="flex flex-col gap-2">

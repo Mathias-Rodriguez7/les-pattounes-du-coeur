@@ -10,7 +10,7 @@ import { pendingHostInvitations } from '#lib/server/invitations/queries.ts';
 import { cancelInvitationAction, resendInvitationAction } from '#lib/server/invitations/actions.ts';
 import { hostFullArgs } from '#lib/types/host.ts';
 import { hasAdminRole, requireAdmin } from '#lib/server/permissions/roles.ts';
-import { pageTasks, taskCats } from '#lib/server/dashboard/pageTasks.ts';
+import { hostOverview, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	// Accès : avant le try, pour que le catch n'attrape pas la redirection
@@ -112,14 +112,17 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			};
 		});
 
-		// La vue d'ensemble : les chats sans FA, les candidatures FA, les contrats, les FA indisponibles
-		const overviewTasks = await pageTasks(user, (task) =>
-			['C1', 'C2', 'F4', 'F1', 'F2', 'F5'].includes(task.rule)
-		);
+		// La vue d'ensemble : ce qui concerne les FA. Les propositions en cours (par chat), les FA
+		// en pause depuis longtemps, les contrats à relancer, les FA indisponibles.
+		// (Les candidatures se traitent dans Formulaires ; les chats sans FA, dans Chats)
+		const [overviewTasks, overview] = await Promise.all([
+			pageTasks(user, (task) => ['F2', 'F5'].includes(task.rule)),
+			hostOverview()
+		]);
 
 		return {
 			overviewTasks,
-			overviewCats: await taskCats(overviewTasks),
+			overview,
 			hosts: hostsWithStats,
 			// Les candidatures (invitations pas encore acceptées) : affichées dans la liste, filtre « En attente »
 			invitations: await pendingHostInvitations(),

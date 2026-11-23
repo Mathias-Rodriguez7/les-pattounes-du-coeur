@@ -3,7 +3,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Camera, HeartHandshake, X } from '@lucide/svelte';
+	import { Camera, HeartHandshake } from '@lucide/svelte';
 	import CatAdopterCard from './CatAdopterCard.svelte';
 	import FreeCatConvertDialog from '../free/FreeCatConvertDialog.svelte';
 	import {
@@ -37,21 +37,10 @@
 		onEditPhoto: () => void;
 		/** Clic sur « Adopter » : CatPanel ouvre la fenêtre d'adoption */
 		onAdopt: () => void;
-		/** La croix : fermer la fiche et revenir à la vue d'ensemble (ses tâches) */
-		onClose?: () => void;
 	}
 
-	let {
-		cat,
-		adoption,
-		isAdopted,
-		isAdmin,
-		canManage,
-		canAdopt,
-		onEditPhoto,
-		onAdopt,
-		onClose
-	}: Props = $props();
+	let { cat, adoption, isAdopted, isAdmin, canManage, canAdopt, onEditPhoto, onAdopt }: Props =
+		$props();
 
 	// Photo principale : celle marquée isPrimary, sinon la première image
 	const primaryMedia = $derived(cat.media.find((m) => m.file.type === 'IMAGE') ?? null);
@@ -62,22 +51,7 @@
 	import LoadingImage from '#lib/components/media/LoadingImage.svelte';
 </script>
 
-<Card.Header class="relative flex flex-wrap items-stretch gap-4 pl-0 sm:gap-6">
-	<!-- La croix, en haut à droite (au-dessus d'« Adopter ») : retour à la vue d'ensemble.
-	     Sur téléphone, la fiche s'ouvre dans une fenêtre qui a déjà sa croix -->
-	{#if onClose}
-		<Button
-			variant="ghost"
-			size="icon"
-			onclick={onClose}
-			aria-label="Fermer la fiche"
-			title="Fermer la fiche"
-			class="absolute top-0 right-3 hidden rounded-full lg:inline-flex"
-		>
-			<X class="size-5" />
-		</Button>
-	{/if}
-
+<Card.Header class="flex flex-wrap items-stretch gap-4 pl-0 sm:gap-6">
 	<!-- Photo : collée au bord gauche, bord droit en arc de cercle -->
 	<!-- Clic = galerie. Souris : icône au survol | Tactile : pastille toujours visible -->
 	<button

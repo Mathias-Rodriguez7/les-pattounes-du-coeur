@@ -1,5 +1,6 @@
 import prisma from '#lib/server/prisma.ts';
-import { tasksFor, snoozesOf } from '#lib/server/tasks.ts';
+import { tasksFor, snoozesOf, shortName } from '#lib/server/tasks.ts';
+import { TASK_DELAYS } from '#lib/constants/tasks.ts';
 import { adminTasks, volunteerTasks, type Task, type TaskLink } from '#lib/tasks/tasks.ts';
 import { applySnoozes } from '#lib/tasks/snooze.ts';
 import { sortTasks } from '#lib/tasks/board.ts';
@@ -36,32 +37,99 @@ export const linksTo =
 	(task: Task) =>
 		kinds.includes(task.link.kind);
 
-/** Le nom, le numéro et la photo des chats de ces tâches (pour les pages qui n'ont pas les chats) */
-export async function taskCats(tasks: Task[]) {
-	const ids = [...new Set(tasks.filter((t) => t.link.kind === 'cat').map((t) => t.link.id))];
-	if (ids.length === 0) return {};
-	const cats = await prisma.cat.findMany({
-		where: { id: { in: ids } },
-		select: {
-			id: true,
-			name: true,
-			catNumber: true,
-			media: {
-				where: { file: { type: 'IMAGE' } },
-				select: { file: { select: { storageKey: true } } },
-				orderBy: { isPrimary: 'desc' },
-				take: 1
-			}
+// ---------------------------------------------------------------------
+// Page FA : les propositions en cours (regroupées par chat) et les FA en pause depuis longtemps
+// ---------------------------------------------------------------------
+
+const DAY = 24 * 60 * 60 * 1000;
+/** Une FA en pause depuis plus longtemps, sans date de fin : à recontacter */
+const LONG_PAUSE = 90 * DAY;
+
+export async function hostOverview() {
+	const now = new Date();
+	const [proposals, pauses] = await Promise.all([
+		// Les propositions en cours d'un chat qui cherche encore une famille
+		prisma.placement.findMany({
+			where: {
+				type: 'PROPOSAL',
+				status: 'ACTIVE',
+				cat: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } }
+			},
+			select: {
+				createdAt: true,
+				host: {
+					select: { id: true, profil: { select: { firstName: true, lastName: true } } }
+				},
+				cat: {
+					select: {
+						id: true,
+						name: true,
+						catNumber: true,
+						media: {
+							where: { file: { type: 'IMAGE' } },
+							select: { file: { select: { storageKey: true } } },
+							orderBy: { isPrimary: 'desc' },
+							take: 1
+						}
+					}
+				}
+			},
+			orderBy: { createdAt: 'asc' }
+		}),
+		// En pause depuis plus de 3 mois, sans date de fin (une pause sans date de début : ignorée)
+		prisma.host.findMany({
+			where: {
+				actif: 'BREAK',
+				breakEnd: null,
+				breakStart: { lt: new Date(now.getTime() - LONG_PAUSE) }
+			},
+			select: {
+				id: true,
+				breakStart: true,
+				profil: { select: { firstName: true, lastName: true } }
+			},
+			orderBy: { breakStart: 'asc' }
+		})
+	]);
+
+	// Un bloc par chat (le plus ancien d'abord), avec les FA contactées
+	const byCat = new Map<
+		string,
+		{
+			cat: { id: string; name: string | null; catNumber: string | null; photoKey: string | null };
+			hosts: { id: string; name: string; since: Date; late: boolean }[];
 		}
-	});
-	return Object.fromEntries(
-		cats.map((cat) => [
-			cat.id,
-			{
-				name: cat.name,
-				catNumber: cat.catNumber,
-				photoKey: cat.media[0]?.file.storageKey ?? null
-			}
-		])
-	);
+	>();
+	for (const proposal of proposals) {
+		const { cat, host } = proposal;
+		let group = byCat.get(cat.id);
+		if (!group) {
+			group = {
+				cat: {
+					id: cat.id,
+					name: cat.name,
+					catNumber: cat.catNumber,
+					photoKey: cat.media[0]?.file.storageKey ?? null
+				},
+				hosts: []
+			};
+			byCat.set(cat.id, group);
+		}
+		group.hosts.push({
+			id: host.id,
+			name: shortName(host.profil.firstName, host.profil.lastName),
+			since: proposal.createdAt,
+			// Sans réponse depuis le délai de relance (tâche C2)
+			late: now.getTime() - proposal.createdAt.getTime() >= TASK_DELAYS.proposalNoAnswer
+		});
+	}
+
+	return {
+		proposals: [...byCat.values()],
+		pauses: pauses.map((host) => ({
+			id: host.id,
+			name: shortName(host.profil.firstName, host.profil.lastName),
+			since: host.breakStart as Date
+		}))
+	};
 }

@@ -28,6 +28,9 @@ const PROFIL_FIELDS = [
 const HOST_FIELDS = [
 	'type',
 	'actif',
+	// La pause : sa date de début, et sa date de fin (vide = « ∞ », sans date de fin)
+	'breakStart',
+	'breakEnd',
 	'isAvailable',
 	'space',
 	'homeDescription',
@@ -267,11 +270,18 @@ export async function updateHost({ request, locals }: { request: Request; locals
 				? {}
 				: { unavailableSince: validatedData.isAvailable ? null : new Date() };
 
+		// Plus en pause : ses dates de pause n'ont plus de sens, on les efface
+		const breakReset =
+			validatedData.actif && validatedData.actif !== 'BREAK'
+				? { breakStart: null, breakEnd: null }
+				: {};
+
 		const updatedHost = await prisma.host.update({
 			where: { id: hostId },
 			data: {
 				...hostData,
 				...availabilityChange,
+				...breakReset,
 				...(Object.keys(profilData).length > 0 && {
 					profil: { update: profilData }
 				})

@@ -22,6 +22,7 @@
 		publicationState
 	} from '#lib/permissions/publication.ts';
 	import CatPanel from '#lib/components/cats/CatPanel.svelte';
+	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
 	import CatOverviewPanel from '#lib/components/cats/CatOverviewPanel.svelte';
 	import { focusSection, taskSection } from '#lib/tasks/catTaskMode.ts';
 	import type { Task } from '#lib/tasks/tasks.ts';
@@ -332,6 +333,7 @@
 	const mineTab = $derived({
 		key: 'MINE' as View,
 		label: `Mes chats${libres}`,
+		shortLabel: 'Mes',
 		icon: UserRound,
 		count: countFor('MINE', kindCount(cats.filter((c) => c.isMine)))
 	});
@@ -348,6 +350,7 @@
 	const publicationTab = $derived({
 		key: 'PUBLICATION' as View,
 		label: 'Publication',
+		shortLabel: 'Publi.',
 		icon: Send,
 		count: data.isAdmin ? toPublish.length : refusedCount,
 		countClass: data.isAdmin ? 'bg-sky-100 text-sky-800' : PUBLICATION_STATE.REFUSED.badgeClass
@@ -359,6 +362,7 @@
 					{
 						key: 'ALL' as View,
 						label: kindFilter === 'FREE' ? 'Tous les libres' : 'Tous',
+						shortLabel: 'Tous',
 						icon: Users,
 						count: countFor('ALL', kindCount(cats))
 					},
@@ -487,6 +491,7 @@
 											resetView();
 										}}
 										{tabs}
+										compact
 									/>
 								</div>
 
@@ -646,15 +651,18 @@
 						onCreate={() => (newCatKindOpen = true)}
 					/>
 				{:else}
-					<CatPanel
-						cat={selectedCat}
-						hosts={data.hosts}
-						volunteers={data.volunteers}
-						veterinarians={data.veterinarians}
-						linkableSos={data.linkableSos}
-						isAdmin={data.isAdmin}
-						onClose={closeCat}
-					/>
+					<!-- La croix sur le coin de la fiche : la même que sur les pages FA, Bénévoles, Formulaires -->
+					<div class="relative h-full">
+						<PanelCloseButton onclick={closeCat} />
+						<CatPanel
+							cat={selectedCat}
+							hosts={data.hosts}
+							volunteers={data.volunteers}
+							veterinarians={data.veterinarians}
+							linkableSos={data.linkableSos}
+							isAdmin={data.isAdmin}
+						/>
+					</div>
 				{/if}
 			{/snippet}
 		</ListDetailLayout>

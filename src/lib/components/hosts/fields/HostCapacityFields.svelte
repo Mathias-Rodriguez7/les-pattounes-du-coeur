@@ -35,7 +35,9 @@
 	title={HOST_SECTION_CONFIG.capacity.label}
 	color={HOST_SECTION_CONFIG.capacity.color}
 >
-	<div class="grid gap-4">
+	<!-- grid-cols-1 (= minmax(0, 1fr)) : sans lui, la colonne prend la largeur du plus long libellé
+	     et les listes débordent de la carte ; avec, elles tiennent et finissent par « … » -->
+	<div class="grid grid-cols-1 gap-4">
 		{#if withType}
 			<SelectField
 				id="type"

@@ -10,7 +10,9 @@ import {
 	Syringe,
 	TriangleAlert,
 	UserSearch,
-	Heart
+	Heart,
+	Send,
+	CirclePause
 } from '@lucide/svelte';
 import type { TaskRule } from '#lib/constants/tasks.ts';
 
@@ -31,7 +33,9 @@ export type TaskFamily =
 	| 'ADOPTION'
 	| 'INVITATION'
 	| 'AVAILABILITY'
-	| 'OVERLOAD';
+	| 'OVERLOAD'
+	| 'PROPOSAL'
+	| 'PAUSE';
 
 /** Les classes Tailwind d'une couleur : la pastille, le bord de la ligne, l'icône */
 const TONES = {
@@ -48,6 +52,11 @@ const TONES = {
 	},
 	sky: { pill: 'bg-sky-100 text-sky-800', border: 'border-l-sky-500', icon: 'text-sky-600' },
 	pink: { pill: 'bg-pink-100 text-pink-800', border: 'border-l-pink-500', icon: 'text-pink-600' },
+	orange: {
+		pill: 'bg-orange-100 text-orange-800',
+		border: 'border-l-orange-500',
+		icon: 'text-orange-600'
+	},
 	slate: {
 		pill: 'bg-slate-100 text-slate-700',
 		border: 'border-l-slate-400',
@@ -78,6 +87,8 @@ const family = (
 /** L'ordre des pastilles, et leur allure */
 export const TASK_FAMILIES: Record<TaskFamily, TaskFamilyMeta> = {
 	OVERLOAD: family('Surchargées', TriangleAlert, 'red'),
+	PROPOSAL: family('Propositions', Send, 'violet'),
+	PAUSE: family('En pause', CirclePause, 'orange'),
 	TO_ASSIGN: family('À confier', UserSearch, 'red'),
 	HOME: family('FA', HouseHeart, 'red'),
 	TO_STUDY: family('À étudier', FileSearch, 'amber'),

@@ -63,7 +63,7 @@
 	title={VOLUNTEER_SECTION_CONFIG.availability.label}
 	color={VOLUNTEER_SECTION_CONFIG.availability.color}
 >
-	<div class="grid gap-4">
+	<div class="grid grid-cols-1 gap-4">
 		<SelectField
 			id="availability"
 			name="availability"

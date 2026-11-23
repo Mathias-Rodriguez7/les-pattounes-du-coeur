@@ -139,7 +139,7 @@
 		data.overviewTasks.map((task) => ({
 			task,
 			name: task.short,
-			// Une bénévole ou une invitation : ici ; une candidature : dans Formulaires
+			// Une bénévole ou une invitation : ici
 			external: task.link.kind !== 'volunteer'
 		}))
 	);

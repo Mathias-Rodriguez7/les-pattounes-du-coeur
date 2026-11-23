@@ -49,6 +49,8 @@
 	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
 	import { taskHref } from '#lib/navigation/taskHref.ts';
 	import { publicMediaUrl } from '#lib/media/urls.ts';
+	import { resolve } from '$app/paths';
+	import { ArrowUpRight, ChevronRight } from '@lucide/svelte';
 	import type { Task } from '#lib/tasks/tasks.ts';
 
 	const { data } = $props();
@@ -111,19 +113,38 @@
 	}
 
 	// ===== LA VUE D'ENSEMBLE : ce qu'il y a à faire (quand aucune ligne n'est choisie) =====
+	// Les contrats à relancer et les FA indisponibles (tâches), et deux blocs à part :
+	// les propositions en cours, regroupées par chat, et les FA en pause depuis longtemps
 	const overviewItems = $derived<OverviewItem[]>(
-		data.overviewTasks.map((task) => {
-			const cat = task.link.kind === 'cat' ? data.overviewCats[task.link.id] : null;
-			return {
-				task,
-				name: cat?.name ?? task.short,
-				sub: cat?.catNumber,
-				photo: cat ? (cat.photoKey ? publicMediaUrl(cat.photoKey) : '/img/logo.png') : null,
-				// Une FA ou une candidature FA en attente : ici ; un chat, une demande : ailleurs
-				external: task.link.kind !== 'host'
-			};
-		})
+		data.overviewTasks.map((task) => ({
+			task,
+			name: task.short,
+			external: task.link.kind !== 'host'
+		}))
 	);
+
+	const DAY = 24 * 60 * 60 * 1000;
+	/** « aujourd'hui », « hier », « il y a 5 j » */
+	function ago(date: Date | string) {
+		const days = Math.floor((Date.now() - new Date(date).getTime()) / DAY);
+		return days <= 0 ? "aujourd'hui" : days === 1 ? 'hier' : `il y a ${days} j`;
+	}
+	/** « 5 mois » */
+	const months = (date: Date | string) =>
+		`${Math.floor((Date.now() - new Date(date).getTime()) / (30 * DAY))} mois`;
+	const initials = (name: string) =>
+		name
+			.split(/\s+/)
+			.slice(0, 2)
+			.map((word) => word[0] ?? '')
+			.join('')
+			.toUpperCase();
+
+	// Une FA d'un bloc : sa fiche s'ouvre ici
+	function openHost(id: string) {
+		openFromLink(id);
+		rememberSelection(id);
+	}
 
 	// Une FA (ou une candidature) s'ouvre ici ; le reste sur sa page, panneau ouvert
 	function openTask(task: Task) {
@@ -492,6 +513,21 @@
 						<TaskOverview
 							title="À faire sur les familles d'accueil"
 							items={overviewItems}
+							listTitle="Contrats et disponibilité"
+							sections={[
+								{
+									family: 'PROPOSAL',
+									title: 'Propositions en cours',
+									count: data.overview.proposals.length,
+									content: proposalsBlock
+								},
+								{
+									family: 'PAUSE',
+									title: 'En pause depuis plus de 3 mois, sans date de fin',
+									count: data.overview.pauses.length,
+									content: pausesBlock
+								}
+							]}
 							onOpen={openTask}
 						>
 							{#snippet empty()}
@@ -514,3 +550,97 @@
 		newHostOpen = false;
 	}}
 />
+
+<!-- Les propositions en cours : un bloc par chat, avec les FA contactées -->
+{#snippet proposalsBlock()}
+	{#each data.overview.proposals as { cat, hosts } (cat.id)}
+		<div class="overflow-hidden rounded-r-xl border border-l-4 border-l-violet-500 bg-card">
+			<a
+				href={resolve(`dashboard/chat?id=${encodeURIComponent(cat.id)}`)}
+				class="flex items-center gap-3 bg-muted/50 px-3 py-2 transition-colors hover:bg-muted"
+			>
+				<img
+					src={cat.photoKey ? publicMediaUrl(cat.photoKey) : '/img/logo.png'}
+					alt=""
+					loading="lazy"
+					class="size-9 shrink-0 rounded-full bg-muted object-cover"
+				/>
+				<span class="min-w-0 flex-1">
+					<span class="flex items-baseline gap-2">
+						<span class="truncate text-sm font-semibold">{cat.name ?? 'Sans nom'}</span>
+						{#if cat.catNumber}
+							<span class="shrink-0 text-xs text-muted-foreground">{cat.catNumber}</span>
+						{/if}
+					</span>
+					<span class="block text-xs text-muted-foreground">proposé à {hosts.length} FA</span>
+				</span>
+				<span class="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+					fiche du chat <ArrowUpRight class="size-3.5" aria-hidden="true" />
+				</span>
+			</a>
+			<ul>
+				{#each hosts as host (host.id)}
+					<li class="border-t">
+						<button
+							type="button"
+							onclick={() => openHost(host.id)}
+							class="flex w-full items-center gap-3 py-2 pr-3 pl-6 text-left text-sm transition-colors hover:bg-muted/60"
+						>
+							<span
+								aria-hidden="true"
+								class="flex size-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[11px] font-semibold text-violet-800"
+							>
+								{initials(host.name)}
+							</span>
+							<span class="min-w-0 flex-1 truncate font-medium">{host.name}</span>
+							<span class="shrink-0 text-xs text-muted-foreground">contactée {ago(host.since)}</span
+							>
+							{#if host.late}
+								<span
+									class="shrink-0 rounded-md bg-amber-100 px-1.5 text-xs font-medium text-amber-800"
+								>
+									sans réponse
+								</span>
+							{/if}
+							<ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+						</button>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{/each}
+{/snippet}
+
+<!-- Les FA en pause depuis plus de 3 mois, sans date de fin : à recontacter -->
+{#snippet pausesBlock()}
+	<ul class="flex flex-col gap-2">
+		{#each data.overview.pauses as host (host.id)}
+			<li>
+				<button
+					type="button"
+					onclick={() => openHost(host.id)}
+					class="flex w-full items-center gap-3 rounded-r-xl border border-l-4 border-l-orange-500 bg-card px-3 py-2.5 text-left transition-colors hover:bg-muted/60"
+				>
+					<span
+						aria-hidden="true"
+						class="flex size-10 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xs font-semibold text-orange-800"
+					>
+						{initials(host.name)}
+					</span>
+					<span class="min-w-0 flex-1">
+						<span class="block truncate text-sm font-semibold">{host.name}</span>
+						<span class="block text-xs text-muted-foreground">
+							en pause depuis le {new Date(host.since).toLocaleDateString('fr-FR')} · à recontacter
+						</span>
+					</span>
+					<span
+						class="shrink-0 rounded-md bg-orange-100 px-1.5 text-xs font-medium text-orange-800"
+					>
+						{months(host.since)}
+					</span>
+					<ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+				</button>
+			</li>
+		{/each}
+	</ul>
+{/snippet}

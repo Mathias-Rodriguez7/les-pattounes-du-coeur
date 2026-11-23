@@ -6,6 +6,8 @@
 	interface Tab {
 		key: T;
 		label: string;
+		/** Sur téléphone (mode compact) : un libellé plus court (« Publi. ») */
+		shortLabel?: string;
 		icon?: Component<{ class?: string }>;
 		/** Le nombre affiché dans l'onglet (rien si 0 ou absent) */
 		count?: number;
@@ -19,9 +21,11 @@
 		/** Appelé quand on change d'onglet (ex : vider la sélection) */
 		onChange?: (key: T) => void;
 		label?: string;
+		/** Sur téléphone : sans icône, libellés courts, moins d'espace (tout tient sur une ligne) */
+		compact?: boolean;
 	}
 
-	let { tabs, value = $bindable(), onChange, label }: Props = $props();
+	let { tabs, value = $bindable(), onChange, label, compact = false }: Props = $props();
 </script>
 
 <div
@@ -40,12 +44,20 @@
 				value = tab.key;
 				onChange?.(tab.key);
 			}}
-			class="flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium whitespace-nowrap transition-colors {active
+			class="flex h-10 items-center rounded-xl text-sm font-medium whitespace-nowrap transition-colors {compact
+				? 'gap-1.5 px-2.5 sm:gap-2 sm:px-4'
+				: 'gap-2 px-4'} {active
 				? 'bg-primary text-primary-foreground shadow-sm'
 				: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
 		>
-			{#if tab.icon}<tab.icon class="size-4" />{/if}
-			{tab.label}
+			{#if tab.icon}<tab.icon class="size-4 {compact ? 'hidden sm:block' : ''}" />{/if}
+			{#if compact && tab.shortLabel}
+				<!-- Le libellé court se voit sur téléphone ; le lecteur d'écran lit toujours le complet -->
+				<span aria-hidden="true" class="sm:hidden">{tab.shortLabel}</span>
+				<span class="sr-only sm:not-sr-only">{tab.label}</span>
+			{:else}
+				{tab.label}
+			{/if}
 			{#if tab.count}
 				<span
 					class="rounded-md px-1.5 text-xs font-semibold {tab.countClass ??

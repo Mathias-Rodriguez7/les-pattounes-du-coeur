@@ -14,7 +14,7 @@ import { buildTasks, volunteerTasks, type TaskSources } from '#lib/tasks/tasks.t
 // =====================================================================
 
 /** « Jean D. » : le nom d'une personne dans une tâche */
-function shortName(firstName?: unknown, lastName?: unknown, fallback = 'Sans nom') {
+export function shortName(firstName?: unknown, lastName?: unknown, fallback = 'Sans nom') {
 	const first = typeof firstName === 'string' ? firstName.trim() : '';
 	const last = typeof lastName === 'string' ? lastName.trim() : '';
 	if (!first && !last) return fallback;
