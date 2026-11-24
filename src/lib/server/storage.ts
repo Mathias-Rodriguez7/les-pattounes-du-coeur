@@ -187,14 +187,10 @@ export function getPublicUrl(storageKey: string): string {
 	return `${base.replace(/\/$/, '')}/${storageKey}`;
 }
 
-/**
- * Le contenu d'un fichier PRIVÉ, en flux : pour le servir nous-mêmes (même origine que le site),
- * quand une URL S3 externe ne convient pas (pdf.js doit pouvoir lire le fichier).
- * À n'appeler qu'après avoir vérifié les droits.
- */
-export async function readPrivateFile(storageKey: string) {
+/** Le contenu d'un fichier, en flux, lu par le serveur via l'adresse S3 interne */
+async function readFile(bucket: 'public' | 'private', storageKey: string) {
 	const result = await getStorage().client.send(
-		new GetObjectCommand({ Bucket: getStorage().buckets.private, Key: storageKey })
+		new GetObjectCommand({ Bucket: getStorage().buckets[bucket], Key: storageKey })
 	);
 	if (!result.Body) throw new Error(`[storage] Fichier vide : ${storageKey}`);
 	return {
@@ -202,6 +198,24 @@ export async function readPrivateFile(storageKey: string) {
 		contentType: result.ContentType ?? 'application/octet-stream',
 		size: result.ContentLength
 	};
+}
+
+/**
+ * Le contenu d'un fichier PRIVÉ, en flux : pour le servir nous-mêmes (même origine que le site),
+ * quand une URL S3 externe ne convient pas (pdf.js doit pouvoir lire le fichier).
+ * À n'appeler qu'après avoir vérifié les droits.
+ */
+export function readPrivateFile(storageKey: string) {
+	return readFile('private', storageKey);
+}
+
+/**
+ * Le contenu d'un fichier PUBLIC, lu côté serveur. Ne pas passer par getPublicUrl() ici :
+ * cette adresse est faite pour le navigateur (en local, « localhost » ne mène pas à S3
+ * depuis le conteneur Docker).
+ */
+export function readPublicFile(storageKey: string) {
+	return readFile('public', storageKey);
 }
 
 const DOWNLOAD_URL_TTL = 5 * 60; // 5 minutes

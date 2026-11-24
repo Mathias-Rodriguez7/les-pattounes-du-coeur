@@ -5,6 +5,7 @@
 	import { truncate } from '#lib/utils/string.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
 	import SocialIcon from '#lib/components/icons/SocialIcon.svelte';
+	import { SHARE_NETWORKS } from '#lib/news/shareTexts.ts';
 
 	let { news, onclick, isSelected = false } = $props();
 </script>
@@ -24,21 +25,20 @@
 	<!-- Partagée sur les réseaux : en couleur, sinon grisé -->
 	<Table.Cell>
 		<span class="flex items-center gap-1.5">
-			<span title={news.facebookSharedAt ? 'Partagée sur Facebook' : 'Pas encore sur Facebook'}>
-				<SocialIcon
-					network="facebook"
-					class="size-4 {news.facebookSharedAt ? 'text-[#0866FF]' : 'text-muted-foreground/40'}"
-				/>
-			</span>
-			<span title={news.instagramSharedAt ? 'Partagée sur Instagram' : 'Pas encore sur Instagram'}>
-				<SocialIcon
-					network="instagram"
-					class="size-4 {news.instagramSharedAt ? 'text-[#FF0069]' : 'text-muted-foreground/40'}"
-				/>
-			</span>
+			{#each SHARE_NETWORKS as item (item.key)}
+				<span
+					title={news[item.field] ? `Partagée sur ${item.label}` : `Pas encore sur ${item.label}`}
+				>
+					<SocialIcon
+						network={item.key}
+						class="size-4 {news[item.field] ? item.activeClass : 'text-muted-foreground/40'}"
+					/>
+				</span>
+			{/each}
 			<span class="sr-only">
-				{news.facebookSharedAt ? 'Sur Facebook' : 'Pas sur Facebook'},
-				{news.instagramSharedAt ? 'sur Instagram' : 'pas sur Instagram'}
+				{SHARE_NETWORKS.map((item) => `${news[item.field] ? 'Sur' : 'Pas sur'} ${item.label}`).join(
+					', '
+				)}
 			</span>
 		</span>
 	</Table.Cell>

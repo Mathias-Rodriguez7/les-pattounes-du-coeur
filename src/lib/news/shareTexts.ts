@@ -3,11 +3,64 @@ import type { NewsFull } from '#lib/types/news.ts';
 // =====================================================================
 // Les textes prêts à coller sur les réseaux, à partir d'une news.
 // Facebook : le lien vers la news sur le site est cliquable.
-// Instagram : pas de lien cliquable dans une légende → « lien dans la bio », hashtags à la fin.
+// Instagram et TikTok : pas de lien cliquable dans une légende → « lien dans la bio ».
+// Hashtags à la fin.
 // La communication peut toujours les modifier avant de copier.
 // =====================================================================
 
-export type SocialNetwork = 'facebook' | 'instagram';
+export type SocialNetwork = 'facebook' | 'instagram' | 'tiktok';
+
+/** Le champ de la news qui garde la date de partage sur ce réseau */
+export type SharedAtField = 'facebookSharedAt' | 'instagramSharedAt' | 'tiktokSharedAt';
+
+export interface ShareNetwork {
+	key: SocialNetwork;
+	label: string;
+	field: SharedAtField;
+	/** La couleur du logo quand la news y a été partagée */
+	activeClass: string;
+	/** Où publier */
+	composer: { label: string; href: string };
+	/** Longueur maximale d'une légende */
+	maxLength: number;
+}
+
+const META_COMPOSER = {
+	label: 'Meta Business',
+	href: 'https://business.facebook.com/latest/composer'
+};
+
+/** Les réseaux, dans l'ordre d'affichage */
+export const SHARE_NETWORKS: ShareNetwork[] = [
+	{
+		key: 'facebook',
+		label: 'Facebook',
+		field: 'facebookSharedAt',
+		activeClass: 'text-[#0866FF]',
+		composer: META_COMPOSER,
+		maxLength: 63206
+	},
+	{
+		key: 'instagram',
+		label: 'Instagram',
+		field: 'instagramSharedAt',
+		activeClass: 'text-[#FF0069]',
+		composer: META_COMPOSER,
+		maxLength: 2200
+	},
+	{
+		key: 'tiktok',
+		label: 'TikTok',
+		// Le logo TikTok est noir : la couleur du texte reste lisible en mode sombre
+		activeClass: 'text-foreground',
+		field: 'tiktokSharedAt',
+		composer: { label: 'TikTok Studio', href: 'https://www.tiktok.com/tiktokstudio/upload' },
+		maxLength: 4000
+	}
+];
+
+export const isSocialNetwork = (value: unknown): value is SocialNetwork =>
+	SHARE_NETWORKS.some((network) => network.key === value);
 
 /** Les hashtags de l'asso, à la fin de chaque publication */
 export const SHARE_HASHTAGS = [

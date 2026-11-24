@@ -6,6 +6,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { Globe, Pencil, Share2 } from '@lucide/svelte';
 	import SocialIcon from '#lib/components/icons/SocialIcon.svelte';
+	import { SHARE_NETWORKS } from '#lib/news/shareTexts.ts';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import { formatDate } from '#lib/utils/date.ts';
 	import SectionCard from '../cards/SectionCard.svelte';
@@ -119,17 +120,17 @@
 			<Card.Content class="grid grid-cols-1 gap-6">
 				<Separator />
 
-				<!-- Où la news a été diffusée : le site (dès sa création), Facebook, Instagram -->
+				<!-- Où la news a été diffusée : le site (dès sa création), Facebook, Instagram, TikTok -->
 				<section aria-label="Diffusion" class="flex flex-wrap items-center gap-2 text-sm">
 					<span class="mr-1 font-medium text-muted-foreground">Diffusion</span>
 					<Badge class="bg-green-100 text-green-800">
 						<Globe class="size-3.5" /> Site · {sharedOn(news.createdAt)}
 					</Badge>
-					{#each [{ network: 'facebook' as const, label: 'Facebook', date: news.facebookSharedAt }, { network: 'instagram' as const, label: 'Instagram', date: news.instagramSharedAt }] as item (item.network)}
+					{#each SHARE_NETWORKS.map( (network) => ({ ...network, date: news[network.field] }) ) as item (item.key)}
 						<Badge
 							class={item.date ? 'bg-green-100 text-green-800' : 'bg-muted text-muted-foreground'}
 						>
-							<SocialIcon network={item.network} class="size-3.5" />
+							<SocialIcon network={item.key} class="size-3.5" />
 							{item.label} · {sharedOn(item.date) ?? 'pas encore'}
 						</Badge>
 					{/each}

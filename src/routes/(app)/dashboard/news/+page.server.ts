@@ -1,6 +1,7 @@
 // app/dashboard/news/+page.server.ts
 import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
+import type { Prisma } from '@prisma/client';
 import { createNews, updateNews, deleteNews } from '#lib/server/news/mutations.ts';
 import { canManageNews, canDeleteNews } from '#lib/permissions/news.ts';
 import { fail, redirect } from '@sveltejs/kit';
@@ -8,6 +9,7 @@ import { newsDashboardSelect, toNewsFull } from '#lib/server/news/queries.ts';
 import { generateCatsNews, getNewsCatsCandidateIds } from '#lib/server/news/catsNews.ts';
 import { generateCatsSchema } from '#lib/schemas/news.ts';
 import { z } from 'zod';
+import { SHARE_NETWORKS } from '#lib/news/shareTexts.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	// Même règle que la barre latérale, mais appliquée par le serveur
@@ -90,7 +92,7 @@ export const actions: Actions = {
 		return { ...result, action: 'delete' };
 	},
 
-	// « Publié sur Facebook / Instagram » : la case cochée (ou décochée) dans « Partager »
+	// « Publié sur Facebook / Instagram / TikTok » : la case cochée (ou décochée) dans « Partager »
 	markShared: async ({ request, locals }) => {
 		if (!locals.user || !canManageNews(locals.user.role)) {
 			return fail(403, { success: false, error: 'Non autorisé', action: 'markShared' });
@@ -102,15 +104,15 @@ export const actions: Actions = {
 		if (!z.string().uuid().safeParse(newsId).success) {
 			return fail(400, { success: false, error: 'News introuvable', action: 'markShared' });
 		}
-		if (network !== 'facebook' && network !== 'instagram') {
+		const target = SHARE_NETWORKS.find((item) => item.key === network);
+		if (!target) {
 			return fail(400, { success: false, error: 'Réseau inconnu', action: 'markShared' });
 		}
-		const date = shared ? new Date() : null;
+		// Le champ du réseau (facebookSharedAt, instagramSharedAt ou tiktokSharedAt)
+		const data: Prisma.NewsUpdateInput = {};
+		data[target.field] = shared ? new Date() : null;
 		try {
-			await prisma.news.update({
-				where: { id: newsId },
-				data: network === 'facebook' ? { facebookSharedAt: date } : { instagramSharedAt: date }
-			});
+			await prisma.news.update({ where: { id: newsId }, data });
 		} catch {
 			return fail(404, { success: false, error: 'News introuvable', action: 'markShared' });
 		}

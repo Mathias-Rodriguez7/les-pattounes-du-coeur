@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { z } from 'zod';
 import prisma from '#lib/server/prisma.ts';
-import { getPublicUrl } from '#lib/server/storage.ts';
+import { readPublicFile } from '#lib/server/storage.ts';
 import { canManageNews } from '#lib/permissions/news.ts';
 
 // La photo principale d'un chat, servie par le site lui-même (même origine) : le navigateur
@@ -13,18 +13,22 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 	if (!z.string().uuid().safeParse(params.catId).success) error(404, 'Chat introuvable');
 
 	const media = await prisma.mediaCat.findFirst({
-		where: { catId: params.catId, file: { type: 'IMAGE' } },
+		where: { catId: params.catId, file: { type: 'IMAGE', isPrivate: false } },
 		orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
 		select: { file: { select: { storageKey: true } } }
 	});
 	if (!media) error(404, 'Pas de photo');
 
-	const response = await fetch(getPublicUrl(media.file.storageKey));
-	if (!response.ok || !response.body) error(502, 'Photo indisponible');
+	let file;
+	try {
+		file = await readPublicFile(media.file.storageKey);
+	} catch {
+		error(502, 'Photo indisponible');
+	}
 
-	return new Response(response.body, {
+	return new Response(file.body, {
 		headers: {
-			'content-type': response.headers.get('content-type') ?? 'image/jpeg',
+			'content-type': file.contentType,
 			'cache-control': 'private, max-age=3600'
 		}
 	});

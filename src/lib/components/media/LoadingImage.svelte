@@ -6,11 +6,16 @@
 	// puis qui apparaît en fondu : plus de bloc vide qui saute d'un coup.
 
 	type Props = HTMLImgAttributes & {
-		/** La boîte qui garde la place de l'image (taille, position). Par défaut « relative » ;
-		 *  « absolute inset-0 » pour remplir un cadre (la photo de l'en-tête d'un chat) */
+		/** La boîte qui garde la place de l'image (taille, position). « relative » est ajouté tout
+		 *  seul, sauf si la boîte est déjà positionnée (« absolute inset-0 » pour remplir un cadre,
+		 *  comme la photo de l'en-tête d'un chat) */
 		wrapperClass?: string;
 	};
-	let { wrapperClass = 'relative', class: className = '', ...rest }: Props = $props();
+	let { wrapperClass = '', class: className = '', ...rest }: Props = $props();
+
+	// Le squelette est en « absolute inset-0 » : sans boîte positionnée autour, il recouvrirait
+	// toute la page. Mais « relative » à côté d'« absolute » l'emporterait (ordre du CSS de Tailwind)
+	const positioned = $derived(/(^|\s)(absolute|fixed|sticky)(\s|$)/.test(wrapperClass));
 
 	let img = $state<HTMLImageElement | null>(null);
 	let loaded = $state(false);
@@ -21,9 +26,7 @@
 	});
 </script>
 
-<!-- Pas de « relative » écrit en dur : avec « absolute » à côté, c'est « relative » qui gagnait,
-     la boîte perdait sa hauteur et la photo ne remplissait plus son cadre (cadrage sans effet) -->
-<span class="block overflow-hidden {wrapperClass}">
+<span class="block overflow-hidden {positioned ? '' : 'relative'} {wrapperClass}">
 	{#if !loaded}
 		<Skeleton class="absolute inset-0 rounded-none" aria-hidden="true" />
 	{/if}
