@@ -20,6 +20,9 @@
 	import { Sparkles } from '@lucide/svelte';
 	import { fade, fly } from 'svelte/transition';
 	import NewsCatGenerateDialog from '#lib/components/news/NewsCatGenerateDialog.svelte';
+	import NewsShareDialog from '#lib/components/news/NewsShareDialog.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { CircleCheck, Share2 } from '@lucide/svelte';
 
 	const { data } = $props();
 
@@ -37,6 +40,18 @@
 		if (takeNewParam()) newsCreateOpen = true;
 	});
 	let newsCatsOpen = $state(false);
+
+	// ===== PARTAGER SUR LES RÉSEAUX =====
+	let shareNewsId = $state<string | null>(null);
+	let shareOpen = $state(false);
+	const shareNews = $derived(news.find((n) => n.id === shareNewsId) ?? null);
+	function openShare(newsId: string) {
+		shareNewsId = newsId;
+		shareOpen = true;
+	}
+	// Juste après la publication : « X est en ligne » → partager maintenant, ou plus tard
+	let publishedId = $state<string | null>(null);
+	const published = $derived(news.find((n) => n.id === publishedId) ?? null);
 
 	// ===== FILTRES =====
 	let typeFilter = $state(urlFilter('type'));
@@ -108,6 +123,7 @@
 		cats={data.cats}
 		canEdit={data.canManageNews}
 		canDelete={data.canDeleteNews}
+		onShare={openShare}
 	/>
 {/snippet}
 
@@ -190,6 +206,7 @@
 											<Table.Head>Titre</Table.Head>
 											<Table.Head>Type</Table.Head>
 											<Table.Head>Date</Table.Head>
+											<Table.Head>Réseaux</Table.Head>
 										</Table.Row>
 									</Table.Header>
 									<Table.Body>
@@ -201,7 +218,7 @@
 											/>
 										{:else}
 											<Table.Row>
-												<Table.Cell colspan={3} class="text-muted-foreground py-10 text-center">
+												<Table.Cell colspan={4} class="text-muted-foreground py-10 text-center">
 													{#if searchQuery.trim()}
 														Aucune news trouvée pour « {searchQuery.trim()} »
 													{:else if hasActiveFilters}
@@ -228,10 +245,51 @@
 </main>
 
 {#if data.canManageNews}
-	<NewCreateDialog bind:open={newsCreateOpen} onCancel={() => (newsCreateOpen = false)} />
+	<NewCreateDialog
+		bind:open={newsCreateOpen}
+		onCancel={() => (newsCreateOpen = false)}
+		onCreated={(id) => (publishedId = id)}
+	/>
 	<NewsCatGenerateDialog
 		bind:open={newsCatsOpen}
 		cats={data.adoptableCats}
 		candidateIds={data.candidateIds}
+		onCreated={(id) => (publishedId = id)}
 	/>
+
+	<!-- Juste après la publication : partager maintenant, ou plus tard (bouton « Partager ») -->
+	<Dialog.Root
+		open={!!published}
+		onOpenChange={(open) => {
+			if (!open) publishedId = null;
+		}}
+	>
+		<Dialog.Content class="sm:max-w-md">
+			<div class="flex flex-col items-center gap-2 text-center">
+				<span
+					class="flex size-11 items-center justify-center rounded-full bg-green-100 text-green-700"
+				>
+					<CircleCheck class="size-6" />
+				</span>
+				<Dialog.Title class="text-lg">« {published?.title} » est en ligne</Dialog.Title>
+				<Dialog.Description>
+					Le texte et l'image sont prêts pour Facebook et Instagram.
+				</Dialog.Description>
+			</div>
+			<div class="mt-2 flex justify-center gap-2">
+				<Button variant="outline" onclick={() => (publishedId = null)}>Plus tard</Button>
+				<Button
+					onclick={() => {
+						const id = publishedId;
+						publishedId = null;
+						if (id) openShare(id);
+					}}
+				>
+					<Share2 class="size-4" /> Partager sur les réseaux
+				</Button>
+			</div>
+		</Dialog.Content>
+	</Dialog.Root>
+
+	<NewsShareDialog bind:open={shareOpen} news={shareNews} />
 {/if}

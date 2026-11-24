@@ -17,9 +17,11 @@
 		cats: CatOption[];
 		/** Les candidats de la règle : pré-cochés */
 		candidateIds: string[];
+		/** La news est créée (en ligne) : la page propose de la partager sur les réseaux */
+		onCreated?: (newsId: string) => void;
 	}
 
-	let { open = $bindable(false), cats, candidateIds }: Props = $props();
+	let { open = $bindable(false), cats, candidateIds, onCreated }: Props = $props();
 
 	let title = $state('');
 	let search = $state('');
@@ -85,6 +87,7 @@
 				toast.success((result.data?.message as string) ?? 'News chats créée');
 				open = false;
 				await update();
+				if (typeof result.data?.newsId === 'string') onCreated?.(result.data.newsId);
 			} else if (result.type === 'failure') {
 				toast.error((result.data?.error as string) ?? 'Erreur lors de la génération');
 				await update({ reset: false });

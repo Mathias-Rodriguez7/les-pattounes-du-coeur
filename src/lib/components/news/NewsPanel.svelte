@@ -4,7 +4,8 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import Icon from '#lib/components/Icon.svelte';
-	import { Pencil } from '@lucide/svelte';
+	import { Globe, Pencil, Share2 } from '@lucide/svelte';
+	import SocialIcon from '#lib/components/icons/SocialIcon.svelte';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import { formatDate } from '#lib/utils/date.ts';
 	import SectionCard from '../cards/SectionCard.svelte';
@@ -19,9 +20,14 @@
 		cats?: { id: string; name: string | null; catNumber: string | null }[];
 		canEdit?: boolean;
 		canDelete?: boolean;
+		/** « Partager » : la page ouvre la fenêtre de partage sur les réseaux */
+		onShare?: (newsId: string) => void;
 	}
 
-	const { news, cats = [], canEdit = false, canDelete = false }: Props = $props();
+	const { news, cats = [], canEdit = false, canDelete = false, onShare }: Props = $props();
+
+	const sharedOn = (date: Date | string | null | undefined) =>
+		date ? new Date(date).toLocaleDateString('fr-FR') : null;
 
 	let isEditing = $state(false);
 
@@ -111,6 +117,29 @@
 
 			<!-- ===== CONTENU ===== -->
 			<Card.Content class="grid grid-cols-1 gap-6">
+				<Separator />
+
+				<!-- Où la news a été diffusée : le site (dès sa création), Facebook, Instagram -->
+				<section aria-label="Diffusion" class="flex flex-wrap items-center gap-2 text-sm">
+					<span class="mr-1 font-medium text-muted-foreground">Diffusion</span>
+					<Badge class="bg-green-100 text-green-800">
+						<Globe class="size-3.5" /> Site · {sharedOn(news.createdAt)}
+					</Badge>
+					{#each [{ network: 'facebook' as const, label: 'Facebook', date: news.facebookSharedAt }, { network: 'instagram' as const, label: 'Instagram', date: news.instagramSharedAt }] as item (item.network)}
+						<Badge
+							class={item.date ? 'bg-green-100 text-green-800' : 'bg-muted text-muted-foreground'}
+						>
+							<SocialIcon network={item.network} class="size-3.5" />
+							{item.label} · {sharedOn(item.date) ?? 'pas encore'}
+						</Badge>
+					{/each}
+					{#if canEdit && onShare}
+						<Button size="sm" class="ml-auto" onclick={() => onShare(news.id)}>
+							<Share2 class="size-4" /> Partager
+						</Button>
+					{/if}
+				</section>
+
 				<Separator />
 
 				<section>

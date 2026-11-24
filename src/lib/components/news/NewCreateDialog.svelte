@@ -14,9 +14,11 @@
 	interface Props {
 		open?: boolean;
 		onCancel?: () => void;
+		/** La news est créée (en ligne) : la page propose de la partager sur les réseaux */
+		onCreated?: (newsId: string) => void;
 	}
 
-	let { open = $bindable(false), onCancel }: Props = $props();
+	let { open = $bindable(false), onCancel, onCreated }: Props = $props();
 
 	let title = $state('');
 	let type = $state('NEWS');
@@ -67,6 +69,8 @@
 				toast.success('News créée');
 				open = false;
 				await update();
+				const created = (result.data?.data as { id?: string } | undefined)?.id;
+				if (created) onCreated?.(created);
 			} else if (result.type === 'failure') {
 				toast.error((result.data?.error as string) ?? 'Erreur lors de la création');
 				await update({ reset: false });
