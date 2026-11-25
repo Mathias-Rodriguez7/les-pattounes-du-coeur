@@ -370,7 +370,7 @@
 							active={isIn('/agir')}
 							data-paw
 							data-current={isIn('/agir') || undefined}
-							class="h-10 justify-center rounded-full px-4 text-base font-medium {isIn('/agir')
+							class="font-base h-10 justify-center rounded-full px-4 text-lg {isIn('/agir')
 								? 'text-primary'
 								: ''}"
 						>
