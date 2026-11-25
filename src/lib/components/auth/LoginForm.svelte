@@ -84,7 +84,7 @@
 			<a
 				href={resolve('forgot-password')}
 				onclick={onForgotPassword}
-				class="text-sm text-muted-foreground transition-colors hover:text-primary"
+				class="text-sm text-muted-foreground transition-colors hover:text-primary-text"
 			>
 				Mot de passe oublié ?
 			</a>

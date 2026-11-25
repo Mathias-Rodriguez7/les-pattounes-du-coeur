@@ -69,7 +69,7 @@
 				{#if count > 0}
 					<span
 						class="rounded-full px-1.5 text-xs font-bold {open
-							? 'bg-primary-foreground text-primary'
+							? 'bg-primary-foreground text-primary-text'
 							: 'bg-primary text-primary-foreground'}"
 					>
 						{count}

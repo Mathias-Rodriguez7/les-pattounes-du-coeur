@@ -106,7 +106,7 @@
 				<!-- Le nom ouvre l'aperçu de la fiche ; stopPropagation : la ligne n'est pas cochée -->
 				<button
 					type="button"
-					class="rounded-sm underline decoration-current/40 decoration-dotted underline-offset-3 hover:text-primary hover:decoration-solid"
+					class="rounded-sm underline decoration-current/40 decoration-dotted underline-offset-3 hover:text-primary-text hover:decoration-solid"
 					title="Voir la fiche"
 					onclick={(e) => {
 						e.stopPropagation();

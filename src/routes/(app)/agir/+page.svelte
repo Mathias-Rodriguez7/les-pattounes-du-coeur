@@ -96,7 +96,7 @@
 						<!-- eslint-disable svelte/no-navigation-without-resolve -- lien mailto, pas une route -->
 						<a
 							href="mailto:{CONTACT_EMAIL}"
-							class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
+							class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary-text"
 						>
 							<Mail class="h-4 w-4" />
 							{CONTACT_EMAIL}

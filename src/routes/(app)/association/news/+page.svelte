@@ -131,7 +131,7 @@
 					<button
 						type="button"
 						onclick={resetFilters}
-						class="text-sm text-primary underline underline-offset-4 transition-opacity hover:opacity-70"
+						class="text-sm text-primary-text underline underline-offset-4 transition-opacity hover:opacity-70"
 					>
 						Réinitialiser les filtres
 					</button>

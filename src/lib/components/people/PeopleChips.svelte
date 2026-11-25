@@ -71,7 +71,7 @@
 			class="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 py-0.5 pr-1 pl-0.5 text-sm"
 		>
 			<span
-				class="flex size-6 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary"
+				class="flex size-6 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary-text"
 			>
 				{initials(person.name)}
 			</span>

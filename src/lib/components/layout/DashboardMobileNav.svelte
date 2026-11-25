@@ -94,7 +94,7 @@
 			href={resolve(anyPath(item.href))}
 			aria-current={active ? 'page' : undefined}
 			class="relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors {active
-				? 'text-primary'
+				? 'text-primary-text'
 				: 'text-foreground/70'}"
 		>
 			<item.icon class="size-5" />
@@ -182,7 +182,7 @@
 				onclick={() => (fanOpen = !fanOpen)}
 				aria-expanded={fanOpen}
 				aria-label={fanOpen ? 'Fermer les créations rapides' : 'Créer'}
-				class="relative z-10 -mt-8 flex flex-col items-center gap-0.5 text-[11px] font-semibold text-primary"
+				class="relative z-10 -mt-8 flex flex-col items-center gap-0.5 text-[11px] font-semibold text-primary-text"
 			>
 				<span
 					class="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-amber-300"
@@ -200,7 +200,7 @@
 			<Sheet.Root bind:open={moreOpen}>
 				<Sheet.Trigger
 					class="flex h-14 w-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium {moreActive
-						? 'text-primary'
+						? 'text-primary-text'
 						: 'text-foreground/70'}"
 				>
 					<Menu class="size-5" />
@@ -248,7 +248,7 @@
 												href={resolve(anyPath(item.href))}
 												aria-current={active ? 'page' : undefined}
 												class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-accent {active
-													? 'bg-primary/10 text-primary'
+													? 'bg-primary/10 text-primary-text'
 													: ''}"
 											>
 												<item.icon class="size-5 shrink-0 text-primary" />

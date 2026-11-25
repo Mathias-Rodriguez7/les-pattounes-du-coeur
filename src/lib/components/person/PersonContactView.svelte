@@ -26,7 +26,7 @@
 			<div class="flex items-center gap-2">
 				<Icon name="phone" iconClass="h-4 w-4 text-muted-foreground" />
 				{#if phone}
-					<a href="tel:{phone}" class="text-xs text-blue-500 underline hover:text-primary">
+					<a href="tel:{phone}" class="text-xs text-blue-500 underline hover:text-primary-text">
 						{phone}
 					</a>
 				{:else}
@@ -43,7 +43,7 @@
 				{#if email}
 					<a
 						href="mailto:{email}"
-						class="min-w-0 text-xs break-all text-blue-500 underline hover:text-primary"
+						class="min-w-0 text-xs break-all text-blue-500 underline hover:text-primary-text"
 					>
 						{email}
 					</a>

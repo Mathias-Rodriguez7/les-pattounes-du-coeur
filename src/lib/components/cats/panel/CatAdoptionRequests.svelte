@@ -58,7 +58,7 @@
 							<Icon name="phone" iconClass="h-4 w-4 shrink-0 text-muted-foreground" />
 							<a
 								href={`tel:${answers.phone}`}
-								class="text-xs text-blue-500 underline hover:text-primary"
+								class="text-xs text-blue-500 underline hover:text-primary-text"
 							>
 								{answers.phone}
 							</a>
@@ -72,7 +72,7 @@
 						<a
 							href={`mailto:${request.email}`}
 							title={request.email}
-							class="truncate text-xs text-blue-500 underline hover:text-primary"
+							class="truncate text-xs text-blue-500 underline hover:text-primary-text"
 						>
 							{request.email}
 						</a>

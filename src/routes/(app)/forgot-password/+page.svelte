@@ -40,7 +40,7 @@
 				<Card.Footer class="justify-center">
 					<a
 						href={resolve('login')}
-						class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+						class="inline-flex items-center gap-1 text-sm font-medium text-primary-text hover:underline"
 					>
 						<ArrowLeft class="size-4" />
 						Retour à la connexion

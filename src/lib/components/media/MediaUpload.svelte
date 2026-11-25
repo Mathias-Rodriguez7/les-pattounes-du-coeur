@@ -201,7 +201,7 @@
 				<!-- Souris : on propose le glisser-déposer -->
 				<span class="hidden pointer-fine:inline">
 					Glissez {multiple ? 'vos fichiers' : 'un fichier'} ici ou
-					<span class="text-primary underline underline-offset-2">parcourez</span>
+					<span class="text-primary-text underline underline-offset-2">parcourez</span>
 				</span>
 				<!-- Écran tactile : pas de glisser-déposer -->
 				<span class="pointer-fine:hidden">

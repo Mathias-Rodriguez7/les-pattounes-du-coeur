@@ -105,7 +105,7 @@
 						<Icon name="phone" iconClass="h-4 w-4 shrink-0 text-muted-foreground" />
 						<a
 							href={`tel:${adopter.phone}`}
-							class="truncate text-blue-500 underline hover:text-primary"
+							class="truncate text-blue-500 underline hover:text-primary-text"
 						>
 							{adopter.phone}
 						</a>
@@ -116,7 +116,7 @@
 					<a
 						href={`mailto:${adopter.email}`}
 						title={adopter.email}
-						class="truncate text-blue-500 underline hover:text-primary"
+						class="truncate text-blue-500 underline hover:text-primary-text"
 					>
 						{adopter.email}
 					</a>

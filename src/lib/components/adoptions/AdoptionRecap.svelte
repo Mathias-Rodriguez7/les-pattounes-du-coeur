@@ -35,7 +35,7 @@
 				<button
 					type="button"
 					onclick={() => onEdit(block.step)}
-					class="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+					class="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-primary-text transition-colors hover:bg-primary/10"
 					aria-label="Modifier : {block.title}"
 				>
 					<Pencil class="size-3.5" aria-hidden="true" />

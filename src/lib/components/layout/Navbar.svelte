@@ -151,7 +151,7 @@
 	);
 
 	const triggerClass = (active: boolean) =>
-		`h-10 rounded-full px-4 text-lg font-medium ${active ? 'text-primary' : ''}`;
+		`h-10 rounded-full px-4 text-lg font-medium ${active ? 'text-primary-text' : ''}`;
 
 	// ===== LE CHEMIN D'EMPREINTES (ordinateur) =====
 	let bar = $state<HTMLElement>();
@@ -267,7 +267,9 @@
 			{#key walkRun}
 				{#each trail as paw, index (paw.x)}
 					<span
-						class="paw-step absolute block text-primary {paw.up ? 'top-[10%]' : 'bottom-[10%]'}"
+						class="paw-step absolute block text-primary-soft {paw.up
+							? 'top-[10%]'
+							: 'bottom-[10%]'}"
 						style="left: {paw.x -
 							10}px; animation-duration: {walkDuration}s; animation-delay: {index *
 							PAW_STEP}s; animation-iteration-count: {WALK_TURNS};"
@@ -282,7 +284,7 @@
 		{#if pawX !== null}
 			<span
 				aria-hidden="true"
-				class="pointer-events-none absolute bottom-0.5 z-10 block text-primary transition-[left] duration-300 ease-out motion-reduce:transition-none"
+				class="pointer-events-none absolute bottom-0.5 z-10 block text-primary-soft transition-[left] duration-300 ease-out motion-reduce:transition-none"
 				style="left: {pawX - 7}px"
 			>
 				<PawPrint class="size-3.5" />
@@ -371,7 +373,7 @@
 							data-paw
 							data-current={isIn('/agir') || undefined}
 							class="font-base h-10 justify-center rounded-full px-4 text-lg {isIn('/agir')
-								? 'text-primary'
+								? 'text-primary-text'
 								: ''}"
 						>
 							Agir
@@ -393,7 +395,7 @@
 			<svg
 				viewBox="0 0 60 50"
 				aria-hidden="true"
-				class="w-auto text-primary transition-all duration-300 {scrolled ? 'h-10' : 'h-14'}"
+				class="w-auto text-primary-soft transition-all duration-300 {scrolled ? 'h-10' : 'h-14'}"
 			>
 				<path
 					d="M3 22 L30 3 L57 22 V48 H3 Z"
@@ -428,9 +430,9 @@
 			<!-- Le chemin, en petit : trois empreintes vers la maison -->
 			<span aria-hidden="true" class="flex shrink-0 items-center gap-1">
 				<PawPrint class="size-2.5 -translate-y-1 rotate-90 text-foreground/20" />
-				<PawPrint class="size-2.5 translate-y-1 rotate-90 text-primary/40" />
-				<PawPrint class="size-2.5 -translate-y-1 rotate-90 text-primary/70" />
-				<svg viewBox="0 0 60 50" class="ml-0.5 h-5 w-auto text-primary">
+				<PawPrint class="size-2.5 translate-y-1 rotate-90 text-primary-soft/40" />
+				<PawPrint class="size-2.5 -translate-y-1 rotate-90 text-primary-soft/70" />
+				<svg viewBox="0 0 60 50" class="ml-0.5 h-5 w-auto text-primary-soft">
 					<path
 						d="M3 22 L30 3 L57 22 V48 H3 Z"
 						class="fill-background/80"
@@ -466,14 +468,14 @@
 					class="flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors {isTabActive(
 						item.match
 					)
-						? 'text-primary'
+						? 'text-primary-text'
 						: 'text-foreground/70'}"
 				>
 					<item.icon class="size-5" />
 					{item.label}
 					<!-- L'onglet en cours : marqué par l'empreinte, comme sur ordinateur -->
 					<PawPrint
-						class="size-2.5 {isTabActive(item.match) ? 'text-primary' : 'text-transparent'}"
+						class="size-2.5 {isTabActive(item.match) ? 'text-primary-soft' : 'text-transparent'}"
 					/>
 				</a>
 			</li>
@@ -486,7 +488,7 @@
 			<a
 				href={resolve('don')}
 				aria-current={isIn('/don') ? 'page' : undefined}
-				class="-mt-8 flex flex-col items-center gap-0.5 text-[11px] font-semibold text-primary"
+				class="-mt-8 flex flex-col items-center gap-0.5 text-[11px] font-semibold text-primary-text"
 			>
 				<span
 					class="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-background/80"
@@ -494,7 +496,7 @@
 					<Heart class="size-6" />
 				</span>
 				Soutenir
-				<PawPrint class="size-2.5 {isIn('/don') ? 'text-primary' : 'text-transparent'}" />
+				<PawPrint class="size-2.5 {isIn('/don') ? 'text-primary-soft' : 'text-transparent'}" />
 			</a>
 		</li>
 
@@ -505,12 +507,12 @@
 			<Sheet.Root bind:open={mobileMenuOpen}>
 				<Sheet.Trigger
 					class="flex h-14 w-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium {moreActive
-						? 'text-primary'
+						? 'text-primary-text'
 						: 'text-foreground/70'}"
 				>
 					<Menu class="size-5" />
 					Plus
-					<PawPrint class="size-2.5 {moreActive ? 'text-primary' : 'text-transparent'}" />
+					<PawPrint class="size-2.5 {moreActive ? 'text-primary-soft' : 'text-transparent'}" />
 				</Sheet.Trigger>
 
 				<Sheet.Content
@@ -546,7 +548,7 @@
 												class="flex min-h-12 items-center gap-3 rounded-xl px-3 py-1.5 transition-colors hover:bg-accent {isCurrent(
 													link.href
 												)
-													? 'bg-primary/10 text-primary'
+													? 'bg-primary/10 text-primary-text'
 													: ''}"
 											>
 												<link.icon class="size-5 shrink-0 {link.iconClass ?? 'text-primary'}" />

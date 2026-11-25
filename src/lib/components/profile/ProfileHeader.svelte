@@ -59,7 +59,7 @@
 		<div class="min-w-0 flex-1 basis-64">
 			<h1 class="mt-4 truncate text-2xl font-bold">{name}</h1>
 			<div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-				<span class="rounded-full bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary">
+				<span class="rounded-full bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary-text">
 					{roleLabel}
 				</span>
 				<span

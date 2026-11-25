@@ -96,8 +96,8 @@
 								>
 									<span class="font-semibold text-red-700">{lateVolunteers}</span>
 									bénévole{lateVolunteers > 1 ? 's' : ''} avec des tâches urgentes
-									<span class="font-medium text-primary">Voir le suivi</span>
-									<ArrowRight class="size-3.5 text-primary" />
+									<span class="font-medium text-primary-text">Voir le suivi</span>
+									<ArrowRight class="size-3.5 text-primary-text" />
 								</a>
 							{/if}
 						{/snippet}

@@ -46,7 +46,7 @@
 							<button
 								type="button"
 								onclick={() => resumeTask(item.task.id)}
-								class="shrink-0 text-xs font-medium text-primary hover:underline"
+								class="shrink-0 text-xs font-medium text-primary-text hover:underline"
 							>
 								Reprendre
 							</button>

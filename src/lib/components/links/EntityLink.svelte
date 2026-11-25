@@ -34,7 +34,7 @@
 		{href}
 		{title}
 		onclick={(e) => e.stopPropagation()}
-		class="rounded-sm underline decoration-current/40 decoration-dotted underline-offset-3 transition-colors hover:text-primary hover:decoration-solid focus-visible:outline-2 focus-visible:outline-ring {className}"
+		class="rounded-sm underline decoration-current/40 decoration-dotted underline-offset-3 transition-colors hover:text-primary-text hover:decoration-solid focus-visible:outline-2 focus-visible:outline-ring {className}"
 	>
 		{@render children()}
 	</a>

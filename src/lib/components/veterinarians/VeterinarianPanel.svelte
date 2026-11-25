@@ -89,7 +89,7 @@
 								<Phone class="size-4 shrink-0 text-muted-foreground" />
 								<a
 									href={`tel:${vet.phone.replace(/[^\d+]/g, '')}`}
-									class="text-blue-600 underline hover:text-primary">{vet.phone}</a
+									class="text-blue-600 underline hover:text-primary-text">{vet.phone}</a
 								>
 							</p>
 						{/if}
@@ -102,7 +102,7 @@
 									href={vet.website}
 									target="_blank"
 									rel="noopener noreferrer"
-									class="truncate text-blue-600 underline hover:text-primary">Site web</a
+									class="truncate text-blue-600 underline hover:text-primary-text">Site web</a
 								>
 							</p>
 						{/if}
@@ -111,7 +111,8 @@
 								href={mapsAddressUrl(vet.address)}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="text-xs text-blue-600 underline hover:text-primary">Itinéraire dans Maps</a
+								class="text-xs text-blue-600 underline hover:text-primary-text"
+								>Itinéraire dans Maps</a
 							>
 						{/if}
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->

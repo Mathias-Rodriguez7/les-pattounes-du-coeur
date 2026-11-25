@@ -89,7 +89,7 @@
 				href={mapsUrl(point)}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="text-blue-600 underline hover:text-primary">Ouvrir dans Maps</a
+				class="text-blue-600 underline hover:text-primary-text">Ouvrir dans Maps</a
 			>
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			<Button

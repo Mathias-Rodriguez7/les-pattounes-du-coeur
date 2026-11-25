@@ -53,7 +53,7 @@
 			<Icon name="phone" iconClass="h-5 w-5 shrink-0 text-muted-foreground" />
 			<a
 				href={`tel:${placement.host.profil.phone}`}
-				class="text-xs text-blue-500 underline hover:text-primary"
+				class="text-xs text-blue-500 underline hover:text-primary-text"
 			>
 				{placement.host.profil.phone}
 			</a>
@@ -62,7 +62,7 @@
 			<Icon name="mail" iconClass="h-5 w-5 shrink-0 text-muted-foreground" />
 			<a
 				href={`mailto:${placement.host.profil.email}`}
-				class="block text-xs break-all text-blue-500 underline hover:text-primary"
+				class="block text-xs break-all text-blue-500 underline hover:text-primary-text"
 			>
 				{placement.host.profil.email}
 			</a>
