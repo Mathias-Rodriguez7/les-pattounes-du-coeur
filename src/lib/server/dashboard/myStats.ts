@@ -1,15 +1,24 @@
 import prisma from '#lib/server/prisma.ts';
-import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
-import type { VolunteerRole } from '@prisma/client';
+import type { FormType, VolunteerRole } from '@prisma/client';
 
 // =====================================================================
 // « Mes stats » du dashboard : une carte par rôle.
 // - VOLUNTEER (manager, et l'admin dans sa vue « Bénévole ») : ses chats, pris en gestion / adoptés
-// - COMMUNICATION : les publications de l'asso, publiés / adoptés
-// - ADMIN : les candidatures et l'accueil des nouvelles (FA, bénévoles)
+// - COMMUNICATION : les publications de l'asso, publiés / adoptés (+ son bilan de bénévole)
+// - ADMIN : les candidatures et l'accueil des nouvelles (FA, bénévoles), le bilan de l'asso
+// La liste de droite : le bilan de l'année en cours.
 // =====================================================================
 
 const DAY = 24 * 60 * 60 * 1000;
+
+/** Une décision prise : acceptée ou refusée */
+const DECIDED = ['APPROVED' as const, 'REJECTED' as const];
+
+/** La moyenne de délais (en ms), en jours arrondis ; null sans aucun délai */
+function averageDays(delays: number[]): number | null {
+	if (delays.length === 0) return null;
+	return Math.round(delays.reduce((sum, delay) => sum + delay, 0) / delays.length / DAY);
+}
 
 /** Un chat en FA : un placement en cours (actif ou en pause) ; une simple proposition ne compte pas */
 export const IN_HOME_PLACEMENT = {
@@ -29,7 +38,7 @@ export function monthlySeries(dates: Date[], now: Date) {
 /** Ce qu'il faut charger selon le rôle (l'admin a les deux vues : la sienne et celle de bénévole) */
 export async function myStatsFor(user: { id: string; role: VolunteerRole }) {
 	const [volunteer, communication, admin] = await Promise.all([
-		user.role === 'COMMUNICATION' ? null : volunteerStats(user.id),
+		volunteerStats(user.id),
 		user.role === 'COMMUNICATION' ? communicationStats() : null,
 		user.role === 'ADMIN' ? adminStats() : null
 	]);
@@ -55,35 +64,34 @@ async function volunteerStats(volunteerId: string) {
 		OR: [{ volunteers: { some: { volunteerId } } }, { volunteerHistory: { some: { volunteerId } } }]
 	};
 
-	const [adoptions, links, pastLinks, myCats, formsToHandle] = await Promise.all([
+	const notFree = { status: { not: 'FREE' as const } };
+
+	const [adoptions, links, pastLinks, formsProcessed] = await Promise.all([
 		// Les adoptions de ses chats, depuis toujours (une adoption annulée ne compte pas)
 		prisma.adoption.findMany({
 			where: { status: { not: 'CANCELLED' }, cat: followedByHer },
 			select: { createdAt: true }
 		}),
-		// Les chats pris en gestion cette année : ses liens en cours, et ceux déjà terminés
+		// Ses liens en cours : des chats qu'elle gère cette année, quelle que soit la date de début
 		prisma.catVolunteer.findMany({
-			where: { volunteerId, createdAt: { gte: yearStart }, cat: { status: { not: 'FREE' } } },
-			select: { createdAt: true }
+			where: { volunteerId, cat: notFree },
+			select: { catId: true, createdAt: true }
 		}),
+		// Ses liens terminés : ceux qui couraient encore cette année
 		prisma.catVolunteerHistory.findMany({
-			where: { volunteerId, startedAt: { gte: yearStart }, cat: { status: { not: 'FREE' } } },
-			select: { startedAt: true }
+			where: { volunteerId, endedAt: { gte: yearStart }, cat: notFree },
+			select: { catId: true, startedAt: true }
 		}),
-		// Ses chats en ce moment : pas encore adoptés
-		prisma.catVolunteer.findMany({
-			where: { volunteerId, cat: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } } },
-			select: {
-				cat: { select: { status: true, isVisible: true, publicationRequestedAt: true } }
-			}
-		}),
-		// Les candidatures qu'on lui a confiées, encore ouvertes
+		// Les candidatures qu'elle a suivies et qui ont été tranchées cette année
 		prisma.form.count({
-			where: { assignedToId: volunteerId, status: { in: OPEN_FORM_STATUSES } }
+			where: {
+				status: { in: DECIDED },
+				decidedAt: { gte: yearStart },
+				OR: [{ assignedToId: volunteerId }, { assignees: { some: { volunteerId } } }]
+			}
 		})
 	]);
 
-	const cats = myCats.map(({ cat }) => cat);
 	const adoptionDates = adoptions.map((adoption) => adoption.createdAt);
 	const lastYear = adoptionDates.filter(
 		(date) => date >= lastYearStart && date <= lastYearSameDay
@@ -95,18 +103,16 @@ async function volunteerStats(volunteerId: string) {
 		// Comparé à la même période l'an dernier
 		adoptionsDelta: adoptionsSeries.year - lastYear,
 		adoptions: adoptionsSeries,
+		// Le graphique : les chats pris en gestion cette année, mois par mois
 		catsTaken: monthlySeries(
-			[...links.map((link) => link.createdAt), ...pastLinks.map((link) => link.startedAt)],
+			[...links.map((link) => link.createdAt), ...pastLinks.map((link) => link.startedAt)].filter(
+				(date) => date >= yearStart
+			),
 			now
 		),
-		myCats: cats.length,
-		visible: cats.filter((cat) => cat.isVisible).length,
-		socialize: cats.filter((cat) => cat.status === 'SOCIALIZE').length,
-		// Prêts, mais pas encore proposés à la publication
-		toRequest: cats.filter(
-			(cat) => cat.status === 'AVAILABLE' && !cat.isVisible && !cat.publicationRequestedAt
-		).length,
-		formsToHandle
+		// La liste : tous les chats qu'elle a gérés à un moment de l'année (un chat = une fois)
+		catsFollowed: new Set([...links, ...pastLinks].map((link) => link.catId)).size,
+		formsProcessed
 	};
 }
 
@@ -116,43 +122,26 @@ async function volunteerStats(volunteerId: string) {
 async function communicationStats() {
 	const now = new Date();
 	const yearStart = new Date(now.getFullYear(), 0, 1);
-	const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-	const twoMonthsAgo = new Date(now.getTime() - 60 * DAY);
-	const online = { isVisible: true, status: { in: ['AVAILABLE' as const, 'SOCIALIZE' as const] } };
 
-	const [published, adoptedAfterPublication, toPublish, onlineCount, stale, news] =
-		await Promise.all([
-			// Les chats publiés cette année, et s'ils ont été adoptés depuis
-			prisma.cat.findMany({
-				where: { publishedAt: { gte: yearStart } },
-				select: {
-					publishedAt: true,
-					adoptions: { where: { status: { not: 'CANCELLED' } }, select: { id: true }, take: 1 }
-				}
-			}),
-			// Les adoptions de l'année d'un chat qui avait été publié
-			prisma.adoption.findMany({
-				where: {
-					createdAt: { gte: yearStart },
-					status: { not: 'CANCELLED' },
-					cat: { publishedAt: { not: null } }
-				},
-				select: { createdAt: true }
-			}),
-			// Les demandes de publication à valider
-			prisma.cat.count({
-				where: {
-					publicationRequestedAt: { not: null },
-					status: { notIn: ['ADOPTED', 'FREE'] }
-				}
-			}),
-			prisma.cat.count({ where: online }),
-			// En ligne depuis plus de 2 mois, sans aucune candidature : à remettre en avant
-			prisma.cat.count({
-				where: { ...online, publishedAt: { lt: twoMonthsAgo }, forms: { none: {} } }
-			}),
-			prisma.news.count({ where: { createdAt: { gte: monthStart } } })
-		]);
+	const [published, adoptedAfterPublication] = await Promise.all([
+		// Les chats publiés cette année, et s'ils ont été adoptés depuis
+		prisma.cat.findMany({
+			where: { publishedAt: { gte: yearStart } },
+			select: {
+				publishedAt: true,
+				adoptions: { where: { status: { not: 'CANCELLED' } }, select: { id: true }, take: 1 }
+			}
+		}),
+		// Les adoptions de l'année d'un chat qui avait été publié
+		prisma.adoption.findMany({
+			where: {
+				createdAt: { gte: yearStart },
+				status: { not: 'CANCELLED' },
+				cat: { publishedAt: { not: null } }
+			},
+			select: { createdAt: true }
+		})
+	]);
 
 	return {
 		published: monthlySeries(
@@ -163,11 +152,7 @@ async function communicationStats() {
 		adoptions: monthlySeries(
 			adoptedAfterPublication.map((adoption) => adoption.createdAt),
 			now
-		),
-		toPublish,
-		online: onlineCount,
-		stale,
-		news
+		)
 	};
 }
 
@@ -178,37 +163,52 @@ async function adminStats() {
 	const now = new Date();
 	const yearStart = new Date(now.getFullYear(), 0, 1);
 
-	const [received, processed, newHosts, newVolunteers, unassigned, invitations] = await Promise.all(
-		[
+	const [received, processed, newHosts, newVolunteers, catsIn, adoptions, freeCats] =
+		await Promise.all([
 			prisma.form.findMany({
 				where: { createdAt: { gte: yearStart } },
-				select: { createdAt: true }
+				select: { type: true, createdAt: true }
 			}),
-			// Traitées : approuvées ou refusées (la date de la décision = la dernière modification)
+			// Traitées cette année : acceptées ou refusées
 			prisma.form.findMany({
-				where: { status: { in: ['APPROVED', 'REJECTED'] }, updatedAt: { gte: yearStart } },
-				select: { createdAt: true, updatedAt: true }
+				where: { status: { in: DECIDED }, decidedAt: { gte: yearStart } },
+				select: { type: true, createdAt: true, decidedAt: true }
 			}),
 			prisma.host.count({ where: { createdAt: { gte: yearStart } } }),
 			prisma.volunteer.count({ where: { createdAt: { gte: yearStart } } }),
-			// Ouvertes, et personne ne s'en occupe
-			prisma.form.count({
+			// Entrés dans l'asso cette année : les chats de l'asso créés cette année, et les chats
+			// libres passés en chat asso cette année
+			prisma.cat.count({
 				where: {
-					status: { in: OPEN_FORM_STATUSES },
-					assignedToId: null,
-					assignees: { none: {} }
+					OR: [
+						{ status: { not: 'FREE' }, createdAt: { gte: yearStart }, freeInfo: null },
+						{ status: { not: 'FREE' }, freeInfo: { convertedAt: { gte: yearStart } } }
+					]
 				}
 			}),
-			// Envoyées, pas encore acceptées (une invitation acceptée est supprimée)
-			prisma.invitation.count({ where: { expiresAt: { gt: now } } })
-		]
-	);
+			// Les adoptions de l'année (une adoption annulée ne compte pas), et l'arrivée du chat
+			prisma.adoption.findMany({
+				where: { createdAt: { gte: yearStart }, status: { not: 'CANCELLED' } },
+				select: {
+					createdAt: true,
+					cat: { select: { createdAt: true, freeInfo: { select: { convertedAt: true } } } }
+				}
+			}),
+			// Les chats libres enregistrés cette année (stérilisés puis relâchés)
+			prisma.freeCatInfo.count({ where: { createdAt: { gte: yearStart } } })
+		]);
 
-	const delays = processed.map((form) => form.updatedAt.getTime() - form.createdAt.getTime());
-	const averageDays =
-		delays.length === 0
-			? null
-			: Math.round(delays.reduce((sum, delay) => sum + delay, 0) / delays.length / DAY);
+	// Une sorte de candidature : reçues cette année, et le délai moyen de celles tranchées
+	const forms = (type: FormType) => ({
+		count: received.filter((form) => form.type === type).length,
+		averageDays: averageDays(
+			processed.flatMap((form) =>
+				form.type === type && form.decidedAt
+					? [form.decidedAt.getTime() - form.createdAt.getTime()]
+					: []
+			)
+		)
+	});
 
 	return {
 		newHosts,
@@ -218,11 +218,22 @@ async function adminStats() {
 			now
 		),
 		processed: monthlySeries(
-			processed.map((form) => form.updatedAt),
+			processed.flatMap((form) => (form.decidedAt ? [form.decidedAt] : [])),
 			now
 		),
-		unassigned,
-		invitations,
-		averageDays
+		hostForms: forms('HOST'),
+		volunteerForms: forms('VOLUNTEER'),
+		catsIn,
+		adoptions: {
+			count: adoptions.length,
+			// De l'arrivée dans l'asso (ou du passage en chat asso) à l'adoption
+			averageDays: averageDays(
+				adoptions.map(
+					({ createdAt, cat }) =>
+						createdAt.getTime() - (cat.freeInfo?.convertedAt ?? cat.createdAt).getTime()
+				)
+			)
+		},
+		freeCats
 	};
 }

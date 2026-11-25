@@ -543,6 +543,9 @@ model Form {
   assignedTo   Volunteer? @relation("assignedForms", fields: [assignedToId], references: [id], onDelete: SetNull)
 
   notes        String? @db.Text
+  // Quand la candidature a été acceptée ou refusée (vide tant qu'elle est ouverte) :
+  // le délai de traitement des stats. Voir decisionDate() dans constants/forms.ts
+  decidedAt    DateTime? @map("decided_at")
   // Candidatures bénévole et colab : plusieurs admins peuvent les suivre (les autres types
   // gardent une seule personne : assignedTo)
   assignees    FormAssignee[]

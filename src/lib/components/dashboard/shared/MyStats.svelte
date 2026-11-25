@@ -1,19 +1,14 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import type { PageData } from '../../../../routes/(app)/dashboard/$types';
 	import MyStatsCard, { type StatRow } from './MyStatsCard.svelte';
 	import {
 		Cat,
-		ClipboardList,
-		Clock,
-		Eye,
-		Hourglass,
-		MailPlus,
+		ClipboardCheck,
+		HeartHandshake,
+		HousePlus,
 		Megaphone,
-		Newspaper,
-		Sprout,
-		TrendingDown,
-		UserSearch
+		TreePine,
+		Users
 	} from '@lucide/svelte';
 
 	// « Mes stats », selon le rôle. L'admin bascule entre sa vue admin et sa vue bénévole
@@ -32,140 +27,106 @@
 	const communication = $derived(stats.communication);
 	const admin = $derived(stats.admin);
 
-	// ----- Bénévole (manager, et l'admin dans sa vue « Bénévole ») -----
+	/** « en 6 j en moyenne » ; rien tant qu'aucune n'est terminée */
+	const average = (days: number | null, verb: string) =>
+		days === null ? undefined : `${verb} en ${days} j en moyenne`;
+
+	// ----- Le bilan de bénévole : le sien (manager, communication, l'admin en vue « Bénévole ») -----
 	const volunteerRows = $derived<StatRow[]>(
 		volunteer
 			? [
 					{
-						id: 'mine',
-						label: plural(volunteer.myCats, 'Mon chat', 'Mes chats'),
-						value: volunteer.myCats,
+						id: 'followed',
+						label: plural(volunteer.catsFollowed, "Chat que j'ai géré", "Chats que j'ai gérés"),
+						value: volunteer.catsFollowed,
 						icon: Cat,
-						tone: 'bg-blue-100 text-blue-700',
-						href: resolve('dashboard/chat')
+						tone: 'bg-blue-100 text-blue-700'
 					},
 					{
-						id: 'visible',
-						label: plural(volunteer.visible, 'Publié', 'Publiés'),
-						value: volunteer.visible,
-						icon: Eye,
-						tone: 'bg-pink-100 text-pink-700',
-						href: resolve('dashboard/chat')
-					},
-					{
-						id: 'socialize',
-						label: 'En sociabilisation',
-						value: volunteer.socialize,
-						icon: Sprout,
-						tone: 'bg-orange-100 text-orange-700',
-						href: resolve('dashboard/chat?statut=SOCIALIZE')
-					},
-					{
-						id: 'to-request',
-						label: 'Publication à demander',
-						value: volunteer.toRequest,
-						icon: Megaphone,
-						tone: 'bg-amber-100 text-amber-700',
-						emphasis: 'todo',
-						href: resolve('dashboard/chat')
+						id: 'adopted',
+						label: plural(
+							volunteer.adoptions.year,
+							"Chat que j'ai fait adopter",
+							"Chats que j'ai fait adopter"
+						),
+						value: volunteer.adoptions.year,
+						icon: HeartHandshake,
+						tone: 'bg-pink-100 text-pink-700'
 					},
 					{
 						id: 'forms',
-						label: 'Candidatures à traiter',
-						value: volunteer.formsToHandle,
-						icon: ClipboardList,
-						tone: 'bg-amber-100 text-amber-700',
-						emphasis: 'todo',
-						href: resolve('dashboard/forms')
+						label: plural(volunteer.formsProcessed, 'Candidature traitée', 'Candidatures traitées'),
+						value: volunteer.formsProcessed,
+						icon: ClipboardCheck,
+						tone: 'bg-violet-100 text-violet-700'
 					}
 				]
 			: []
 	);
 
-	// ----- Communication -----
+	// ----- Communication : son bilan de bénévole + les publications de l'année -----
 	const communicationRows = $derived<StatRow[]>(
 		communication
 			? [
+					...volunteerRows,
 					{
-						id: 'to-publish',
-						label: 'À publier',
-						value: communication.toPublish,
-						icon: Clock,
-						tone: 'bg-amber-100 text-amber-700',
-						emphasis: 'todo',
-						href: resolve('dashboard/chat')
-					},
-					{
-						id: 'online',
-						label: 'En ligne',
-						value: communication.online,
-						icon: Eye,
-						tone: 'bg-violet-100 text-violet-700',
-						href: resolve('dashboard/chat')
-					},
-					{
-						id: 'stale',
-						label: 'À remettre en avant',
-						hint: 'en ligne depuis +2 mois, aucune candidature',
-						value: communication.stale,
-						icon: TrendingDown,
-						tone: 'bg-red-100 text-red-700',
-						emphasis: 'alert',
-						href: resolve('dashboard/chat')
-					},
-					{
-						id: 'news',
-						label: 'News ce mois-ci',
-						value: communication.news,
-						icon: Newspaper,
-						tone: 'bg-teal-100 text-teal-700',
-						href: resolve('dashboard/news')
+						id: 'published',
+						label: plural(communication.published.year, 'Publication', 'Publications'),
+						hint: 'chats mis en ligne',
+						value: communication.published.year,
+						icon: Megaphone,
+						tone: 'bg-teal-100 text-teal-700'
 					}
 				]
 			: []
 	);
 
-	// ----- Admin -----
+	// ----- Admin : le bilan de l'asso -----
 	const adminRows = $derived<StatRow[]>(
 		admin
 			? [
 					{
-						id: 'unassigned',
-						label: 'Candidatures sans référente',
-						value: admin.unassigned,
-						icon: UserSearch,
-						tone: 'bg-red-100 text-red-700',
-						emphasis: 'alert',
-						href: resolve('dashboard/forms?scope=all')
+						id: 'host-forms',
+						label: plural(admin.hostForms.count, 'Candidature FA', 'Candidatures FA'),
+						hint: average(admin.hostForms.averageDays, 'traitées'),
+						value: admin.hostForms.count,
+						icon: HousePlus,
+						tone: 'bg-pink-100 text-pink-700'
 					},
 					{
-						id: 'invitations',
-						label: 'Candidature en attente',
-						value: admin.invitations,
-						icon: MailPlus,
-						tone: 'bg-amber-100 text-amber-700',
-						href: resolve('dashboard/benevole')
+						id: 'volunteer-forms',
+						label: plural(
+							admin.volunteerForms.count,
+							'Candidature bénévole',
+							'Candidatures bénévole'
+						),
+						hint: average(admin.volunteerForms.averageDays, 'traitées'),
+						value: admin.volunteerForms.count,
+						icon: Users,
+						tone: 'bg-violet-100 text-violet-700'
 					},
 					{
-						id: 'delay',
-						label: 'Délai moyen de traitement',
-						value: admin.averageDays === null ? '–' : `${admin.averageDays} j`,
-						icon: Hourglass,
+						id: 'cats-in',
+						label: plural(admin.catsIn, "Chat entré dans l'asso", "Chats entrés dans l'asso"),
+						value: admin.catsIn,
+						icon: Cat,
 						tone: 'bg-blue-100 text-blue-700'
 					},
-					// Ses propres chats : seulement si elle en suit
-					...(volunteer && volunteer.myCats > 0
-						? [
-								{
-									id: 'mine',
-									label: plural(volunteer.myCats, 'Mon chat', 'Mes chats'),
-									value: volunteer.myCats,
-									icon: Cat,
-									tone: 'bg-blue-100 text-blue-700',
-									href: resolve('dashboard/chat')
-								}
-							]
-						: [])
+					{
+						id: 'adoptions',
+						label: plural(admin.adoptions.count, 'Adoption', 'Adoptions'),
+						hint: average(admin.adoptions.averageDays, 'adoptés'),
+						value: admin.adoptions.count,
+						icon: HeartHandshake,
+						tone: 'bg-teal-100 text-teal-700'
+					},
+					{
+						id: 'free',
+						label: plural(admin.freeCats, 'Chat libre', 'Chats libres'),
+						value: admin.freeCats,
+						icon: TreePine,
+						tone: 'bg-amber-100 text-amber-800'
+					}
 				]
 			: []
 	);

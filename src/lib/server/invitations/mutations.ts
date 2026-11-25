@@ -173,7 +173,7 @@ export async function acceptInvitation(
 		if (invitation.formId) {
 			await tx.form.updateMany({
 				where: { id: invitation.formId, status: 'PENDING' },
-				data: { status: 'APPROVED' }
+				data: { status: 'APPROVED', decidedAt: new Date() }
 			});
 		}
 

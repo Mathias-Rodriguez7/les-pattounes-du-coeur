@@ -128,6 +128,7 @@ export async function createAdoption(
 				where: { id: input.formId },
 				data: {
 					status: FormStatus.APPROVED,
+					decidedAt: new Date(),
 					catId: input.catId,
 					...(overrideNote && {
 						notes: [request?.notes, overrideNote].filter(Boolean).join('\n')
@@ -150,6 +151,7 @@ export async function createAdoption(
 				where: { id: other.id },
 				data: {
 					status: FormStatus.REJECTED,
+					decidedAt: new Date(),
 					// On AJOUTE la raison aux notes existantes, sans les effacer
 					notes: [other.notes, REJECTED_NOTE].filter(Boolean).join('\n')
 				}

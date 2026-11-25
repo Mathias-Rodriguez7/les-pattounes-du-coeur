@@ -43,6 +43,14 @@ export const FORM_TYPE_OPTIONS = [
  */
 export const OPEN_FORM_STATUSES: FormStatus[] = ['PENDING', 'IN_PROGRESS'];
 
+/**
+ * La date de décision qui va avec un statut : maintenant pour une candidature acceptée ou
+ * refusée, rien pour une candidature (re)mise en attente. À écrire avec chaque changement
+ * de statut : c'est elle qui donne le délai de traitement des stats.
+ */
+export const decisionDate = (status: FormStatus): Date | null =>
+	OPEN_FORM_STATUSES.includes(status) ? null : new Date();
+
 export const FORM_STATUS_OPTIONS = [
 	{ value: 'PENDING', label: 'En attente' },
 	{ value: 'IN_PROGRESS', label: 'En cours de traitement' },

@@ -25,7 +25,7 @@
 
 	// La carte « Mes stats », la même pour tous les rôles : seul le contenu change.
 	// À gauche : depuis quand, une phrase, un résumé et deux séries mois par mois.
-	// À droite : les chiffres du moment, chacun ouvre la liste concernée.
+	// À droite : le bilan de l'année en cours (une ligne peut ouvrir la liste concernée).
 	interface Props {
 		since: Date | string | null;
 		headline: Snippet;
@@ -66,7 +66,10 @@
 				{/each}
 			</p>
 		</div>
-		<MonthBars {series} heightClass="h-20" />
+		<!-- Le graphique se cale en bas de la carte, à la hauteur de la fin de la liste -->
+		<div class="mt-auto">
+			<MonthBars {series} heightClass="h-20" />
+		</div>
 	</div>
 
 	<ul class="flex flex-col divide-y self-center">

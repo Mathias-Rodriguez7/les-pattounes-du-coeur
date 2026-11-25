@@ -1,5 +1,5 @@
 import prisma from '#lib/server/prisma.ts';
-import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
+import { OPEN_FORM_STATUSES, decisionDate } from '#lib/constants/forms.ts';
 import { FormType } from '@prisma/client';
 import {
 	updateAdoptionFormSchema,
@@ -150,6 +150,10 @@ export async function updateForm({
 		if (isAdmin) {
 			if ('status' in validatedData && validatedData.status !== undefined) {
 				updateData.status = validatedData.status;
+				// La date de décision ne bouge que si le statut change vraiment
+				if (validatedData.status !== existingForm.status) {
+					updateData.decidedAt = decisionDate(validatedData.status);
+				}
 			}
 			if ('assignedToId' in validatedData && validatedData.assignedToId !== undefined) {
 				updateData.assignedToId = validatedData.assignedToId;
@@ -361,6 +365,7 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 		where: { id: formId },
 		data: {
 			status: 'REJECTED',
+			decidedAt: new Date(),
 			notes: [form.notes, `Refusée le ${today} : ${reason}`, emailNote].filter(Boolean).join('\n')
 		}
 	});
