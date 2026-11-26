@@ -8,14 +8,17 @@
 	import SosEditForm from './SosEditForm.svelte';
 	import SosAssignDialog from './SosAssignDialog.svelte';
 	import SosDismissDialog from './SosDismissDialog.svelte';
+	import SosValidation from './SosValidation.svelte';
+	import SosReporters from './SosReporters.svelte';
+	import SosLinked from './SosLinked.svelte';
 	import PeopleChips from '#lib/components/people/PeopleChips.svelte';
 	import {
+		CalendarDays,
 		Cat,
+		CircleQuestionMark,
 		Hand,
-		Mail,
 		MapPin,
 		Megaphone,
-		Phone,
 		Plus,
 		Siren,
 		UserRoundX
@@ -38,11 +41,15 @@
 		isAdmin: boolean;
 		/** Pour « Confier à » (admin) */
 		volunteers: { id: string; name: string }[];
+		/** Tous les SOS de la page : les SOS liés, les SOS proches, « C'est le même SOS » */
+		allSos: SosView[];
 		/** « Créer un chat » : la page ouvre le formulaire « Nouveau chat » lié à ce SOS */
 		onCreateCat: (sos: SosView) => void;
+		/** Ouvrir un autre SOS (un SOS lié, ou celui qui a reçu un doublon) */
+		onOpenSos: (sosId: string) => void;
 	}
 
-	let { sos, isAdmin, volunteers, onCreateCat }: Props = $props();
+	let { sos, isAdmin, volunteers, allSos, onCreateCat, onOpenSos }: Props = $props();
 
 	let isEditing = $state(false);
 
@@ -60,6 +67,8 @@
 	);
 	const isOpen = $derived(sos?.status === 'IN_PROGRESS' || sos?.status === 'CLOSED');
 	const canEdit = $derived(!!sos?.canHandle && sos.status !== 'DISMISSED');
+	// Confier (admin) : pas un SOS sans suite, ni un SOS encore à valider (d'abord la validation)
+	const canAssign = $derived(sos?.status !== 'DISMISSED' && sos?.status !== 'PENDING');
 
 	const withToast: SubmitFunction = () => {
 		return async ({ result, update }) => {
@@ -78,14 +87,12 @@
 		<!-- ===== EN-TÊTE (l'en-tête commun des fiches) : statut, qui, quand, qui le traite ;
 		     prendre en charge, confier, modifier ===== -->
 		<PanelHeader
-			title="SOS du {formatDateNum(
-				sos.reportedAt
-			)} · {sos.reporterFirstName} {sos.reporterLastName}"
+			title={sos.displayTitle}
 			icon={Siren}
 			iconClass="bg-red-100 text-red-700"
 			onEdit={canEdit && !isEditing ? () => (isEditing = true) : undefined}
 			editLabel="Modifier le SOS"
-			hasActions={sos.canTake || (isAdmin && sos.status !== 'DISMISSED' && !isEditing)}
+			hasActions={sos.canTake || (isAdmin && canAssign && !isEditing)}
 			actionsInline
 		>
 			{#snippet badges()}
@@ -97,6 +104,7 @@
 				{/if}
 			{/snippet}
 			{#snippet meta()}
+				<PanelMetaItem icon={CalendarDays}>{formatDateNum(sos.reportedAt)}</PanelMetaItem>
 				<PanelMetaItem icon={Megaphone}>{SOS_SOURCE[sos.source]}</PanelMetaItem>
 				<!-- Qui le traite : la responsable et ses renforts (l'admin ajoute et retire les renforts) -->
 				{#if sos.handledById}
@@ -122,12 +130,14 @@
 							canRemove={() => isAdmin}
 						/>
 					</span>
+				{:else if sos.status === 'PENDING'}
+					<PanelMetaItem icon={CircleQuestionMark}>En attente de validation</PanelMetaItem>
 				{:else if sos.status !== 'DISMISSED'}
 					<PanelMetaItem icon={UserRoundX} alert>Personne ne s'en occupe</PanelMetaItem>
 				{/if}
 			{/snippet}
 			{#snippet actions()}
-				{#if isAdmin && sos.status !== 'DISMISSED' && !isEditing}
+				{#if isAdmin && canAssign && !isEditing}
 					<SosAssignDialog sosId={sos.id} currentId={sos.handledById} {volunteers} />
 				{/if}
 			{/snippet}
@@ -144,39 +154,18 @@
 		<Card.Content class="flex flex-col gap-6 text-sm">
 			<Separator />
 
+			<!-- ===== À VALIDER (admin) ===== -->
+			{#if sos.canValidate && !isEditing}
+				<SosValidation {sos} {allSos} onMerged={onOpenSos} />
+			{/if}
+
 			{#if isEditing}
 				<!-- ===== MODIFICATION : le formulaire remplace les cartes ===== -->
 				<SosEditForm {sos} onDone={() => (isEditing = false)} />
 			{:else}
 				<!-- ===== LECTURE ===== -->
 				<section class="grid grid-cols-1 gap-4 @lg:grid-cols-2">
-					<SectionCard icon="user" title="La personne qui signale" color="rose">
-						<p class="font-medium">{sos.reporterFirstName} {sos.reporterLastName}</p>
-						{#if sos.canSeeReporter}
-							<div class="mt-2 grid gap-1 text-xs">
-								{#if sos.reporterPhone}
-									<a
-										href={`tel:${sos.reporterPhone.replace(/[^\d+]/g, '')}`}
-										class="flex items-center gap-2 text-blue-600 underline"
-									>
-										<Phone class="size-4" />{sos.reporterPhone}
-									</a>
-								{/if}
-								{#if sos.reporterEmail}
-									<a
-										href={`mailto:${sos.reporterEmail}`}
-										class="flex items-center gap-2 break-all text-blue-600 underline"
-									>
-										<Mail class="size-4 shrink-0" />{sos.reporterEmail}
-									</a>
-								{/if}
-							</div>
-						{:else}
-							<p class="mt-2 text-xs text-muted-foreground">
-								Le contact est visible par la bénévole qui traite ce SOS.
-							</p>
-						{/if}
-					</SectionCard>
+					<SosReporters {sos} />
 
 					<SectionCard icon="map" title="Le lieu" color="blue">
 						<p>{place ?? 'Lieu non renseigné'}</p>
@@ -218,6 +207,9 @@
 						<p class="whitespace-pre-line">{sos.description ?? 'Pas de description.'}</p>
 					</div>
 				</SectionCard>
+
+				<!-- Les SOS liés (le même endroit) et les SOS proches -->
+				<SosLinked {sos} {allSos} {onOpenSos} />
 			{/if}
 
 			<!-- ===== SANS SUITE ===== -->
@@ -260,9 +252,11 @@
 						</ul>
 					{:else}
 						<p class="text-xs text-muted-foreground">
-							{sos.status === 'NEW'
-								? 'Prenez le SOS en charge pour créer ses chats.'
-								: 'Aucun chat pour l’instant. Un chat déjà créé se rattache depuis sa fiche (carte « Signalement »).'}
+							{sos.status === 'PENDING'
+								? 'Le SOS doit d’abord être validé.'
+								: sos.status === 'NEW'
+									? 'Prenez le SOS en charge pour créer ses chats.'
+									: 'Aucun chat pour l’instant. Un chat déjà créé se rattache depuis sa fiche (carte « Signalement »).'}
 						</p>
 					{/if}
 				</SectionCard>

@@ -9,10 +9,11 @@ import {
 	withBothCoordinates
 } from '#lib/schemas/place.ts';
 
-/** La personne qui signale, et la date du SOS : à la création comme à la modification */
+// Format « AAAA-MM-JJ », celui que renvoie le DatePicker
+const dayField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide');
+
+/** Une personne qui signale (à la création du SOS, ou ajoutée ensuite) */
 const reporterShape = {
-	// Format « AAAA-MM-JJ », celui que renvoie le DatePicker
-	reportedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
 	reporterFirstName: z.string().trim().min(1, 'Le prénom est obligatoire').max(100),
 	reporterLastName: z.string().trim().min(1, 'Le nom est obligatoire').max(100),
 	reporterPhone: optionalText(30),
@@ -27,10 +28,12 @@ const contactMessage = {
 	path: ['reporterPhone']
 };
 
-/** Un SOS saisi à la main (téléphone, mail…) : la bénévole qui le saisit le traite */
+/** Un SOS saisi à la main (téléphone, mail…) : comme ceux du site, il attend la validation
+ *  d'une admin */
 export const createSosSchema = z
 	.object({
 		source: z.enum(['PHONE', 'EMAIL', 'OTHER'], 'Choisissez la provenance'),
+		reportedAt: dayField,
 		...reporterShape,
 		description: optionalText(5000),
 		category: z.preprocess(emptyToNull, z.enum(SosCategory).nullish()),
@@ -39,17 +42,41 @@ export const createSosSchema = z
 	.refine(withBothCoordinates, coordinatesMessage)
 	.refine(withContact, contactMessage);
 
-/** Modifier un SOS : la personne, la date, le signalement, le lieu (celle qui le traite, ou l'admin) */
+/** Modifier un SOS : le titre, la date, le signalement, le lieu (celle qui le traite, ou l'admin).
+ *  Les personnes qui signalent se modifient à part (sosReporterSchema). */
 export const updateSosSchema = z
 	.object({
 		sosId: z.uuid('SOS invalide'),
-		...reporterShape,
+		// Vide : le titre suit l'adresse
+		title: optionalText(200),
+		reportedAt: dayField,
 		category: z.preprocess(emptyToNull, z.enum(SosCategory).nullish()),
 		description: optionalText(5000),
 		...placeShape
 	})
-	.refine(withBothCoordinates, coordinatesMessage)
+	.refine(withBothCoordinates, coordinatesMessage);
+
+/** Ajouter une personne qui signale (reporterId vide) ou la modifier */
+export const sosReporterSchema = z
+	.object({
+		sosId: z.uuid('SOS invalide'),
+		reporterId: z.preprocess(emptyToNull, z.uuid().nullish()),
+		source: z.enum(['WEBSITE', 'PHONE', 'EMAIL', 'OTHER'], 'Choisissez la provenance'),
+		reportedAt: dayField,
+		...reporterShape
+	})
 	.refine(withContact, contactMessage);
+
+export const sosReporterIdSchema = z.object({
+	sosId: z.uuid('SOS invalide'),
+	reporterId: z.uuid('Personne invalide')
+});
+
+/** Lier deux SOS (le même endroit), ou fondre un SOS à valider dans un autre (le même SOS) */
+export const sosPairSchema = z.object({
+	sosId: z.uuid('SOS invalide'),
+	otherId: z.uuid('Choisissez un SOS')
+});
 
 export const sosIdSchema = z.object({ sosId: z.uuid('SOS invalide') });
 

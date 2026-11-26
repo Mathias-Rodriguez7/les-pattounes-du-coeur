@@ -39,8 +39,8 @@
 	let hostAvailable = $state(urlFilter('dispo'));
 	let hostType = $state(urlFilter('type_fa'));
 	let hostCat = $state(urlFilter('chat'));
-	// SOS : par défaut, ceux à traiter et en cours
-	let sosStatuses = $state(urlFilter('statuts_sos', 'NEW,IN_PROGRESS'));
+	// SOS : par défaut, ceux à valider, à prendre et en cours
+	let sosStatuses = $state(urlFilter('statuts_sos', 'PENDING,NEW,IN_PROGRESS'));
 	let sosCategory = $state(urlFilter('categorie'));
 	let sosPeriod = $state(urlFilter('periode'));
 	let search = $state('');
@@ -94,7 +94,7 @@
 			sos: 'oui',
 			etat_benevole: 'ACTIVE',
 			etat_fa: 'ACTIVE',
-			statuts_sos: 'NEW,IN_PROGRESS'
+			statuts_sos: 'PENDING,NEW,IN_PROGRESS'
 		}
 	);
 
@@ -197,7 +197,7 @@
 		show = { volunteer: true, host: true, sos: true };
 		volunteerRole = hostAvailable = hostType = hostCat = '';
 		volunteerActif = hostActif = 'ACTIVE';
-		sosStatuses = 'NEW,IN_PROGRESS';
+		sosStatuses = 'PENDING,NEW,IN_PROGRESS';
 		sosCategory = sosPeriod = search = '';
 	}
 </script>

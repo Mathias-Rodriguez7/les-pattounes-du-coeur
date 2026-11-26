@@ -5,6 +5,7 @@ import { IN_HOME_PLACEMENT } from '#lib/server/dashboard/myStats.ts';
 import { addressKey, addressLine, geocodeAll, type Place } from '#lib/server/geo/geocode.ts';
 import { HOST_TYPES } from '#lib/constants/host.ts';
 import { SOS_CATEGORY, SOS_STATUS } from '#lib/constants/sos.ts';
+import { sosTitle } from '#lib/sos/display.ts';
 import { DISTRICT_LABELS } from '#lib/utils/districts.ts';
 import type { MapPoint } from '#lib/map/points.ts';
 
@@ -62,6 +63,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			select: {
 				id: true,
 				status: true,
+				title: true,
 				category: true,
 				reportedAt: true,
 				address: true,
@@ -147,8 +149,12 @@ export const load: PageServerLoad = async ({ locals }) => {
 				key: `sos:${s.id}`,
 				layer: 'sos' as const,
 				id: s.id,
-				name: `SOS du ${date}`,
-				detail: [s.category ? SOS_CATEGORY[s.category].label : null, SOS_STATUS[s.status].label]
+				name: sosTitle(s),
+				detail: [
+					date,
+					s.category ? SOS_CATEGORY[s.category].label : null,
+					SOS_STATUS[s.status].label
+				]
 					.filter(Boolean)
 					.join(' · '),
 				faded: s.status === 'CLOSED' || s.status === 'DISMISSED',

@@ -25,7 +25,8 @@ export const SOS_ALERT_TYPE_OPTIONS = Object.entries(SOS_ALERT_TYPES).map(([valu
 // =====================================================================
 
 export const SOS_STATUS = {
-	NEW: { label: 'À traiter', color: 'bg-amber-100 text-amber-800' },
+	PENDING: { label: 'À valider', color: 'bg-amber-100 text-amber-800' },
+	NEW: { label: 'À prendre', color: 'bg-violet-100 text-violet-800' },
 	IN_PROGRESS: { label: 'En cours', color: 'bg-blue-100 text-blue-800' },
 	CLOSED: { label: 'Clôturé', color: 'bg-green-100 text-green-800' },
 	DISMISSED: { label: 'Sans suite', color: 'bg-gray-100 text-gray-700' }

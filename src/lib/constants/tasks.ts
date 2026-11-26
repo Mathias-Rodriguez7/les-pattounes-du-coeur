@@ -32,6 +32,7 @@ export const TASK_URGENCY = {
 
 /** Les règles gardées pour la 1re version (les codes sont ceux du tableau des clientes) */
 export type TaskRule =
+	| 'S0' // SOS à valider (admin)
 	| 'S1' // SOS à prendre en charge
 	| 'S2' // SOS en cours sans nouvelles
 	| 'A1' // adoption à finaliser
@@ -57,6 +58,7 @@ export type TaskRule =
 
 /** L'étiquette courte de chaque tâche (pastille dans la liste) */
 export const TASK_TAG = {
+	S0: 'SOS',
 	S1: 'SOS',
 	S2: 'SOS',
 	A1: 'Adoption',
@@ -165,7 +167,10 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 		{
 			key: 'sos',
 			title: 'SOS',
-			rows: [{ key: 'sos-new', label: 'À prendre en charge', rules: ['S1'] }]
+			rows: [
+				{ key: 'sos-pending', label: 'À valider', rules: ['S0'] },
+				{ key: 'sos-new', label: 'À prendre en charge', rules: ['S1'] }
+			]
 		},
 		{
 			key: 'cats',

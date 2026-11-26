@@ -54,7 +54,7 @@ export const actions = {
 			return { sosForm: form };
 		}
 
-		// 1. Enregistré : il apparaît dans la page SOS. La catégorie sera choisie par la bénévole ;
+		// 1. Enregistré : il apparaît dans la page SOS, « À valider ». La catégorie sera choisie par la bénévole ;
 		//    le type choisi par la personne reste lisible en tête de la description
 		const { alertType, firstName, lastName, phone, email, address, city, postalCode, description } =
 			form.data;
@@ -63,10 +63,11 @@ export const actions = {
 			await prisma.sos.create({
 				data: {
 					source: 'WEBSITE',
-					reporterFirstName: firstName,
-					reporterLastName: lastName,
-					reporterPhone: phone,
-					reporterEmail: email,
+					// À valider : une admin le vérifie avant qu'il parte dans le pool
+					status: 'PENDING',
+					reporters: {
+						create: { firstName, lastName, phone, email, source: 'WEBSITE' }
+					},
 					address,
 					city,
 					postalCode: postalCode || null,

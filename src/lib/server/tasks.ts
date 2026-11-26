@@ -28,7 +28,7 @@ const catName = (cat: { name: string | null; catNumber: string | null }) =>
 async function loadTaskSources(): Promise<TaskSources> {
 	const [sos, adoptions, forms, cats, invitations, volunteers, hosts] = await Promise.all([
 		prisma.sos.findMany({
-			where: { status: { in: ['NEW', 'IN_PROGRESS'] } },
+			where: { status: { in: ['PENDING', 'NEW', 'IN_PROGRESS'] } },
 			select: {
 				id: true,
 				reportedAt: true,

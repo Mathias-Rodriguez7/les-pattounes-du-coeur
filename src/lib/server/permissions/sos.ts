@@ -24,12 +24,23 @@ export function canSeeReporter(user: User, sos: SosRights): boolean {
 	return isAdmin(user) || isOnSos(user, sos);
 }
 
-/** Le prendre en charge : un SOS à traiter, que personne n'a encore pris */
+/** Voir le SOS : un SOS à valider n'est visible que par les admins (il n'est pas encore
+ *  dans le pool) */
+export function canSeeSos(user: User, sos: Pick<SosRights, 'status'>): boolean {
+	return isAdmin(user) || sos.status !== 'PENDING';
+}
+
+/** Le valider (l'envoyer dans le pool), le refuser, ou le fondre dans un autre : les admins */
+export function canValidateSos(user: User, sos: Pick<SosRights, 'status'>): boolean {
+	return isAdmin(user) && sos.status === 'PENDING';
+}
+
+/** Le prendre en charge : un SOS à prendre (dans le pool), que personne n'a encore pris */
 export function canTakeSos(user: User, sos: SosRights): boolean {
 	return sos.status === 'NEW' && sos.handledById === null && !!user.id;
 }
 
 /** Le compléter, le classer sans suite, créer ou rattacher ses chats : celle qui le traite, ou l'admin */
 export function canHandleSos(user: User, sos: SosRights): boolean {
-	return isAdmin(user) || (isOnSos(user, sos) && sos.status !== 'NEW');
+	return isAdmin(user) || (isOnSos(user, sos) && sos.status !== 'NEW' && sos.status !== 'PENDING');
 }

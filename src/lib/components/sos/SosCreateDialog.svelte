@@ -14,15 +14,17 @@
 	import { format } from 'date-fns';
 
 	// Saisir à la main un SOS reçu par téléphone, mail… (ou un ancien SOS) :
-	// la bénévole qui le saisit le traite
+	// comme ceux du site, il attend la validation d'une admin
 	interface Props {
 		/** Le nouveau SOS est créé : la page l'ouvre */
 		onCreated?: (sosId: string) => void;
 		/** Ouvert depuis l'extérieur (« + SOS » du dashboard) */
 		open?: boolean;
+		/** Pas la place à côté des onglets : le bouton devient un simple « + » */
+		compact?: boolean;
 	}
 
-	let { onCreated, open = $bindable(false) }: Props = $props();
+	let { onCreated, open = $bindable(false), compact = false }: Props = $props();
 	let submitting = $state(false);
 	let errors = $state<Record<string, string[] | undefined>>({});
 	const error = (key: string) => errors[key]?.[0];
@@ -82,17 +84,21 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Trigger class="{buttonVariants({ size: 'sm' })} rounded-2xl">
+	<Dialog.Trigger
+		class="{buttonVariants({ size: 'sm' })} rounded-2xl"
+		aria-label="Nouveau SOS"
+		title="Nouveau SOS"
+	>
 		<Plus class="size-4" />
-		<span class="hidden sm:inline">Nouveau SOS</span>
-		<span class="sm:hidden">Ajouter</span>
+		{#if !compact}<span>Nouveau SOS</span>{/if}
 	</Dialog.Trigger>
 	<Dialog.Content size="lg">
 		<Dialog.Header>
 			<Dialog.Title>Nouveau SOS</Dialog.Title>
 			<Dialog.Description>
-				Un signalement reçu par téléphone ou par mail, ou un ancien SOS. Vous le traiterez. Les SOS
-				envoyés depuis le site arrivent tout seuls.
+				Un signalement reçu par téléphone ou par mail, ou un ancien SOS. Comme ceux envoyés depuis
+				le site (qui arrivent tout seuls), il attend la validation d'une admin avant d'être proposé
+				aux bénévoles.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />

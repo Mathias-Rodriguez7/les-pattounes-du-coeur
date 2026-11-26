@@ -1955,28 +1955,37 @@ async function main() {
 	];
 	const CATEGORIES = ['GIVEN', 'FOUND', 'TREATED', 'STERILIZED'] as const;
 	const sosPlan = [
+		...Array(2).fill('PENDING'),
 		...Array(4).fill('NEW'),
 		...Array(3).fill('IN_PROGRESS'),
 		...Array(7).fill('CLOSED'),
 		...Array(2).fill('DISMISSED')
-	] as ('NEW' | 'IN_PROGRESS' | 'CLOSED' | 'DISMISSED')[];
+	] as ('PENDING' | 'NEW' | 'IN_PROGRESS' | 'CLOSED' | 'DISMISSED')[];
 	// Les chats rattachés aux SOS clôturés : pris au hasard, une fois chacun
 	const catsForSos = faker.helpers.shuffle(await prisma.cat.findMany({ select: { id: true } }));
 	for (const [index, status] of sosPlan.entries()) {
 		const place = pick(NEARBY_CITIES);
-		const handler = status === 'NEW' ? null : pick(activeVolunteers);
-		const reportedAt = status === 'NEW' ? daysAgo(int(0, 3)) : daysAgo(int(5, 300));
+		const waiting = status === 'NEW' || status === 'PENDING';
+		const handler = waiting ? null : pick(activeVolunteers);
+		const reportedAt = waiting ? daysAgo(int(0, 3)) : daysAgo(int(5, 300));
 		const hasGps = randomBool(0.6);
 		const sos = await prisma.sos.create({
 			data: {
 				reportedAt,
-				source: status === 'NEW' || randomBool(0.5) ? 'WEBSITE' : pick(['PHONE', 'EMAIL'] as const),
+				source: waiting || randomBool(0.5) ? 'WEBSITE' : pick(['PHONE', 'EMAIL'] as const),
 				status,
-				category: status === 'NEW' ? null : pick(CATEGORIES),
-				reporterFirstName: faker.person.firstName(),
-				reporterLastName: faker.person.lastName(),
-				reporterPhone: frenchMobile(),
-				reporterEmail: randomBool(0.7) ? faker.internet.email().toLowerCase() : null,
+				category: waiting ? null : pick(CATEGORIES),
+				// Une personne qui signale, parfois deux
+				reporters: {
+					create: Array.from({ length: randomBool(0.2) ? 2 : 1 }, (_, i) => ({
+						firstName: faker.person.firstName(),
+						lastName: faker.person.lastName(),
+						phone: frenchMobile(),
+						email: randomBool(0.7) ? faker.internet.email().toLowerCase() : null,
+						source: 'WEBSITE' as const,
+						reportedAt: addDays(reportedAt, i)
+					}))
+				},
 				address: faker.location.streetAddress().slice(0, 500),
 				city: place.city,
 				postalCode: place.postalCode,

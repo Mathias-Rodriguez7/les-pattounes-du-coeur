@@ -10,7 +10,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 	const [dueAdoptionsCount, newSosCount, catsToPublishCount] = locals.user
 		? await Promise.all([
 				countMyDueAdoptions(locals.user.id),
-				countNewSos(),
+				countNewSos(locals.user),
 				// Les chats proposés à l'adoption : pour celles qui les publient (admin, communication)
 				canPublishCats(locals.user.role)
 					? prisma.cat.count({ where: { publicationRequestedAt: { not: null } } })
@@ -26,7 +26,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 	return {
 		user: locals.user,
 		dueAdoptionsCount,
-		// Les SOS que personne n'a encore pris : la pastille du lien « SOS »
+		// Les SOS à prendre (et à valider, pour l'admin) : la pastille du lien « SOS »
 		newSosCount,
 		catsToPublishCount,
 		adoptableCatsCount

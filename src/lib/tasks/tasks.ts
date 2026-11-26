@@ -185,6 +185,22 @@ function sosTasks(list: TaskSos[], now: Date): Task[] {
 	for (const sos of list) {
 		const where = sos.city ? ` · ${sos.city}` : '';
 		const waited = now.getTime() - sos.reportedAt.getTime();
+		// S0 : à valider par une admin avant d'aller dans le pool
+		if (sos.status === 'PENDING') {
+			tasks.push({
+				id: `S0:${sos.id}`,
+				rule: 'S0',
+				title: `Valider le SOS du ${formatDay(sos.reportedAt)}`,
+				detail: `En attente de validation depuis ${formatDuration(waited)}${where}`,
+				short: `${sos.city ?? 'Lieu inconnu'} · ${formatDay(sos.reportedAt)}`,
+				badge: formatShort(waited),
+				urgency: waited >= TASK_DELAYS.sosUntakenUrgent ? 'URGENT' : 'WEEK',
+				audience: { kind: 'ADMIN' },
+				link: { kind: 'sos', id: sos.id },
+				action: 'Voir le SOS',
+				since: sos.reportedAt
+			});
+		}
 		// S1 : personne ne l'a pris
 		if (sos.status === 'NEW' && !sos.handledById) {
 			tasks.push({

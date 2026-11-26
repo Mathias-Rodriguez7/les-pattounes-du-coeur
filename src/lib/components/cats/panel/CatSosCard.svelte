@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { reportersLabel, sosTitle } from '#lib/sos/display.ts';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -38,11 +39,7 @@
 	const sosOptions = $derived(
 		linkableSos.map((s) => ({
 			value: s.id,
-			label: [
-				formatDateNum(s.reportedAt),
-				`${s.reporterFirstName} ${s.reporterLastName.charAt(0)}.`,
-				formatAddress(s)
-			]
+			label: [formatDateNum(s.reportedAt), sosTitle(s), reportersLabel(s.reporters)]
 				.filter(Boolean)
 				.join(' · ')
 		}))
@@ -90,13 +87,14 @@
 			</div>
 			<div>
 				<p class="text-muted-foreground">Signalé par</p>
-				<p>{sos.reporterFirstName} {sos.reporterLastName}</p>
-				{#if sos.canSeeReporter && sos.reporterPhone}
-					<a
-						href={`tel:${sos.reporterPhone.replace(/[^\d+]/g, '')}`}
-						class="text-blue-600 underline">{sos.reporterPhone}</a
-					>
-				{/if}
+				{#each sos.reporters as reporter (reporter.id)}
+					<p>{reporter.firstName} {reporter.lastName}</p>
+					{#if sos.canSeeReporter && reporter.phone}
+						<a href={`tel:${reporter.phone.replace(/[^\d+]/g, '')}`} class="text-blue-600 underline"
+							>{reporter.phone}</a
+						>
+					{/if}
+				{/each}
 			</div>
 			<div>
 				<p class="text-muted-foreground">Traité par</p>

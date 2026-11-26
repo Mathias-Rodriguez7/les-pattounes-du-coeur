@@ -809,15 +809,18 @@ model Sos {
   id         String @id @default(uuid()) @db.Uuid
   reportedAt DateTime @default(now()) @map("reported_at") // la date du SOS
   source     SosSource @default(WEBSITE)
-  status     SosStatus @default(NEW)
+  status     SosStatus @default(PENDING)
+  // Le titre choisi à la main ; vide : le titre suit l'adresse (sosTitle)
+  title      String? @db.VarChar(200)
   // Choisie par la bénévole qui le traite (remplace le type choisi sur le site)
   category   SosCategory?
 
-  // La personne qui signale : visible seulement par l'admin et la bénévole qui traite le SOS
-  reporterFirstName String  @map("reporter_first_name") @db.VarChar(100)
-  reporterLastName  String  @map("reporter_last_name") @db.VarChar(100)
-  reporterPhone     String? @map("reporter_phone") @db.VarChar(30)
-  reporterEmail     String? @map("reporter_email") @db.VarChar(255)
+  // Les personnes qui signalent (au moins une) : leur contact n'est visible que par l'admin
+  // et les bénévoles qui traitent le SOS
+  reporters SosReporter[]
+
+  // Les SOS liés (le même endroit) : ils partagent le même groupId. Chacun garde son statut.
+  groupId String? @db.Uuid @map("group_id")
 
   // Le lieu, comme l'adresse d'un profil : rue, ville, code postal, quartier (Montpellier),
   // et la position GPS si on l'a
@@ -850,6 +853,23 @@ model Sos {
 
   @@index([status])
   @@index([handledById])
+  @@index([groupId])
+}
+
+/// Une personne qui signale un SOS (plusieurs personnes peuvent signaler le même)
+model SosReporter {
+  id         String    @id @default(uuid()) @db.Uuid
+  sosId      String    @db.Uuid @map("sos_id")
+  sos        Sos       @relation(fields: [sosId], references: [id], onDelete: Cascade)
+  firstName  String    @map("first_name") @db.VarChar(100)
+  lastName   String    @map("last_name") @db.VarChar(100)
+  phone      String?   @db.VarChar(30)
+  email      String?   @db.VarChar(255)
+  source     SosSource @default(WEBSITE)
+  reportedAt DateTime  @default(now()) @map("reported_at") // le jour où elle a signalé
+  createdAt  DateTime  @default(now()) @map("createdAt")
+
+  @@index([sosId])
 }
 
 /// Une bénévole en renfort sur un SOS (en plus de celle qui le traite)
@@ -865,7 +885,8 @@ model SosHelper {
 }
 
 enum SosStatus {
-  NEW         // à traiter
+  PENDING     // à valider par une admin (tous les SOS commencent ici)
+  NEW         // à prendre : dans le pool, visible par toutes les bénévoles
   IN_PROGRESS // une bénévole s'en occupe
   CLOSED      // chat(s) créé(s)
   DISMISSED   // sans suite

@@ -8,8 +8,9 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 
-	// Classer un SOS sans suite : la raison (obligatoire) et une note
-	let { sosId }: { sosId: string } = $props();
+	// Classer un SOS sans suite : la raison (obligatoire) et une note.
+	// `refuse` : à la validation (admin), le même choix s'appelle « Refuser »
+	let { sosId, refuse = false }: { sosId: string; refuse?: boolean } = $props();
 
 	let open = $state(false);
 	let reason = $state('');
@@ -46,14 +47,16 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Trigger class={buttonVariants({ variant: 'outline', size: 'sm' })}>
-		Classer sans suite…
+		{refuse ? 'Refuser…' : 'Classer sans suite…'}
 	</Dialog.Trigger>
 	<Dialog.Content>
 		<Dialog.Header>
-			<Dialog.Title>Classer ce SOS sans suite</Dialog.Title>
-			<Dialog.Description
-				>Aucun chat ne sera créé. Vous pourrez le rouvrir si besoin.</Dialog.Description
-			>
+			<Dialog.Title>{refuse ? 'Refuser ce SOS' : 'Classer ce SOS sans suite'}</Dialog.Title>
+			<Dialog.Description>
+				{refuse
+					? 'Il ne sera pas proposé aux bénévoles et passe « sans suite ». Vous pourrez le rouvrir si besoin.'
+					: 'Aucun chat ne sera créé. Vous pourrez le rouvrir si besoin.'}
+			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
 		<form method="POST" action="?/dismissSos" use:enhance={handleEnhance} class="grid gap-4">
@@ -84,7 +87,7 @@
 				</Button>
 				<Button type="submit" disabled={submitting}>
 					{#if submitting}<LoaderCircle class="size-4 animate-spin" />{/if}
-					Classer sans suite
+					{refuse ? 'Refuser' : 'Classer sans suite'}
 				</Button>
 			</div>
 		</form>

@@ -11,13 +11,20 @@ import {
 	dismissSosAction,
 	reopenSosAction,
 	takeSosAction,
-	updateSosAction
+	updateSosAction,
+	validateSosAction,
+	mergeSosAction,
+	saveSosReporterAction,
+	removeSosReporterAction,
+	linkSosAction,
+	unlinkSosAction
 } from '#lib/server/sos/actions.ts';
 import { createCat } from '#lib/server/cats/mutations.ts';
 import { createFreeCatAction } from '#lib/server/cats/freeCat.ts';
 import { activeVeterinarianOptions } from '#lib/server/veterinarians/queries.ts';
 
-// La page SOS : toutes les bénévoles voient les SOS et peuvent en prendre un en charge.
+// La page SOS : les admins valident les nouveaux SOS ; toutes les bénévoles voient ensuite
+// ceux du pool (« À prendre ») et peuvent en prendre un en charge.
 // Le contact de la personne qui signale est retiré par listSos quand on n'a pas le droit de le voir
 export const load: PageServerLoad = async ({ locals }) => {
 	const user = requireUser(locals);
@@ -62,6 +69,15 @@ export const actions: Actions = {
 	removeSosHelper: removeSosHelperAction,
 	dismissSos: dismissSosAction,
 	reopenSos: reopenSosAction,
+	// La validation (admin) : envoyer dans le pool, ou fondre dans un autre SOS (le même)
+	validateSos: validateSosAction,
+	mergeSos: mergeSosAction,
+	// Les personnes qui signalent
+	saveSosReporter: saveSosReporterAction,
+	removeSosReporter: removeSosReporterAction,
+	// Les SOS liés (le même endroit)
+	linkSos: linkSosAction,
+	unlinkSos: unlinkSosAction,
 
 	// « Créer un chat » depuis un SOS : le même code que la page Chats (+ le lien au SOS)
 	createCat: async ({ request, locals }) => {

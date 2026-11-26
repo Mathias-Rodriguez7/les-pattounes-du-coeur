@@ -10,12 +10,13 @@
 	import { format } from 'date-fns';
 	import { LoaderCircle } from '@lucide/svelte';
 	import { SOS_CATEGORY_OPTIONS } from '#lib/constants/sos.ts';
+	import { autoSosTitle } from '#lib/sos/display.ts';
 	import type { SosView } from '#lib/server/sos/queries.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 
-	// Modifier un SOS : la personne qui signale (et la date), le signalement (catégorie, situation),
-	// le lieu (adresse + GPS).
+	// Modifier un SOS : le titre et la date, le signalement (catégorie, situation), le lieu
+	// (adresse + GPS). Les personnes qui signalent se modifient dans leur carte (SosReporters).
 	// Affiché à la place des cartes du panneau (même principe que la fiche d'une FA)
 	interface Props {
 		sos: SosView;
@@ -29,13 +30,7 @@
 	// svelte-ignore state_referenced_locally
 	let reportedAt = $state<Date>(new Date(sos.reportedAt));
 	// svelte-ignore state_referenced_locally
-	let firstName = $state(sos.reporterFirstName);
-	// svelte-ignore state_referenced_locally
-	let lastName = $state(sos.reporterLastName);
-	// svelte-ignore state_referenced_locally
-	let phone = $state(sos.reporterPhone ?? '');
-	// svelte-ignore state_referenced_locally
-	let email = $state(sos.reporterEmail ?? '');
+	let title = $state(sos.title ?? '');
 	// svelte-ignore state_referenced_locally
 	let category = $state(sos.category ?? '');
 	// svelte-ignore state_referenced_locally
@@ -52,6 +47,9 @@
 	let longitude = $state<number | null>(sos.longitude);
 	// svelte-ignore state_referenced_locally
 	let description = $state(sos.description ?? '');
+
+	// Le titre automatique, recalculé quand on change l'adresse : affiché en exemple dans le champ
+	const autoTitle = $derived(autoSosTitle({ address, city, district, reportedAt }));
 
 	let saving = $state(false);
 	let errors = $state<Record<string, string[] | undefined>>({});
@@ -81,44 +79,21 @@
 	<RequiredLegend />
 	<input type="hidden" name="sosId" value={sos.id} />
 
-	<!-- La personne qui signale, et la date du SOS -->
-	<SectionCard icon="user" title="La personne qui signale" color="rose">
-		<div class="grid gap-4 @lg:grid-cols-2">
-			<InputField
-				id="sos-edit-first-name"
-				name="reporterFirstName"
-				label="Prénom"
-				bind:value={firstName}
-				error={error('reporterFirstName')}
-				required
-				size="sm"
-			/>
-			<InputField
-				id="sos-edit-last-name"
-				name="reporterLastName"
-				label="Nom"
-				bind:value={lastName}
-				error={error('reporterLastName')}
-				required
-				size="sm"
-			/>
-			<InputField
-				id="sos-edit-phone"
-				name="reporterPhone"
-				label="Téléphone"
-				bind:value={phone}
-				error={error('reporterPhone')}
-				size="sm"
-			/>
-			<InputField
-				id="sos-edit-email"
-				name="reporterEmail"
-				label="Email"
-				type="email"
-				bind:value={email}
-				error={error('reporterEmail')}
-				size="sm"
-			/>
+	<!-- Le titre (vide : il suit l'adresse) et la date du SOS -->
+	<SectionCard icon="pencil" title="Le titre et la date" color="rose">
+		<div class="grid gap-4 @lg:grid-cols-[minmax(0,1fr)_auto]">
+			<div class="grid gap-1">
+				<InputField
+					id="sos-edit-title"
+					name="title"
+					label="Titre"
+					bind:value={title}
+					placeholder={autoTitle}
+					error={error('title')}
+					size="sm"
+				/>
+				<p class="text-xs text-muted-foreground">Laissez vide : le titre suit l'adresse.</p>
+			</div>
 			<DatePicker
 				name="reportedAt"
 				label="Date du SOS"
@@ -127,7 +102,6 @@
 				error={error('reportedAt')}
 			/>
 		</div>
-		<p class="mt-2 text-xs text-muted-foreground">Un téléphone ou un email est obligatoire.</p>
 	</SectionCard>
 
 	<SectionCard icon="note" title="Le signalement" color="amber">

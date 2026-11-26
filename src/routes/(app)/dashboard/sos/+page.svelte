@@ -11,7 +11,8 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import { ChevronRight } from '@lucide/svelte';
+	import { ChevronRight, CircleQuestionMark, Hand, List, UserRound } from '@lucide/svelte';
+	import SegmentedTabs from '#lib/components/tabs/SegmentedTabs.svelte';
 	import SosPanel from '#lib/components/sos/SosPanel.svelte';
 	import SosCreateDialog from '#lib/components/sos/SosCreateDialog.svelte';
 	import NewCatDialog from '#lib/components/cats/NewCatDialog.svelte';
@@ -45,25 +46,79 @@
 
 	const sosList = $derived(data.sosList);
 
-	// ===== FILTRES (valeur '' = pas de filtre) : « À traiter » par défaut =====
-	const STATUS_OPTIONS = SOS_STATUS_ORDER.map((value) => ({
+	// ===== LES ONGLETS : quels SOS on regarde =====
+	// Admin : « À valider » (par défaut) / « Tous les SOS » / « Mes SOS » ;
+	// bénévoles : « Tous les SOS » (par défaut) / « Mes SOS ».
+	// « Tous » : les SOS validés, visibles par toutes ; « Mes SOS » : ceux que je traite ou où je
+	// suis en renfort
+	type View = 'PENDING' | 'ALL' | 'MINE';
+	// svelte-ignore state_referenced_locally
+	const DEFAULT_VIEW: View = data.isAdmin ? 'PENDING' : 'ALL';
+	const VIEWS: View[] = ['PENDING', 'ALL', 'MINE'];
+	const urlView = urlFilter('vue', DEFAULT_VIEW) as View;
+	let view = $state<View>(
+		// svelte-ignore state_referenced_locally
+		VIEWS.includes(urlView) && (data.isAdmin || urlView !== 'PENDING') ? urlView : DEFAULT_VIEW
+	);
+
+	const isMine = (sos: SosView) =>
+		sos.handledById === data.userId || sos.helperIds.includes(data.userId);
+	const inView = (sos: SosView, which: View) =>
+		which === 'PENDING'
+			? sos.status === 'PENDING'
+			: sos.status !== 'PENDING' && (which === 'ALL' || isMine(sos));
+
+	const tabs = $derived([
+		...(data.isAdmin
+			? [
+					{
+						key: 'PENDING' as const,
+						label: 'À valider',
+						icon: CircleQuestionMark,
+						count: sosList.filter((s) => s.status === 'PENDING').length,
+						countClass: 'bg-amber-100 text-amber-800'
+					}
+				]
+			: []),
+		{ key: 'ALL' as const, label: 'Tous les SOS', shortLabel: 'Tous', icon: List },
+		{
+			key: 'MINE' as const,
+			label: 'Mes SOS',
+			icon: UserRound,
+			// Ceux que je traite en ce moment
+			count: sosList.filter((s) => isMine(s) && s.status === 'IN_PROGRESS').length
+		}
+	]);
+
+	// « + Nouveau SOS » fait ~140 px : s'il ne tient plus à côté des onglets, on garde le « + »
+	// (mesuré, car la place dépend du nombre d'onglets et de leurs nombres ; comme la page Chats)
+	const NEW_BUTTON_FULL_WIDTH = 150;
+	let headerWidth = $state(0);
+	let tabsWidth = $state(0);
+	const compactNewButton = $derived(
+		headerWidth > 0 && headerWidth - tabsWidth < NEW_BUTTON_FULL_WIDTH
+	);
+
+	// ===== FILTRES (valeur '' = pas de filtre) =====
+	// Les statuts d'un SOS validé (« À valider » a son onglet)
+	const STATUS_OPTIONS = SOS_STATUS_ORDER.filter((value) => value !== 'PENDING').map((value) => ({
 		value,
 		label: SOS_STATUS[value].label
 	}));
+
 	// Dans la liste : « Tous les statuts » en premier (valeur '' = pas de filtre)
 	const STATUS_CHOICES = [{ value: '', label: 'Tous les statuts' }, ...STATUS_OPTIONS];
-	const HANDLER_OPTIONS = [
-		{ value: 'ME', label: 'Par moi' },
-		{ value: 'NONE', label: 'Par personne' }
-	];
+	// « Par moi » : c'est l'onglet « Mes SOS »
+	const HANDLER_OPTIONS = [{ value: 'NONE', label: 'Par personne' }];
+	const HANDLER_CHOICES = [{ value: '', label: 'Par tout le monde' }, ...HANDLER_OPTIONS];
 
-	let statusFilter = $state(urlFilter('statut', 'NEW'));
+	let statusFilter = $state(urlFilter('statut'));
 	let categoryFilter = $state(urlFilter('categorie'));
 	let handlerFilter = $state(urlFilter('pris'));
 	let searchQuery = $state('');
 
 	function clearFilters() {
-		statusFilter = 'NEW';
+		statusFilter = '';
 		categoryFilter = '';
 		handlerFilter = '';
 		searchQuery = '';
@@ -79,21 +134,16 @@
 	const filtered = $derived.by(() => {
 		const q = normalize(searchQuery.trim());
 		return sosList.filter((sos) => {
-			if (statusFilter && sos.status !== statusFilter) return false;
+			if (!inView(sos, view)) return false;
+			// Les filtres de statut et de prise en charge n'ont pas de sens sur « À valider »
+			if (view !== 'PENDING' && statusFilter && sos.status !== statusFilter) return false;
 			if (categoryFilter && sos.category !== categoryFilter) return false;
-			// « Mes SOS » : ceux que je traite, ou où je suis en renfort
-			if (
-				handlerFilter === 'ME' &&
-				sos.handledById !== data.userId &&
-				!sos.helperIds.includes(data.userId)
-			)
-				return false;
-			if (handlerFilter === 'NONE' && sos.handledById !== null) return false;
+			if (view === 'ALL' && handlerFilter === 'NONE' && sos.handledById !== null) return false;
 			if (!q) return true;
 			return normalize(
 				[
-					sos.reporterFirstName,
-					sos.reporterLastName,
+					sos.displayTitle,
+					...sos.reporters.flatMap((reporter) => [reporter.firstName, reporter.lastName]),
 					formatAddress(sos),
 					sos.handledByName,
 					...sos.helpers.map((helper) => helper.name)
@@ -107,8 +157,19 @@
 	// ===== STATS =====
 	const yearStart = new Date(new Date().getFullYear(), 0, 1);
 	const statCards = $derived([
+		// Pour l'admin : ceux qui attendent sa validation
+		...(data.isAdmin
+			? [
+					{
+						label: 'À valider',
+						value: sosList.filter((s) => s.status === 'PENDING').length,
+						icon: 'CircleQuestionMark',
+						theme: 'urgent'
+					}
+				]
+			: []),
 		{
-			label: 'À traiter',
+			label: 'À prendre',
 			value: sosList.filter((s) => s.status === 'NEW').length,
 			icon: 'alert',
 			theme: 'dog'
@@ -164,19 +225,29 @@
 			toast.error("Ce SOS n'existe plus.");
 			return;
 		}
-		// Caché par un filtre : on montre son statut, sans les autres filtres
+		// Pas dans l'onglet affiché ou caché par un filtre : le bon onglet, sans filtres
 		if (!filtered.some((s) => s.id === id)) {
 			clearFilters();
-			statusFilter = sos.status;
+			if (!inView(sos, view)) view = sos.status === 'PENDING' ? 'PENDING' : 'ALL';
 		}
 		select(id);
 		scrollToRow(id);
 	}
 
-	// Un SOS saisi à la main : il est « en cours », à son nom
+	// Un SOS saisi à la main : il attend la validation. L'admin le voit tout de suite (pour le
+	// valider) ; une bénévole ne voit pas les SOS à valider : le message suffit
 	function openCreated(id: string) {
+		if (!data.isAdmin) return;
 		clearFilters();
-		statusFilter = 'IN_PROGRESS';
+		view = 'PENDING';
+		handleSelect(id);
+	}
+
+	// « C'est le même SOS » : celui à valider a disparu, on ouvre celui qui l'a reçu
+	function openMerged(id: string) {
+		const target = sosList.find((s) => s.id === id);
+		clearFilters();
+		if (target && !inView(target, view)) view = target.status === 'PENDING' ? 'PENDING' : 'ALL';
 		handleSelect(id);
 	}
 
@@ -196,21 +267,19 @@
 		newCatKindOpen = true;
 	}
 
-	const panelTitle = $derived(
-		selected ? `SOS · ${selected.reporterFirstName} ${selected.reporterLastName}` : 'Détail du SOS'
-	);
+	const panelTitle = $derived(selected ? selected.displayTitle : 'Détail du SOS');
 
 	// ===== FILTRES DANS L'ADRESSE ET PUCES DES FILTRES ACTIFS =====
 	// Un rechargement garde les filtres, et le lien d'une liste filtrée peut s'envoyer
 	syncFiltersToUrl(
-		() => ({ statut: statusFilter, categorie: categoryFilter, pris: handlerFilter }),
-		{ statut: 'NEW' }
+		() => ({ vue: view, statut: statusFilter, categorie: categoryFilter, pris: handlerFilter }),
+		{ vue: DEFAULT_VIEW }
 	);
 	const chips = $derived(
 		filterChips([
 			{
 				name: 'Statut',
-				value: statusFilter,
+				value: view === 'PENDING' ? '' : statusFilter,
 				options: STATUS_OPTIONS,
 				clear: () => (statusFilter = '')
 			},
@@ -222,7 +291,7 @@
 			},
 			{
 				name: 'Pris en charge',
-				value: handlerFilter,
+				value: view === 'ALL' ? handlerFilter : '',
 				options: HANDLER_OPTIONS,
 				clear: () => (handlerFilter = '')
 			}
@@ -239,7 +308,10 @@
 	<h1 class="sr-only">SOS</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<!-- ================= STATS ================= -->
-		<StatCards cards={statCards} class="grid-cols-2 xl:grid-cols-4" />
+		<StatCards
+			cards={statCards}
+			class="grid-cols-2 {data.isAdmin ? 'lg:grid-cols-3 xl:grid-cols-5' : 'xl:grid-cols-4'}"
+		/>
 
 		<!-- ================= LISTE + DÉTAIL ================= -->
 		<ListDetailLayout bind:open={mobilePanelOpen} title={panelTitle}>
@@ -249,11 +321,30 @@
 						<Card.Header
 							class="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2"
 						>
-							<Card.Title class="text-xl font-bold sm:text-2xl">
-								SOS
-								<span class="text-base font-normal text-muted-foreground">({filtered.length})</span>
+							<!-- Les onglets font office de titre ; le titre reste pour les lecteurs d'écran -->
+							<Card.Title class="sr-only" role="heading" aria-level={2}>
+								SOS ({filtered.length})
 							</Card.Title>
-							<SosCreateDialog bind:open={newSosOpen} onCreated={openCreated} />
+							<div
+								class="flex w-full items-center justify-between gap-2"
+								bind:clientWidth={headerWidth}
+							>
+								<div class="min-w-0 overflow-x-auto" bind:clientWidth={tabsWidth}>
+									<SegmentedTabs
+										label="SOS affichés"
+										bind:value={view}
+										onChange={() => (statusFilter = handlerFilter = '')}
+										{tabs}
+										compact
+									/>
+								</div>
+								<!-- Pas la place à côté des onglets : le bouton devient un simple « + » -->
+								<SosCreateDialog
+									bind:open={newSosOpen}
+									onCreated={openCreated}
+									compact={compactNewButton}
+								/>
+							</div>
 						</Card.Header>
 
 						<Card.Content class="flex min-h-0 flex-1 flex-col gap-3">
@@ -265,14 +356,16 @@
 								{chips}
 							>
 								{#snippet filters()}
-									<SelectField
-										id="sos-filter-status"
-										label=""
-										options={STATUS_CHOICES}
-										bind:value={statusFilter}
-										placeholder="Statut"
-										class="w-full sm:w-44"
-									/>
+									{#if view !== 'PENDING'}
+										<SelectField
+											id="sos-filter-status"
+											label=""
+											options={STATUS_CHOICES}
+											bind:value={statusFilter}
+											placeholder="Statut"
+											class="w-full sm:w-44"
+										/>
+									{/if}
 									<SelectField
 										id="sos-filter-category"
 										label=""
@@ -281,14 +374,16 @@
 										placeholder="Catégorie"
 										class="w-full sm:w-48"
 									/>
-									<SelectField
-										id="sos-filter-handler"
-										label=""
-										options={HANDLER_OPTIONS}
-										bind:value={handlerFilter}
-										placeholder="Pris en charge"
-										class="w-full sm:w-48"
-									/>
+									{#if view === 'ALL'}
+										<SelectField
+											id="sos-filter-handler"
+											label=""
+											options={HANDLER_CHOICES}
+											bind:value={handlerFilter}
+											placeholder="Pris en charge"
+											class="w-full sm:w-48"
+										/>
+									{/if}
 								{/snippet}
 							</TableToolbar>
 
@@ -299,7 +394,7 @@
 									>
 										<Table.Row>
 											<Table.Head>Date</Table.Head>
-											<Table.Head>Signalé par</Table.Head>
+											<Table.Head>SOS</Table.Head>
 											<Table.Head class="hidden md:table-cell">Catégorie</Table.Head>
 											<Table.Head>Statut</Table.Head>
 											<Table.Head class="w-8 sm:hidden"
@@ -317,18 +412,21 @@
 													: 'hover:bg-muted/50'} h-14 cursor-pointer transition-colors"
 											>
 												<Table.Cell class="text-sm">{formatDateNum(sos.reportedAt)}</Table.Cell>
-												<Table.Cell class="max-w-40">
-													<p class="truncate font-semibold text-gray-900">
-														{sos.reporterFirstName}
-														{sos.reporterLastName}
+												<!-- Le titre (l'adresse, ou celui choisi), qui signale et qui le traite -->
+												<Table.Cell class="max-w-56">
+													<p class="truncate font-semibold text-gray-900">{sos.displayTitle}</p>
+													<p class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+														<span class="truncate">{sos.reportersLabel}</span>
+														{#if sos.handledByName}
+															<span aria-hidden="true">·</span>
+															<Hand class="size-3 shrink-0" aria-label="Traité par" />
+															<span class="truncate">
+																{sos.handledByName}{sos.helpers.length > 0
+																	? ` + ${sos.helpers.length}`
+																	: ''}
+															</span>
+														{/if}
 													</p>
-													{#if sos.handledByName}
-														<p class="truncate text-xs text-muted-foreground">
-															{sos.handledByName}{sos.helpers.length > 0
-																? ` + ${sos.helpers.length}`
-																: ''}
-														</p>
-													{/if}
 												</Table.Cell>
 
 												<Table.Cell class="hidden md:table-cell">
@@ -352,9 +450,17 @@
 										{:else}
 											<Table.Row>
 												<Table.Cell colspan={6} class="text-muted-foreground py-10 text-center">
-													{statusFilter === 'NEW' && !searchQuery
-														? 'Aucun SOS à traiter 🎉'
-														: 'Aucun SOS ne correspond à ces filtres.'}
+													{#if searchQuery || categoryFilter}
+														Aucun SOS ne correspond à ces filtres.
+													{:else if view === 'PENDING'}
+														Aucun SOS à valider 🎉
+													{:else if view === 'MINE' && !statusFilter}
+														Vous ne traitez aucun SOS. Prenez-en un dans « Tous les SOS ».
+													{:else if statusFilter === 'NEW'}
+														Aucun SOS à prendre 🎉
+													{:else}
+														Aucun SOS ne correspond à ces filtres.
+													{/if}
 												</Table.Cell>
 											</Table.Row>
 										{/each}
@@ -371,7 +477,9 @@
 					sos={selected}
 					isAdmin={data.isAdmin}
 					volunteers={data.volunteers}
+					allSos={sosList}
 					onCreateCat={createCat}
+					onOpenSos={openMerged}
 				/>
 			{/snippet}
 		</ListDetailLayout>

@@ -88,6 +88,15 @@ describe('formatDuration et formatShort', () => {
 });
 
 describe('SOS', () => {
+	it('S0 : à valider (admin), urgent après 24 h', () => {
+		const pending = buildTasks({ ...empty(), sos: [sos({ status: 'PENDING' })] }, NOW);
+		expect(pending.map((t) => `${t.rule}:${t.urgency}`)).toEqual(['S0:WEEK']);
+		expect(pending[0].audience).toEqual({ kind: 'ADMIN' });
+		expect(
+			rules({ ...empty(), sos: [sos({ status: 'PENDING', reportedAt: ago(25 * HOUR) })] })
+		).toEqual(['S0:URGENT']);
+	});
+
 	it('S1 : à prendre, urgent après 24 h', () => {
 		expect(rules({ ...empty(), sos: [sos()] })).toEqual(['S1:WEEK']);
 		expect(rules({ ...empty(), sos: [sos({ reportedAt: ago(25 * HOUR) })] })).toEqual([
