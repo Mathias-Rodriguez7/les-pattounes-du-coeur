@@ -8,7 +8,7 @@
 	import { focalPointStyle, hairLabel, getLabel } from '#lib/utils/catHelpers.ts';
 	import { getAgeBadge, formatAge } from '#lib/utils/age.ts';
 	import { CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
-	import { Play } from '@lucide/svelte';
+	import { Heart, Play } from '@lucide/svelte';
 	import { publicMediaUrl } from '#lib/media/urls.ts';
 
 	let { selectedCat }: { selectedCat: CatPublic | null } = $props();
@@ -204,7 +204,22 @@
 
 		<!-- FOOTER FIXE -->
 		<Dialog.Footer class="px-6 pb-6 sm:justify-end">
-			<Button href={`/adoptions/chat/${selectedCat.id}`}>Offrir un foyer</Button>
+			{#if selectedCat.reservedAt}
+				<!-- Réservé : une famille est en cours, plus de demande possible -->
+				<p
+					class="flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary-text sm:mr-auto"
+				>
+					<Heart class="size-4 shrink-0" aria-hidden="true" />
+					{selectedCat.name ?? 'Ce chat'} est réservé : une famille est en cours d’adoption.
+				</p>
+				<Dialog.Close>
+					{#snippet child({ props })}
+						<Button {...props} variant="outline">Voir les autres chats</Button>
+					{/snippet}
+				</Dialog.Close>
+			{:else}
+				<Button href={`/adoptions/chat/${selectedCat.id}`}>Offrir un foyer</Button>
+			{/if}
 		</Dialog.Footer>
 	{/if}
 </Dialog.Content>

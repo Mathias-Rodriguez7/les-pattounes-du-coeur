@@ -14,7 +14,8 @@ export const load: PageServerLoad = async ({ params }) => {
 	// Seulement un chat visible ET encore à l'adoption, et seulement son nom
 	const cat = await prisma.cat.findFirst({
 		where: { id: params.id, isVisible: true, status: 'AVAILABLE' },
-		select: { name: true }
+		// Réservé : la page le dit, sans formulaire
+		select: { name: true, reservedAt: true }
 	});
 	if (!cat) error(404, "Ce chat n'est plus à l'adoption");
 
@@ -36,8 +37,15 @@ export const actions: Actions = {
 		// Le load l'a vérifié à l'affichage, mais le chat a pu être adopté entre-temps
 		const cat = await prisma.cat.findFirst({
 			where: { id: params.id, isVisible: true, status: 'AVAILABLE' },
-			select: { id: true }
+			select: { id: true, reservedAt: true }
 		});
+		if (cat?.reservedAt) {
+			return fail(400, {
+				form,
+				message:
+					'Ce chat est réservé : une famille est en cours d’adoption. Découvrez les autres chats qui attendent une famille !'
+			});
+		}
 		if (!cat) {
 			return fail(400, {
 				form,

@@ -57,6 +57,7 @@ export const CAT_DOCUMENT_KIND = {
 	SURRENDER: { label: "Acte d'abandon", color: 'bg-orange-100 text-orange-800' },
 	ADOPTION_CONTRACT: { label: "Contrat d'adoption", color: 'bg-green-100 text-green-800' },
 	ADOPTION_RETURN: { label: "Retour d'adoption", color: 'bg-red-100 text-red-800' },
+	VET_CERTIFICATE: { label: 'Certificat vétérinaire', color: 'bg-sky-100 text-sky-800' },
 	OTHER: { label: 'Autre document', color: 'bg-gray-100 text-gray-800' }
 } satisfies Record<CatDocumentKind, { label: string; color: string }>;
 

@@ -36,12 +36,21 @@ export async function createAdoption(
 		// 1. Vérifier que le chat est disponible
 		const cat = await tx.cat.findUnique({
 			where: { id: input.catId },
-			select: { id: true, status: true, name: true }
+			select: {
+				id: true,
+				status: true,
+				name: true,
+				// Le certificat vétérinaire : obligatoire pour adopter, admins comprises
+				_count: { select: { documents: { where: { kind: 'VET_CERTIFICATE' } } } }
+			}
 		});
 
 		if (!cat) throw new Error('Chat introuvable');
 		if (!ADOPTABLE_STATUSES.includes(cat.status)) {
 			throw new Error(`Le chat ${cat.name} n'est plus disponible`);
+		}
+		if (cat._count.documents === 0) {
+			throw new Error('Ajoutez d’abord le certificat vétérinaire dans les documents du chat');
 		}
 
 		// 2. Vérifier qu'il n'a pas déjà une adoption en cours (essai ou définitive)
@@ -87,10 +96,10 @@ export async function createAdoption(
 			}
 		});
 
-		// 5. Passer le chat en ADOPTED
+		// 5. Passer le chat en ADOPTED (sa réservation, s'il en avait une, s'arrête là)
 		await tx.cat.update({
 			where: { id: input.catId },
-			data: { status: CatStatus.ADOPTED }
+			data: { status: CatStatus.ADOPTED, reservedAt: null, reservedById: null }
 		});
 
 		const today = new Date();

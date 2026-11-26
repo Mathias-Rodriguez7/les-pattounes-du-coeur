@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import type { CatFull, CatEditData } from '#lib/types/cat.ts';
@@ -140,6 +141,23 @@
 	const openRequest = $derived(pendingRequests.find((f) => f.id === openRequestId) ?? null);
 	// Adopter depuis la fiche : chat adoptable (disponible OU en socialisation), et droits sur le chat
 	let showAdoptDialog = $state(false);
+	// Le certificat vétérinaire : obligatoire avant d'adopter (le serveur le revérifie)
+	const hasVetCertificate = $derived(
+		cat?.documents?.some((doc) => doc.kind === 'VET_CERTIFICATE') ?? false
+	);
+	function startAdoption() {
+		if (hasVetCertificate) {
+			showAdoptDialog = true;
+			return;
+		}
+		toast.error('Ajoutez d’abord le certificat vétérinaire dans les documents du chat', {
+			action: {
+				label: 'Documents',
+				onClick: () =>
+					document.getElementById('cat-documents')?.scrollIntoView({ behavior: 'smooth' })
+			}
+		});
+	}
 	const canAdopt = $derived(
 		canManageCat && !!cat && ADOPTABLE_STATUSES.includes(cat.status) && !isAdopted
 	);
@@ -191,7 +209,7 @@
 					canManage={canManageCat}
 					{canAdopt}
 					onEditPhoto={() => (editingImage = true)}
-					onAdopt={() => (showAdoptDialog = true)}
+					onAdopt={startAdoption}
 					onEdit={startEditing}
 				/>
 

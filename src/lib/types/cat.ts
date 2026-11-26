@@ -41,6 +41,8 @@ export const catFullArgs = {
 		freeInfo: true,
 		// Qui a proposé le chat à l'adoption (le circuit de publication)
 		publicationRequestedBy: { select: { profil: { select: { firstName: true, lastName: true } } } },
+		// Qui l'a réservé (« Réservé le 20/11 par Margaux »)
+		reservedBy: { select: { profil: { select: { firstName: true, lastName: true } } } },
 		placements: {
 			include: { host: { include: { profil: true } } }
 		},
@@ -110,6 +112,8 @@ export const catListSelect = {
 	birthDate: true,
 	isVisible: true,
 	description: true,
+	// Réservé : bandeau sur la carte, plus de demande d'adoption
+	reservedAt: true,
 	media: {
 		where: { isPrimary: true },
 		take: 1,

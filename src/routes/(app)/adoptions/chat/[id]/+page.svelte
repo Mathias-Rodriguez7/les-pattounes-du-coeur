@@ -2,6 +2,7 @@
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { ChevronRight, ChevronLeft } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import {
@@ -162,266 +163,279 @@
 			</Card.Header>
 
 			<Card.Content>
-				<form method="POST" use:enhance class="space-y-6">
-					<!-- 👤 STEP 1 : PROFIL -->
-					<div class:hidden={step !== 1} class="space-y-4">
-						<SectionCard
-							icon={FORM_SECTION_CONFIG.profile.icon}
-							title={FORM_SECTION_CONFIG.profile.label}
-							color={FORM_SECTION_CONFIG.profile.color}
-						>
-							<div class="grid grid-cols-2 gap-4">
-								<InputField
-									id="firstName"
-									name="firstName"
-									label="Prénom"
-									required
-									size="sm"
-									bind:value={$formData.firstName}
-									placeholder="Jean"
-									error={$errors.firstName?.[0]}
-								/>
-								<InputField
-									id="lastName"
-									name="lastName"
-									label="Nom"
-									required
-									size="sm"
-									bind:value={$formData.lastName}
-									placeholder="Dupont"
-									error={$errors.lastName?.[0]}
-								/>
-								<DatePicker
-									name="birthDate"
-									value={birthDate}
-									onSelect={onBirthDateSelect}
-									label="Date de naissance"
-									error={$errors.birthDate?.[0]}
-								/>
-							</div>
-						</SectionCard>
-
-						<SectionCard
-							icon={FORM_SECTION_CONFIG.contact.icon}
-							title={FORM_SECTION_CONFIG.contact.label}
-							color={FORM_SECTION_CONFIG.contact.color}
-						>
-							<div class="grid grid-cols-2 gap-2">
-								<InputField
-									id="email"
-									name="email"
-									label="Email"
-									type="email"
-									required
-									size="sm"
-									bind:value={$formData.email}
-									placeholder="jean@example.com"
-									error={$errors.email?.[0]}
-								/>
-								<InputField
-									id="phone"
-									name="phone"
-									label="Téléphone"
-									required
-									size="sm"
-									placeholder="06 12 34 56 78"
-									bind:value={$formData.phone}
-									error={$errors.phone?.[0]}
-								/>
-							</div>
-						</SectionCard>
-
-						<SectionCard
-							icon={FORM_SECTION_CONFIG.address.icon}
-							title={FORM_SECTION_CONFIG.address.label}
-							color={FORM_SECTION_CONFIG.address.color}
-						>
-							<div class="space-y-4">
-								<InputField
-									id="address"
-									name="address"
-									label="Adresse"
-									required
-									size="sm"
-									bind:value={$formData.address}
-									placeholder="123 rue de la Paix"
-									error={$errors.address?.[0]}
-								/>
-								<div class="grid grid-cols-3 gap-4">
+				{#if data.cat.reservedAt}
+					<!-- Réservé : une famille est en cours, la demande n'est plus possible -->
+					<div class="flex flex-col items-center gap-4 py-4 text-center">
+						<p class="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary-text">
+							<strong>{catName}</strong> est réservé : une famille est en cours d’adoption.
+						</p>
+						<p class="text-sm text-muted-foreground">
+							D’autres chats attendent encore leur famille.
+						</p>
+						<Button href={resolve('adoptions/chat')}>Voir les autres chats</Button>
+					</div>
+				{:else}
+					<form method="POST" use:enhance class="space-y-6">
+						<!-- 👤 STEP 1 : PROFIL -->
+						<div class:hidden={step !== 1} class="space-y-4">
+							<SectionCard
+								icon={FORM_SECTION_CONFIG.profile.icon}
+								title={FORM_SECTION_CONFIG.profile.label}
+								color={FORM_SECTION_CONFIG.profile.color}
+							>
+								<div class="grid grid-cols-2 gap-4">
 									<InputField
-										id="city"
-										name="city"
-										label="Ville"
+										id="firstName"
+										name="firstName"
+										label="Prénom"
 										required
 										size="sm"
-										bind:value={$formData.city}
-										placeholder="Montpellier"
-										error={$errors.city?.[0]}
+										bind:value={$formData.firstName}
+										placeholder="Jean"
+										error={$errors.firstName?.[0]}
 									/>
 									<InputField
-										id="postalCode"
-										name="postalCode"
-										label="Code postal"
+										id="lastName"
+										name="lastName"
+										label="Nom"
 										required
 										size="sm"
-										bind:value={$formData.postalCode}
-										placeholder="34000"
-										error={$errors.postalCode?.[0]}
+										bind:value={$formData.lastName}
+										placeholder="Dupont"
+										error={$errors.lastName?.[0]}
 									/>
-									{#if $formData.city?.toLowerCase() === 'montpellier'}
-										<!-- 🆕 Le schéma dit null pour « aucun quartier », SelectField dit '' -->
-										<SelectField
-											id="district"
-											name="district"
-											label="Quartier"
-											placeholder="Quartier"
+									<DatePicker
+										name="birthDate"
+										value={birthDate}
+										onSelect={onBirthDateSelect}
+										label="Date de naissance"
+										error={$errors.birthDate?.[0]}
+									/>
+								</div>
+							</SectionCard>
+
+							<SectionCard
+								icon={FORM_SECTION_CONFIG.contact.icon}
+								title={FORM_SECTION_CONFIG.contact.label}
+								color={FORM_SECTION_CONFIG.contact.color}
+							>
+								<div class="grid grid-cols-2 gap-2">
+									<InputField
+										id="email"
+										name="email"
+										label="Email"
+										type="email"
+										required
+										size="sm"
+										bind:value={$formData.email}
+										placeholder="jean@example.com"
+										error={$errors.email?.[0]}
+									/>
+									<InputField
+										id="phone"
+										name="phone"
+										label="Téléphone"
+										required
+										size="sm"
+										placeholder="06 12 34 56 78"
+										bind:value={$formData.phone}
+										error={$errors.phone?.[0]}
+									/>
+								</div>
+							</SectionCard>
+
+							<SectionCard
+								icon={FORM_SECTION_CONFIG.address.icon}
+								title={FORM_SECTION_CONFIG.address.label}
+								color={FORM_SECTION_CONFIG.address.color}
+							>
+								<div class="space-y-4">
+									<InputField
+										id="address"
+										name="address"
+										label="Adresse"
+										required
+										size="sm"
+										bind:value={$formData.address}
+										placeholder="123 rue de la Paix"
+										error={$errors.address?.[0]}
+									/>
+									<div class="grid grid-cols-3 gap-4">
+										<InputField
+											id="city"
+											name="city"
+											label="Ville"
+											required
 											size="sm"
-											options={DISTRICT_OPTIONS}
-											bind:value={
-												() => $formData.district ?? '', (v) => ($formData.district = v || null)
-											}
+											bind:value={$formData.city}
+											placeholder="Montpellier"
+											error={$errors.city?.[0]}
+										/>
+										<InputField
+											id="postalCode"
+											name="postalCode"
+											label="Code postal"
+											required
+											size="sm"
+											bind:value={$formData.postalCode}
+											placeholder="34000"
+											error={$errors.postalCode?.[0]}
+										/>
+										{#if $formData.city?.toLowerCase() === 'montpellier'}
+											<!-- 🆕 Le schéma dit null pour « aucun quartier », SelectField dit '' -->
+											<SelectField
+												id="district"
+												name="district"
+												label="Quartier"
+												placeholder="Quartier"
+												size="sm"
+												options={DISTRICT_OPTIONS}
+												bind:value={
+													() => $formData.district ?? '', (v) => ($formData.district = v || null)
+												}
+											/>
+										{/if}
+									</div>
+								</div>
+							</SectionCard>
+
+							<p class="text-xs text-muted-foreground">
+								<span class="text-destructive">*</span> Champs obligatoires
+							</p>
+						</div>
+
+						<!-- 🏠 STEP 2 -->
+						<div class:hidden={step !== 2} class="space-y-4">
+							{#if step === 2}<AdoptionRecap blocks={recapBlocks} onEdit={(n) => (step = n)} />{/if}
+							<SectionCard
+								icon={FORM_SECTION_CONFIG.home.icon}
+								title={FORM_SECTION_CONFIG.home.label}
+								color={FORM_SECTION_CONFIG.home.color}
+							>
+								<div class="space-y-4">
+									<InputField
+										id="housingSize"
+										name="housingSize"
+										label="Logement (m²)"
+										type="number"
+										required
+										size="sm"
+										bind:value={$formData.housingSize}
+										error={$errors.housingSize?.[0]}
+									/>
+
+									<CheckboxField
+										id="hasGarden"
+										name="hasGarden"
+										label="J'ai un jardin"
+										checked={$formData.hasGarden}
+										onChange={(v) => ($formData.hasGarden = v)}
+									/>
+
+									{#if $formData.hasGarden}
+										<InputField
+											id="gardenSize"
+											name="gardenSize"
+											label="Taille du jardin (m²)"
+											type="number"
+											size="sm"
+											bind:value={$formData.gardenSize}
+											error={$errors.gardenSize?.[0]}
 										/>
 									{/if}
 								</div>
-							</div>
-						</SectionCard>
+							</SectionCard>
 
-						<p class="text-xs text-muted-foreground">
-							<span class="text-destructive">*</span> Champs obligatoires
-						</p>
-					</div>
+							<SectionCard
+								icon={FORM_SECTION_CONFIG.animals.icon}
+								title={FORM_SECTION_CONFIG.animals.label}
+								color={FORM_SECTION_CONFIG.animals.color}
+							>
+								<div class="space-y-4">
+									<CheckboxField
+										id="hasPets"
+										name="hasPets"
+										label="J'ai des animaux"
+										checked={$formData.hasPets}
+										onChange={(v) => ($formData.hasPets = v)}
+									/>
 
-					<!-- 🏠 STEP 2 -->
-					<div class:hidden={step !== 2} class="space-y-4">
-						{#if step === 2}<AdoptionRecap blocks={recapBlocks} onEdit={(n) => (step = n)} />{/if}
-						<SectionCard
-							icon={FORM_SECTION_CONFIG.home.icon}
-							title={FORM_SECTION_CONFIG.home.label}
-							color={FORM_SECTION_CONFIG.home.color}
-						>
-							<div class="space-y-4">
+									{#if $formData.hasPets}
+										<div class="grid grid-cols-2 gap-4">
+											<InputField
+												id="numberOfCats"
+												name="numberOfCats"
+												label="Chats"
+												type="number"
+												size="sm"
+												bind:value={$formData.numberOfCats}
+												error={$errors.numberOfCats?.[0]}
+											/>
+											<InputField
+												id="numberOfDogs"
+												name="numberOfDogs"
+												label="Chiens"
+												type="number"
+												size="sm"
+												bind:value={$formData.numberOfDogs}
+												error={$errors.numberOfDogs?.[0]}
+											/>
+										</div>
+
+										<TextareaField
+											id="otherPets"
+											name="otherPets"
+											label="Autres animaux"
+											placeholder="Ex: lapin, hamster, perroquet..."
+											bind:value={$formData.otherPets}
+											error={$errors.otherPets?.[0]}
+										/>
+									{/if}
+								</div>
+							</SectionCard>
+
+							<SectionCard
+								icon={FORM_SECTION_CONFIG.foyer.icon}
+								title={FORM_SECTION_CONFIG.foyer.label}
+								color={FORM_SECTION_CONFIG.foyer.color}
+							>
 								<InputField
-									id="housingSize"
-									name="housingSize"
-									label="Logement (m²)"
+									id="numberOfChildren"
+									name="numberOfChildren"
+									label="Enfants"
 									type="number"
 									required
 									size="sm"
-									bind:value={$formData.housingSize}
-									error={$errors.housingSize?.[0]}
+									bind:value={$formData.numberOfChildren}
+									error={$errors.numberOfChildren?.[0]}
 								/>
+							</SectionCard>
 
-								<CheckboxField
-									id="hasGarden"
-									name="hasGarden"
-									label="J'ai un jardin"
-									checked={$formData.hasGarden}
-									onChange={(v) => ($formData.hasGarden = v)}
-								/>
+							<p class="text-xs text-muted-foreground">
+								<span class="text-destructive">*</span> Champs obligatoires
+							</p>
+						</div>
 
-								{#if $formData.hasGarden}
-									<InputField
-										id="gardenSize"
-										name="gardenSize"
-										label="Taille du jardin (m²)"
-										type="number"
-										size="sm"
-										bind:value={$formData.gardenSize}
-										error={$errors.gardenSize?.[0]}
-									/>
-								{/if}
-							</div>
-						</SectionCard>
+						<!-- NAVIGATION -->
+						<div class="flex justify-between pt-4">
+							{#if step > 1}
+								<button type="button" onclick={prevStep} class="flex items-center gap-2">
+									<ChevronLeft class="h-4 w-4" />
+									Retour
+								</button>
+							{/if}
 
-						<SectionCard
-							icon={FORM_SECTION_CONFIG.animals.icon}
-							title={FORM_SECTION_CONFIG.animals.label}
-							color={FORM_SECTION_CONFIG.animals.color}
-						>
-							<div class="space-y-4">
-								<CheckboxField
-									id="hasPets"
-									name="hasPets"
-									label="J'ai des animaux"
-									checked={$formData.hasPets}
-									onChange={(v) => ($formData.hasPets = v)}
-								/>
-
-								{#if $formData.hasPets}
-									<div class="grid grid-cols-2 gap-4">
-										<InputField
-											id="numberOfCats"
-											name="numberOfCats"
-											label="Chats"
-											type="number"
-											size="sm"
-											bind:value={$formData.numberOfCats}
-											error={$errors.numberOfCats?.[0]}
-										/>
-										<InputField
-											id="numberOfDogs"
-											name="numberOfDogs"
-											label="Chiens"
-											type="number"
-											size="sm"
-											bind:value={$formData.numberOfDogs}
-											error={$errors.numberOfDogs?.[0]}
-										/>
-									</div>
-
-									<TextareaField
-										id="otherPets"
-										name="otherPets"
-										label="Autres animaux"
-										placeholder="Ex: lapin, hamster, perroquet..."
-										bind:value={$formData.otherPets}
-										error={$errors.otherPets?.[0]}
-									/>
-								{/if}
-							</div>
-						</SectionCard>
-
-						<SectionCard
-							icon={FORM_SECTION_CONFIG.foyer.icon}
-							title={FORM_SECTION_CONFIG.foyer.label}
-							color={FORM_SECTION_CONFIG.foyer.color}
-						>
-							<InputField
-								id="numberOfChildren"
-								name="numberOfChildren"
-								label="Enfants"
-								type="number"
-								required
-								size="sm"
-								bind:value={$formData.numberOfChildren}
-								error={$errors.numberOfChildren?.[0]}
-							/>
-						</SectionCard>
-
-						<p class="text-xs text-muted-foreground">
-							<span class="text-destructive">*</span> Champs obligatoires
-						</p>
-					</div>
-
-					<!-- NAVIGATION -->
-					<div class="flex justify-between pt-4">
-						{#if step > 1}
-							<button type="button" onclick={prevStep} class="flex items-center gap-2">
-								<ChevronLeft class="h-4 w-4" />
-								Retour
-							</button>
-						{/if}
-
-						{#if step < totalSteps}
-							<button type="button" onclick={nextStep} class="flex items-center gap-2">
-								Suivant
-								<ChevronRight class="h-4 w-4" />
-							</button>
-						{:else}
-							<Form.Button type="submit">Envoyer</Form.Button>
-						{/if}
-					</div>
-				</form>
+							{#if step < totalSteps}
+								<button type="button" onclick={nextStep} class="flex items-center gap-2">
+									Suivant
+									<ChevronRight class="h-4 w-4" />
+								</button>
+							{:else}
+								<Form.Button type="submit">Envoyer</Form.Button>
+							{/if}
+						</div>
+					</form>
+				{/if}
 			</Card.Content>
 
 			<!-- PROGRESS -->

@@ -58,6 +58,7 @@ model Volunteer {
   sosHelps             SosHelper[] // les SOS où elle est en renfort
   formAssignments      FormAssignee[] // les candidatures bénévole / colab qu'elle suit (admin)
   publicationRequests  Cat[] @relation("publicationRequests") // les chats qu'elle a proposés à l'adoption
+  catReservations      Cat[] @relation("catReservations") // les chats qu'elle a réservés
   // Le récapitulatif de ses tâches, chaque lundi matin (elle peut le désactiver dans son profil)
   weeklyDigest         Boolean @default(true) @map("weekly_digest")
 }
@@ -159,6 +160,12 @@ model Cat {
   publicationRequestedBy   Volunteer? @relation("publicationRequests", fields: [publicationRequestedById], references: [id], onDelete: SetNull)
   publicationRefusedAt     DateTime? @map("publication_refused_at")
   publicationRefusalNote   String?   @map("publication_refusal_note") @db.VarChar(500)
+
+  // Réservé : une famille est en cours. Le chat reste sur le site (bandeau « Réservé ») mais
+  // on ne peut plus demander à l'adopter. Retiré à la main, ou tout seul à l'adoption
+  reservedAt               DateTime?  @map("reserved_at")
+  reservedById             String?    @db.Uuid @map("reserved_by_id")
+  reservedBy               Volunteer? @relation("catReservations", fields: [reservedById], references: [id], onDelete: SetNull)
 
   createdAt           DateTime @default(now()) @map("createdAt")
   updatedAt           DateTime @default(now()) @updatedAt @map("updatedAt")
@@ -769,6 +776,7 @@ enum CatDocumentKind {
   SURRENDER         // abandon / cession à l'association
   ADOPTION_CONTRACT // contrat d'adoption
   ADOPTION_RETURN   // retour / annulation d'adoption
+  VET_CERTIFICATE   // certificat vétérinaire : obligatoire avant l'adoption
   OTHER
 }
 

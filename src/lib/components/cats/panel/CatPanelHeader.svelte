@@ -2,10 +2,11 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { CalendarDays, Camera, Hash, Heart, HeartHandshake } from '@lucide/svelte';
+	import { BookmarkCheck, CalendarDays, Camera, Hash, Heart, HeartHandshake } from '@lucide/svelte';
 	import PanelHeader from '#lib/components/panels/PanelHeader.svelte';
 	import PanelMetaItem from '#lib/components/panels/PanelMetaItem.svelte';
 	import CatAdopterCard from './CatAdopterCard.svelte';
+	import CatReserveButton from './CatReserveButton.svelte';
 	import FreeCatConvertDialog from '../free/FreeCatConvertDialog.svelte';
 	import {
 		statusLabel,
@@ -128,6 +129,9 @@
 		{:else if cat.status !== 'FREE'}
 			<Badge class="bg-red-100 text-red-700">Masqué</Badge>
 		{/if}
+		{#if cat.reservedAt && !isAdopted}
+			<Badge class="bg-primary/10 text-primary-text">Réservé{e}</Badge>
+		{/if}
 		<!-- L'état de l'adoption : essai (et sa fin), ou définitive -->
 		{#if isAdopted && adoption}
 			<!-- Sur une ligne : « Essai · fin 15/03/2027 · dans 112 j » -->
@@ -146,6 +150,13 @@
 	{#snippet meta()}
 		<PanelMetaItem icon={Hash}>{cat.catNumber ?? 'Sans numéro'}</PanelMetaItem>
 		<PanelMetaItem icon={CalendarDays}>Arrivé{e} le {formatDateNum(cat.createdAt)}</PanelMetaItem>
+		{#if cat.reservedAt && !isAdopted}
+			<PanelMetaItem icon={BookmarkCheck}>
+				Réservé{e} le {formatDateNum(cat.reservedAt)}{cat.reservedBy
+					? ` par ${cat.reservedBy.profil.firstName}`
+					: ''}
+			</PanelMetaItem>
+		{/if}
 		<!-- (Qui le suit : la carte Bénévole, juste dessous) -->
 		{#if isAdopted && adoption}
 			<PanelMetaItem icon={Heart}>
@@ -159,6 +170,7 @@
 			<!-- Chat libre : l'action du moment, le faire entrer dans le parcours de l'asso -->
 			<FreeCatConvertDialog {cat} />
 		{:else if canAdopt && !isAdopted}
+			<CatReserveButton catId={cat.id} reserved={!!cat.reservedAt} />
 			<Button onclick={onAdopt}>
 				<HeartHandshake class="size-4" />
 				Adopter

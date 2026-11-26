@@ -24,6 +24,7 @@ import {
 	refusePublicationAction,
 	requestPublicationAction
 } from '#lib/server/cats/publication.ts';
+import { reserveCatAction } from '#lib/server/cats/reservation.ts';
 import type { Prisma } from '@prisma/client';
 import {
 	convertFreeCatAction,
@@ -173,6 +174,7 @@ export const actions: Actions = {
 
 	// Publication : proposer (bénévole du chat), valider ou refuser (admin, communication)
 	requestPublication: requestPublicationAction,
+	reserveCat: reserveCatAction,
 	approvePublication: approvePublicationAction,
 	refusePublication: refusePublicationAction,
 

@@ -22,15 +22,24 @@
 <Card.Root
 	class="flex h-full cursor-pointer flex-col overflow-hidden pt-0 transition duration-300 hover:scale-105"
 >
-	<!-- Squelette gris tant que la photo charge -->
-	<LoadingImage
-		src={imageSrc}
-		alt={cat.name ?? cat.catNumber}
-		loading="lazy"
-		wrapperClass="h-85 w-full"
-		class="h-full w-full object-cover"
-		style={imageStyle}
-	/>
+	<!-- Squelette gris tant que la photo charge. Réservé : photo grisée + bandeau en diagonale -->
+	<div class="relative overflow-hidden">
+		<LoadingImage
+			src={imageSrc}
+			alt={cat.name ?? cat.catNumber}
+			loading="lazy"
+			wrapperClass="h-85 w-full"
+			class="h-full w-full object-cover {cat.reservedAt ? 'grayscale' : ''}"
+			style={imageStyle}
+		/>
+		{#if cat.reservedAt}
+			<span
+				class="pointer-events-none absolute top-1/2 left-1/2 w-[150%] -translate-x-1/2 -translate-y-1/2 -rotate-20 bg-primary py-2 text-center text-lg font-semibold tracking-[0.2em] text-primary-foreground uppercase shadow-md"
+			>
+				Réservé
+			</span>
+		{/if}
+	</div>
 
 	<Card.Header>
 		<Card.Title>{cat.name ?? cat.catNumber}</Card.Title>
