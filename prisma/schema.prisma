@@ -891,3 +891,16 @@ enum SosDismissReason {
   FALSE_ALARM // fausse alerte
   OTHER
 }
+
+// La position GPS d'une adresse, trouvée une fois par le service de l'IGN (Géoplateforme) puis
+// gardée : la page Carte ne redemande pas une adresse déjà connue. `found` faux : adresse
+// introuvable (à corriger dans la fiche). La clé : l'adresse écrite en minuscules, sans accents.
+model GeocodeCache {
+  address   String   @id @db.VarChar(700)
+  latitude  Float?
+  longitude Float?
+  found     Boolean
+  createdAt DateTime @default(now()) @map("createdAt")
+
+  @@map("geocode_cache")
+}

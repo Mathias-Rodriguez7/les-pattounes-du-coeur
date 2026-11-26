@@ -10,7 +10,8 @@ import {
 	FileQuestionMark,
 	Stethoscope,
 	Siren,
-	Ban
+	Ban,
+	Map as MapIcon
 } from '@lucide/svelte';
 
 // Les pages du dashboard : UNE liste pour la sidebar (ordinateur) et la barre d'onglets (mobile).
@@ -51,6 +52,13 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		label: 'Bénévoles',
 		icon: Users,
 		href: 'dashboard/benevole',
+		roles: ['ADMIN'],
+		section: 'Suivi'
+	},
+	{
+		label: 'Carte',
+		icon: MapIcon,
+		href: 'dashboard/carte',
 		roles: ['ADMIN'],
 		section: 'Suivi'
 	},
