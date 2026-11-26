@@ -25,6 +25,7 @@ import {
 	requestPublicationAction
 } from '#lib/server/cats/publication.ts';
 import { reserveCatAction } from '#lib/server/cats/reservation.ts';
+import { deleteFormAction } from '#lib/server/forms/delete.ts';
 import type { Prisma } from '@prisma/client';
 import {
 	convertFreeCatAction,
@@ -175,6 +176,8 @@ export const actions: Actions = {
 	// Publication : proposer (bénévole du chat), valider ou refuser (admin, communication)
 	requestPublication: requestPublicationAction,
 	reserveCat: reserveCatAction,
+	// Une demande d'adoption ouverte depuis la fiche du chat : « Supprimer » (admin)
+	deleteForm: deleteFormAction,
 	approvePublication: approvePublicationAction,
 	refusePublication: refusePublicationAction,
 

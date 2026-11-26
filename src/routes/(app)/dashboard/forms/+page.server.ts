@@ -19,6 +19,7 @@ import { createAdoptionAction } from '#lib/server/adoptions/actions.ts';
 import { formInclude } from '#lib/types/form.ts';
 import { withBlacklist } from '#lib/server/accountStatus.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
+import { deleteFormAction } from '#lib/server/forms/delete.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -226,5 +227,7 @@ export const actions: Actions = {
 	// Le code est partagé avec la page Chats (adopter depuis la fiche du chat)
 	createAdoption: createAdoptionAction,
 	// Bouton « Blacklister » des panneaux d'édition (admin uniquement)
-	addToBlacklist: addToBlacklistAction
+	addToBlacklist: addToBlacklistAction,
+	// « Supprimer » dans la fiche d'un formulaire (admin)
+	deleteForm: deleteFormAction
 };

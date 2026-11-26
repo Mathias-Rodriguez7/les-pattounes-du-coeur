@@ -219,6 +219,52 @@ L'équipe des Pattounes du Cœur`,
 	});
 }
 
+const APPLICATION_TEXTS = {
+	HOST: {
+		subject: "Devenir famille d'accueil des Pattounes du Cœur",
+		intro:
+			"L'association vous propose de devenir famille d'accueil. Pour cela, remplissez le formulaire de candidature : l'équipe l'étudiera, puis vous recontactera.",
+		button: 'Remplir le formulaire FA'
+	},
+	VOLUNTEER: {
+		subject: 'Devenir bénévole des Pattounes du Cœur',
+		intro:
+			"L'association vous propose de devenir bénévole. Pour cela, remplissez le formulaire de candidature : l'équipe l'étudiera, puis vous recontactera.",
+		button: 'Remplir le formulaire bénévole'
+	}
+} as const;
+
+/** Le lien vers le formulaire de candidature (FA ou bénévole) : le circuit classique */
+export async function sendApplicationFormEmail({
+	to,
+	firstName,
+	kind,
+	url
+}: {
+	to: string;
+	firstName: string;
+	kind: keyof typeof APPLICATION_TEXTS;
+	url: string;
+}) {
+	const texts = APPLICATION_TEXTS[kind];
+	await transporter.sendMail({
+		from: SMTP_FROM,
+		to,
+		subject: texts.subject,
+		text: `Bonjour ${firstName},
+
+${texts.intro}
+
+${texts.button} : ${url}
+
+L'équipe des Pattounes du Cœur`,
+		html: `<p>Bonjour ${escapeHtml(firstName)},</p>
+			<p>${escapeHtml(texts.intro)}</p>
+			<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 18px;background:#d53953;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">${escapeHtml(texts.button)}</a></p>
+			<p>L'équipe des Pattounes du Cœur</p>`
+	});
+}
+
 const DIGEST_URGENCY = {
 	URGENT: { label: 'Urgent', color: '#b91c1c' },
 	WEEK: { label: 'Cette semaine', color: '#b45309' },

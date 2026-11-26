@@ -183,11 +183,14 @@
 				{/if}
 				<DeleteButton
 					entityId={formId}
+					actionName="?/deleteForm"
+					fieldName="formId"
+					successMessage="Formulaire supprimé"
 					firstName={editData.data.firstName}
 					lastName={editData.data.lastName}
 					{isDeleting}
 					{isSaving}
-					showDelete={true}
+					showDelete={isAdmin}
 					deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer ce formulaire ?"
 					onSuccess={handleDeleted}
 				/>

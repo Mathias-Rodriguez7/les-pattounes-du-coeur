@@ -2,13 +2,11 @@
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import BlacklistBadge from '#lib/components/blacklist/BlacklistBadge.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
 	import Icon from '#lib/components/Icon.svelte';
-	import { CalendarDays, Cat, CirclePause, HandHeart } from '@lucide/svelte';
+	import { CalendarDays, Cat, CirclePause } from '@lucide/svelte';
 	import PanelHeader from '#lib/components/panels/PanelHeader.svelte';
 	import PanelMetaItem from '#lib/components/panels/PanelMetaItem.svelte';
-	import NewVolunteerDialog from '#lib/components/volunteers/NewVolunteerDialog.svelte';
-	import { personDataFromProfil } from '#lib/person/personForm.ts';
+	import SendApplicationFormButton from '#lib/components/forms/SendApplicationFormButton.svelte';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import { formatAge } from '#lib/utils/age.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
@@ -16,7 +14,7 @@
 	import type { HostFull } from '#lib/types/host.ts';
 
 	// En-tête de la fiche d'une FA (l'en-tête commun des fiches) : statut, nom, âge, badges,
-	// depuis quand, ses chats du moment, sa pause, « Créer son profil bénévole », le crayon
+	// depuis quand, ses chats du moment, sa pause, « Envoyer le formulaire bénévole », le crayon
 	interface Props {
 		host: HostFull;
 		/** Le bouton « Modifier » n'est proposé qu'à l'admin */
@@ -28,8 +26,6 @@
 	let { host, isAdmin, onEdit }: Props = $props();
 
 	// Devenir bénévole (admin) : le dialogue de création, pré-rempli avec SON profil
-	let becomeVolunteerOpen = $state(false);
-	const personData = $derived(personDataFromProfil(host.profil));
 
 	const fullName = $derived(`${host.profil.firstName} ${host.profil.lastName}`);
 	// Sa blacklist active (0 ou 1), chargée avec la FA (hostFullArgs)
@@ -55,7 +51,7 @@
 	);
 	const monthYear = (date: Date | string) =>
 		new Date(date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-	// L'admin peut lui créer un profil bénévole (si elle n'en a pas, et n'est pas blacklistée)
+	// L'admin peut lui envoyer le formulaire bénévole (si elle ne l'est pas, et n'est pas blacklistée)
 	const canBecomeVolunteer = $derived(isAdmin && !host.profil.volunteer && !blacklist);
 </script>
 
@@ -123,13 +119,11 @@
 		{/if}
 	{/snippet}
 	{#snippet actions()}
-		<Button variant="outline" size="sm" onclick={() => (becomeVolunteerOpen = true)}>
-			<HandHeart class="size-4" />
-			Créer son profil bénévole
-		</Button>
+		<SendApplicationFormButton
+			profilId={host.profil.id}
+			kind="VOLUNTEER"
+			firstName={host.profil.firstName}
+			email={host.profil.email}
+		/>
 	{/snippet}
 </PanelHeader>
-
-{#if isAdmin && !host.profil.volunteer}
-	<NewVolunteerDialog bind:open={becomeVolunteerOpen} initialData={personData} fromProfile />
-{/if}

@@ -398,11 +398,20 @@ export async function markFormInProgress({
 
 	const form = await prisma.form.findUnique({
 		where: { id: formId },
-		select: { status: true, assignedToId: true, catId: true }
+		select: {
+			status: true,
+			assignedToId: true,
+			catId: true,
+			_count: { select: { assignees: true } }
+		}
 	});
 	if (!form) return { success: false, error: 'Demande introuvable' };
 	if (!(await canManageForm(locals.user, form))) {
 		return { success: false, error: "Vous n'êtes pas autorisée à traiter cette demande" };
+	}
+	// Règle : on ne commence qu'une demande qui a une référente (ou des admins qui la suivent)
+	if (!form.assignedToId && form._count.assignees === 0) {
+		return { success: false, error: "Assignez d'abord cette demande à quelqu'un" };
 	}
 
 	// Seulement depuis « En attente » (deux clics en même temps : un seul passe)

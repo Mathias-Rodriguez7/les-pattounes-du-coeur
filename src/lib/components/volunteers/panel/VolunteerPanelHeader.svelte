@@ -2,13 +2,11 @@
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import BlacklistBadge from '#lib/components/blacklist/BlacklistBadge.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
 	import Icon from '#lib/components/Icon.svelte';
-	import { CalendarDays, Cat, CirclePause, House } from '@lucide/svelte';
+	import { CalendarDays, Cat, CirclePause } from '@lucide/svelte';
 	import PanelHeader from '#lib/components/panels/PanelHeader.svelte';
 	import PanelMetaItem from '#lib/components/panels/PanelMetaItem.svelte';
-	import NewHostDialog from '#lib/components/hosts/NewHostDialog.svelte';
-	import { personDataFromProfil } from '#lib/person/personForm.ts';
+	import SendApplicationFormButton from '#lib/components/forms/SendApplicationFormButton.svelte';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import { formatAge } from '#lib/utils/age.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
@@ -17,7 +15,7 @@
 	import type { VolunteerWithRelations } from '#lib/types/volunteer.ts';
 
 	// En-tête de la fiche d'un bénévole (l'en-tête commun des fiches) : statut, nom, âge, rôle,
-	// depuis quand, ses chats suivis, sa pause, « Créer son profil FA », le crayon
+	// depuis quand, ses chats suivis, sa pause, « Envoyer le formulaire FA », le crayon
 	interface Props {
 		volunteer: VolunteerWithRelations;
 		/** Le bouton « Modifier » n'est proposé qu'à l'admin */
@@ -56,12 +54,8 @@
 	);
 	const monthYear = (date: Date | string) =>
 		new Date(date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-	// L'admin peut lui créer un profil FA (si elle n'en a pas, et n'est pas blacklistée)
+	// L'admin peut lui envoyer le formulaire FA (si elle ne l'est pas, et n'est pas blacklistée)
 	const canBecomeHost = $derived(isAdmin && !volunteer.profil.host && !blacklist);
-
-	// Devenir FA (admin) : le dialogue de création, pré-rempli avec SON profil
-	let becomeHostOpen = $state(false);
-	const personData = $derived(personDataFromProfil(volunteer.profil));
 </script>
 
 <PanelHeader
@@ -125,13 +119,11 @@
 		{/if}
 	{/snippet}
 	{#snippet actions()}
-		<Button variant="outline" size="sm" onclick={() => (becomeHostOpen = true)}>
-			<House class="size-4" />
-			Créer son profil FA
-		</Button>
+		<SendApplicationFormButton
+			profilId={volunteer.profil.id}
+			kind="HOST"
+			firstName={volunteer.profil.firstName}
+			email={volunteer.profil.email}
+		/>
 	{/snippet}
 </PanelHeader>
-
-{#if isAdmin && !volunteer.profil.host}
-	<NewHostDialog bind:open={becomeHostOpen} initialData={personData} fromProfile />
-{/if}

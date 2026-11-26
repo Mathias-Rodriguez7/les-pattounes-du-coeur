@@ -60,6 +60,14 @@
 	// Valeurs de DÉPART lues dans l'adresse, puis gardées à jour dedans (syncFiltersToUrl)
 	let typeFilter = $state(urlFilter('type'));
 	let statusFilter = $state<string>(urlFilter('status', OPEN));
+	// Admin : les demandes que personne ne suit encore (ni référente, ni admin qui la suit)
+	let assignFilter = $state(urlFilter('assignation'));
+	const ASSIGN_OPTIONS = [
+		{ value: 'NONE', label: 'Non assignés' },
+		{ value: 'ASSIGNED', label: 'Assignés' }
+	];
+	const isAssigned = (form: { assignedToId: string | null; assignees: unknown[] }) =>
+		!!form.assignedToId || form.assignees.length > 0;
 
 	// ==========================================
 	// Portée : « Mes formulaires » ou « Tous » (admin : tout, les autres : les demandes libres à personne)
@@ -129,6 +137,10 @@
 			filtered = filtered.filter((f) => f.type === typeFilter);
 		}
 
+		if (assignFilter && data.isAdmin) {
+			filtered = filtered.filter((f) => isAssigned(f) === (assignFilter === 'ASSIGNED'));
+		}
+
 		if (statusFilter === OPEN) {
 			filtered = filtered.filter((f) => OPEN_FORM_STATUSES.includes(f.status as FormStatus));
 		} else if (statusFilter) {
@@ -146,7 +158,9 @@
 		return filtered;
 	});
 
-	const hasActiveFilters = $derived(!!typeFilter || !!statusFilter || !!searchQuery.trim());
+	const hasActiveFilters = $derived(
+		!!typeFilter || !!statusFilter || !!assignFilter || !!searchQuery.trim()
+	);
 
 	const handleSelectForm = (formId: string) => {
 		selectedFormId = formId;
@@ -171,6 +185,7 @@
 		if (!filteredForms.some((f) => f.id === id)) {
 			typeFilter = '';
 			statusFilter = form.status;
+			assignFilter = '';
 			searchQuery = '';
 		}
 		selectedFormId = id;
@@ -214,12 +229,15 @@
 	function clearFilters() {
 		typeFilter = '';
 		statusFilter = OPEN;
+		assignFilter = '';
 		searchQuery = '';
 	}
 
 	// ===== FILTRES DANS L'ADRESSE ET PUCES DES FILTRES ACTIFS =====
 	// Un rechargement garde les filtres, et le lien d'une liste filtrée peut s'envoyer
-	syncFiltersToUrl(() => ({ type: typeFilter, status: statusFilter }), { status: OPEN });
+	syncFiltersToUrl(() => ({ type: typeFilter, status: statusFilter, assignation: assignFilter }), {
+		status: OPEN
+	});
 	const chips = $derived(
 		filterChips([
 			{
@@ -233,6 +251,12 @@
 				value: statusFilter,
 				options: statusOptions,
 				clear: () => (statusFilter = '')
+			},
+			{
+				name: 'Assignation',
+				value: data.isAdmin ? assignFilter : '',
+				options: ASSIGN_OPTIONS,
+				clear: () => (assignFilter = '')
 			}
 		])
 	);
@@ -294,6 +318,18 @@
 									placeholder="Statut"
 									class="w-full sm:w-44"
 								/>
+
+								<!-- Assignation (admin) : retrouver les demandes que personne ne suit -->
+								{#if data.isAdmin}
+									<SelectField
+										id="form-assign-filter"
+										label=""
+										options={ASSIGN_OPTIONS}
+										bind:value={assignFilter}
+										placeholder="Assignation"
+										class="w-full sm:w-44"
+									/>
+								{/if}
 							{/snippet}
 						</TableToolbar>
 

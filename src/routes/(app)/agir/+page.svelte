@@ -11,6 +11,8 @@
 	import CountUp from '#lib/components/CountUp.svelte';
 	import { Mail } from '@lucide/svelte';
 	import type { PageData } from './$types';
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 
 	// 🆕 Typé : chaque formulaire reçoit le bon type de données (avant : `any`)
 	let { data }: { data: PageData } = $props();
@@ -26,8 +28,20 @@
 	const readingDialogClass =
 		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-6xl lg:max-w-6xl transition-[max-width] duration-200';
 
+	// Le lien envoyé par l'association (« ?formulaire=fa » ou « benevole ») ouvre directement
+	// le bon formulaire : une FA qui devient bénévole, une bénévole qui devient FA
+	const startWith = page.url.searchParams.get('formulaire');
+
 	// Devenir FA : d'abord le texte à lire, puis le formulaire. À chaque ouverture, on repart du texte
 	let hostOpen = $state(false);
+	let volunteerOpen = $state(false);
+	let sosOpen = $state(false);
+	let colabOpen = $state(false);
+	// Une fois la page affichée (une fenêtre ouverte dès le rendu serveur ne s'affiche pas)
+	onMount(() => {
+		if (startWith === 'fa') hostOpen = true;
+		if (startWith === 'benevole') volunteerOpen = true;
+	});
 	let hostIntroRead = $state(false);
 	$effect(() => {
 		if (!hostOpen) hostIntroRead = false;
@@ -105,13 +119,13 @@
 					</Card.Content>
 
 					<Card.Footer class="mt-8 justify-start p-0">
-						<Dialog.Root>
+						<Dialog.Root bind:open={sosOpen}>
 							<!-- Le Trigger EST le bouton : pas de <button> dans un <button> -->
 							<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>
 								Faire un signalement
 							</Dialog.Trigger>
 							<Dialog.Content class={dialogClass}>
-								<FormSOS data={data.sosForm} />
+								<FormSOS data={data.sosForm} onSuccess={() => (sosOpen = false)} />
 							</Dialog.Content>
 						</Dialog.Root>
 					</Card.Footer>
@@ -154,7 +168,7 @@
 							bind:ref={hostDialogContent}
 						>
 							{#if hostIntroRead}
-								<FormHost data={data.hostForm} />
+								<FormHost data={data.hostForm} onSuccess={() => (hostOpen = false)} />
 							{:else}
 								<HostIntro onContinue={startHostForm} />
 							{/if}
@@ -180,10 +194,10 @@
 				</Card.Content>
 
 				<Card.Footer class="justify-end">
-					<Dialog.Root>
+					<Dialog.Root bind:open={volunteerOpen}>
 						<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>Je veux aider</Dialog.Trigger>
 						<Dialog.Content class={dialogClass}>
-							<FormVolunteer data={data.volunteerForm} />
+							<FormVolunteer data={data.volunteerForm} onSuccess={() => (volunteerOpen = false)} />
 						</Dialog.Content>
 					</Dialog.Root>
 				</Card.Footer>
@@ -217,10 +231,10 @@
 					</Card.Content>
 
 					<Card.Footer class="mt-8 justify-start p-0">
-						<Dialog.Root>
+						<Dialog.Root bind:open={colabOpen}>
 							<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>Nous contacter</Dialog.Trigger>
 							<Dialog.Content class={dialogClass}>
-								<FormColab data={data.colabForm} />
+								<FormColab data={data.colabForm} onSuccess={() => (colabOpen = false)} />
 							</Dialog.Content>
 						</Dialog.Root>
 					</Card.Footer>

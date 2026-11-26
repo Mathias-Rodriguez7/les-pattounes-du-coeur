@@ -3,7 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
 import { District, VolunteerRole } from '@prisma/client';
 import { createVolunteer, updateVolunteer } from '#lib/server/volunteers/mutations.ts';
-import { createHost } from '#lib/server/hosts/mutations.ts';
+import { sendApplicationFormAction } from '#lib/server/forms/applicationLink.ts';
 import { deleteProfile } from '#lib/server/mutations.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
 import { pendingVolunteerInvitations } from '#lib/server/invitations/queries.ts';
@@ -189,19 +189,8 @@ export const actions: Actions = {
 		}
 	},
 
-	// « Créer son profil FA » (en-tête d'une bénévole) : la même création que la page FA
-	createHost: async ({ request, locals }) => {
-		try {
-			const result = await createHost({ request, locals });
-			if (!result.success) {
-				return fail(400, result);
-			}
-			return result;
-		} catch (error) {
-			console.error("Erreur création famille d'accueil:", error);
-			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
-		}
-	},
+	// « Lui envoyer le formulaire FA » (en-tête d'une bénévole) : le circuit classique
+	sendApplicationForm: sendApplicationFormAction,
 
 	updateVolunteer: async ({ request, locals }) => {
 		try {

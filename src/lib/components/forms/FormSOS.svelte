@@ -8,7 +8,15 @@
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 
-	let { data }: { data: SuperValidated<Infer<typeof sosFormSchema>> } = $props();
+	let {
+		data,
+		onSuccess
+	}: {
+		data: SuperValidated<Infer<typeof sosFormSchema>>;
+		/** Envoyé : la page referme la fenêtre (un formulaire vidé mais resté ouvert affichait
+		 *  « Ce champ est obligatoire » sous chaque champ déjà rempli une fois) */
+		onSuccess?: () => void;
+	} = $props();
 
 	// superForm ne doit recevoir que les données de DÉPART : il gère ensuite son propre état
 	// svelte-ignore state_referenced_locally
@@ -19,6 +27,7 @@
 			if (result.type === 'success') {
 				toast.success('Signalement envoyé, merci 🙏 Nous vous recontactons rapidement.');
 				form.reset();
+				onSuccess?.();
 			}
 
 			if (result.type === 'failure') {
