@@ -157,7 +157,7 @@
 
 			<!-- Collé en bas : toujours visible, même en faisant défiler -->
 			<div
-				class="sticky bottom-0 z-10 -mx-6 -mb-6 flex justify-end gap-2 border-t bg-popover/95 px-6 py-4 backdrop-blur"
+				class="sticky -bottom-6 z-10 -mx-6 -mb-6 flex justify-end gap-2 border-t bg-popover/95 px-6 py-4 backdrop-blur"
 			>
 				<Button
 					type="button"

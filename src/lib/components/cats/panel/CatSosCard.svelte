@@ -2,7 +2,7 @@
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import SelectField from '#lib/components/fields/SelectField.svelte';
+	import SearchSelect from '#lib/components/fields/SearchSelect.svelte';
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import { MapPin } from '@lucide/svelte';
 	import { SOS_CATEGORY } from '#lib/constants/sos.ts';
@@ -141,13 +141,15 @@
 				class="mt-3 flex flex-wrap items-end gap-2"
 			>
 				<input type="hidden" name="catId" value={cat.id} />
-				<SelectField
+				<SearchSelect
 					id="cat-link-sos-{cat.id}"
 					name="sosId"
 					label="Rattacher à un SOS"
 					options={sosOptions}
 					bind:value={chosenSos}
 					placeholder="Choisir un SOS"
+					searchPlaceholder="Date, nom, adresse…"
+					empty="Aucun SOS trouvé."
 					class="w-64"
 				/>
 				<Button type="submit" size="sm" variant="outline" disabled={!chosenSos}>Rattacher</Button>

@@ -256,9 +256,11 @@ describe('Santé', () => {
 describe('Rappels et FA indisponibles', () => {
 	it('V1 : le rappel du dernier vaccin dans moins de 14 jours (ou passé)', () => {
 		expect(rules({ ...empty(), cats: [cat({ vaccineDueAt: ago(-10 * DAY) })] })).toEqual([
-			'V1:WEEK'
+			'V1:URGENT'
 		]);
-		expect(rules({ ...empty(), cats: [cat({ vaccineDueAt: ago(2 * DAY) })] })).toEqual(['V1:WEEK']);
+		expect(rules({ ...empty(), cats: [cat({ vaccineDueAt: ago(2 * DAY) })] })).toEqual([
+			'V1:URGENT'
+		]);
 		expect(rules({ ...empty(), cats: [cat({ vaccineDueAt: ago(-30 * DAY) })] })).toEqual([]);
 	});
 

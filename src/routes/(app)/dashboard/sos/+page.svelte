@@ -50,6 +50,8 @@
 		value,
 		label: SOS_STATUS[value].label
 	}));
+	// Dans la liste : « Tous les statuts » en premier (valeur '' = pas de filtre)
+	const STATUS_CHOICES = [{ value: '', label: 'Tous les statuts' }, ...STATUS_OPTIONS];
 	const HANDLER_OPTIONS = [
 		{ value: 'ME', label: 'Par moi' },
 		{ value: 'NONE', label: 'Par personne' }
@@ -266,7 +268,7 @@
 									<SelectField
 										id="sos-filter-status"
 										label=""
-										options={STATUS_OPTIONS}
+										options={STATUS_CHOICES}
 										bind:value={statusFilter}
 										placeholder="Statut"
 										class="w-full sm:w-44"

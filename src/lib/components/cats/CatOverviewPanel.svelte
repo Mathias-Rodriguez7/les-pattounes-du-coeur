@@ -28,8 +28,18 @@
 	let { tasks, cats, onOpen, onCreate }: Props = $props();
 
 	const catsById = $derived(new Map(cats.map((cat) => [cat.id, cat])));
+
+	// Les deux tâches les plus importantes sur un chat passent en tête : lui trouver une FA (C1),
+	// puis les rappels de vaccin (V1). Le reste garde son ordre (la plus urgente d'abord).
+	const FIRST_RULES = ['C1', 'V1'];
+	const rank = (task: Task) => {
+		const index = FIRST_RULES.indexOf(task.rule);
+		return index === -1 ? FIRST_RULES.length : index;
+	};
+	const ordered = $derived([...tasks].sort((a, b) => rank(a) - rank(b)));
+
 	const items = $derived<OverviewItem[]>(
-		tasks.map((task) => {
+		ordered.map((task) => {
 			const cat = catsById.get(task.link.id);
 			return {
 				task,

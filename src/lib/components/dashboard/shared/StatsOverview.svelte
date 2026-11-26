@@ -36,12 +36,6 @@
 			current: 'bg-blue-500'
 		}
 	]);
-
-	// Les FA : celles qui ont un chat, sur toutes celles qui pourraient en avoir un
-	const hostsTotal = $derived(stats.hostsWithCat + stats.availableHosts);
-	const hostsPercent = $derived(
-		hostsTotal === 0 ? 0 : Math.round((stats.hostsWithCat / hostsTotal) * 100)
-	);
 </script>
 
 <section class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
@@ -96,17 +90,6 @@
 		<p class="flex items-baseline gap-1.5">
 			<span class="text-3xl leading-none font-bold tabular-nums">{stats.catsInHost}</span>
 			<span class="text-xs text-muted-foreground">en ce moment, dans {stats.hostsWithCat} FA</span>
-		</p>
-		<div
-			class="h-2 overflow-hidden rounded-full bg-muted"
-			role="img"
-			aria-label="{stats.hostsWithCat} FA occupées sur {hostsTotal}"
-		>
-			<div class="h-full rounded-full bg-teal-600" style="width: {hostsPercent}%"></div>
-		</div>
-		<p class="text-xs text-muted-foreground">
-			<span class="font-semibold text-foreground">{stats.availableHosts}</span>
-			{stats.availableHosts > 1 ? 'FA disponibles' : 'FA disponible'} sans chat
 		</p>
 	</div>
 </section>

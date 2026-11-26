@@ -2,9 +2,15 @@
 	import { resolve } from '$app/paths';
 	import { HELLOASSO_URL, TEAMING_URL } from '#lib/constants/donation.ts';
 	import SocialIcon from '#lib/components/icons/SocialIcon.svelte';
+	import { Globe } from '@lucide/svelte';
 
 	// Les crédits, en bas du pied de page
-	const ILLUSTRATOR = { name: 'Nineland', url: 'https://www.instagram.com/nineland_officiel' };
+	/** Les illustratrices des dessins de chats : leur Instagram ou leur site */
+	const ILLUSTRATORS: { name: string; url: string; kind: 'instagram' | 'site' }[] = [
+		{ name: 'Nineland', url: 'https://www.instagram.com/nineland_officiel', kind: 'instagram' },
+		{ name: 'Leegloo', url: 'https://leegloo.fr/', kind: 'site' },
+		{ name: 'milla_paul_art', url: 'https://www.instagram.com/milla_paul_art/', kind: 'instagram' }
+	];
 	/** Le site du développeur : à remplir quand il existera (le nom deviendra alors un lien) */
 	const DEVELOPER: { name: string; url: string | null } = { name: 'Mathias Rodriguez', url: null };
 </script>
@@ -175,21 +181,30 @@
 		class="mx-auto mt-10 flex max-w-6xl flex-col items-center gap-1.5 border-t border-black/10 pt-4 text-center text-xs"
 	>
 		<p class="opacity-60">© 2026 Les Pattounes du Cœur — Tous droits réservés</p>
-		<!-- Les crédits : l'illustratrice des dessins de chats, le développeur du site -->
+		<!-- Les crédits : les illustratrices des dessins de chats, le développeur du site -->
 		<p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 opacity-70">
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- sites externes, pas des routes -->
 			<span class="inline-flex items-center gap-1">
 				Illustrations :
-				<a
-					href={ILLUSTRATOR.url}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline"
-				>
-					<SocialIcon network="instagram" class="size-3.5" />
-					{ILLUSTRATOR.name}
-					<span class="sr-only">(Instagram, nouvel onglet)</span>
-				</a>
+				{#each ILLUSTRATORS as illustrator, index (illustrator.name)}
+					<a
+						href={illustrator.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline"
+					>
+						{#if illustrator.kind === 'instagram'}
+							<SocialIcon network="instagram" class="size-3.5" />
+						{:else}
+							<Globe class="size-3.5" aria-hidden="true" />
+						{/if}
+						{illustrator.name}
+						<span class="sr-only">
+							({illustrator.kind === 'instagram' ? 'Instagram' : 'site'}, nouvel onglet)
+						</span>
+					</a>{#if index < ILLUSTRATORS.length - 1}<span class="-ml-1" aria-hidden="true">,</span
+						>{/if}
+				{/each}
 			</span>
 			<span aria-hidden="true">·</span>
 			<span>

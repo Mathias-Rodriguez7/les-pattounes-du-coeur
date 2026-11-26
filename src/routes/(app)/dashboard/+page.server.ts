@@ -50,7 +50,7 @@ async function getAssociationStats() {
 	const now = new Date();
 	const yearStart = new Date(now.getFullYear(), 0, 1);
 
-	const [adoptions, catsIn, catsInHost, hostsWithCat, availableHosts] = await Promise.all([
+	const [adoptions, catsIn, catsInHost, hostsWithCat] = await Promise.all([
 		// Les adoptions de l'année (une adoption annulée, chat revenu, ne compte pas)
 		prisma.adoption.findMany({
 			where: { createdAt: { gte: yearStart }, status: { not: 'CANCELLED' } },
@@ -69,11 +69,7 @@ async function getAssociationStats() {
 			}
 		}),
 		// Les FA actives qui accueillent au moins un chat
-		prisma.host.count({ where: { actif: 'ACTIVE', placements: { some: IN_HOME_PLACEMENT } } }),
-		// Les FA actives, disponibles, sans aucun chat : là où un chat peut aller
-		prisma.host.count({
-			where: { actif: 'ACTIVE', isAvailable: true, placements: { none: IN_HOME_PLACEMENT } }
-		})
+		prisma.host.count({ where: { actif: 'ACTIVE', placements: { some: IN_HOME_PLACEMENT } } })
 	]);
 
 	return {
@@ -86,7 +82,6 @@ async function getAssociationStats() {
 			now
 		),
 		catsInHost,
-		hostsWithCat,
-		availableHosts
+		hostsWithCat
 	};
 }

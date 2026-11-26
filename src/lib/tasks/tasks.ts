@@ -536,7 +536,8 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 							: `Rappel prévu le ${formatDay(cat.vaccineDueAt)}`,
 					short: cat.name,
 					badge: formatDay(cat.vaccineDueAt),
-					urgency: 'WEEK',
+					// Urgent : avec « Trouver une FA », la tâche la plus importante sur un chat
+					urgency: 'URGENT',
 					audience: catAudience(cat.volunteerIds),
 					link,
 					action: 'Ouvrir',

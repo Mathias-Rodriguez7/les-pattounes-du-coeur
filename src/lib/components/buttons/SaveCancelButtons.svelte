@@ -7,7 +7,9 @@
 		isSaving?: boolean;
 		/**
 		 * Dans une longue fenêtre (Dialog) qui défile : les boutons restent collés en bas,
-		 * toujours visibles, au lieu de disparaître sous le formulaire
+		 * toujours visibles, au lieu de disparaître sous le formulaire.
+		 * -bottom-6 : « sticky » se cale sur le bord intérieur du padding (p-6) de la fenêtre ;
+		 * avec bottom-0, le formulaire restait visible dans les 24 px sous la barre
 		 */
 		sticky?: boolean;
 	}
@@ -23,7 +25,7 @@
 
 <div
 	class="flex justify-end gap-3 {sticky
-		? 'sticky bottom-0 z-10 -mx-6 -mb-6 border-t bg-popover/95 px-6 py-4 backdrop-blur'
+		? 'sticky -bottom-6 z-10 -mx-6 -mb-6 border-t bg-popover/95 px-6 py-4 backdrop-blur'
 		: ''}"
 >
 	<Button type="button" variant="outline" onclick={handleCancel} disabled={isSaving}>
