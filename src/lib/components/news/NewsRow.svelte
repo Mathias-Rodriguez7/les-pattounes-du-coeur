@@ -4,7 +4,7 @@
 	import { typesColors } from '#lib/constants/news.js';
 	import { truncate } from '#lib/utils/string.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
-	import SocialIcon from '#lib/components/icons/SocialIcon.svelte';
+	import ShareNetworkIcon from './ShareNetworkIcon.svelte';
 	import { SHARE_NETWORKS } from '#lib/news/shareTexts.ts';
 
 	let { news, onclick, isSelected = false } = $props();
@@ -22,14 +22,18 @@
 		>
 	</Table.Cell>
 	<Table.Cell class="whitespace-nowrap">{formatDateNum(news.createdAt)}</Table.Cell>
-	<!-- Partagée sur les réseaux : en couleur, sinon grisé -->
+	<!-- Partagée sur les réseaux et les sites d'annonces : en couleur, sinon grisé -->
 	<Table.Cell>
 		<span class="flex items-center gap-1.5">
-			{#each SHARE_NETWORKS as item (item.key)}
+			{#each SHARE_NETWORKS as item, index (item.key)}
+				<!-- Entre les réseaux sociaux et les sites d'annonces : un petit trait -->
+				{#if item.group === 'listing' && SHARE_NETWORKS[index - 1]?.group === 'social'}
+					<span class="h-3 w-px bg-border" aria-hidden="true"></span>
+				{/if}
 				<span
 					title={news[item.field] ? `Partagée sur ${item.label}` : `Pas encore sur ${item.label}`}
 				>
-					<SocialIcon
+					<ShareNetworkIcon
 						network={item.key}
 						class="size-4 {news[item.field] ? item.activeClass : 'text-muted-foreground/40'}"
 					/>

@@ -273,7 +273,7 @@
 				</span>
 				<Dialog.Title class="text-lg">« {published?.title} » est en ligne</Dialog.Title>
 				<Dialog.Description>
-					Le texte et les images sont prêts pour Facebook, Instagram et TikTok.
+					Les textes et les images sont prêts pour les réseaux et les sites d'annonces.
 				</Dialog.Description>
 			</div>
 			<div class="mt-2 flex justify-center gap-2">

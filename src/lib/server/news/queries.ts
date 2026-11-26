@@ -21,13 +21,19 @@ export const newsDashboardSelect = {
 	...newsListSelect,
 	facebookSharedAt: true,
 	instagramSharedAt: true,
-	tiktokSharedAt: true
+	tiktokSharedAt: true,
+	petAlertSharedAt: true,
+	saintBernardSharedAt: true,
+	secondeChanceSharedAt: true
 } satisfies Prisma.NewsSelect;
 
 type NewsRow = Prisma.NewsGetPayload<{ select: typeof newsListSelect }> & {
 	facebookSharedAt?: Date | null;
 	instagramSharedAt?: Date | null;
 	tiktokSharedAt?: Date | null;
+	petAlertSharedAt?: Date | null;
+	saintBernardSharedAt?: Date | null;
+	secondeChanceSharedAt?: Date | null;
 };
 
 /** Une carte de news (accueil) : pas de chats, pas de document */

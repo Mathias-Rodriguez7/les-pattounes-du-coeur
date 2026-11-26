@@ -431,6 +431,10 @@ model News {
   facebookSharedAt  DateTime? @map("facebook_shared_at")
   instagramSharedAt DateTime? @map("instagram_shared_at")
   tiktokSharedAt    DateTime? @map("tiktok_shared_at")
+  // Les sites d'annonces d'adoption (une annonce par chat, publiée à la main)
+  petAlertSharedAt      DateTime? @map("pet_alert_shared_at")
+  saintBernardSharedAt  DateTime? @map("saint_bernard_shared_at")
+  secondeChanceSharedAt DateTime? @map("seconde_chance_shared_at")
 
   createdAt DateTime @default(now()) @map("createdAt")
   updatedAt DateTime @default(now()) @updatedAt @map("updatedAt")

@@ -21,6 +21,9 @@ export interface NewsFull {
 	facebookSharedAt?: Date | null;
 	instagramSharedAt?: Date | null;
 	tiktokSharedAt?: Date | null;
+	petAlertSharedAt?: Date | null;
+	saintBernardSharedAt?: Date | null;
+	secondeChanceSharedAt?: Date | null;
 }
 
 export interface NewsEditData {

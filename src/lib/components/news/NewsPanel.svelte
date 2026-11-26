@@ -5,7 +5,7 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import { Globe, Pencil, Share2 } from '@lucide/svelte';
-	import SocialIcon from '#lib/components/icons/SocialIcon.svelte';
+	import ShareNetworkIcon from './ShareNetworkIcon.svelte';
 	import { SHARE_NETWORKS } from '#lib/news/shareTexts.ts';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import { formatDate } from '#lib/utils/date.ts';
@@ -130,7 +130,7 @@
 						<Badge
 							class={item.date ? 'bg-green-100 text-green-800' : 'bg-muted text-muted-foreground'}
 						>
-							<SocialIcon network={item.key} class="size-3.5" />
+							<ShareNetworkIcon network={item.key} class="size-3.5" />
 							{item.label} · {sharedOn(item.date) ?? 'pas encore'}
 						</Badge>
 					{/each}
