@@ -152,6 +152,41 @@
 
 	let focus = $state<{ key: string; at: number } | null>(null);
 
+	// ===== LISTE ↔ CARTE =====
+	/** La ligne survolée (ou atteinte au clavier) : son épingle grossit */
+	let hovered = $state<string | null>(null);
+	/** Le point choisi (clic dans la liste ou sur une épingle) : ligne allumée, épingle grossie */
+	let selected = $state<string | null>(null);
+	const highlighted = $derived([hovered, selected].filter((key) => key !== null));
+	let listEl = $state<HTMLUListElement>();
+
+	function pickFromList(key: string) {
+		selected = key;
+		focus = { key, at: Date.now() };
+	}
+	/** Clic sur une épingle : on allume sa ligne et on fait défiler la liste jusqu'à elle */
+	function pickFromMap(key: string) {
+		selected = key;
+		requestAnimationFrame(() =>
+			listEl
+				?.querySelector(`[data-key="${CSS.escape(key)}"]`)
+				?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+		);
+	}
+
+	// La recherche recadre la carte sur ses résultats (parmi tous les points filtrés, pas
+	// seulement la zone visible), une fois la frappe terminée
+	let fitTo = $state<{ keys: string[]; at: number } | null>(null);
+	$effect(() => {
+		const query = fold(search.trim());
+		if (!query) return;
+		const keys = placed
+			.filter((p) => fold(`${p.name} ${p.place ?? ''}`).includes(query))
+			.map((p) => p.key);
+		const timer = setTimeout(() => (fitTo = { keys, at: Date.now() }), 400);
+		return () => clearTimeout(timer);
+	});
+
 	const PAGE_KIND = { volunteer: 'volunteer', host: 'host', sos: 'sos' } as const;
 	const hrefOf = (point: MapPoint) =>
 		resolve(
@@ -319,7 +354,15 @@
 		<!-- Toute la hauteur de la fenêtre sous la barre des filtres (ordinateur) ; les adresses
 		     introuvables sont dessous, en faisant défiler -->
 		<div class="h-[60dvh] min-h-96 lg:h-[calc(100dvh-9.5rem)]">
-			<MapView points={filtered} {focus} {hrefOf} onBounds={(contains) => (inView = contains)} />
+			<MapView
+				points={filtered}
+				{focus}
+				{hrefOf}
+				{highlighted}
+				{fitTo}
+				onPick={pickFromMap}
+				onBounds={(contains) => (inView = contains)}
+			/>
 		</div>
 
 		<section
@@ -332,15 +375,21 @@
 				{listed.length}
 				{listed.length > 1 ? 'points visibles' : 'point visible'}
 			</p>
-			<ul class="flex-1 overflow-y-auto">
+			<ul class="flex-1 overflow-y-auto" bind:this={listEl}>
 				{#each listed as point (point.key)}
 					<li>
 						<button
 							type="button"
-							onclick={() => (focus = { key: point.key, at: Date.now() })}
-							class="flex w-full items-center gap-3 border-b border-border/70 px-4 py-2.5 text-left transition-colors hover:bg-muted/60 {focus?.key ===
+							data-key={point.key}
+							onclick={() => pickFromList(point.key)}
+							onmouseenter={() => (hovered = point.key)}
+							onmouseleave={() => (hovered = null)}
+							onfocus={() => (hovered = point.key)}
+							onblur={() => (hovered = null)}
+							aria-current={selected === point.key ? 'true' : undefined}
+							class="flex w-full items-center gap-3 border-b border-border/70 px-4 py-2.5 text-left transition-colors hover:bg-muted/60 {selected ===
 							point.key
-								? 'bg-muted'
+								? 'bg-primary/10 shadow-[inset_3px_0_0_var(--color-primary)]'
 								: ''}"
 						>
 							<!-- La même épingle que sur la carte (grise : en pause, arrêtée ou close) -->

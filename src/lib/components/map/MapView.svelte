@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import 'leaflet/dist/leaflet.css';
 	import type * as Leaflet from 'leaflet';
 	import { pinHtml, type MapPoint } from '#lib/map/points.ts';
@@ -7,6 +7,8 @@
 	// La carte (Leaflet + fond OpenStreetMap) : une épingle par point, de la couleur de sa couche
 	// (plus pâle : en pause, clos). Clic sur une épingle : sa bulle. La page reçoit la zone
 	// visible (pour la liste) et peut demander de centrer un point (clic dans la liste).
+	// Liste et carte sont liées : le point survolé ou choisi dans la liste grossit sur la carte,
+	// un clic sur une épingle le signale à la page (qui allume sa ligne), et la recherche recadre.
 
 	interface Props {
 		points: MapPoint[];
@@ -17,9 +19,16 @@
 		onBounds: (contains: (latitude: number, longitude: number) => boolean) => void;
 		/** Le lien de la fiche d'un point */
 		hrefOf: (point: MapPoint) => string;
+		/** Les points mis en valeur (survolé dans la liste, choisi) : leur épingle grossit */
+		highlighted: string[];
+		/** Clic sur une épingle : la page allume la ligne de ce point dans la liste */
+		onPick: (key: string) => void;
+		/** Recadrer la carte sur ces points (les résultats d'une recherche) ; `at` change à
+		 *  chaque nouvelle recherche */
+		fitTo: { keys: string[]; at: number } | null;
 	}
 
-	let { points, focus, onBounds, hrefOf }: Props = $props();
+	let { points, focus, onBounds, hrefOf, highlighted, onPick, fitTo }: Props = $props();
 
 	/** Montpellier : là où la carte s'ouvre quand il n'y a encore aucun point */
 	const MONTPELLIER: [number, number] = [43.6108, 3.8767];
@@ -30,17 +39,21 @@
 	let markerLayer: Leaflet.LayerGroup | null = null;
 	// Les épingles par point : un simple registre (rien ne s'affiche à partir de lui)
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity
-	const markers = new Map<string, Leaflet.Marker>();
+	const markers = new Map<string, { marker: Leaflet.Marker; point: MapPoint }>();
+	/** Les épingles grossies en ce moment : remises à leur taille quand elles ne le sont plus */
+	let enlarged: string[] = [];
 	let fitted = false;
 
-	/** L'épingle d'un point (pinHtml : la même que dans la liste et les pastilles) */
-	function pinIcon(point: MapPoint) {
+	/** L'épingle d'un point (pinHtml : la même que dans la liste et les pastilles) ;
+	 *  plus grande quand le point est mis en valeur */
+	function pinIcon(point: MapPoint, big = false) {
+		const size = big ? 36 : 26;
 		return L!.divIcon({
 			className: '',
-			html: pinHtml(point.layer, point.faded),
-			iconSize: [26, 26],
-			iconAnchor: [13, 26],
-			popupAnchor: [0, -26]
+			html: pinHtml(point.layer, point.faded, size),
+			iconSize: [size, size],
+			iconAnchor: [size / 2, size],
+			popupAnchor: [0, -size]
 		});
 	}
 
@@ -97,12 +110,19 @@
 		if (!L || !map || !markerLayer) return;
 		markerLayer.clearLayers();
 		markers.clear();
+		// Sans dépendre de la mise en valeur : survoler la liste ne refait pas toutes les épingles
+		const big = new Set(untrack(() => highlighted));
 		for (const point of visible) {
-			const marker = L.marker([point.latitude!, point.longitude!], { icon: pinIcon(point) })
+			const marker = L.marker([point.latitude!, point.longitude!], {
+				icon: pinIcon(point, big.has(point.key)),
+				zIndexOffset: big.has(point.key) ? 1000 : 0
+			})
 				.bindPopup(popupHtml(point))
+				.on('click', () => onPick(point.key))
 				.addTo(markerLayer);
-			markers.set(point.key, marker);
+			markers.set(point.key, { marker, point });
 		}
+		enlarged = [...big].filter((key) => markers.has(key));
 		// La première fois : cadrer sur tous les points
 		if (!fitted && visible.length > 0) {
 			fitted = true;
@@ -117,10 +137,35 @@
 	// Un point choisi dans la liste : on le centre et on ouvre sa bulle
 	$effect(() => {
 		if (!focus || !map) return;
-		const marker = markers.get(focus.key);
+		const marker = markers.get(focus.key)?.marker;
 		if (!marker) return;
 		map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14));
 		marker.openPopup();
+	});
+
+	// La mise en valeur : seules les épingles qui changent sont refaites
+	$effect(() => {
+		const keys = highlighted;
+		if (!L || !map) return;
+		const resize = (key: string, big: boolean) => {
+			const entry = markers.get(key);
+			if (!entry) return;
+			entry.marker.setIcon(pinIcon(entry.point, big));
+			entry.marker.setZIndexOffset(big ? 1000 : 0);
+		};
+		for (const key of enlarged) if (!keys.includes(key)) resize(key, false);
+		for (const key of keys) if (!enlarged.includes(key)) resize(key, true);
+		enlarged = keys.filter((key) => markers.has(key));
+	});
+
+	// Une recherche : la carte se recadre sur les résultats (zoom limité pour un seul résultat)
+	$effect(() => {
+		if (!fitTo || !L || !map) return;
+		const found = fitTo.keys
+			.map((key) => markers.get(key)?.marker.getLatLng())
+			.filter((latLng) => latLng !== undefined);
+		if (found.length === 0) return;
+		map.fitBounds(L.latLngBounds(found), { padding: [40, 40], maxZoom: 15 });
 	});
 </script>
 
