@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { District, VolunteerRole, ColabActivity } from '@prisma/client';
-import { emailField } from '#lib/schemas/fields.ts';
+import { emailField, phoneField } from '#lib/schemas/fields.ts';
 import { startOfDay } from '#lib/volunteers/breaks.ts';
 
 // ✅ Convertir les enums Prisma en arrays pour z.enum()
@@ -29,7 +29,7 @@ export const createVolunteerSchema = z.object({
 	lastName: z.string().min(1, 'Le nom est obligatoire'),
 	birthDate: stringToDate,
 	email: emailField(),
-	phone: z.string().regex(/^(\+33|0)[1-9](\d{2}){4}$/, 'Numéro de téléphone invalide'),
+	phone: phoneField(),
 
 	// Adresse
 	address: z.string().min(1, "L'adresse est obligatoire"),

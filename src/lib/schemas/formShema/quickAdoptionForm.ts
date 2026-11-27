@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { District } from '@prisma/client';
-import { emailField } from '#lib/schemas/fields.ts';
+import { emailField, phoneField } from '#lib/schemas/fields.ts';
 
 // 🔧 Helper nombres sécurisés
 const optionalString = (min = 1, msg?: string) =>
@@ -37,7 +37,7 @@ const adultBirthDate = z
 export const step1Schema = z.object({
 	firstName: z.string().trim().min(1, 'Le prénom est obligatoire'),
 	lastName: z.string().trim().min(1, 'Le nom est obligatoire'),
-	phone: z.string().regex(/^(\+33|0)[1-9](\d{2}){4}$/, 'Numéro de téléphone invalide'),
+	phone: phoneField(),
 	email: emailField(),
 	address: z.string().trim().min(1, "L'adresse est obligatoire"),
 	birthDate: adultBirthDate,

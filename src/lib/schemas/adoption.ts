@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { District } from '@prisma/client';
-import { emailField } from '#lib/schemas/fields.ts';
+import { emailField, phoneField } from '#lib/schemas/fields.ts';
 import {
 	ADOPTION_TRIAL_DEFAULT_MONTHS,
 	ADOPTION_TRIAL_MAX_MONTHS,
@@ -22,7 +22,7 @@ export const createAdoptionSchema = z.object({
 	lastName: z.string().min(1, 'Le nom est obligatoire'),
 	birthDate: stringToDate,
 	email: emailField(),
-	phone: z.string().regex(/^(\+33|0)[1-9](\d{2}){4}$/, 'Numéro de téléphone invalide'),
+	phone: phoneField(),
 
 	// Adresse
 	address: z.string().min(1, "L'adresse est obligatoire"),
