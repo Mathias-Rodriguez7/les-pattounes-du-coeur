@@ -3,6 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
 import { hasAdminRole, requireUser } from '#lib/server/permissions/roles.ts';
 import { listSos } from '#lib/server/sos/queries.ts';
+import { linksTo, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 import {
 	assignSosAction,
 	addSosHelperAction,
@@ -30,7 +31,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const user = requireUser(locals);
 	const isAdmin = hasAdminRole(user);
 
-	const [sosList, volunteers, veterinarians] = await Promise.all([
+	const [sosList, volunteers, veterinarians, overviewTasks] = await Promise.all([
 		listSos(user),
 		// « Confier à » (admin) : les bénévoles actives
 		isAdmin
@@ -41,7 +42,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 				})
 			: [],
 		// « Chat libre » depuis un SOS : le vétérinaire de la stérilisation
-		activeVeterinarianOptions()
+		activeVeterinarianOptions(),
+		// « À faire sur les SOS » (quand aucun SOS n'est ouvert) : à valider, à prendre, sans nouvelles
+		pageTasks(user, linksTo('sos'))
 	]);
 
 	return {
@@ -53,7 +56,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 			id: v.id,
 			name: `${v.profil.firstName} ${v.profil.lastName}`
 		})),
-		veterinarians
+		veterinarians,
+		overviewTasks
 	};
 };
 

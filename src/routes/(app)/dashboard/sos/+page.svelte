@@ -14,6 +14,9 @@
 	import { ChevronRight, CircleQuestionMark, Hand, List, UserRound } from '@lucide/svelte';
 	import SegmentedTabs from '#lib/components/tabs/SegmentedTabs.svelte';
 	import SosPanel from '#lib/components/sos/SosPanel.svelte';
+	import TaskOverview, { type OverviewItem } from '#lib/components/tasks/TaskOverview.svelte';
+	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
+	import type { Task } from '#lib/tasks/tasks.ts';
 	import SosCreateDialog from '#lib/components/sos/SosCreateDialog.svelte';
 	import NewCatDialog from '#lib/components/cats/NewCatDialog.svelte';
 	import NewCatKindDialog from '#lib/components/cats/free/NewCatKindDialog.svelte';
@@ -270,6 +273,20 @@
 
 	const panelTitle = $derived(selected ? selected.displayTitle : 'Détail du SOS');
 
+	// ===== « À FAIRE SUR LES SOS » (aucun SOS ouvert) =====
+	const overviewItems = $derived<OverviewItem[]>(
+		data.overviewTasks.map((task) => ({ task, name: task.short }))
+	);
+	function openTask(task: Task) {
+		openFromLink(task.link.id);
+		rememberSelection(task.link.id);
+	}
+	function closePanel() {
+		selectedId = null;
+		mobilePanelOpen = false;
+		rememberSelection(null);
+	}
+
 	// ===== FILTRES DANS L'ADRESSE ET PUCES DES FILTRES ACTIFS =====
 	// Un rechargement garde les filtres, et le lien d'une liste filtrée peut s'envoyer
 	syncFiltersToUrl(
@@ -486,14 +503,27 @@
 			{/snippet}
 
 			{#snippet detail()}
-				<SosPanel
-					sos={selected}
-					isAdmin={data.isAdmin}
-					volunteers={data.volunteers}
-					allSos={sosList}
-					onCreateCat={createCat}
-					onOpenSos={openMerged}
-				/>
+				{#if selected}
+					<div class="relative h-full">
+						<!-- La croix : retour à « À faire sur les SOS » -->
+						<PanelCloseButton onclick={closePanel} />
+						<SosPanel
+							sos={selected}
+							isAdmin={data.isAdmin}
+							volunteers={data.volunteers}
+							allSos={sosList}
+							onCreateCat={createCat}
+							onOpenSos={openMerged}
+						/>
+					</div>
+				{:else}
+					<!-- Aucun SOS ouvert : ce qu'il y a à faire (comme les pages Chats, FA, Bénévoles) -->
+					<TaskOverview title="À faire sur les SOS" items={overviewItems} onOpen={openTask}>
+						{#snippet empty()}
+							<p class="text-sm text-muted-foreground">Aucun SOS en attente 🎉</p>
+						{/snippet}
+					</TaskOverview>
+				{/if}
 			{/snippet}
 		</ListDetailLayout>
 	</div>

@@ -847,6 +847,8 @@ async function main() {
 	await prisma.sos.deleteMany();
 	// Les avis du dashboard admin (et leurs « J'ai vu ») : avant les bénévoles et les FA
 	await prisma.staffNotice.deleteMany();
+	// Les invitations en attente (elles survivaient d'un seed à l'autre)
+	await prisma.invitation.deleteMany();
 	await prisma.volunteer.deleteMany();
 	await prisma.host.deleteMany();
 	await prisma.blacklistHistoric.deleteMany();
@@ -2172,6 +2174,88 @@ async function main() {
 			createdAt: daysAgo(1)
 		}
 	});
+
+	// ---------------------
+	// 📋 LES BLOCS « À FAIRE » DES PAGES FA ET BÉNÉVOLES : un cas de chaque
+	// ---------------------
+	console.log('📋 Création des cas « À faire » (FA, bénévoles)...');
+	const adminId = volunteers[0].id;
+	const fakeToken = () => crypto.randomUUID().replaceAll('-', '').padEnd(64, '0');
+	// F2 : le contrat d'une FA à signer, dont le lien expire dans 3 jours
+	// B2 : l'invitation d'une bénévole, expirée il y a 5 jours (inscription jamais faite)
+	await prisma.invitation.createMany({
+		data: [
+			{
+				kind: 'HOST',
+				email: 'nouvelle.fa@example.com',
+				data: { firstName: 'Agathe', lastName: 'Morel', email: 'nouvelle.fa@example.com' },
+				tokenHash: fakeToken(),
+				expiresAt: addDays(now, 3),
+				createdById: adminId
+			},
+			{
+				kind: 'VOLUNTEER',
+				email: 'nouvelle.benevole@example.com',
+				data: {
+					firstName: 'Romane',
+					lastName: 'Faure',
+					email: 'nouvelle.benevole@example.com'
+				},
+				tokenHash: fakeToken(),
+				expiresAt: daysAgo(5),
+				createdById: adminId
+			}
+		]
+	});
+	// F5 : deux FA (sans compte bénévole) indisponibles depuis plus de 3 mois
+	const quietHosts = hosts.slice(20, 23);
+	await prisma.host.updateMany({
+		where: { id: { in: quietHosts.slice(0, 2).map((host) => host.id) } },
+		data: { actif: 'ACTIVE', isAvailable: false, unavailableSince: daysAgo(int(100, 160)) }
+	});
+	// Une FA en pause depuis 5 mois, sans date de fin : à recontacter
+	await prisma.host.update({
+		where: { id: quietHosts[2].id },
+		data: { actif: 'BREAK', breakStart: daysAgo(150), breakEnd: null }
+	});
+	// Une bénévole en pause depuis 4 mois, sans date de fin
+	await prisma.volunteer.update({
+		where: { id: volunteers[volunteers.length - 1].id },
+		data: { actif: 'BREAK', breakStart: daysAgo(120), breakEnd: null }
+	});
+	// Les propositions en cours (bloc « Propositions en cours », regroupé par chat) : un chat
+	// proposé à 3 FA (deux sans réponse depuis plus de 3 jours, une d'hier), un autre à 1 FA
+	const homelessCats = await prisma.cat.findMany({
+		where: {
+			status: { in: ['AVAILABLE', 'SOCIALIZE'] },
+			placements: { none: { status: { in: ['ACTIVE', 'BREAK'] } } }
+		},
+		select: { id: true },
+		take: 2
+	});
+	const freeHosts = await prisma.host.findMany({
+		where: { actif: 'ACTIVE', isAvailable: true },
+		select: { id: true },
+		take: 4
+	});
+	const proposalPlan: { cat: number; host: number; days: number }[] = [
+		{ cat: 0, host: 0, days: 6 },
+		{ cat: 0, host: 1, days: 4 },
+		{ cat: 0, host: 2, days: 1 },
+		{ cat: 1, host: 3, days: 5 }
+	];
+	for (const { cat, host, days } of proposalPlan) {
+		if (!homelessCats[cat] || !freeHosts[host]) continue;
+		await prisma.placement.create({
+			data: {
+				catId: homelessCats[cat].id,
+				hostId: freeHosts[host].id,
+				type: 'PROPOSAL',
+				status: 'ACTIVE',
+				createdAt: daysAgo(days)
+			}
+		});
+	}
 
 	// ---------------------
 	// 📊 STATISTIQUES (comptées en base : elles ne peuvent pas mentir)
