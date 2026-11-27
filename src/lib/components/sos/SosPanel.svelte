@@ -285,7 +285,8 @@
 				</SectionCard>
 
 				{#if sos.canHandle && sos.status === 'IN_PROGRESS'}
-					<div class="flex justify-end border-t pt-4">
+					<Separator />
+					<div class="flex justify-end">
 						<SosDismissDialog sosId={sos.id} />
 					</div>
 				{/if}
