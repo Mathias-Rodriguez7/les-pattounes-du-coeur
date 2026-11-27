@@ -8,7 +8,12 @@
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
 	import SosGpsField from './SosGpsField.svelte';
 	import PersonAddressFields from '#lib/components/person/PersonAddressFields.svelte';
-	import { SOS_CATEGORY_OPTIONS, SOS_MANUAL_SOURCE_OPTIONS } from '#lib/constants/sos.ts';
+	import {
+		SOS_CATEGORY_OPTIONS,
+		SOS_CAT_COUNT_OPTIONS,
+		SOS_DANGER_OPTIONS,
+		SOS_MANUAL_SOURCE_OPTIONS
+	} from '#lib/constants/sos.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 	import { format } from 'date-fns';
@@ -42,6 +47,8 @@
 	let latitude = $state<number | null>(null);
 	let longitude = $state<number | null>(null);
 	let category = $state('');
+	let danger = $state('');
+	let catCount = $state('');
 	let description = $state('');
 
 	$effect(() => {
@@ -59,6 +66,8 @@
 		latitude = null;
 		longitude = null;
 		category = '';
+		danger = '';
+		catCount = '';
 		description = '';
 		errors = {};
 	});
@@ -178,6 +187,25 @@
 				bind:value={category}
 				placeholder="À choisir"
 			/>
+			<!-- Pour trier : les mêmes questions que le formulaire du site (facultatives ici) -->
+			<div class="grid gap-4 sm:grid-cols-2">
+				<SelectField
+					id="sos-danger"
+					name="danger"
+					label="Danger immédiat"
+					options={SOS_DANGER_OPTIONS}
+					bind:value={danger}
+					placeholder="Non renseigné"
+				/>
+				<SelectField
+					id="sos-cat-count"
+					name="catCount"
+					label="Nombre de chats"
+					options={SOS_CAT_COUNT_OPTIONS}
+					bind:value={catCount}
+					placeholder="Non renseigné"
+				/>
+			</div>
 			<TextareaField
 				id="sos-description"
 				name="description"

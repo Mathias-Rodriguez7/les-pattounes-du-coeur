@@ -833,6 +833,12 @@ model Sos {
 
   description String? @db.Text // la situation décrite
 
+  // Les réponses du formulaire du site, pour trier les SOS (vides : saisi avant, ou inconnu)
+  catCount     SosCatCount?  @map("cat_count")
+  danger       SosDanger?    // un chat en danger immédiat passe en premier
+  seenSince    SosSeenSince? @map("seen_since")
+  approachable Boolean?      // la personne peut-elle l'approcher
+
   // La bénévole qui le traite
   handledById String? @db.Uuid @map("handled_by_id")
   handledBy   Volunteer? @relation(fields: [handledById], references: [id], onDelete: SetNull)
@@ -899,6 +905,25 @@ enum SosCategory {
   STERILIZED // chat stérilisé
 }
 
+enum SosCatCount {
+  ONE  // 1 chat
+  FEW  // 2 à 3
+  MANY // plus
+}
+
+enum SosDanger {
+  YES
+  NO
+  UNKNOWN // « je ne sais pas »
+}
+
+enum SosSeenSince {
+  TODAY
+  FEW_DAYS
+  WEEKS
+  LONGER
+}
+
 enum SosSource {
   WEBSITE
   PHONE
@@ -907,10 +932,15 @@ enum SosSource {
 }
 
 enum SosDismissReason {
-  DECEASED    // chat(s) décédé(s) avant la prise en charge
-  NOT_FOUND   // introuvable
-  FALSE_ALARM // fausse alerte
-  OTHER
+  GHOST               // plus de nouvelles de la personne qui a signalé
+  HANDLED_BY_REPORTER // géré par la personne qui a signalé
+  DECEASED            // chat(s) décédé(s) avant la prise en charge
+  OTHER_ASSOCIATION   // géré par une autre association
+  OUT_OF_AREA         // hors secteur
+  CARE_REQUEST        // une demande de soins, pas un SOS
+  DUPLICATE           // doublon d'un autre SOS
+  NOT_SEEN_AGAIN      // chat pas revu
+  OWNER_FOUND         // propriétaire retrouvé
 }
 
 // La position GPS d'une adresse, trouvée une fois par le service de l'IGN (Géoplateforme) puis

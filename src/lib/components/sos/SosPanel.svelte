@@ -11,6 +11,7 @@
 	import SosValidation from './SosValidation.svelte';
 	import SosReporters from './SosReporters.svelte';
 	import SosLinked from './SosLinked.svelte';
+	import SosTriage from './SosTriage.svelte';
 	import PeopleChips from '#lib/components/people/PeopleChips.svelte';
 	import {
 		CalendarDays,
@@ -20,6 +21,7 @@
 		MapPin,
 		Megaphone,
 		Plus,
+		RotateCcw,
 		Siren,
 		UserRoundX
 	} from '@lucide/svelte';
@@ -66,7 +68,10 @@
 			: null
 	);
 	const isOpen = $derived(sos?.status === 'IN_PROGRESS' || sos?.status === 'CLOSED');
-	const canEdit = $derived(!!sos?.canHandle && sos.status !== 'DISMISSED');
+	// Modifier : aussi un SOS sans suite (le compléter avant de le rouvrir, au besoin)
+	const canEdit = $derived(!!sos?.canHandle);
+	// Rouvrir un SOS sans suite : le bouton principal de l'en-tête
+	const canReopen = $derived(sos?.status === 'DISMISSED' && !!sos.canHandle);
 	// Confier (admin) : pas un SOS sans suite, ni un SOS encore à valider (d'abord la validation)
 	const canAssign = $derived(sos?.status !== 'DISMISSED' && sos?.status !== 'PENDING');
 
@@ -92,11 +97,15 @@
 			iconClass="bg-red-100 text-red-700"
 			onEdit={canEdit && !isEditing ? () => (isEditing = true) : undefined}
 			editLabel="Modifier le SOS"
-			hasActions={sos.canTake || (isAdmin && canAssign && !isEditing)}
+			hasActions={sos.canTake || canReopen || (isAdmin && canAssign && !isEditing)}
 			actionsInline
 		>
 			{#snippet badges()}
 				<Badge class={SOS_STATUS[sos.status].color}>{SOS_STATUS[sos.status].label}</Badge>
+				<!-- Sans suite : le motif, à côté du statut -->
+				{#if sos.status === 'DISMISSED' && sos.dismissReason}
+					<Badge variant="outline">{SOS_DISMISS_REASON[sos.dismissReason]}</Badge>
+				{/if}
 				{#if sos.category}
 					<Badge class={SOS_CATEGORY[sos.category].color}>
 						{SOS_CATEGORY[sos.category].label}
@@ -142,6 +151,12 @@
 				{/if}
 			{/snippet}
 			{#snippet primary()}
+				{#if canReopen}
+					<form method="POST" action="?/reopenSos" use:enhance={withToast}>
+						<input type="hidden" name="sosId" value={sos.id} />
+						<Button type="submit"><RotateCcw class="size-4" /> Rouvrir le SOS</Button>
+					</form>
+				{/if}
 				{#if sos.canTake}
 					<form method="POST" action="?/takeSos" use:enhance={withToast}>
 						<input type="hidden" name="sosId" value={sos.id} />
@@ -204,6 +219,8 @@
 								<span class="text-muted-foreground italic">à choisir</span>
 							{/if}
 						</div>
+						<!-- Danger immédiat, combien de chats, depuis quand, approchable -->
+						<SosTriage {sos} />
 						<p class="whitespace-pre-line">{sos.description ?? 'Pas de description.'}</p>
 					</div>
 				</SectionCard>
@@ -222,10 +239,16 @@
 					</p>
 					{#if sos.dismissNote}<p class="whitespace-pre-line">{sos.dismissNote}</p>{/if}
 					{#if sos.canHandle}
-						<form method="POST" action="?/reopenSos" use:enhance={withToast}>
-							<input type="hidden" name="sosId" value={sos.id} />
-							<Button type="submit" variant="outline" size="sm">Rouvrir le SOS</Button>
-						</form>
+						<!-- Changer le motif ou la note, sans rouvrir le SOS -->
+						<div>
+							<SosDismissDialog
+								sosId={sos.id}
+								current={{ reason: sos.dismissReason, note: sos.dismissNote }}
+							/>
+						</div>
+						<p class="text-xs text-muted-foreground">
+							Rouvert, il repasse « En cours » s'il avait une bénévole, sinon « À valider ».
+						</p>
 					{/if}
 				</div>
 			{/if}

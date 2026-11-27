@@ -280,13 +280,24 @@ export async function dismissSosAction({ request, locals }: RequestEvent) {
 		});
 	}
 
+	// Déjà sans suite : on change seulement le motif et la note (la date reste celle du classement)
+	const already = sos.status === 'DISMISSED';
 	await prisma.sos.update({
 		where: { id: sosId },
-		data: { status: 'DISMISSED', dismissReason, dismissNote, closedAt: new Date() }
+		data: {
+			status: 'DISMISSED',
+			dismissReason,
+			dismissNote,
+			...(!already && { closedAt: new Date() })
+		}
 	});
 	return {
 		success: true,
-		message: sos.status === 'PENDING' ? 'SOS refusé : classé sans suite' : 'SOS classé sans suite'
+		message: already
+			? 'Motif mis à jour'
+			: sos.status === 'PENDING'
+				? 'SOS refusé : classé sans suite'
+				: 'SOS classé sans suite'
 	};
 }
 

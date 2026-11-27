@@ -5,6 +5,7 @@ import { adoptionFormSchema } from '#lib/schemas/formShema/adoptionForm.ts';
 import prisma from '#lib/server/prisma.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
+import { sendConfirmation } from '#lib/server/formConfirmation.ts';
 
 export const load: PageServerLoad = async () => {
 	return {
@@ -30,6 +31,7 @@ export const actions: Actions = {
 				}
 			});
 
+			await sendConfirmation('ADOPTION_FLEXIBLE', form.data.email, form.data.firstName);
 			return {
 				form,
 				success: true as const

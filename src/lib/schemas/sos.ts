@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { SosCategory, SosDismissReason } from '@prisma/client';
+import {
+	SosCatCount,
+	SosCategory,
+	SosDanger,
+	SosDismissReason,
+	SosSeenSince
+} from '@prisma/client';
 import { emailField } from '#lib/schemas/fields.ts';
 import {
 	coordinatesMessage,
@@ -11,6 +17,18 @@ import {
 
 // Format « AAAA-MM-JJ », celui que renvoie le DatePicker
 const dayField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide');
+
+/** Les réponses qui aident à trier (facultatives dans l'outil) */
+const triageShape = {
+	catCount: z.preprocess(emptyToNull, z.enum(SosCatCount).nullish()),
+	danger: z.preprocess(emptyToNull, z.enum(SosDanger).nullish()),
+	seenSince: z.preprocess(emptyToNull, z.enum(SosSeenSince).nullish()),
+	// « true » / « false » ; vide : on ne sait pas
+	approachable: z.preprocess(
+		(value) => (value === 'true' ? true : value === 'false' ? false : null),
+		z.boolean().nullable()
+	)
+};
 
 /** Une personne qui signale (à la création du SOS, ou ajoutée ensuite) */
 const reporterShape = {
@@ -37,6 +55,7 @@ export const createSosSchema = z
 		...reporterShape,
 		description: optionalText(5000),
 		category: z.preprocess(emptyToNull, z.enum(SosCategory).nullish()),
+		...triageShape,
 		...placeShape
 	})
 	.refine(withBothCoordinates, coordinatesMessage)
@@ -52,6 +71,7 @@ export const updateSosSchema = z
 		reportedAt: dayField,
 		category: z.preprocess(emptyToNull, z.enum(SosCategory).nullish()),
 		description: optionalText(5000),
+		...triageShape,
 		...placeShape
 	})
 	.refine(withBothCoordinates, coordinatesMessage);
@@ -95,7 +115,7 @@ export const sosHelperSchema = z.object({
 /** Classer sans suite : la raison est obligatoire, la note facultative */
 export const dismissSosSchema = z.object({
 	sosId: z.uuid('SOS invalide'),
-	dismissReason: z.enum(SosDismissReason, 'Choisissez une raison'),
+	dismissReason: z.enum(SosDismissReason, 'Choisissez un motif'),
 	dismissNote: optionalText(2000)
 });
 

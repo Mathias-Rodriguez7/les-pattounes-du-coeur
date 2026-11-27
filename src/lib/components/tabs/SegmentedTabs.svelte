@@ -54,7 +54,8 @@
 			{#if compact && tab.shortLabel}
 				<!-- Le libellé court se voit sur téléphone ; le lecteur d'écran lit toujours le complet -->
 				<span aria-hidden="true" class="sm:hidden">{tab.shortLabel}</span>
-				<span class="sr-only sm:not-sr-only">{tab.label}</span>
+				<!-- sm:whitespace-nowrap : not-sr-only remet le retour à la ligne (« Tous / les / SOS ») -->
+				<span class="sr-only sm:not-sr-only sm:whitespace-nowrap">{tab.label}</span>
 			{:else}
 				{tab.label}
 			{/if}

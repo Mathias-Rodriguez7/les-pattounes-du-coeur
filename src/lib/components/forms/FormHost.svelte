@@ -42,7 +42,7 @@
 		validators: zod4Client(hostFormSchema),
 		onResult({ result }) {
 			if (result.type === 'success') {
-				toast.success('Candidature envoyée 🎉');
+				// Pas de message : la fenêtre affiche « Et maintenant ? » (onSuccess)
 				birthDate = undefined;
 				form.reset();
 				onSuccess?.();

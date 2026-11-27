@@ -9,7 +9,13 @@
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
 	import { format } from 'date-fns';
 	import { LoaderCircle } from '@lucide/svelte';
-	import { SOS_CATEGORY_OPTIONS } from '#lib/constants/sos.ts';
+	import {
+		SOS_APPROACHABLE_OPTIONS,
+		SOS_CATEGORY_OPTIONS,
+		SOS_CAT_COUNT_OPTIONS,
+		SOS_DANGER_OPTIONS,
+		SOS_SEEN_SINCE_OPTIONS
+	} from '#lib/constants/sos.ts';
 	import { autoSosTitle } from '#lib/sos/display.ts';
 	import type { SosView } from '#lib/server/sos/queries.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
@@ -33,6 +39,14 @@
 	let title = $state(sos.title ?? '');
 	// svelte-ignore state_referenced_locally
 	let category = $state(sos.category ?? '');
+	// svelte-ignore state_referenced_locally
+	let danger = $state<string>(sos.danger ?? '');
+	// svelte-ignore state_referenced_locally
+	let catCount = $state<string>(sos.catCount ?? '');
+	// svelte-ignore state_referenced_locally
+	let seenSince = $state<string>(sos.seenSince ?? '');
+	// svelte-ignore state_referenced_locally
+	let approachable = $state(sos.approachable === null ? '' : String(sos.approachable));
 	// svelte-ignore state_referenced_locally
 	let address = $state(sos.address ?? '');
 	// svelte-ignore state_referenced_locally
@@ -115,6 +129,41 @@
 				placeholder="À choisir"
 				class="w-full @lg:w-64"
 			/>
+			<!-- Ce qui aide à trier : vide = on ne sait pas -->
+			<div class="grid gap-4 @lg:grid-cols-2">
+				<SelectField
+					id="sos-edit-danger"
+					name="danger"
+					label="Danger immédiat"
+					options={[{ value: '', label: 'Non renseigné' }, ...SOS_DANGER_OPTIONS]}
+					bind:value={danger}
+					placeholder="Non renseigné"
+				/>
+				<SelectField
+					id="sos-edit-cat-count"
+					name="catCount"
+					label="Nombre de chats"
+					options={[{ value: '', label: 'Non renseigné' }, ...SOS_CAT_COUNT_OPTIONS]}
+					bind:value={catCount}
+					placeholder="Non renseigné"
+				/>
+				<SelectField
+					id="sos-edit-seen-since"
+					name="seenSince"
+					label="Vu depuis"
+					options={[{ value: '', label: 'Non renseigné' }, ...SOS_SEEN_SINCE_OPTIONS]}
+					bind:value={seenSince}
+					placeholder="Non renseigné"
+				/>
+				<SelectField
+					id="sos-edit-approachable"
+					name="approachable"
+					label="Approchable"
+					options={[{ value: '', label: 'Non renseigné' }, ...SOS_APPROACHABLE_OPTIONS]}
+					bind:value={approachable}
+					placeholder="Non renseigné"
+				/>
+			</div>
 			<TextareaField
 				id="sos-edit-description"
 				name="description"

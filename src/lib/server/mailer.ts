@@ -7,10 +7,19 @@ import {
 	SMTP_USER,
 	SMTP_PASS,
 	SMTP_FROM,
-	ASSOCIATION_EMAIL
+	ASSOCIATION_EMAIL,
+	SITE_URL
 } from '$app/env/private';
 
-import { SOS_ALERT_TYPES, type SosAlertType } from '#lib/constants/sos.ts';
+import {
+	SOS_ALERT_TYPES,
+	SOS_CAT_COUNT,
+	SOS_DANGER,
+	SOS_SEEN_SINCE,
+	type SosAlertType
+} from '#lib/constants/sos.ts';
+import { CONFIRMATIONS, type ConfirmationKind } from '#lib/constants/formConfirmations.ts';
+import type { SosCatCount, SosDanger, SosSeenSince } from '@prisma/client';
 import type { InvitationKind } from '@prisma/client';
 
 const transporter = nodemailer.createTransport({
@@ -19,6 +28,23 @@ const transporter = nodemailer.createTransport({
 	secure: false,
 	auth: { user: SMTP_USER, pass: SMTP_PASS }
 });
+
+/**
+ * Le bandeau en tête des mails qui viennent du formulaire du site public : l'association voit
+ * tout de suite d'où vient le message (et pas d'un mail écrit à la main)
+ */
+function websiteBanner(form: string) {
+	const text = `📨 Envoyé depuis le formulaire « ${form} » du site des Pattounes du Cœur`;
+	return {
+		text: `${text}\n${'─'.repeat(40)}\n\n`,
+		html: `<p style="margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#fbeaf0;color:#72243e;font-size:14px"><strong>${escapeHtml(text)}</strong></p>`
+	};
+}
+
+/** Le lien vers une page de l'outil (rien si l'adresse du site n'est pas configurée) */
+function toolUrl(path: string) {
+	return SITE_URL ? `${SITE_URL.replace(/\/+$/, '')}${path}` : null;
+}
 
 /** Neutralise le HTML : le texte d'un visiteur ne doit JAMAIS être interprété comme du code */
 function escapeHtml(text: string) {
@@ -32,6 +58,12 @@ function escapeHtml(text: string) {
 
 type SosAlert = {
 	alertType: SosAlertType;
+	catCount: SosCatCount;
+	danger: SosDanger;
+	seenSince?: SosSeenSince;
+	approachable?: 'yes' | 'no';
+	latitude?: number;
+	longitude?: number;
 	firstName: string;
 	lastName: string;
 	phone: string;
@@ -52,33 +84,164 @@ export async function sendSosAlertEmail(alert: SosAlert) {
 	const place = [alert.address, [alert.postalCode, alert.city].filter(Boolean).join(' ')].join(
 		', '
 	);
+	const inDanger = alert.danger === 'YES';
+	// Les réponses qui aident à trier, sur une ligne chacune
+	const answers = [
+		`Danger immédiat : ${SOS_DANGER[alert.danger]}`,
+		`Nombre : ${SOS_CAT_COUNT[alert.catCount]}`,
+		alert.seenSince ? `Vu depuis : ${SOS_SEEN_SINCE[alert.seenSince]}` : null,
+		alert.approachable ? `Approchable : ${alert.approachable === 'yes' ? 'oui' : 'non'}` : null
+	].filter((line): line is string => !!line);
+	const banner = websiteBanner('Signaler un chat');
+	const pendingUrl = toolUrl('/dashboard/sos?vue=PENDING');
+	const gps =
+		alert.latitude !== undefined && alert.longitude !== undefined
+			? `https://www.google.com/maps?q=${alert.latitude},${alert.longitude}`
+			: null;
 
 	await transporter.sendMail({
 		from: SMTP_FROM,
 		to,
 		replyTo: alert.email,
-		subject: `🚨 SOS : ${type} (${place})`,
-		text: `Nouveau signalement SOS
+		subject: `${inDanger ? '🚨 DANGER · ' : '🚨 '}[Site] SOS : ${type} (${place})`,
+		text: `${banner.text}Nouveau signalement SOS (à valider dans l'outil)
 
 Type : ${type}
-Lieu : ${place}
+${answers.join('\n')}
+Lieu : ${place}${gps ? `\nPosition : ${gps}` : ''}
 
 De : ${name}
 Téléphone : ${alert.phone}
 E-mail : ${alert.email}
 
 Description :
-${alert.description}`,
+${alert.description}${pendingUrl ? `\n\nLe valider dans l'outil : ${pendingUrl}` : ''}`,
 		html: `
+			${banner.html}
 			<h2>🚨 Nouveau signalement SOS</h2>
+			<p style="color:#666">À valider dans l'outil${
+				pendingUrl
+					? ` : <a href="${escapeHtml(pendingUrl)}" style="color:#b8203f">ouvrir les SOS à valider</a>`
+					: ''
+			}.</p>
 			<p><strong>Type :</strong> ${escapeHtml(type)}<br>
-			<strong>Lieu :</strong> ${escapeHtml(place)}</p>
+			${answers.map((line) => escapeHtml(line)).join('<br>')}<br>
+			<strong>Lieu :</strong> ${escapeHtml(place)}${
+				gps ? `<br><a href="${escapeHtml(gps)}">Voir la position sur la carte</a>` : ''
+			}</p>
 			<p><strong>De :</strong> ${escapeHtml(name)}<br>
 			<strong>Téléphone :</strong> ${escapeHtml(alert.phone)}<br>
 			<strong>E-mail :</strong> ${escapeHtml(alert.email)}</p>
 			<p><strong>Description :</strong></p>
 			<p style="white-space: pre-line">${escapeHtml(alert.description)}</p>
 		`
+	});
+}
+
+export type LostCatMessage = {
+	firstName: string;
+	lastName: string;
+	phone: string;
+	email: string;
+	city: string;
+	postalCode: string;
+	/** 'AAAA-MM-JJ' */
+	lostAt: string;
+	catName?: string;
+	description: string;
+	identification?: string;
+};
+
+/** « J'ai perdu mon chat » : le message va aux Pattounes (rien n'est enregistré dans l'outil) */
+export async function sendLostCatEmail(message: LostCatMessage) {
+	const to = ASSOCIATION_EMAIL;
+	if (!to) throw new Error('ASSOCIATION_EMAIL manquant dans la configuration');
+
+	const banner = websiteBanner("J'ai perdu mon chat");
+	const name = `${message.firstName} ${message.lastName}`;
+	const place = `${message.postalCode} ${message.city}`;
+	const lostAt = new Date(message.lostAt).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
+	const cat = message.catName ? `« ${message.catName} »` : 'sans nom indiqué';
+	const lines = [
+		`Chat : ${cat}`,
+		`Perdu le : ${lostAt}`,
+		`Lieu : ${place}`,
+		message.identification ? `Puce ou tatouage : ${message.identification}` : null
+	].filter((line): line is string => !!line);
+
+	await transporter.sendMail({
+		from: SMTP_FROM,
+		to,
+		replyTo: message.email,
+		subject: `🔎 [Site] Chat perdu : ${message.catName ?? 'chat'} (${place})`,
+		text: `${banner.text}Un chat perdu nous est signalé (le message n'est pas dans l'outil)
+
+${lines.join('\n')}
+
+Description :
+${message.description}
+
+De : ${name}
+Téléphone : ${message.phone}
+E-mail : ${message.email}`,
+		html: `
+			${banner.html}
+			<h2>🔎 Un chat perdu nous est signalé</h2>
+			<p style="color:#666">Ce message n'est pas enregistré dans l'outil.</p>
+			<p>${lines.map((line) => escapeHtml(line)).join('<br>')}</p>
+			<p><strong>Description :</strong></p>
+			<p style="white-space: pre-line">${escapeHtml(message.description)}</p>
+			<p><strong>De :</strong> ${escapeHtml(name)}<br>
+			<strong>Téléphone :</strong> ${escapeHtml(message.phone)}<br>
+			<strong>E-mail :</strong> ${escapeHtml(message.email)}</p>
+		`
+	});
+}
+
+/**
+ * Le mail de confirmation après un formulaire du site public : les mêmes textes que l'écran
+ * « Et maintenant ? » (formConfirmations.ts). « Répondre » écrit à l'association.
+ */
+export async function sendFormConfirmationEmail({
+	to,
+	firstName,
+	kind
+}: {
+	to: string;
+	firstName: string;
+	kind: ConfirmationKind;
+}) {
+	const texts: (typeof CONFIRMATIONS)[ConfirmationKind] = CONFIRMATIONS[kind];
+	const tip = 'tip' in texts ? texts.tip : undefined;
+	const links = 'links' in texts ? texts.links : [];
+	const steps = texts.steps.map((step, index) => `${index + 1}. ${step}`);
+
+	await transporter.sendMail({
+		from: SMTP_FROM,
+		to,
+		...(ASSOCIATION_EMAIL && { replyTo: ASSOCIATION_EMAIL }),
+		subject: `Les Pattounes du Cœur · ${texts.subject}`,
+		text: `Bonjour ${firstName},
+
+${texts.title}.
+
+Et maintenant ?
+${steps.join('\n')}
+${tip ? `\n${tip}\n` : ''}${links.map((link) => `\n${link.label} : ${link.url}`).join('')}
+
+L'équipe des Pattounes du Cœur`,
+		html: `<p>Bonjour ${escapeHtml(firstName)},</p>
+			<p><strong>${escapeHtml(texts.title)}.</strong></p>
+			<p style="margin-bottom:4px"><strong>Et maintenant ?</strong></p>
+			<ol style="margin-top:0">${texts.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
+			${tip ? `<p>${escapeHtml(tip)}</p>` : ''}
+			${links
+				.map(
+					(link) =>
+						`<p><a href="${escapeHtml(link.url)}" style="color:#b8203f">${escapeHtml(link.label)}</a></p>`
+				)
+				.join('')}
+			<p>L'équipe des Pattounes du Cœur</p>`
 	});
 }
 

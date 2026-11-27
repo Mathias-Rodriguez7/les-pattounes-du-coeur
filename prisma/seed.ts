@@ -1996,7 +1996,9 @@ async function main() {
 				handledAt: handler ? addDays(reportedAt, 1) : null,
 				closedAt: status === 'CLOSED' || status === 'DISMISSED' ? addDays(reportedAt, 3) : null,
 				dismissReason:
-					status === 'DISMISSED' ? pick(['DECEASED', 'NOT_FOUND', 'FALSE_ALARM'] as const) : null
+					status === 'DISMISSED'
+						? pick(['DECEASED', 'NOT_SEEN_AGAIN', 'GHOST', 'OUT_OF_AREA'] as const)
+						: null
 			}
 		});
 		// Un SOS clôturé a fait entrer 1 à 3 chats

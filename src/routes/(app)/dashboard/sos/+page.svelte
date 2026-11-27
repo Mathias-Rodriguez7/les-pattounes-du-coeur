@@ -92,7 +92,8 @@
 
 	// « + Nouveau SOS » fait ~140 px : s'il ne tient plus à côté des onglets, on garde le « + »
 	// (mesuré, car la place dépend du nombre d'onglets et de leurs nombres ; comme la page Chats)
-	const NEW_BUTTON_FULL_WIDTH = 150;
+	// (~150 px pour le bouton + l'écart de 8 px)
+	const NEW_BUTTON_FULL_WIDTH = 160;
 	let headerWidth = $state(0);
 	let tabsWidth = $state(0);
 	const compactNewButton = $derived(
@@ -329,14 +330,18 @@
 								class="flex w-full items-center justify-between gap-2"
 								bind:clientWidth={headerWidth}
 							>
-								<div class="min-w-0 overflow-x-auto" bind:clientWidth={tabsWidth}>
-									<SegmentedTabs
-										label="SOS affichés"
-										bind:value={view}
-										onChange={() => (statusFilter = handlerFilter = '')}
-										{tabs}
-										compact
-									/>
+								<div class="min-w-0 overflow-x-auto">
+									<!-- w-max : la largeur NATURELLE des onglets (le cadre autour, lui, se tasse
+									     quand la place manque : le mesurer ferait croire qu'il en reste) -->
+									<div class="w-max" bind:clientWidth={tabsWidth}>
+										<SegmentedTabs
+											label="SOS affichés"
+											bind:value={view}
+											onChange={() => (statusFilter = handlerFilter = '')}
+											{tabs}
+											compact
+										/>
+									</div>
 								</div>
 								<!-- Pas la place à côté des onglets : le bouton devient un simple « + » -->
 								<SosCreateDialog
@@ -414,7 +419,15 @@
 												<Table.Cell class="text-sm">{formatDateNum(sos.reportedAt)}</Table.Cell>
 												<!-- Le titre (l'adresse, ou celui choisi), qui signale et qui le traite -->
 												<Table.Cell class="max-w-56">
-													<p class="truncate font-semibold text-gray-900">{sos.displayTitle}</p>
+													<p class="flex min-w-0 items-center gap-1.5 font-semibold text-gray-900">
+														<span class="truncate">{sos.displayTitle}</span>
+														{#if sos.danger === 'YES'}
+															<!-- Signalé en danger immédiat sur le formulaire : à traiter en premier -->
+															<Badge class="shrink-0 bg-red-100 px-1.5 text-[10px] text-red-800"
+																>Danger</Badge
+															>
+														{/if}
+													</p>
 													<p class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
 														<span class="truncate">{sos.reportersLabel}</span>
 														{#if sos.handledByName}

@@ -25,6 +25,7 @@
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import { FORM_SECTION_CONFIG } from '#lib/constants/forms.ts';
+	import FormThanks from '#lib/components/forms/FormThanks.svelte';
 
 	// 🆕 Le type vient du load (cat = { name }, catId, form) : plus besoin de l'écrire à la main
 	let { data }: { data: PageData } = $props();
@@ -36,10 +37,10 @@
 		validators: zod4Client(QuickAdoptionFormSchema),
 
 		onResult({ result }) {
+			// Envoyée : la page affiche « Et maintenant ? » (et un mail de confirmation part)
 			if (result.type === 'success') {
-				toast.success('Demande envoyée 🎉');
-				// 🆕 Retour à la liste des chats : le toast reste affiché pendant la navigation
-				goto(resolve('adoptions/chat'));
+				sent = true;
+				window.scrollTo({ top: 0 });
 			}
 
 			// 🆕 400 = champs à corriger (affichés sous chaque champ) ; 500 = le serveur n'a pas pu enregistrer
@@ -63,6 +64,7 @@
 	}
 
 	// ✅ STATE
+	let sent = $state(false);
 	let step = $state(1);
 	const totalSteps = 2;
 
@@ -143,27 +145,33 @@
 <main in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="p-8">
 		<Card.Root class="mx-auto w-full max-w-xl">
-			<Card.Header class="gap-4 text-center">
-				<Card.Title role="heading" aria-level={1}>Trouvez votre futur compagnon</Card.Title>
+			{#if !sent}<Card.Header class="gap-4 text-center">
+					<Card.Title role="heading" aria-level={1}>Trouvez votre futur compagnon</Card.Title>
 
-				<Card.Description class="space-y-3 text-left leading-relaxed">
-					<p>
-						Vous souhaitez adopter <strong>{catName}</strong>, mais vous ne savez pas encore si
-						c’est le bon compagnon pour vous ?
-					</p>
+					<Card.Description class="space-y-3 text-left leading-relaxed">
+						<p>
+							Vous souhaitez adopter <strong>{catName}</strong>, mais vous ne savez pas encore si
+							c’est le bon compagnon pour vous ?
+						</p>
 
-					<p>
-						Nous pouvons vous aider à voir si {catName} correspond à votre mode de vie.
-					</p>
+						<p>
+							Nous pouvons vous aider à voir si {catName} correspond à votre mode de vie.
+						</p>
 
-					<p>
-						En remplissant ce formulaire, nous analyserons votre profil pour {catName}.
-					</p>
-				</Card.Description>
-			</Card.Header>
+						<p>
+							En remplissant ce formulaire, nous analyserons votre profil pour {catName}.
+						</p>
+					</Card.Description>
+				</Card.Header>{/if}
 
 			<Card.Content>
-				{#if data.cat.reservedAt}
+				{#if sent}
+					<FormThanks
+						kind="ADOPTION_SPECIFIC"
+						closeLabel="Voir les autres chats"
+						onClose={() => goto(resolve('adoptions/chat'))}
+					/>
+				{:else if data.cat.reservedAt}
 					<!-- Réservé : une famille est en cours, la demande n'est plus possible -->
 					<div class="flex flex-col items-center gap-4 py-4 text-center">
 						<p class="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary-text">
@@ -439,18 +447,18 @@
 			</Card.Content>
 
 			<!-- PROGRESS -->
-			<Card.Footer class="flex flex-col gap-2">
-				<div class="h-2 w-full rounded-full bg-muted">
-					<div
-						class="h-2 rounded-full bg-primary transition-all duration-300"
-						style={`width: ${progress}%`}
-					></div>
-				</div>
+			{#if !sent}<Card.Footer class="flex flex-col gap-2">
+					<div class="h-2 w-full rounded-full bg-muted">
+						<div
+							class="h-2 rounded-full bg-primary transition-all duration-300"
+							style={`width: ${progress}%`}
+						></div>
+					</div>
 
-				<p class="text-center text-xs text-muted-foreground">
-					Étape {step} / {totalSteps}
-				</p>
-			</Card.Footer>
+					<p class="text-center text-xs text-muted-foreground">
+						Étape {step} / {totalSteps}
+					</p>
+				</Card.Footer>{/if}
 		</Card.Root>
 	</div>
 </main>

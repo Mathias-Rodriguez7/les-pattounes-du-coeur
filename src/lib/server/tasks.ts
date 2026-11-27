@@ -37,6 +37,7 @@ async function loadTaskSources(): Promise<TaskSources> {
 				handledById: true,
 				helpers: { select: { volunteerId: true } },
 				city: true,
+				danger: true,
 				_count: { select: { cats: true } }
 			}
 		}),

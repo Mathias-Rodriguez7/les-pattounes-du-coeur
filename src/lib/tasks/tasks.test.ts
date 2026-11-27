@@ -104,6 +104,14 @@ describe('SOS', () => {
 		]);
 	});
 
+	it('S0 et S1 : un chat en danger immédiat rend la tâche urgente tout de suite', () => {
+		expect(rules({ ...empty(), sos: [sos({ danger: 'YES' })] })).toEqual(['S1:URGENT']);
+		expect(rules({ ...empty(), sos: [sos({ status: 'PENDING', danger: 'YES' })] })).toEqual([
+			'S0:URGENT'
+		]);
+		expect(rules({ ...empty(), sos: [sos({ danger: 'NO' })] })).toEqual(['S1:WEEK']);
+	});
+
 	it('S2 : aussi pour les bénévoles en renfort', () => {
 		const stale = sos({
 			status: 'IN_PROGRESS',

@@ -6,6 +6,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import { getCatReferentId } from '#lib/server/forms/assignment.ts';
+import { sendConfirmation } from '#lib/server/formConfirmation.ts';
 
 export const load: PageServerLoad = async ({ params }) => {
 	// Un id mal formé ferait planter PostgreSQL (colonne uuid) : on répond 404 avant
@@ -68,6 +69,7 @@ export const actions: Actions = {
 				}
 			});
 
+			await sendConfirmation('ADOPTION_SPECIFIC', form.data.email, form.data.firstName);
 			return { form, success: true };
 		} catch (e) {
 			// Le détail reste dans le terminal du serveur, le visiteur reçoit un message simple

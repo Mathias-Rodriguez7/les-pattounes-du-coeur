@@ -9,6 +9,8 @@ type SosFormData = z.infer<typeof sosFormSchema>;
 export function makeValidSosForm(override: FormOverride<SosFormData> = {}): SosFormData {
 	return {
 		alertType: 'abandon',
+		catCount: 'ONE',
+		danger: 'NO',
 
 		lastName: 'Dupont',
 		firstName: 'Jean',

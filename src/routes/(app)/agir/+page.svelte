@@ -3,7 +3,8 @@
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { fade, fly } from 'svelte/transition';
-	import FormSOS from '#lib/components/forms/FormSOS.svelte';
+	import SosStart from '#lib/components/forms/SosStart.svelte';
+	import FormThanks from '#lib/components/forms/FormThanks.svelte';
 	import FormHost from '#lib/components/forms/FormHost.svelte';
 	import HostIntro from '#lib/components/forms/HostIntro.svelte';
 	import FormVolunteer from '#lib/components/forms/FormVolunteer.svelte';
@@ -25,6 +26,9 @@
 	// Le texte à lire avant le formulaire FA : une fenêtre plus large, plus confortable à lire.
 	// Attention : Dialog.Content a sa propre largeur par taille d'écran (sm: ET lg:, voir
 	// dialog-content.svelte). Il faut redonner les DEUX : un sm: seul est écrasé par son lg:.
+	// Le signalement (pastilles côte à côte, deux colonnes) : plus large. sm: ET lg:, même raison
+	const sosDialogClass =
+		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-3xl lg:max-w-4xl';
 	const readingDialogClass =
 		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-6xl lg:max-w-6xl transition-[max-width] duration-200';
 
@@ -46,6 +50,20 @@
 	$effect(() => {
 		if (!hostOpen) hostIntroRead = false;
 	});
+
+	// Envoyé : la fenêtre affiche « Et maintenant ? » à la place du formulaire. Refermée, elle
+	// repart du formulaire
+	let hostDone = $state(false);
+	let volunteerDone = $state(false);
+	let colabDone = $state(false);
+	$effect(() => {
+		if (!hostOpen) hostDone = false;
+		if (!volunteerOpen) volunteerDone = false;
+		if (!colabOpen) colabDone = false;
+	});
+
+	// La fenêtre SOS défile : à chaque écran (choix, formulaire, merci), on remonte en haut
+	let sosDialogContent = $state<HTMLElement | null>(null);
 
 	// Le texte est long : en passant au formulaire, on remonte en haut de la fenêtre
 	let hostDialogContent = $state<HTMLElement | null>(null);
@@ -124,8 +142,13 @@
 							<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>
 								Faire un signalement
 							</Dialog.Trigger>
-							<Dialog.Content class={dialogClass}>
-								<FormSOS data={data.sosForm} onSuccess={() => (sosOpen = false)} />
+							<Dialog.Content class={sosDialogClass} bind:ref={sosDialogContent}>
+								<SosStart
+									sosForm={data.sosForm}
+									lostCatForm={data.lostCatForm}
+									onClose={() => (sosOpen = false)}
+									onScrollTop={() => sosDialogContent?.scrollTo({ top: 0 })}
+								/>
 							</Dialog.Content>
 						</Dialog.Root>
 					</Card.Footer>
@@ -167,8 +190,16 @@
 							class={hostIntroRead ? dialogClass : readingDialogClass}
 							bind:ref={hostDialogContent}
 						>
-							{#if hostIntroRead}
-								<FormHost data={data.hostForm} onSuccess={() => (hostOpen = false)} />
+							{#if hostDone}
+								<FormThanks kind="HOST" onClose={() => (hostOpen = false)} />
+							{:else if hostIntroRead}
+								<FormHost
+									data={data.hostForm}
+									onSuccess={() => {
+										hostDone = true;
+										hostDialogContent?.scrollTo({ top: 0 });
+									}}
+								/>
 							{:else}
 								<HostIntro onContinue={startHostForm} />
 							{/if}
@@ -197,7 +228,11 @@
 					<Dialog.Root bind:open={volunteerOpen}>
 						<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>Je veux aider</Dialog.Trigger>
 						<Dialog.Content class={dialogClass}>
-							<FormVolunteer data={data.volunteerForm} onSuccess={() => (volunteerOpen = false)} />
+							{#if volunteerDone}
+								<FormThanks kind="VOLUNTEER" onClose={() => (volunteerOpen = false)} />
+							{:else}
+								<FormVolunteer data={data.volunteerForm} onSuccess={() => (volunteerDone = true)} />
+							{/if}
 						</Dialog.Content>
 					</Dialog.Root>
 				</Card.Footer>
@@ -234,7 +269,11 @@
 						<Dialog.Root bind:open={colabOpen}>
 							<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>Nous contacter</Dialog.Trigger>
 							<Dialog.Content class={dialogClass}>
-								<FormColab data={data.colabForm} onSuccess={() => (colabOpen = false)} />
+								{#if colabDone}
+									<FormThanks kind="COLAB" onClose={() => (colabOpen = false)} />
+								{:else}
+									<FormColab data={data.colabForm} onSuccess={() => (colabDone = true)} />
+								{/if}
 							</Dialog.Content>
 						</Dialog.Root>
 					</Card.Footer>

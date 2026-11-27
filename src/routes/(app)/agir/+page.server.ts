@@ -7,7 +7,9 @@ import { volunteerFormSchema } from '#lib/schemas/formShema/volunteerForm.ts';
 import { colabForm } from '#lib/schemas/formShema/colabForm.js';
 import prisma from '#lib/server/prisma.ts';
 import { FormStatus, FormType } from '@prisma/client';
-import { sendSosAlertEmail } from '#lib/server/mailer.ts';
+import { sendLostCatEmail, sendSosAlertEmail } from '#lib/server/mailer.ts';
+import { sendConfirmation } from '#lib/server/formConfirmation.ts';
+import { lostCatFormSchema } from '#lib/schemas/formShema/lostCatForm.ts';
 import { SOS_ALERT_TYPES } from '#lib/constants/sos.ts';
 
 /** Le message envoyé au visiteur quand l'enregistrement échoue (le détail reste dans les logs) */
@@ -33,13 +35,15 @@ export const load = async () => {
 		sosForm: await superValidate(zod4(sosFormSchema)),
 		hostForm: await superValidate(zod4(hostFormSchema)),
 		volunteerForm: await superValidate(zod4(volunteerFormSchema)),
-		colabForm: await superValidate(zod4(colabForm))
+		colabForm: await superValidate(zod4(colabForm)),
+		lostCatForm: await superValidate(zod4(lostCatFormSchema))
 	};
 };
 
 export const actions = {
 	//
-	// 🚨 SOS : enregistré dans l'appli (page SOS, « à traiter ») ET envoyé par e-mail à l'association
+	// 🚨 SOS : enregistré dans l'appli (page SOS, « À valider ») ET envoyé par e-mail à l'association,
+	// puis un mail de confirmation à la personne
 	//
 	sos: async ({ request }) => {
 		const form = await superValidate(request, zod4(sosFormSchema));
@@ -54,10 +58,13 @@ export const actions = {
 			return { sosForm: form };
 		}
 
-		// 1. Enregistré : il apparaît dans la page SOS, « À valider ». La catégorie sera choisie par la bénévole ;
-		//    le type choisi par la personne reste lisible en tête de la description
-		const { alertType, firstName, lastName, phone, email, address, city, postalCode, description } =
-			form.data;
+		// Les choix obligatoires sont vérifiés par le schéma ; ici, TypeScript le sait aussi
+		const { alertType, catCount, danger, ...rest } = form.data;
+		if (!alertType || !catCount || !danger) return fail(400, { sosForm: form });
+		const alert = { ...rest, alertType, catCount, danger };
+
+		// 1. Enregistré : il apparaît dans la page SOS, « À valider ». La catégorie sera choisie par la
+		//    bénévole ; le type choisi par la personne reste lisible en tête de la description
 		let saved = false;
 		try {
 			await prisma.sos.create({
@@ -66,12 +73,25 @@ export const actions = {
 					// À valider : une admin le vérifie avant qu'il parte dans le pool
 					status: 'PENDING',
 					reporters: {
-						create: { firstName, lastName, phone, email, source: 'WEBSITE' }
+						create: {
+							firstName: alert.firstName,
+							lastName: alert.lastName,
+							phone: alert.phone,
+							email: alert.email,
+							source: 'WEBSITE'
+						}
 					},
-					address,
-					city,
-					postalCode: postalCode || null,
-					description: `Type indiqué : ${SOS_ALERT_TYPES[alertType]}\n\n${description}`
+					address: alert.address,
+					city: alert.city,
+					postalCode: alert.postalCode,
+					// La position du téléphone, si la personne l'a partagée
+					latitude: alert.latitude ?? null,
+					longitude: alert.longitude ?? null,
+					catCount,
+					danger,
+					seenSince: alert.seenSince ?? null,
+					approachable: alert.approachable ? alert.approachable === 'yes' : null,
+					description: `Type indiqué : ${SOS_ALERT_TYPES[alertType]}\n\n${alert.description}`
 				}
 			});
 			saved = true;
@@ -82,21 +102,45 @@ export const actions = {
 
 		// 2. L'e-mail à l'association, comme avant
 		try {
-			// 🆕 sendSosAlertEmail ne lit que les champs dont il a besoin : `website` est ignoré
-			await sendSosAlertEmail(form.data);
+			await sendSosAlertEmail(alert);
 		} catch (error) {
 			// Le détail reste dans les logs ; le visiteur sait que son signalement n'est PAS parti
 			console.error('Erreur envoi e-mail SOS :', error);
 			// Enregistré malgré tout : l'association le verra dans la page SOS
-			if (saved) return { sosForm: form };
-			return fail(500, {
-				sosForm: form,
-				message:
-					"Votre signalement n'a pas pu être envoyé. Réessayez, ou contactez-nous par téléphone en cas d'urgence."
-			});
+			if (!saved) {
+				return fail(500, {
+					sosForm: form,
+					message:
+						"Votre signalement n'a pas pu être envoyé. Réessayez dans quelques minutes, ou écrivez-nous par email."
+				});
+			}
 		}
 
+		// 3. La confirmation à la personne (un échec ne bloque rien : le signalement est parti)
+		await sendConfirmation('SOS', alert.email, alert.firstName);
 		return { sosForm: form };
+	},
+
+	//
+	// 🔎 CHAT PERDU : un message aux Pattounes (rien dans l'outil) + la confirmation à la personne
+	//
+	lostCat: async ({ request }) => {
+		const form = await superValidate(request, zod4(lostCatFormSchema));
+		if (!form.valid) return fail(400, { lostCatForm: form });
+		if (form.data.website) return { lostCatForm: form };
+
+		try {
+			await sendLostCatEmail(form.data);
+		} catch (error) {
+			console.error('Erreur envoi e-mail chat perdu :', error);
+			return fail(500, {
+				lostCatForm: form,
+				message:
+					"Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes, ou écrivez-nous par email."
+			});
+		}
+		await sendConfirmation('LOST_CAT', form.data.email, form.data.firstName);
+		return { lostCatForm: form };
 	},
 
 	//
@@ -125,6 +169,7 @@ export const actions = {
 			return fail(500, { hostForm: form, message: SAVE_ERROR });
 		}
 
+		await sendConfirmation('HOST', form.data.email, form.data.firstName);
 		return { hostForm: form };
 	},
 
@@ -152,6 +197,7 @@ export const actions = {
 			return fail(500, { volunteerForm: form, message: SAVE_ERROR });
 		}
 
+		await sendConfirmation('VOLUNTEER', form.data.email, form.data.firstName);
 		return { volunteerForm: form };
 	},
 
@@ -179,6 +225,7 @@ export const actions = {
 			return fail(500, { colabForm: form, message: SAVE_ERROR });
 		}
 
+		await sendConfirmation('COLAB', form.data.email, form.data.firstName);
 		return { colabForm: form };
 	}
 };

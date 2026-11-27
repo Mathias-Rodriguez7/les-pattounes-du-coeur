@@ -1,13 +1,22 @@
 // src/lib/constants/sos.ts
-import type { SosCategory, SosDismissReason, SosSource, SosStatus } from '@prisma/client';
+import type {
+	SosCatCount,
+	SosCategory,
+	SosDanger,
+	SosDismissReason,
+	SosSeenSince,
+	SosSource,
+	SosStatus
+} from '@prisma/client';
 
 /** Les types de signalement SOS : utilisés par le formulaire, le schéma ET l'e-mail */
 export const SOS_ALERT_TYPES = {
-	abandon: 'Abandon / problème de comportement dans le foyer',
+	injured: 'Chat blessé ou malade',
+	danger: 'Chat en danger',
+	found_kittens: 'Chatons trouvés / vus',
 	unneutered: 'Chats errants non stérilisés',
 	sociable_stray: 'Chat sociable sans propriétaire',
-	found_kittens: 'Chatons trouvés / vus',
-	danger: 'Chat en danger',
+	abandon: 'Je ne peux plus garder mon chat',
 	other: 'Autre'
 } as const;
 
@@ -61,13 +70,66 @@ export const SOS_MANUAL_SOURCE_OPTIONS = (['PHONE', 'EMAIL', 'OTHER'] as const).
 	label: SOS_SOURCE[value]
 }));
 
+/** Les motifs de « sans suite » (la liste des clientes). « Chat perdu » et « demande de
+ *  renseignements » n'en font plus partie : le formulaire du site les aiguille ailleurs. */
 export const SOS_DISMISS_REASON = {
-	DECEASED: 'Chat(s) décédé(s)',
-	NOT_FOUND: 'Introuvable',
-	FALSE_ALARM: 'Fausse alerte',
-	OTHER: 'Autre'
+	GHOST: 'Ghost (plus de nouvelles de la personne)',
+	HANDLED_BY_REPORTER: 'Géré par la personne qui a signalé',
+	DECEASED: 'Chat décédé avant la prise en charge',
+	OTHER_ASSOCIATION: 'Géré par une autre association',
+	OUT_OF_AREA: 'Hors secteur',
+	CARE_REQUEST: 'Demande de soins',
+	DUPLICATE: 'Doublon',
+	NOT_SEEN_AGAIN: 'Chat pas revu',
+	OWNER_FOUND: 'Propriétaire retrouvé'
 } satisfies Record<SosDismissReason, string>;
 
 export const SOS_DISMISS_REASON_OPTIONS = (
 	Object.keys(SOS_DISMISS_REASON) as SosDismissReason[]
 ).map((value) => ({ value, label: SOS_DISMISS_REASON[value] }));
+
+// =====================================================================
+// Les réponses du formulaire du site (et de la saisie dans l'outil) pour trier les SOS
+// =====================================================================
+
+export const SOS_CAT_COUNT = {
+	ONE: '1 chat',
+	FEW: '2 à 3 chats',
+	MANY: 'Plus de 3 chats'
+} satisfies Record<SosCatCount, string>;
+
+/** Le libellé court des pastilles du formulaire public */
+export const SOS_CAT_COUNT_SHORT = { ONE: '1', FEW: '2 à 3', MANY: 'Plus' } satisfies Record<
+	SosCatCount,
+	string
+>;
+
+export const SOS_DANGER = {
+	YES: 'En danger immédiat',
+	NO: 'Pas de danger immédiat',
+	UNKNOWN: 'Danger : ne sait pas'
+} satisfies Record<SosDanger, string>;
+
+export const SOS_DANGER_SHORT = {
+	YES: 'Oui',
+	NO: 'Non',
+	UNKNOWN: 'Je ne sais pas'
+} satisfies Record<SosDanger, string>;
+
+export const SOS_SEEN_SINCE = {
+	TODAY: "Aujourd'hui",
+	FEW_DAYS: 'Quelques jours',
+	WEEKS: 'Plusieurs semaines',
+	LONGER: 'Plus longtemps'
+} satisfies Record<SosSeenSince, string>;
+
+const toOptions = <K extends string>(labels: Record<K, string>) =>
+	(Object.keys(labels) as K[]).map((value) => ({ value, label: labels[value] }));
+
+export const SOS_CAT_COUNT_OPTIONS = toOptions(SOS_CAT_COUNT);
+export const SOS_DANGER_OPTIONS = toOptions(SOS_DANGER);
+export const SOS_SEEN_SINCE_OPTIONS = toOptions(SOS_SEEN_SINCE);
+export const SOS_APPROACHABLE_OPTIONS = [
+	{ value: 'true', label: 'Approchable' },
+	{ value: 'false', label: 'Pas approchable' }
+];

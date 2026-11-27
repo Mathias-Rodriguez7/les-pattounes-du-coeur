@@ -8,25 +8,36 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 
-	// Classer un SOS sans suite : la raison (obligatoire) et une note.
-	// `refuse` : à la validation (admin), le même choix s'appelle « Refuser »
-	let { sosId, refuse = false }: { sosId: string; refuse?: boolean } = $props();
+	// Classer un SOS sans suite : le motif (obligatoire) et une note.
+	// `refuse` : à la validation (admin), le même choix s'appelle « Refuser ».
+	// `current` : déjà sans suite, on modifie son motif et sa note
+	let {
+		sosId,
+		refuse = false,
+		current
+	}: {
+		sosId: string;
+		refuse?: boolean;
+		current?: { reason: string | null; note: string | null };
+	} = $props();
+	const editing = $derived(!!current);
 
 	let open = $state(false);
 	let reason = $state('');
 	let note = $state('');
 	let submitting = $state(false);
 
+	// À l'ouverture : le motif et la note actuels (modification), sinon vides
 	$effect(() => {
-		if (!open) {
-			reason = '';
-			note = '';
+		if (open) {
+			reason = current?.reason ?? '';
+			note = current?.note ?? '';
 		}
 	});
 
 	const handleEnhance: SubmitFunction = ({ cancel }) => {
 		if (!reason) {
-			toast.error('Choisissez une raison');
+			toast.error('Choisissez un motif');
 			cancel();
 			return;
 		}
@@ -47,15 +58,19 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Trigger class={buttonVariants({ variant: 'outline', size: 'sm' })}>
-		{refuse ? 'Refuser…' : 'Classer sans suite…'}
+		{editing ? 'Modifier le motif…' : refuse ? 'Refuser…' : 'Classer sans suite…'}
 	</Dialog.Trigger>
 	<Dialog.Content>
 		<Dialog.Header>
-			<Dialog.Title>{refuse ? 'Refuser ce SOS' : 'Classer ce SOS sans suite'}</Dialog.Title>
+			<Dialog.Title>
+				{editing ? 'Modifier le motif' : refuse ? 'Refuser ce SOS' : 'Classer ce SOS sans suite'}
+			</Dialog.Title>
 			<Dialog.Description>
-				{refuse
-					? 'Il ne sera pas proposé aux bénévoles et passe « sans suite ». Vous pourrez le rouvrir si besoin.'
-					: 'Aucun chat ne sera créé. Vous pourrez le rouvrir si besoin.'}
+				{editing
+					? 'Le SOS reste sans suite. Pour le reprendre, utilisez « Rouvrir le SOS ».'
+					: refuse
+						? 'Il ne sera pas proposé aux bénévoles et passe « sans suite ». Vous pourrez le rouvrir si besoin.'
+						: 'Aucun chat ne sera créé. Vous pourrez le rouvrir si besoin.'}
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -64,7 +79,7 @@
 			<SelectField
 				id="sos-dismiss-reason"
 				name="dismissReason"
-				label="Raison"
+				label="Motif"
 				options={SOS_DISMISS_REASON_OPTIONS}
 				bind:value={reason}
 				required
@@ -87,7 +102,7 @@
 				</Button>
 				<Button type="submit" disabled={submitting}>
 					{#if submitting}<LoaderCircle class="size-4 animate-spin" />{/if}
-					{refuse ? 'Refuser' : 'Classer sans suite'}
+					{editing ? 'Enregistrer' : refuse ? 'Refuser' : 'Classer sans suite'}
 				</Button>
 			</div>
 		</form>

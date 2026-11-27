@@ -13,7 +13,7 @@
 	// l'admin et les bénévoles qui le traitent ; ce sont elles qui en ajoutent, modifient, retirent
 	let { sos }: { sos: SosView } = $props();
 
-	const canEdit = $derived(sos.canHandle && sos.status !== 'DISMISSED');
+	const canEdit = $derived(sos.canHandle);
 
 	let dialogOpen = $state(false);
 	let editing = $state<SosView['reporters'][number] | null>(null);

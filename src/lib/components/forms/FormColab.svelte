@@ -33,7 +33,7 @@
 		validators: zod4Client(colabForm),
 		onResult({ result }) {
 			if (result.type === 'success') {
-				toast.success('Demande envoyée 🤝');
+				// Pas de message : la fenêtre affiche « Et maintenant ? » (onSuccess)
 				form.reset();
 				onSuccess?.();
 				step = 1;

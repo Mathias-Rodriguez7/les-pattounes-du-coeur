@@ -4,6 +4,7 @@ import type {
 	HairLength,
 	InvitationKind,
 	SexCat,
+	SosDanger,
 	SosStatus,
 	Vaccinate,
 	VolunteerRole
@@ -68,6 +69,8 @@ export type TaskSos = {
 	helperIds?: string[];
 	city: string | null;
 	catCount: number;
+	/** « En danger immédiat » sur le formulaire : la tâche est urgente tout de suite */
+	danger?: SosDanger | null;
 };
 
 export type TaskAdoption = {
@@ -185,6 +188,7 @@ function sosTasks(list: TaskSos[], now: Date): Task[] {
 	for (const sos of list) {
 		const where = sos.city ? ` · ${sos.city}` : '';
 		const waited = now.getTime() - sos.reportedAt.getTime();
+		const inDanger = sos.danger === 'YES';
 		// S0 : à valider par une admin avant d'aller dans le pool
 		if (sos.status === 'PENDING') {
 			tasks.push({
@@ -194,7 +198,7 @@ function sosTasks(list: TaskSos[], now: Date): Task[] {
 				detail: `En attente de validation depuis ${formatDuration(waited)}${where}`,
 				short: `${sos.city ?? 'Lieu inconnu'} · ${formatDay(sos.reportedAt)}`,
 				badge: formatShort(waited),
-				urgency: waited >= TASK_DELAYS.sosUntakenUrgent ? 'URGENT' : 'WEEK',
+				urgency: inDanger || waited >= TASK_DELAYS.sosUntakenUrgent ? 'URGENT' : 'WEEK',
 				audience: { kind: 'ADMIN' },
 				link: { kind: 'sos', id: sos.id },
 				action: 'Voir le SOS',
@@ -210,7 +214,7 @@ function sosTasks(list: TaskSos[], now: Date): Task[] {
 				detail: `Personne ne l'a pris depuis ${formatDuration(waited)}${where}`,
 				short: `${sos.city ?? 'Lieu inconnu'} · ${formatDay(sos.reportedAt)}`,
 				badge: formatShort(waited),
-				urgency: waited >= TASK_DELAYS.sosUntakenUrgent ? 'URGENT' : 'WEEK',
+				urgency: inDanger || waited >= TASK_DELAYS.sosUntakenUrgent ? 'URGENT' : 'WEEK',
 				audience: { kind: 'ASSO' },
 				link: { kind: 'sos', id: sos.id },
 				action: 'Voir le SOS',
