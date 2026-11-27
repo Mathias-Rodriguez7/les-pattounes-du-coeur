@@ -139,6 +139,9 @@
 							canRemove={() => isAdmin}
 						/>
 					</span>
+				{:else if sos.handledByName}
+					<!-- Son compte supprimé : le nom gardé dans le SOS -->
+					<PanelMetaItem icon={Hand}>Traité par {sos.handledByName}</PanelMetaItem>
 				{:else if sos.status === 'PENDING'}
 					<PanelMetaItem icon={CircleQuestionMark}>En attente de validation</PanelMetaItem>
 				{:else if sos.status !== 'DISMISSED'}

@@ -4,7 +4,7 @@ import prisma from '#lib/server/prisma.ts';
 import { District, VolunteerRole } from '@prisma/client';
 import { createVolunteer, updateVolunteer } from '#lib/server/volunteers/mutations.ts';
 import { sendApplicationFormAction } from '#lib/server/forms/applicationLink.ts';
-import { deleteProfile } from '#lib/server/mutations.ts';
+import { executeDeparture } from '#lib/server/volunteers/departure.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
 import { pendingVolunteerInvitations } from '#lib/server/invitations/queries.ts';
 import { cancelInvitationAction, resendInvitationAction } from '#lib/server/invitations/actions.ts';
@@ -205,27 +205,30 @@ export const actions: Actions = {
 		}
 	},
 
+	// Supprimer le compte bénévole (admin) : le même départ que depuis son profil (ce qu'elle
+	// suivait est rendu, les admins sont prévenues). Sa fiche FA, si elle en a une, reste.
 	deleteProfile: async ({ request, locals }) => {
-		try {
-			if (!hasAdminRole(locals.user)) {
-				return fail(403, { success: false, error: 'Non autorisé' });
-			}
-
-			const data = await request.formData();
-			const profileId = data.get('profileId') as string;
-
-			if (!profileId) {
-				return fail(400, {
-					success: false,
-					error: 'ID manquant'
-				});
-			}
-
-			return await deleteProfile(profileId);
-		} catch (error) {
-			console.error('Erreur suppression profil:', error);
-			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
+		if (!hasAdminRole(locals.user)) {
+			return fail(403, { success: false, error: 'Non autorisé' });
 		}
+		const profileId = (await request.formData()).get('profileId');
+		if (typeof profileId !== 'string' || !profileId) {
+			return fail(400, { success: false, error: 'ID manquant' });
+		}
+		const volunteer = await prisma.volunteer.findUnique({
+			where: { profilId: profileId },
+			select: { id: true }
+		});
+		if (!volunteer) return fail(404, { success: false, error: 'Bénévole introuvable' });
+
+		const admin = await prisma.volunteer.findUnique({
+			where: { id: locals.user!.id },
+			select: { profil: { select: { firstName: true, lastName: true } } }
+		});
+		const byName = admin ? `${admin.profil.firstName} ${admin.profil.lastName}` : 'Une admin';
+		const result = await executeDeparture(volunteer.id, { id: locals.user!.id, name: byName });
+		if (!result.ok) return fail(409, { success: false, error: result.error });
+		return { success: true, message: `Compte bénévole de ${result.name} supprimé` };
 	},
 
 	// Même action que la page Blacklist (admin uniquement, compte retrouvé par l'email)

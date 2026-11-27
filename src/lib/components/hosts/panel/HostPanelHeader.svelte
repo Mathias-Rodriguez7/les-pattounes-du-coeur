@@ -102,6 +102,12 @@
 		{#if blacklist}
 			<BlacklistBadge {blacklist} />
 		{/if}
+		<!-- Elle a demandé à ne plus être FA (depuis son profil bénévole) -->
+		{#if host.stopRequestedAt}
+			<Badge class="bg-amber-100 text-amber-800">
+				Arrêt demandé le {formatDateNum(host.stopRequestedAt)}
+			</Badge>
+		{/if}
 	{/snippet}
 	{#snippet meta()}
 		<PanelMetaItem icon={CalendarDays}>FA depuis {monthYear(host.createdAt)}</PanelMetaItem>

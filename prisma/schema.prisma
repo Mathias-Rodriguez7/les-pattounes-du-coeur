@@ -30,6 +30,7 @@ model Profil {
   blacklists    BlacklistHistoric[]
   adoptions     Adoption[]
   charterAcceptances CharterAcceptance[]
+  applicationLinks ApplicationLink[]
 }
 
 model Volunteer {
@@ -61,6 +62,7 @@ model Volunteer {
   catReservations      Cat[] @relation("catReservations") // les chats qu'elle a réservés
   // Le récapitulatif de ses tâches, chaque lundi matin (elle peut le désactiver dans son profil)
   weeklyDigest         Boolean @default(true) @map("weekly_digest")
+  noticeDismissals     StaffNoticeDismissal[] // les avis du dashboard qu'elle a marqués « J'ai vu »
 }
 
 model Host {
@@ -102,6 +104,11 @@ model Host {
   updatedAt             DateTime @default(now()) @updatedAt @map("updatedAt")
 
   placements            Placement[]
+
+  // Elle a demandé à ne plus être FA (depuis son profil bénévole) : une admin place ses chats
+  // ailleurs, puis supprime son profil FA
+  stopRequestedAt       DateTime? @map("stop_requested_at")
+  notices               StaffNotice[]
 }
 
 model BlacklistHistoric {
@@ -842,6 +849,8 @@ model Sos {
   // La bénévole qui le traite
   handledById String? @db.Uuid @map("handled_by_id")
   handledBy   Volunteer? @relation(fields: [handledById], references: [id], onDelete: SetNull)
+  // Son nom, gardé quand son compte bénévole est supprimé (l'historique reste lisible)
+  handledByName String? @map("handled_by_name") @db.VarChar(130)
   handledAt   DateTime? @map("handled_at")
 
   // La fin : chat(s) créé(s), ou sans suite (avec la raison)
@@ -954,4 +963,56 @@ model GeocodeCache {
   createdAt DateTime @default(now()) @map("createdAt")
 
   @@map("geocode_cache")
+}
+
+/// Un avis pour les admins, en tête du dashboard : le départ d'une bénévole (ce qui a été rendu
+/// à l'association), ou une demande d'arrêt d'une FA. Visible 30 jours, ou jusqu'à « J'ai vu ».
+model StaffNotice {
+  id         String          @id @default(uuid()) @db.Uuid
+  kind       StaffNoticeKind
+  personName String          @map("person_name") @db.VarChar(130)
+  // Arrêt FA : la FA concernée (ses chats sont relus à l'affichage)
+  hostId     String?         @db.Uuid @map("host_id")
+  host       Host?           @relation(fields: [hostId], references: [id], onDelete: SetNull)
+  // Départ : ce qui a été rendu, figé au moment du départ ([{ kind, id, label, note, priority }])
+  items      Json            @default("[]")
+  createdAt  DateTime        @default(now()) @map("createdAt")
+  // Réglé (FA supprimée, demande annulée) : l'avis ne s'affiche plus
+  closedAt   DateTime?       @map("closed_at")
+  dismissals StaffNoticeDismissal[]
+
+  @@index([createdAt])
+  @@map("staff_notice")
+}
+
+enum StaffNoticeKind {
+  VOLUNTEER_LEFT      // une bénévole a supprimé son compte (ou une admin l'a supprimé)
+  HOST_STOP_REQUESTED // une FA (aussi bénévole) demande à ne plus être FA
+}
+
+/// « J'ai vu » : l'avis ne s'affiche plus pour cette admin
+model StaffNoticeDismissal {
+  noticeId    String      @db.Uuid @map("notice_id")
+  notice      StaffNotice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  volunteerId String      @db.Uuid @map("volunteer_id")
+  volunteer   Volunteer   @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now()) @map("createdAt")
+
+  @@id([noticeId, volunteerId])
+  @@map("staff_notice_dismissal")
+}
+
+/// Le lien personnel du formulaire de candidature (une bénévole qui devient FA, ou l'inverse) :
+/// ouvert avec ce lien, le formulaire est déjà rempli avec ce que l'association sait d'elle.
+/// Comme les invitations : la base ne garde que l'empreinte du jeton.
+model ApplicationLink {
+  tokenHash String         @id @map("token_hash") @db.VarChar(64)
+  profilId  String         @db.Uuid @map("profil_id")
+  profil    Profil         @relation(fields: [profilId], references: [id], onDelete: Cascade)
+  kind      InvitationKind
+  expiresAt DateTime       @map("expires_at")
+  createdAt DateTime       @default(now()) @map("createdAt")
+
+  @@index([profilId])
+  @@map("application_link")
 }

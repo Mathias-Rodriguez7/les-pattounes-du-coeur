@@ -3,6 +3,7 @@ import { error, redirect } from '@sveltejs/kit';
 import prisma from '#lib/server/prisma.ts';
 import { resumeTaskAction, snoozeTaskAction, snoozesOf, tasksFor } from '#lib/server/tasks.ts';
 import { IN_HOME_PLACEMENT, monthlySeries, myStatsFor } from '#lib/server/dashboard/myStats.ts';
+import { dismissNoticeAction, staffNoticesFor } from '#lib/server/notices.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) {
@@ -13,14 +14,16 @@ export const load: PageServerLoad = async ({ locals }) => {
 		const user = locals.user;
 
 		// Les stats ET les tâches, en parallèle
-		const [stats, myStats, myTasks, mySnoozes] = await Promise.all([
+		const [stats, myStats, myTasks, mySnoozes, notices] = await Promise.all([
 			getAssociationStats(),
 			// « Mes stats » : selon son rôle
 			myStatsFor(user),
 			// « À faire » : ce qu'il y a à faire, calculé à partir des données
 			tasksFor(user),
 			// Ce qu'elle a mis de côté (« Plus tard »)
-			snoozesOf(user.id)
+			snoozesOf(user.id),
+			// Les avis des admins : départs de bénévoles, demandes d'arrêt des FA
+			staffNoticesFor(user)
 		]);
 
 		return {
@@ -28,7 +31,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 			myTasks,
 			mySnoozes,
 			stats,
-			myStats
+			myStats,
+			notices
 		};
 	} catch (err) {
 		console.error('Dashboard load error:', err);
@@ -39,7 +43,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 // « Plus tard » : mettre une tâche de côté pour soi, ou la reprendre
 export const actions: Actions = {
 	snoozeTask: snoozeTaskAction,
-	resumeTask: resumeTaskAction
+	resumeTask: resumeTaskAction,
+	dismissNotice: dismissNoticeAction
 };
 
 // ============================================

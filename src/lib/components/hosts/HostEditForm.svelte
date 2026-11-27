@@ -257,7 +257,8 @@
 				{isDeleting}
 				{isSaving}
 				showDelete={true}
-				deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer cette famille d'accueil ?"
+				deleteLabel="Supprimer la FA"
+				deleteConfirmMessage="Impossible tant que des chats sont chez elle. Si elle a déjà accueilli des chats, elle passe « Arrêtée » pour rester dans leur historique. Son compte bénévole, si elle en a un, reste."
 				onSuccess={handleDeleted}
 			/>
 		</div>

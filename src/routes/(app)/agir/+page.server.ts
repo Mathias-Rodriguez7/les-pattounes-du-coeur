@@ -9,6 +9,7 @@ import prisma from '#lib/server/prisma.ts';
 import { FormStatus, FormType } from '@prisma/client';
 import { sendLostCatEmail, sendSosAlertEmail } from '#lib/server/mailer.ts';
 import { sendConfirmation } from '#lib/server/formConfirmation.ts';
+import { knownPersonFromLink } from '#lib/server/forms/applicationLink.ts';
 import { lostCatFormSchema } from '#lib/schemas/formShema/lostCatForm.ts';
 import { SOS_ALERT_TYPES } from '#lib/constants/sos.ts';
 
@@ -19,7 +20,14 @@ const SAVE_ERROR = "Votre demande n'a pas pu être envoyée. Réessayez dans que
 // 🧠 LOAD (initialisation des forms)
 //
 
-export const load = async () => {
+export const load = async ({ url }) => {
+	// Le lien personnel envoyé par une admin (?formulaire=fa|benevole&lien=…) : le formulaire
+	// arrive rempli avec ce que l'association sait déjà de la personne
+	const form = url.searchParams.get('formulaire');
+	const token = url.searchParams.get('lien');
+	const knownHost = form === 'fa' ? await knownPersonFromLink(token, 'HOST') : null;
+	const knownVolunteer = form === 'benevole' ? await knownPersonFromLink(token, 'VOLUNTEER') : null;
+
 	const startOfYear = new Date(new Date().getFullYear(), 0, 1);
 
 	const savedThisYear = await prisma.cat.count({
@@ -33,8 +41,15 @@ export const load = async () => {
 	return {
 		savedThisYear,
 		sosForm: await superValidate(zod4(sosFormSchema)),
-		hostForm: await superValidate(zod4(hostFormSchema)),
-		volunteerForm: await superValidate(zod4(volunteerFormSchema)),
+		hostForm: knownHost
+			? await superValidate(knownHost, zod4(hostFormSchema), { errors: false })
+			: await superValidate(zod4(hostFormSchema)),
+		volunteerForm: knownVolunteer
+			? await superValidate(knownVolunteer, zod4(volunteerFormSchema), { errors: false })
+			: await superValidate(zod4(volunteerFormSchema)),
+		// Affichés à la place de l'étape « Vos coordonnées »
+		knownHost,
+		knownVolunteer,
 		colabForm: await superValidate(zod4(colabForm)),
 		lostCatForm: await superValidate(zod4(lostCatFormSchema))
 	};

@@ -188,7 +188,8 @@
 				{isDeleting}
 				{isSaving}
 				showDelete={true}
-				deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer ce bénévole ?"
+				deleteLabel="Supprimer le compte bénévole"
+				deleteConfirmMessage="Ce qu'elle suit (chats, SOS, demandes) sera rendu à l'association et les admins seront prévenues. Si elle est aussi famille d'accueil, sa fiche FA reste."
 				onSuccess={handleDeleted}
 			/>
 		</div>

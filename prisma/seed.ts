@@ -474,7 +474,8 @@ const SAMPLE_IMAGES: Sample[] = ['cat1', 'cat2', 'cat3', 'cat4'].map((name) => (
 	sizeBytes: 0
 }));
 const SAMPLE_VIDEO: Sample = {
-	path: 'videos/cat.mp4',
+	// La vidéo de la page d'accueil (renommée cat-hero.mp4 dans « update photo »)
+	path: 'videos/cat-hero.mp4',
 	type: 'VIDEO',
 	mimeType: 'video/mp4',
 	extension: 'mp4',
@@ -844,6 +845,8 @@ async function main() {
 	await prisma.media.deleteMany({ where: { infoDocument: null } });
 	await prisma.cat.deleteMany();
 	await prisma.sos.deleteMany();
+	// Les avis du dashboard admin (et leurs « J'ai vu ») : avant les bénévoles et les FA
+	await prisma.staffNotice.deleteMany();
 	await prisma.volunteer.deleteMany();
 	await prisma.host.deleteMany();
 	await prisma.blacklistHistoric.deleteMany();
@@ -1963,6 +1966,12 @@ async function main() {
 	] as ('PENDING' | 'NEW' | 'IN_PROGRESS' | 'CLOSED' | 'DISMISSED')[];
 	// Les chats rattachés aux SOS clôturés : pris au hasard, une fois chacun
 	const catsForSos = faker.helpers.shuffle(await prisma.cat.findMany({ select: { id: true } }));
+	// Deux SOS avec un titre choisi à la main (les autres : le titre suit l'adresse)
+	const SOS_TITLES: Record<number, string> = {
+		4: 'Chatons du parking Leclerc',
+		10: 'Colonie de la résidence Les Pins'
+	};
+	const createdSos: { id: string; status: string }[] = [];
 	for (const [index, status] of sosPlan.entries()) {
 		const place = pick(NEARBY_CITIES);
 		const waiting = status === 'NEW' || status === 'PENDING';
@@ -1974,6 +1983,12 @@ async function main() {
 				reportedAt,
 				source: waiting || randomBool(0.5) ? 'WEBSITE' : pick(['PHONE', 'EMAIL'] as const),
 				status,
+				title: SOS_TITLES[index] ?? null,
+				// Les réponses du formulaire du site : un SOS sur quatre en danger immédiat
+				catCount: pick(['ONE', 'ONE', 'FEW', 'MANY'] as const),
+				danger: randomBool(0.25) ? 'YES' : pick(['NO', 'NO', 'UNKNOWN'] as const),
+				seenSince: randomBool(0.8) ? pick(['TODAY', 'FEW_DAYS', 'WEEKS', 'LONGER'] as const) : null,
+				approachable: randomBool(0.7) ? randomBool() : null,
 				category: waiting ? null : pick(CATEGORIES),
 				// Une personne qui signale, parfois deux
 				reporters: {
@@ -2001,6 +2016,7 @@ async function main() {
 						: null
 			}
 		});
+		createdSos.push({ id: sos.id, status });
 		// Un SOS clôturé a fait entrer 1 à 3 chats
 		if (status === 'CLOSED') {
 			const linked = catsForSos.splice(0, int(1, 3));
@@ -2010,6 +2026,152 @@ async function main() {
 			});
 		}
 	}
+
+	// SOS liés : un SOS « à prendre » au même endroit qu'un SOS clôturé (le même groupe)
+	const firstOf = (status: string, skip = 0) =>
+		createdSos.filter((sos) => sos.status === status)[skip]?.id;
+	const closedPlace = await prisma.sos.findUniqueOrThrow({
+		where: { id: firstOf('CLOSED')! },
+		select: { address: true, city: true, postalCode: true, latitude: true, longitude: true }
+	});
+	const groupId = crypto.randomUUID();
+	await prisma.sos.update({ where: { id: firstOf('CLOSED')! }, data: { groupId } });
+	await prisma.sos.update({
+		where: { id: firstOf('NEW')! },
+		data: { ...closedPlace, groupId }
+	});
+	// Un SOS proche (≈ 50 m) mais pas encore lié : il apparaît dans les « SOS proches »
+	const nearbyPlace = await prisma.sos.findUniqueOrThrow({
+		where: { id: firstOf('CLOSED', 1)! },
+		select: { latitude: true, longitude: true, city: true, postalCode: true }
+	});
+	await prisma.sos.update({
+		where: { id: firstOf('IN_PROGRESS')! },
+		data: {
+			city: nearbyPlace.city,
+			postalCode: nearbyPlace.postalCode,
+			latitude: (nearbyPlace.latitude ?? 43.6) + 0.0004,
+			longitude: (nearbyPlace.longitude ?? 3.87) + 0.0002
+		}
+	});
+	// Un SOS clôturé par une bénévole partie depuis : son nom est gardé dans le SOS
+	await prisma.sos.update({
+		where: { id: firstOf('CLOSED', 2)! },
+		data: { handledById: null, handledByName: 'Sylvie Moreau' }
+	});
+
+	// ---------------------
+	// 👋 AVIS DU DASHBOARD ADMIN : un départ de bénévole, une demande d'arrêt FA
+	// ---------------------
+	console.log('👋 Création des avis du dashboard admin...');
+	// Le départ de « Sylvie Moreau » il y a 3 jours : ce qui a été rendu, comme le ferait l'outil
+	const trialCat = await prisma.adoption.findFirst({
+		where: { status: 'TRIAL' },
+		select: { cat: { select: { id: true, name: true, catNumber: true } } }
+	});
+	const leftCats = await prisma.cat.findMany({
+		where: { status: 'AVAILABLE', ...(trialCat && { id: { not: trialCat.cat.id } }) },
+		select: { id: true, name: true, catNumber: true },
+		take: 2
+	});
+	// Ces chats n'ont plus de bénévole (elle les suivait seule)
+	const orphanIds = [...(trialCat ? [trialCat.cat.id] : []), leftCats[0]?.id].filter(
+		(id): id is string => !!id
+	);
+	await prisma.catVolunteer.deleteMany({ where: { catId: { in: orphanIds } } });
+	const catLabel = (cat: { name: string | null; catNumber: string | null }) =>
+		cat.name ?? cat.catNumber ?? 'Chat sans nom';
+	const poolSos = await prisma.sos.findUniqueOrThrow({
+		where: { id: firstOf('NEW', 1)! },
+		select: { id: true, address: true, city: true }
+	});
+	const openHostForm = await prisma.form.findFirst({
+		where: { type: 'HOST', status: 'PENDING', assignedToId: null },
+		select: { id: true, data: true }
+	});
+	const formPerson = (openHostForm?.data ?? {}) as { firstName?: string; lastName?: string };
+	await prisma.staffNotice.create({
+		data: {
+			kind: 'VOLUNTEER_LEFT',
+			personName: 'Sylvie Moreau',
+			createdAt: daysAgo(3),
+			items: [
+				...(trialCat
+					? [
+							{
+								kind: 'cat',
+								id: trialCat.cat.id,
+								label: catLabel(trialCat.cat),
+								note: "adoption à l'essai, sans bénévole",
+								priority: true
+							}
+						]
+					: []),
+				...(leftCats[0]
+					? [
+							{
+								kind: 'cat',
+								id: leftCats[0].id,
+								label: catLabel(leftCats[0]),
+								note: 'sans bénévole'
+							}
+						]
+					: []),
+				...(leftCats[1]
+					? [
+							{
+								kind: 'cat',
+								id: leftCats[1].id,
+								label: catLabel(leftCats[1]),
+								note: 'toujours suivi par une autre bénévole'
+							}
+						]
+					: []),
+				{
+					kind: 'sos',
+					id: poolSos.id,
+					label: `SOS ${[poolSos.address, poolSos.city].filter(Boolean).join(', ')}`,
+					note: 'de retour dans le pool « À prendre »'
+				},
+				...(openHostForm
+					? [
+							{
+								kind: 'form',
+								id: openHostForm.id,
+								label:
+									`Candidature FA · ${formPerson.firstName ?? ''} ${(formPerson.lastName ?? '').charAt(0)}.`.trim(),
+								note: 'à assigner'
+							}
+						]
+					: [])
+			]
+		}
+	});
+	// Une FA qui est aussi bénévole demande à arrêter (de préférence une FA qui a un chat chez elle)
+	const stoppingHost =
+		(await prisma.host.findFirst({
+			where: {
+				id: { in: hosts.slice(0, 10).map((host) => host.id) },
+				placements: { some: { status: { in: ['ACTIVE', 'BREAK'] }, type: { not: 'PROPOSAL' } } }
+			},
+			select: { id: true, profil: { select: { firstName: true, lastName: true } } }
+		})) ??
+		(await prisma.host.findUniqueOrThrow({
+			where: { id: hosts[0].id },
+			select: { id: true, profil: { select: { firstName: true, lastName: true } } }
+		}));
+	await prisma.host.update({
+		where: { id: stoppingHost.id },
+		data: { stopRequestedAt: daysAgo(1) }
+	});
+	await prisma.staffNotice.create({
+		data: {
+			kind: 'HOST_STOP_REQUESTED',
+			personName: `${stoppingHost.profil.firstName} ${stoppingHost.profil.lastName}`,
+			hostId: stoppingHost.id,
+			createdAt: daysAgo(1)
+		}
+	});
 
 	// ---------------------
 	// 📊 STATISTIQUES (comptées en base : elles ne peuvent pas mentir)

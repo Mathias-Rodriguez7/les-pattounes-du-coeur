@@ -166,3 +166,18 @@ export type BlacklistInfo = { reason: string; since: Date };
 
 /** Une demande avec, si son email est blacklisté, la raison (calculée par le load) */
 export type FormWithBlacklist = FormWithRelations & { blacklist: BlacklistInfo | null };
+
+/**
+ * Ce que l'association sait déjà d'une personne (lien personnel du formulaire de candidature,
+ * FA ↔ bénévole) : affiché à la place de l'étape « Vos coordonnées »
+ */
+export type KnownPerson = {
+	firstName: string;
+	lastName: string;
+	email: string;
+	phone: string;
+	address: string;
+	postalCode: string;
+	city: string;
+	district: string | null;
+};

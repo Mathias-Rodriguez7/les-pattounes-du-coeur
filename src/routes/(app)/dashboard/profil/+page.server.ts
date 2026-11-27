@@ -9,6 +9,8 @@ import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { ownBreakSchema } from '#lib/schemas/volunteer.ts';
 import { newPasswordField } from '#lib/schemas/password.ts';
 import { cancelOwnBreak, setOwnBreak } from '#lib/server/volunteers/breaks.ts';
+import { executeDeparture, previewDeparture } from '#lib/server/volunteers/departure.ts';
+import { cancelHostStop, catsAtHome, requestHostStop } from '#lib/server/hosts/stop.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) {
@@ -21,7 +23,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		const volunteer = await prisma.volunteer.findUnique({
 			where: { id: volunteerId },
 			include: {
-				profil: true
+				profil: { include: { host: { select: { id: true, stopRequestedAt: true } } } }
 			}
 		});
 
@@ -31,17 +33,24 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 		// Les deux chiffres de l'en-tête : les chats qu'elle suit encore (à l'adoption ou à
 		// sociabiliser) et les demandes en attente qui lui sont attribuées
-		const [catsFollowed, pendingForms] = await Promise.all([
+		const host = volunteer.profil.host;
+		const [catsFollowed, pendingForms, departure, hostCats] = await Promise.all([
 			prisma.catVolunteer.count({
 				where: { volunteerId, cat: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } } }
 			}),
 			prisma.form.count({
 				where: { assignedToId: volunteerId, status: { in: OPEN_FORM_STATUSES } }
-			})
+			}),
+			// « Supprimer mon compte » : ce qui serait rendu à l'association (ou pourquoi c'est bloqué)
+			previewDeparture(volunteerId),
+			// Aussi FA : les chats chez elle (« Arrêter d'être famille d'accueil »)
+			host ? catsAtHome(host.id) : []
 		]);
 
 		return {
 			stats: { catsFollowed, pendingForms },
+			departure,
+			hostStop: host ? { requestedAt: host.stopRequestedAt, cats: hostCats } : null,
 			volunteer: {
 				id: volunteer.id,
 				firstName: volunteer.profil.firstName,
@@ -86,6 +95,53 @@ const updatePasswordSchema = z
 	});
 
 export const actions: Actions = {
+	// « Supprimer mon compte bénévole » : avec son mot de passe. Ce qu'elle suit est rendu à
+	// l'association, les admins sont prévenues, puis elle est déconnectée
+	leaveAssociation: async ({ request, locals, cookies }) => {
+		if (!locals.user)
+			return fail(401, { success: false, error: 'Non authentifié', action: 'leave' });
+		const password = (await request.formData()).get('password');
+		if (typeof password !== 'string' || !password) {
+			return fail(400, {
+				success: false,
+				error: 'Le mot de passe est obligatoire',
+				errors: { password: ['Le mot de passe est obligatoire'] },
+				action: 'leave'
+			});
+		}
+		const volunteer = await prisma.volunteer.findUnique({
+			where: { id: locals.user.id },
+			omit: { password: false }
+		});
+		if (!volunteer || !(await verifyPassword(volunteer.password, password))) {
+			return fail(400, {
+				success: false,
+				error: 'Mot de passe incorrect',
+				errors: { password: ['Mot de passe incorrect'] },
+				action: 'leave'
+			});
+		}
+		const result = await executeDeparture(locals.user.id);
+		if (!result.ok) return fail(409, { success: false, error: result.error, action: 'leave' });
+		// Ses sessions sont parties avec le compte : on retire aussi le cookie
+		cookies.delete('session', { path: '/' });
+		return { success: true, action: 'leave' };
+	},
+
+	// Aussi FA : demander l'arrêt (les admins placent ses chats, puis suppriment son profil FA)
+	requestHostStop: async ({ locals }) => {
+		if (!locals.user) return fail(401, { success: false, error: 'Non authentifié' });
+		const result = await requestHostStop(locals.user.id);
+		if (!result.ok) return fail(400, { success: false, error: result.error });
+		return { success: true, message: result.message };
+	},
+	cancelHostStop: async ({ locals }) => {
+		if (!locals.user) return fail(401, { success: false, error: 'Non authentifié' });
+		const result = await cancelHostStop(locals.user.id);
+		if (!result.ok) return fail(400, { success: false, error: result.error });
+		return { success: true, message: result.message };
+	},
+
 	updateEmail: async ({ request, locals }) => {
 		if (!locals.user) {
 			return fail(401, { success: false, error: 'Non authentifié', action: 'updateEmail' });

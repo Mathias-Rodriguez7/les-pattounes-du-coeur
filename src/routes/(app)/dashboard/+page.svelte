@@ -3,6 +3,7 @@
 	import ManagerDashboard from '#lib/components/dashboard/roles/ManagerDashboard.svelte';
 	import CommunicationDashboard from '#lib/components/dashboard/roles/CommunicationDashboard.svelte';
 	import MyStats from '#lib/components/dashboard/shared/MyStats.svelte';
+	import StaffNotices from '#lib/components/dashboard/admin/StaffNotices.svelte';
 	import type { PageData } from './$types';
 	import type { TaskBoardKind } from '#lib/constants/tasks.ts';
 	import { fade, fly } from 'svelte/transition';
@@ -32,6 +33,8 @@
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Dashboard</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-10">
+		<!-- Admin : les départs de bénévoles et les demandes d'arrêt des FA (vide : rien) -->
+		<StaffNotices notices={data.notices} />
 		<div>
 			{#if userRole === 'ADMIN'}
 				<AdminDashboard {data} bind:view={adminView} />

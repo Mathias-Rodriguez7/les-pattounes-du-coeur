@@ -1,4 +1,6 @@
 <script lang="ts">
+	import KnownPersonSummary from './KnownPersonSummary.svelte';
+	import type { KnownPerson } from '#lib/types/form.ts';
 	import { HOUSEHOLD_FIELDS } from '#lib/hosts/household.ts';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
@@ -24,15 +26,21 @@
 	// Annoter les props (et non `$props<…>()`) : sinon `data` est `any`, et tout le formulaire perd ses types
 	let {
 		data,
-		onSuccess
+		onSuccess,
+		known = null
 	}: {
 		data: SuperValidated<Infer<typeof hostFormSchema>>;
 		/** Envoyé : la page referme la fenêtre (un formulaire vidé mais resté ouvert affichait
 		 *  « Ce champ est obligatoire » sous chaque champ déjà rempli une fois) */
 		onSuccess?: () => void;
+		/** Ouvert depuis le lien personnel d'une admin : ce que l'association sait déjà d'elle.
+		 *  L'étape « Vos coordonnées » est passée (déjà remplie), un encadré la résume. */
+		known?: KnownPerson | null;
 	} = $props();
 
-	let step = $state(1);
+	// svelte-ignore state_referenced_locally
+	const firstStep = known ? 2 : 1;
+	let step = $state(firstStep);
 	const totalSteps = 4;
 	const progress = $derived(((step - 1) / (totalSteps - 1)) * 100);
 
@@ -46,7 +54,7 @@
 				birthDate = undefined;
 				form.reset();
 				onSuccess?.();
-				step = 1;
+				step = firstStep;
 			}
 			if (result.type === 'failure') {
 				// Erreur de validation : on affiche l'étape concernée
@@ -272,6 +280,9 @@
 
 	<!-- STEP 2 -->
 	<div class:hidden={step !== 2} class="space-y-6">
+		{#if known}
+			<KnownPersonSummary person={known} onEdit={() => (step = 1)} />
+		{/if}
 		<h2 class="text-xl font-semibold">Accueil & capacités</h2>
 
 		<!-- La fiche FA enregistre une surface en m² (un nombre), pas une taille « petit / moyen / grand » -->

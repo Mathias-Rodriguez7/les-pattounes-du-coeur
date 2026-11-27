@@ -56,13 +56,6 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		section: 'Suivi'
 	},
 	{
-		label: 'Carte',
-		icon: MapIcon,
-		href: 'dashboard/carte',
-		roles: ['ADMIN'],
-		section: 'Suivi'
-	},
-	{
 		label: 'News',
 		icon: Newspaper,
 		href: 'dashboard/news',
@@ -90,6 +83,13 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		href: 'dashboard/veterinaires',
 		roles: ALL,
 		section: 'Ressources'
+	},
+	{
+		label: 'Carte',
+		icon: MapIcon,
+		href: 'dashboard/carte',
+		roles: ['ADMIN'],
+		section: 'Suivi'
 	}
 ];
 

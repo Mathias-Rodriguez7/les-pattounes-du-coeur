@@ -7,7 +7,8 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
-	import { Switch } from '#lib/components/ui/switch/index.js';
+	import SegmentedTabs from '#lib/components/tabs/SegmentedTabs.svelte';
+	import { List, UserRound } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import FormRow from '#lib/components/forms/FormRow.svelte';
@@ -75,9 +76,20 @@
 	// Aucun filtre n'est imposé : chacune utilise les filtres pour affiner.
 	// ==========================================
 	const showAll = $derived(data.scope === 'all');
-	const scopeTitle = $derived(
-		!showAll ? 'Mes formulaires' : data.isAdmin ? 'Tous les formulaires' : 'Flexibles à attribuer'
-	);
+	const scopeTitle = $derived(!showAll ? 'Mes formulaires' : 'Tous les formulaires');
+
+	// Les onglets : « Mes formulaires » / « Tous les formulaires », pour toutes. Dans « Tous »,
+	// l'admin voit tout ; les autres, les demandes d'adoption libres que personne ne suit
+	const tabs = $derived([
+		{ key: 'mine' as const, label: 'Mes formulaires', shortLabel: 'Les miens', icon: UserRound },
+		{
+			key: 'all' as const,
+			// Le même nom pour toutes ; une bénévole (non admin) y voit les adoptions libres à attribuer
+			label: 'Tous les formulaires',
+			shortLabel: 'Tous',
+			icon: List
+		}
+	]);
 
 	function setScope(checked: boolean) {
 		selectedFormId = null;
@@ -279,14 +291,18 @@
 				<!-- Tableau -->
 				<Card.Root class="flex min-w-0 flex-col lg:col-span-2">
 					<Card.Header class="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2">
-						<Card.Title class="flex items-center gap-3 text-xl font-bold sm:text-2xl">
-							<Switch
-								id="scope-toggle"
-								checked={showAll}
-								onCheckedChange={setScope}
-								aria-label="Voir toutes les demandes"
-							/>{scopeTitle}
-						</Card.Title>
+						<!-- Les onglets font office de titre (comme les pages Chats et SOS) ; le titre reste
+						     pour les lecteurs d'écran -->
+						<Card.Title class="sr-only" role="heading" aria-level={2}>{scopeTitle}</Card.Title>
+						<div class="min-w-0 overflow-x-auto">
+							<SegmentedTabs
+								label="Formulaires affichés"
+								value={showAll ? 'all' : 'mine'}
+								onChange={(key) => setScope(key === 'all')}
+								{tabs}
+								compact
+							/>
+						</div>
 					</Card.Header>
 
 					<Card.Content>

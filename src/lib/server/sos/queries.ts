@@ -41,6 +41,7 @@ const sosSelect = {
 	seenSince: true,
 	approachable: true,
 	handledById: true,
+	handledByName: true,
 	handledAt: true,
 	closedAt: true,
 	dismissReason: true,
@@ -88,7 +89,10 @@ function toView(sos: SosRow, user: AppUser) {
 			id: helper.volunteerId,
 			name: `${helper.volunteer.profil.firstName} ${helper.volunteer.profil.lastName}`
 		})),
-		handledByName: handledBy ? `${handledBy.profil.firstName} ${handledBy.profil.lastName}` : null,
+		// Son compte supprimé : le nom gardé dans le SOS
+		handledByName: handledBy
+			? `${handledBy.profil.firstName} ${handledBy.profil.lastName}`
+			: sos.handledByName,
 		canSeeReporter: showReporter,
 		canTake: canTakeSos(user, rights),
 		canValidate: canValidateSos(user, rights),

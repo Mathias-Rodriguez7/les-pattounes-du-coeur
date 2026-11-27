@@ -38,7 +38,9 @@ const DOCUMENTS: {
 	{
 		title: 'Manuel de la gestionnaire',
 		description: 'Le guide complet du rôle de gestionnaire.',
-		category: 'GUIDE',
+		// Le document à accepter avant la création d'un compte bénévole (sans lui, aucune
+		// invitation bénévole ne peut partir)
+		category: 'VOLUNTEER_CHARTER',
 		file: 'Manuel_gestionnaire.pdf'
 	},
 	{

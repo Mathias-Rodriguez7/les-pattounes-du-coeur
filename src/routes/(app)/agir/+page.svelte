@@ -195,6 +195,7 @@
 							{:else if hostIntroRead}
 								<FormHost
 									data={data.hostForm}
+									known={data.knownHost}
 									onSuccess={() => {
 										hostDone = true;
 										hostDialogContent?.scrollTo({ top: 0 });
@@ -231,7 +232,11 @@
 							{#if volunteerDone}
 								<FormThanks kind="VOLUNTEER" onClose={() => (volunteerOpen = false)} />
 							{:else}
-								<FormVolunteer data={data.volunteerForm} onSuccess={() => (volunteerDone = true)} />
+								<FormVolunteer
+									data={data.volunteerForm}
+									known={data.knownVolunteer}
+									onSuccess={() => (volunteerDone = true)}
+								/>
 							{/if}
 						</Dialog.Content>
 					</Dialog.Root>

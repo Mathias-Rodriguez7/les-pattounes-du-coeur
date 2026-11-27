@@ -20,6 +20,8 @@ import {
 } from '#lib/constants/sos.ts';
 import { CONFIRMATIONS, type ConfirmationKind } from '#lib/constants/formConfirmations.ts';
 import type { SosCatCount, SosDanger, SosSeenSince } from '@prisma/client';
+import type { NoticeItem } from '#lib/departure/plan.ts';
+import { ENTITY_PAGES, ENTITY_PARAM } from '#lib/navigation/entityPages.ts';
 import type { InvitationKind } from '@prisma/client';
 
 const transporter = nodemailer.createTransport({
@@ -398,6 +400,10 @@ const APPLICATION_TEXTS = {
 } as const;
 
 /** Le lien vers le formulaire de candidature (FA ou bénévole) : le circuit classique */
+/** Le lien est personnel : les coordonnées sont déjà remplies */
+const APPLICATION_LINK_NOTE =
+	'Vos coordonnées sont déjà remplies : vous n’avez qu’à compléter le reste. Ce lien est personnel et valable 14 jours.';
+
 export async function sendApplicationFormEmail({
 	to,
 	firstName,
@@ -420,10 +426,13 @@ ${texts.intro}
 
 ${texts.button} : ${url}
 
+${APPLICATION_LINK_NOTE}
+
 L'équipe des Pattounes du Cœur`,
 		html: `<p>Bonjour ${escapeHtml(firstName)},</p>
 			<p>${escapeHtml(texts.intro)}</p>
 			<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 18px;background:#d53953;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">${escapeHtml(texts.button)}</a></p>
+			<p style="color:#666;font-size:13px">${escapeHtml(APPLICATION_LINK_NOTE)}</p>
 			<p>L'équipe des Pattounes du Cœur</p>`
 	});
 }
@@ -503,4 +512,122 @@ Pour ne plus recevoir ce récapitulatif : ${profileUrl}`;
 		<p style="color:#666;font-size:12px">Pour ne plus recevoir ce récapitulatif, décochez-le dans <a href="${escapeHtml(profileUrl)}">votre profil</a>.</p>`;
 
 	await transporter.sendMail({ from: SMTP_FROM, to, subject, text, html });
+}
+
+// =====================================================================
+// Les départs : une bénévole quitte l'association, une FA demande à arrêter
+// =====================================================================
+
+/** Le lien d'un élément rendu, dans l'outil (rien si l'adresse du site n'est pas configurée) */
+function itemUrl(item: NoticeItem) {
+	const id = encodeURIComponent(item.id);
+	return item.kind === 'form'
+		? toolUrl(`/dashboard/forms?${ENTITY_PARAM}=${id}&scope=all`)
+		: toolUrl(`/${ENTITY_PAGES[item.kind]}?${ENTITY_PARAM}=${id}`);
+}
+
+const ITEM_GROUPS = [
+	{ kind: 'cat', title: 'Chats' },
+	{ kind: 'sos', title: 'SOS' },
+	{ kind: 'form', title: 'Demandes' }
+] as const;
+
+/**
+ * Une bénévole a quitté l'association : ce qui a été rendu, à chaque admin (son prénom à elle,
+ * et le nom complet de la bénévole). `byName` : l'admin qui a supprimé le compte.
+ */
+export async function sendVolunteerLeftEmail({
+	to,
+	adminFirstName,
+	personName,
+	items,
+	isHost,
+	byName
+}: {
+	to: string;
+	adminFirstName: string;
+	personName: string;
+	items: NoticeItem[];
+	isHost: boolean;
+	byName?: string;
+}) {
+	const today = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
+	const intro = byName
+		? `${byName} a supprimé le compte bénévole de ${personName} le ${today}.`
+		: `${personName} a supprimé son compte bénévole le ${today}.`;
+	const priority = items.filter((item) => item.priority);
+	const line = (item: NoticeItem) => `${item.label} : ${item.note}`;
+	const htmlLine = (item: NoticeItem) => {
+		const url = itemUrl(item);
+		const label = escapeHtml(item.label);
+		return `<li>${url ? `<a href="${escapeHtml(url)}" style="color:#b8203f">${label}</a>` : label} : ${escapeHtml(item.note)}</li>`;
+	};
+	const groups = ITEM_GROUPS.map((group) => ({
+		...group,
+		list: items.filter((item) => item.kind === group.kind && !item.priority)
+	})).filter((group) => group.list.length > 0);
+	const dashboard = toolUrl('/dashboard');
+	const hostLine = isHost ? 'Elle était aussi famille d’accueil : sa fiche FA reste active.' : null;
+
+	await transporter.sendMail({
+		from: SMTP_FROM,
+		to,
+		subject: `👋 ${personName} a quitté l'association`,
+		text: `Bonjour ${adminFirstName},
+
+${intro} ${items.length ? 'Ce qu’elle suivait a été rendu à l’association :' : 'Elle ne suivait rien en ce moment.'}
+${priority.length ? `\n⚠️ En priorité\n${priority.map((item) => `• ${line(item)}`).join('\n')}\n` : ''}${groups
+			.map(
+				(group) => `\n${group.title}\n${group.list.map((item) => `• ${line(item)}`).join('\n')}\n`
+			)
+			.join(
+				''
+			)}${hostLine ? `\n${hostLine}\n` : ''}${dashboard ? `\nOuvrir le dashboard : ${dashboard}\n` : ''}
+L'équipe des Pattounes du Cœur`,
+		html: `<p>Bonjour ${escapeHtml(adminFirstName)},</p>
+			<p>${escapeHtml(intro)} ${items.length ? 'Ce qu’elle suivait a été rendu à l’association :' : 'Elle ne suivait rien en ce moment.'}</p>
+			${priority.length ? `<p style="margin-bottom:4px"><strong>⚠️ En priorité</strong></p><ul style="margin-top:0">${priority.map(htmlLine).join('')}</ul>` : ''}
+			${groups.map((group) => `<p style="margin-bottom:4px"><strong>${group.title}</strong></p><ul style="margin-top:0">${group.list.map(htmlLine).join('')}</ul>`).join('')}
+			${dashboard ? `<p><a href="${escapeHtml(dashboard)}" style="display:inline-block;padding:10px 18px;background:#dd6476;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir le dashboard</a></p>` : ''}
+			${hostLine ? `<p style="color:#666;font-size:13px">${escapeHtml(hostLine)}</p>` : ''}
+			<p>L'équipe des Pattounes du Cœur</p>`
+	});
+}
+
+/** Une FA (aussi bénévole) demande à ne plus être FA : à chaque admin, avec les chats chez elle */
+export async function sendHostStopRequestEmail({
+	to,
+	adminFirstName,
+	personName,
+	hostId,
+	cats
+}: {
+	to: string;
+	adminFirstName: string;
+	personName: string;
+	hostId: string;
+	cats: string[];
+}) {
+	const hostUrl = toolUrl(`/${ENTITY_PAGES.host}?${ENTITY_PARAM}=${encodeURIComponent(hostId)}`);
+	const catsText = cats.length
+		? `${cats.length} chat${cats.length > 1 ? 's sont' : ' est'} chez elle : ${cats.join(', ')}. Placez-${cats.length > 1 ? 'les' : 'le'} dans une autre famille d'accueil, puis supprimez son profil FA.`
+		: "Aucun chat n'est chez elle : vous pouvez supprimer son profil FA.";
+
+	await transporter.sendMail({
+		from: SMTP_FROM,
+		to,
+		subject: `🏠 ${personName} demande à ne plus être famille d'accueil`,
+		text: `Bonjour ${adminFirstName},
+
+${personName} demande à ne plus être famille d'accueil. Son compte bénévole, lui, reste.
+
+${catsText}
+${hostUrl ? `\nOuvrir sa fiche FA : ${hostUrl}\n` : ''}
+L'équipe des Pattounes du Cœur`,
+		html: `<p>Bonjour ${escapeHtml(adminFirstName)},</p>
+			<p><strong>${escapeHtml(personName)}</strong> demande à ne plus être famille d'accueil. Son compte bénévole, lui, reste.</p>
+			<p>${escapeHtml(catsText)}</p>
+			${hostUrl ? `<p><a href="${escapeHtml(hostUrl)}" style="display:inline-block;padding:10px 18px;background:#dd6476;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir sa fiche FA</a></p>` : ''}
+			<p>L'équipe des Pattounes du Cœur</p>`
+	});
 }

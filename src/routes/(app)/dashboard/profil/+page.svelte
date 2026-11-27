@@ -10,6 +10,7 @@
 	import ProfileHeader from '#lib/components/profile/ProfileHeader.svelte';
 	import ProfileBreakCard from '#lib/components/profile/ProfileBreakCard.svelte';
 	import WeeklyDigestSwitch from '#lib/components/profile/WeeklyDigestSwitch.svelte';
+	import ProfileLeaveZone from '#lib/components/profile/ProfileLeaveZone.svelte';
 	import { toast } from 'svelte-sonner';
 	import { enhance } from '$app/forms';
 	import {
@@ -347,6 +348,9 @@
 				</Card.Root>
 			</aside>
 		</div>
+
+		<!-- Sous les deux colonnes, sur toute la largeur : arrêter d'être FA, supprimer son compte -->
+		<ProfileLeaveZone departure={data.departure} hostStop={data.hostStop} />
 	</div>
 </main>
 
