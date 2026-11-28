@@ -9,6 +9,11 @@ import { inviteToJoin } from '#lib/server/invitations/mutations.ts';
 import { isEmailBlacklisted } from '../accountStatus';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
+import {
+	isWorkingAdmin,
+	LAST_ADMIN_CHANGE_MESSAGE,
+	removesLastAdmin
+} from '#lib/volunteers/lastAdmin.ts';
 
 const PROFIL_FIELDS = [
 	'firstName',
@@ -244,6 +249,20 @@ export async function updateVolunteer({
 				error: 'Non autorisé à modifier le rôle',
 				errors: {}
 			};
+		}
+
+		// La dernière admin active ne perd ni son rôle ni son accès (passage en STOP)
+		if (isWorkingAdmin(existingVolunteer.role, existingVolunteer.actif)) {
+			const workingAdmins = await prisma.volunteer.count({
+				where: { role: 'ADMIN', OR: [{ actif: null }, { actif: { not: 'STOP' } }] }
+			});
+			if (removesLastAdmin(existingVolunteer, validatedData, workingAdmins)) {
+				return {
+					success: false,
+					error: LAST_ADMIN_CHANGE_MESSAGE,
+					errors: { role: [LAST_ADMIN_CHANGE_MESSAGE] }
+				};
+			}
 		}
 
 		// Seul un ADMIN peut modifier les champs de VOLUNTEER_FIELDS

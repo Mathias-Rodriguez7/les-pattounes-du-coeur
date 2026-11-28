@@ -63,6 +63,10 @@ model Volunteer {
   // Le récapitulatif de ses tâches, chaque lundi matin (elle peut le désactiver dans son profil)
   weeklyDigest         Boolean @default(true) @map("weekly_digest")
   noticeDismissals     StaffNoticeDismissal[] // les avis du dashboard qu'elle a marqués « J'ai vu »
+  // Organigramme : sa fonction au bureau (vide pour la plupart), ses pôles et ses missions
+  bureauRole           BureauRole? @map("bureau_role")
+  poles                PoleMember[]
+  duties               OrgDutyPerson[]
 }
 
 model Host {
@@ -1015,4 +1019,84 @@ model ApplicationLink {
 
   @@index([profilId])
   @@map("application_link")
+}
+
+// ── Organigramme ───────────────────────────────────────────────────────────────
+
+enum BureauRole {
+  PRESIDENT
+  VICE_PRESIDENT
+  TREASURER
+  SECRETARY
+}
+
+// Un pôle de l'association (SOS, Familles d'accueil, Communication, Dons…), géré par les admins
+model Pole {
+  id        String       @id @default(uuid()) @db.Uuid
+  name      String       @db.VarChar(60)
+  color     String       @db.VarChar(20) // une clé de POLE_COLORS
+  order     Int          @default(0)
+  icon      String?      @db.VarChar(30) // une clé de ORG_ICONS
+  createdAt DateTime     @default(now()) @map("createdAt")
+  members   PoleMember[]
+  duties    OrgDuty[]
+
+  @@map("pole")
+}
+
+// Une bénévole dans un pôle : responsable ou non, avec sa fonction (« Gestion et trappage »…)
+model PoleMember {
+  volunteerId String    @db.Uuid @map("volunteer_id")
+  poleId      String    @db.Uuid @map("pole_id")
+  isLead      Boolean   @default(false) @map("is_lead")
+  fonction    String?   @db.VarChar(60)
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  pole        Pole      @relation(fields: [poleId], references: [id], onDelete: Cascade)
+
+  @@id([volunteerId, poleId])
+  @@map("pole_member")
+}
+
+enum OrgDutySection {
+  ENTRY   // une demande arrive : où l'envoyer
+  STEP    // le parcours d'un chat
+  SUPPORT // en soutien
+}
+
+// Vue Fonctionnement : une porte d'entrée, une étape du parcours ou une activité en soutien
+model OrgDuty {
+  id      String          @id @default(uuid()) @db.Uuid
+  section OrgDutySection
+  order   Int             @default(0)
+  title   String          @db.VarChar(60)
+  detail  String?         @db.VarChar(500)
+  // Qui, en texte libre quand ce n'est pas une bénévole (« Jimmy, Mairie »)
+  note    String?         @db.VarChar(120)
+  // Lien vers une page de l'outil (« /dashboard/sos ») ou un document externe
+  link    String?         @db.VarChar(300)
+  icon    String?         @db.VarChar(30) // une clé de ORG_ICONS
+  // Une étape : qui agit (« Bénévole du chat »)
+  actor   String?         @db.VarChar(80)
+  // Une étape : ce qu'on fait dans l'outil · une tuile « En soutien » : les noms (Almo, Instagram…)
+  items   String[]        @default([])
+  poleId  String?         @db.Uuid @map("pole_id")
+  pole    Pole?           @relation(fields: [poleId], references: [id], onDelete: SetNull)
+  // Une demande qui arrive → l'étape du parcours où elle entre (« → Étape 1 »)
+  targetStepId String?    @db.Uuid @map("target_step_id")
+  targetStep   OrgDuty?   @relation("dutyTarget", fields: [targetStepId], references: [id], onDelete: SetNull)
+  entries      OrgDuty[]  @relation("dutyTarget")
+  people  OrgDutyPerson[]
+
+  @@index([section, order])
+  @@map("org_duty")
+}
+
+model OrgDutyPerson {
+  dutyId      String    @db.Uuid @map("duty_id")
+  volunteerId String    @db.Uuid @map("volunteer_id")
+  duty        OrgDuty   @relation(fields: [dutyId], references: [id], onDelete: Cascade)
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  @@id([dutyId, volunteerId])
+  @@map("org_duty_person")
 }

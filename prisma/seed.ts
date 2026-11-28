@@ -7,6 +7,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { fakerFR as faker } from '@faker-js/faker';
 import { hashPassword } from '../src/lib/server/hashing';
 import { randomUUID } from 'node:crypto';
+
+type OrgDutySeedSection = 'ENTRY' | 'STEP' | 'SUPPORT';
 import { S3Client, PutObjectCommand, CopyObjectCommand } from '@aws-sdk/client-s3';
 import { readFile } from 'node:fs/promises';
 
@@ -849,6 +851,8 @@ async function main() {
 	await prisma.staffNotice.deleteMany();
 	// Les invitations en attente (elles survivaient d'un seed à l'autre)
 	await prisma.invitation.deleteMany();
+	await prisma.orgDuty.deleteMany();
+	await prisma.pole.deleteMany();
 	await prisma.volunteer.deleteMany();
 	await prisma.host.deleteMany();
 	await prisma.blacklistHistoric.deleteMany();
@@ -2255,6 +2259,303 @@ async function main() {
 				createdAt: daysAgo(days)
 			}
 		});
+	}
+
+	// ---------------------
+	// 🏛️ ORGANIGRAMME : même structure que celui de l'association (bureau, 4 pôles, parcours)
+	// avec les bénévoles du seed. Une même personne peut avoir plusieurs casquettes.
+	// ---------------------
+	console.log("🏛️ Création de l'organigramme...");
+	const team = activeVolunteers.filter((v) => v.id !== admin.id && v.id !== manager.id);
+	// Le nombre de bénévoles actives varie d'un seed à l'autre : on boucle si besoin
+	const t = (i: number) => team[i % team.length];
+	const bureau = [
+		{ id: admin.id, bureauRole: 'PRESIDENT' as const },
+		{ id: manager.id, bureauRole: 'VICE_PRESIDENT' as const },
+		{ id: t(0).id, bureauRole: 'TREASURER' as const },
+		{ id: t(1).id, bureauRole: 'SECRETARY' as const }
+	];
+	for (const { id, bureauRole } of bureau) {
+		await prisma.volunteer.update({ where: { id }, data: { bureauRole } });
+	}
+	const pole = (name: string, color: string, order: number, icon: string) =>
+		prisma.pole.create({ data: { name, color, order, icon } });
+	const poleSos = await pole('Pôle SOS', 'amber', 0, 'siren');
+	const poleFa = await pole("Familles d'accueil", 'coral', 1, 'home');
+	const poleCom = await pole('Communication', 'teal', 2, 'megaphone');
+	const poleDons = await pole('Dons', 'blue', 3, 'gift');
+	// Pas de membres : il sert aux bandes du parcours (l'organigramme cache les pôles vides)
+	const poleAdoption = await pole('Adoption', 'pink', 4, 'adopt');
+	// [pôle, responsable, [fonction, membres][]]
+	const poleMembers: [typeof poleSos, string, [string | null, typeof team][]][] = [
+		[
+			poleSos,
+			manager.id,
+			[
+				['Gestion et trappage', team.slice(2, 10)],
+				['Gestion uniquement', team.slice(10, 12)],
+				['Trappage uniquement', team.slice(12, 14)]
+			]
+		],
+		[
+			poleFa,
+			admin.id,
+			[
+				['Gestionnaires FA', [...team.slice(3, 7), ...team.slice(14, 18)]],
+				['Gestionnaires occasionnelles', team.slice(18, 20)]
+			]
+		],
+		[poleCom, comm.id, [['Réseaux sociaux et partenariats', team.slice(5, 8)]]],
+		[poleDons, t(8).id, [['Stock et opérations caddies', team.slice(9, 11)]]]
+	];
+	for (const [p, leadId, groups] of poleMembers) {
+		await prisma.poleMember.create({
+			data: { poleId: p.id, volunteerId: leadId, isLead: true }
+		});
+		const seen = new Set([leadId]);
+		for (const [fonction, members] of groups) {
+			for (const m of members) {
+				if (seen.has(m.id)) continue;
+				seen.add(m.id);
+				await prisma.poleMember.create({ data: { poleId: p.id, volunteerId: m.id, fonction } });
+			}
+		}
+	}
+	// Les décisionnaires = les admins de l'outil (aucune donnée à créer)
+	type DutySeed = {
+		title: string;
+		detail?: string;
+		note?: string;
+		link?: string;
+		poleId?: string;
+		people?: string[];
+		icon?: string;
+		actor?: string;
+		items?: string[];
+		/** Une demande : le titre de l'étape où elle entre */
+		target?: string;
+	};
+	const duties: [OrgDutySeedSection, DutySeed[]][] = [
+		[
+			'ENTRY',
+			[
+				{
+					title: 'Chat sauvage, blessé, chatons',
+					icon: 'cat',
+					target: 'SOS reçu',
+					detail:
+						'Chat blessé, à stériliser, minette avec ses chatons, chat sociable abandonné dehors.',
+					note: 'Formulaire SOS du site',
+					link: '/agir',
+					poleId: poleSos.id,
+					people: [manager.id]
+				},
+				{
+					title: 'Abandon, questions diverses',
+					icon: 'mail',
+					target: 'SOS reçu',
+					detail:
+						'Particulier qui abandonne son chat, chat perdu, problème de comportement, besoin de conseils.',
+					note: "Mail de l'association",
+					people: [t(2).id]
+				},
+				{
+					title: 'Devenir FA ou bénévole',
+					icon: 'join',
+					target: 'Placé en FA',
+					note: 'Formulaires du site',
+					link: '/agir',
+					people: [t(2).id]
+				},
+				{
+					title: 'Adopter un chat',
+					icon: 'adopt',
+					target: "Demande d'adoption",
+					detail: 'Adoption ou conseils sur une adoption.',
+					note: 'Mail adoptions',
+					link: '/adoptions',
+					people: [admin.id]
+				},
+				{
+					title: 'Chats libres à stériliser',
+					icon: 'scissors',
+					detail: "Protocole de la Mairie, ou prise en charge par l'association.",
+					note: 'Mail chats libres'
+				}
+			]
+		],
+		[
+			'STEP',
+			[
+				{
+					title: 'SOS reçu',
+					icon: 'siren',
+					actor: 'Formulaire du site',
+					detail: 'Une personne signale un chat sur le site.',
+					items: ['Le SOS arrive « À valider » sur la page SOS', "Un mail part à l'association"],
+					link: '/dashboard/sos',
+					poleId: poleSos.id,
+					people: [manager.id]
+				},
+				{
+					title: 'Validé',
+					icon: 'gavel',
+					actor: 'Décisionnaire',
+					detail: 'Une décisionnaire décide si l’association prend en charge.',
+					items: [
+						'Valider : le SOS passe « À prendre »',
+						'Ou classer sans suite, avec un motif',
+						'Fusionner les doublons, relier les SOS proches'
+					],
+					link: '/dashboard/sos?vue=PENDING',
+					poleId: poleSos.id
+				},
+				{
+					title: 'Pris en charge',
+					icon: 'paw',
+					actor: 'Gestionnaire SOS',
+					items: [
+						'Prendre le SOS (il passe dans « Mes SOS »)',
+						'Trapper si besoin, noter le suivi',
+						'Créer la fiche du chat depuis le SOS',
+						'Clôturer le SOS'
+					],
+					link: '/dashboard/sos',
+					poleId: poleSos.id
+				},
+				{
+					title: 'Placé en FA',
+					icon: 'home',
+					actor: 'Gestionnaire FA',
+					items: [
+						'Proposer le chat à des FA disponibles',
+						'Relancer les FA qui ne répondent pas',
+						'Valider le placement quand une FA accepte'
+					],
+					link: '/dashboard/chat',
+					poleId: poleFa.id,
+					people: [t(2).id, t(3).id, t(4).id]
+				},
+				{
+					title: 'La bénévole gère le chat',
+					icon: 'check',
+					actor: 'Bénévole du chat',
+					items: [
+						'Remplir la fiche : santé, caractère, compatibilités',
+						'Ajouter les photos',
+						'Noter les soins et les visites véto',
+						'Rester en lien avec la FA'
+					],
+					link: '/dashboard/chat',
+					poleId: poleFa.id
+				},
+				{
+					title: 'Demande de publication',
+					icon: 'send',
+					actor: 'Bénévole du chat',
+					items: ['Vérifier que la fiche est complète', 'Cliquer sur « Demander la publication »'],
+					link: '/dashboard/chat',
+					poleId: poleCom.id
+				},
+				{
+					title: 'Publication validée',
+					icon: 'megaphone',
+					actor: 'Bénévole Communication',
+					items: [
+						'Relire la fiche et les photos',
+						'Valider : le chat apparaît sur le site',
+						'Ou refuser, avec un mot pour la bénévole',
+						'Partager sur les réseaux'
+					],
+					link: '/dashboard/chat',
+					poleId: poleCom.id,
+					people: [comm.id, t(6).id]
+				},
+				{
+					title: "Demande d'adoption",
+					icon: 'form',
+					actor: 'Personne en particulier',
+					items: [
+						"La famille remplit le formulaire d'adoption du site",
+						'La demande arrive dans Formulaires'
+					],
+					link: '/dashboard/forms',
+					poleId: poleAdoption.id
+				},
+				{
+					title: 'Réservé',
+					icon: 'bookmark',
+					actor: 'Bénévole du chat, validé par Communication',
+					items: [
+						'La bénévole du chat demande la réservation',
+						'Une bénévole Communication la valide : bandeau « Réservé » sur le site'
+					],
+					link: '/dashboard/chat',
+					poleId: poleAdoption.id
+				},
+				{
+					title: 'Adopté',
+					icon: 'heart',
+					actor: 'Bénévole du chat',
+					detail: 'Chaque bénévole gère l’adoption de son chat.',
+					items: [
+						'Rencontrer la famille, faire signer le contrat',
+						"Enregistrer l'adoption (période d'essai de 6 mois)",
+						'Changer le propriétaire sur ICAD'
+					],
+					link: '/dashboard/chat',
+					poleId: poleAdoption.id
+				}
+			]
+		],
+		[
+			'SUPPORT',
+			[
+				{
+					title: 'Stock et caddies',
+					icon: 'package',
+					items: ['Stock', 'Opérations caddies'],
+					poleId: poleDons.id,
+					people: [t(8).id, t(9).id]
+				},
+				{
+					title: 'Argent et adhésions',
+					icon: 'coins',
+					items: ['Teaming', 'Cagnotte', 'Adhésions HelloAsso'],
+					people: [t(0).id, t(1).id]
+				},
+				{
+					title: 'Partenariats',
+					icon: 'handshake',
+					items: ['Almo', 'Zoomalia', 'Lilo'],
+					poleId: poleCom.id
+				},
+				{
+					title: 'Réseaux sociaux',
+					icon: 'share',
+					items: ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'Newsletter'],
+					poleId: poleCom.id
+				}
+			]
+		]
+	];
+	// Les étapes d'abord : les demandes pointent vers elles
+	const stepIds = new Map<string, string>();
+	const sectionOrder = ['STEP', 'ENTRY', 'SUPPORT'];
+	duties.sort((a, b) => sectionOrder.indexOf(a[0]) - sectionOrder.indexOf(b[0]));
+	for (const [section, list] of duties) {
+		for (const [order, { people = [], target, ...d }] of list.entries()) {
+			const created = await prisma.orgDuty.create({
+				data: {
+					section,
+					order,
+					...d,
+					targetStepId: target ? stepIds.get(target) : undefined,
+					people: { create: people.map((volunteerId) => ({ volunteerId })) }
+				}
+			});
+			if (section === 'STEP') stepIds.set(d.title, created.id);
+		}
 	}
 
 	// ---------------------

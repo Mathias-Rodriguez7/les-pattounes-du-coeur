@@ -11,7 +11,8 @@ import {
 	Stethoscope,
 	Siren,
 	Ban,
-	Map as MapIcon
+	Map as MapIcon,
+	Network
 } from '@lucide/svelte';
 
 // Les pages du dashboard : UNE liste pour la sidebar (ordinateur) et la barre d'onglets (mobile).
@@ -74,6 +75,13 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		label: 'Documents',
 		icon: FileQuestionMark,
 		href: 'dashboard/information',
+		roles: ALL,
+		section: 'Ressources'
+	},
+	{
+		label: 'Organigramme',
+		icon: Network,
+		href: 'dashboard/organigramme',
 		roles: ALL,
 		section: 'Ressources'
 	},
