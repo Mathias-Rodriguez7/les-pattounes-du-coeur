@@ -42,7 +42,7 @@ function placeLabel(place: Place & { district?: string | null }): string | null 
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	requireAdmin(locals, '/dashboard');
+	requireAdmin(locals);
 
 	const [volunteers, hosts, sosList] = await Promise.all([
 		prisma.volunteer.findMany({

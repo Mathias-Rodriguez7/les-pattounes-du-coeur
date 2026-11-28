@@ -5,6 +5,7 @@ import type { Prisma } from '@prisma/client';
 import { createNews, updateNews, deleteNews } from '#lib/server/news/mutations.ts';
 import { canManageNews, canDeleteNews } from '#lib/permissions/news.ts';
 import { fail, redirect } from '@sveltejs/kit';
+import { requireUser } from '#lib/server/permissions/roles.ts';
 import { newsDashboardSelect, toNewsFull } from '#lib/server/news/queries.ts';
 import { generateCatsNews, getNewsCatsCandidateIds } from '#lib/server/news/catsNews.ts';
 import { generateCatsSchema } from '#lib/schemas/news.ts';
@@ -13,10 +14,9 @@ import { SHARE_NETWORKS } from '#lib/news/shareTexts.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	// Même règle que la barre latérale, mais appliquée par le serveur
-	if (!locals.user) redirect(302, '/');
-	if (!canManageNews(locals.user.role)) redirect(302, '/dashboard');
+	const { role } = requireUser(locals);
+	if (!canManageNews(role)) redirect(302, '/dashboard');
 
-	const role = locals.user.role;
 	const canManage = canManageNews(role);
 
 	// Requêtes indépendantes → lancées en parallèle

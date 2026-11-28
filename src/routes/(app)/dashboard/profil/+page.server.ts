@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { requireUser } from '#lib/server/permissions/roles.ts';
 import prisma from '#lib/server/prisma.ts';
 import { hashPassword, verifyPassword } from '#lib/server/hashing.ts';
 import { z } from 'zod';
@@ -13,13 +14,9 @@ import { executeDeparture, previewDeparture } from '#lib/server/volunteers/depar
 import { cancelHostStop, catsAtHome, requestHostStop } from '#lib/server/hosts/stop.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) {
-		redirect(302, '/login');
-	}
+	const volunteerId = requireUser(locals).id;
 
 	try {
-		const volunteerId = locals.user.id;
-
 		const volunteer = await prisma.volunteer.findUnique({
 			where: { id: volunteerId },
 			include: {

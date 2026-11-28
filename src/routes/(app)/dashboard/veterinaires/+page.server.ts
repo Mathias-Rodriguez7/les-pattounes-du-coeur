@@ -1,6 +1,5 @@
-import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { hasAdminRole } from '#lib/server/permissions/roles.ts';
+import { hasAdminRole, requireUser } from '#lib/server/permissions/roles.ts';
 import { allVeterinarians } from '#lib/server/veterinarians/queries.ts';
 import {
 	createVeterinarianAction,
@@ -10,9 +9,7 @@ import {
 
 // Tout le monde consulte la liste (coordonnées, horaires) ; seule l'admin la modifie
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) redirect(302, '/');
-
-	const isAdmin = hasAdminRole(locals.user);
+	const isAdmin = hasAdminRole(requireUser(locals));
 	const veterinarians = await allVeterinarians();
 
 	return {

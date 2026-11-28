@@ -2,7 +2,7 @@ import { fail, type RequestEvent } from '@sveltejs/kit';
 import type { Prisma } from '@prisma/client';
 import prisma from '#lib/server/prisma.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
-import { canManageCat } from '#lib/server/permissions/cat.ts';
+import { canCreateCat, canManageCat } from '#lib/server/permissions/cat.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { z } from 'zod';
 import { sosForNewCat } from '#lib/server/sos/actions.ts';
@@ -18,9 +18,6 @@ import {
 // Un chat libre = un Cat au statut FREE + ses infos (FreeCatInfo). La stérilisation est un soin,
 // la bénévole qui l'a attrapé est sa gestionnaire (CatVolunteer) : comme pour un chat asso.
 // Les droits sont relus en base à chaque fois : jamais ceux envoyés par le navigateur.
-
-/** Les rôles qui créent des chats (les mêmes que pour un chat asso) */
-const CAT_CREATOR_ROLES = ['ADMIN', 'MANAGER', 'COMMUNICATION'];
 
 async function readForm(request: Request) {
 	return Object.fromEntries(await request.formData());
@@ -97,7 +94,7 @@ function freeInfoData(data: Omit<UpdateFreeCatInput, 'catId'>) {
 /** Créer un chat libre, sa stérilisation (un soin) et le lien avec sa gestionnaire : tout ou rien */
 export async function createFreeCatAction({ request, locals }: RequestEvent) {
 	const user = locals.user;
-	if (!user || !CAT_CREATOR_ROLES.includes(user.role)) {
+	if (!canCreateCat(user)) {
 		return fail(403, { success: false, error: 'Non autorisé' });
 	}
 

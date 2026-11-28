@@ -1,4 +1,4 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
 import { linksTo, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
@@ -20,14 +20,10 @@ import { formInclude } from '#lib/types/form.ts';
 import { withBlacklist } from '#lib/server/accountStatus.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
 import { deleteFormAction } from '#lib/server/forms/delete.ts';
-import { hasAdminRole } from '#lib/server/permissions/roles.ts';
+import { hasAdminRole, requireUser } from '#lib/server/permissions/roles.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	if (!locals.user) {
-		redirect(302, '/');
-	}
-
-	const user = locals.user;
+	const user = requireUser(locals);
 	const volunteerId = user.id;
 	// locals.user est rechargé à chaque requête : inutile de relire le rôle en base
 	const isAdmin = hasAdminRole(user);

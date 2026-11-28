@@ -1,4 +1,4 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
 import {
@@ -6,10 +6,10 @@ import {
 	updateInfoDocument,
 	deleteInfoDocument
 } from '#lib/server/infoDocuments/mutations.ts';
-import { hasAdminRole } from '#lib/server/permissions/roles.ts';
+import { hasAdminRole, requireUser } from '#lib/server/permissions/roles.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) redirect(302, '/');
+	const user = requireUser(locals);
 
 	const documents = await prisma.infoDocument.findMany({
 		orderBy: { title: 'asc' },
@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			url: `/api/media/${doc.file.id}`,
 			downloadUrl: `/api/media/${doc.file.id}?download=1`
 		})),
-		isAdmin: hasAdminRole(locals.user)
+		isAdmin: hasAdminRole(user)
 	};
 };
 

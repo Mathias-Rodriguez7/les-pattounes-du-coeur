@@ -1,18 +1,15 @@
 import type { Actions, PageServerLoad } from './$types';
-import { error, redirect } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
+import { requireUser } from '#lib/server/permissions/roles.ts';
 import prisma from '#lib/server/prisma.ts';
 import { resumeTaskAction, snoozeTaskAction, snoozesOf, tasksFor } from '#lib/server/tasks.ts';
 import { IN_HOME_PLACEMENT, monthlySeries, myStatsFor } from '#lib/server/dashboard/myStats.ts';
 import { dismissNoticeAction, staffNoticesFor } from '#lib/server/notices.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) {
-		redirect(302, '/login');
-	}
+	const user = requireUser(locals);
 
 	try {
-		const user = locals.user;
-
 		// Les stats ET les tâches, en parallèle
 		const [stats, myStats, myTasks, mySnoozes, notices] = await Promise.all([
 			getAssociationStats(),

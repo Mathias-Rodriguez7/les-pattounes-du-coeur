@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { deleteFiles } from '#lib/server/storage.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
-import { canManageCat } from '#lib/server/permissions/cat.ts';
+import { canCreateCat, canManageCat } from '#lib/server/permissions/cat.ts';
 import { canPublishCats } from '#lib/permissions/publication.ts';
 
 const CAT_FIELDS = [
@@ -67,7 +67,7 @@ function buildCatData(data: CreateCatInput | UpdateCatInput) {
 }
 
 export async function createCat({ request, locals }: { request: Request; locals: App.Locals }) {
-	if (!locals.user || !['ADMIN', 'MANAGER', 'COMMUNICATION'].includes(locals.user.role)) {
+	if (!canCreateCat(locals.user)) {
 		return { success: false, error: 'Non autorisé', errors: {} };
 	}
 
@@ -196,7 +196,7 @@ export async function createCat({ request, locals }: { request: Request; locals:
 }
 
 export async function updateCat({ request, locals }: { request: Request; locals: App.Locals }) {
-	if (!locals.user || !['ADMIN', 'MANAGER', 'COMMUNICATION'].includes(locals.user.role)) {
+	if (!canCreateCat(locals.user)) {
 		return { success: false, error: 'Non autorisé', errors: {} };
 	}
 
