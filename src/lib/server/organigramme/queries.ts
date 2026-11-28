@@ -2,12 +2,17 @@
 import prisma from '#lib/server/prisma.ts';
 import { buildOrganigramme } from '#lib/organigramme/build.ts';
 
+// Celles qui ont arrêté (STOP) ou dont le compte est coupé (blacklist active) n'apparaissent pas
+const ACTIVE_VOLUNTEERS = {
+	OR: [{ actif: null }, { actif: { not: 'STOP' as const } }],
+	profil: { blacklists: { none: { isBlacklisted: true } } }
+};
+
 /** L'organigramme et la vue Fonctionnement, pour toutes les bénévoles connectées */
 export async function loadOrganigramme() {
 	const [volunteers, poles, duties] = await Promise.all([
 		prisma.volunteer.findMany({
-			// Celles qui ont arrêté (STOP) n'apparaissent plus
-			where: { OR: [{ actif: null }, { actif: { not: 'STOP' } }] },
+			where: ACTIVE_VOLUNTEERS,
 			select: {
 				id: true,
 				role: true,
@@ -43,7 +48,7 @@ export async function loadOrganigramme() {
 /** Les bénévoles qu'on peut placer dans l'organigramme (admin) : toutes sauf celles parties */
 export async function organigrammeChoices() {
 	const volunteers = await prisma.volunteer.findMany({
-		where: { OR: [{ actif: null }, { actif: { not: 'STOP' } }] },
+		where: ACTIVE_VOLUNTEERS,
 		select: { id: true, profil: { select: { firstName: true, lastName: true } } },
 		orderBy: [{ profil: { firstName: 'asc' } }, { profil: { lastName: 'asc' } }]
 	});

@@ -17,6 +17,28 @@ import { moveBand } from '#lib/organigramme/order.ts';
 
 const notAdmin = () => fail(403, { success: false, error: 'Action réservée à l’admin' });
 const readForm = async (request: Request) => Object.fromEntries(await request.formData());
+/** Des personnes choisies ont disparu entre-temps (compte supprimé) : message clair, pas de 500 */
+async function missingVolunteers(ids: string[]) {
+	const unique = [...new Set(ids)];
+	if (!unique.length) return false;
+	const found = await prisma.volunteer.count({ where: { id: { in: unique } } });
+	return found !== unique.length;
+}
+const GONE = () =>
+	fail(400, {
+		success: false,
+		error: 'Une des personnes choisies n’a plus de compte. Rechargez la page et recommencez.'
+	});
+
+/** Le pôle ou la carte a été supprimé entre-temps (Prisma P2025) */
+const isNotFound = (error: unknown) =>
+	typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2025';
+const GONE_ITEM = () =>
+	fail(404, {
+		success: false,
+		error: 'Cet élément a été supprimé entre-temps. Rechargez la page.'
+	});
+
 const invalid = (error: Parameters<typeof zodFieldErrors>[0]) =>
 	fail(400, {
 		success: false,
@@ -29,6 +51,9 @@ export async function saveBureauAction({ request, locals }: RequestEvent) {
 	if (!hasAdminRole(locals.user)) return notAdmin();
 	const parsed = bureauSchema.safeParse(await readForm(request));
 	if (!parsed.success) return invalid(parsed.error);
+	if (await missingVolunteers(BUREAU_FIELDS.flatMap((role) => parsed.data[role] ?? []))) {
+		return GONE();
+	}
 
 	await prisma.$transaction([
 		prisma.volunteer.updateMany({
@@ -52,25 +77,31 @@ export async function savePoleAction({ request, locals }: RequestEvent) {
 	const { poleId, members, ...data } = parsed.data;
 	// Une personne n'apparaît qu'une fois dans un pôle
 	const unique = [...new Map(members.map((m) => [m.volunteerId, m])).values()];
+	if (await missingVolunteers(unique.map((m) => m.volunteerId))) return GONE();
 
-	await prisma.$transaction(async (tx) => {
-		const pole = poleId
-			? await tx.pole.update({ where: { id: poleId }, data })
-			: await tx.pole.create({
-					data: { ...data, order: await tx.pole.count() }
+	try {
+		await prisma.$transaction(async (tx) => {
+			const pole = poleId
+				? await tx.pole.update({ where: { id: poleId }, data })
+				: await tx.pole.create({
+						data: { ...data, order: await tx.pole.count() }
+					});
+			await tx.poleMember.deleteMany({ where: { poleId: pole.id } });
+			if (unique.length) {
+				await tx.poleMember.createMany({
+					data: unique.map((m) => ({
+						poleId: pole.id,
+						volunteerId: m.volunteerId,
+						isLead: m.isLead,
+						fonction: m.isLead ? null : m.fonction || null
+					}))
 				});
-		await tx.poleMember.deleteMany({ where: { poleId: pole.id } });
-		if (unique.length) {
-			await tx.poleMember.createMany({
-				data: unique.map((m) => ({
-					poleId: pole.id,
-					volunteerId: m.volunteerId,
-					isLead: m.isLead,
-					fonction: m.isLead ? null : m.fonction || null
-				}))
-			});
-		}
-	});
+			}
+		});
+	} catch (error) {
+		if (isNotFound(error)) return GONE_ITEM();
+		throw error;
+	}
 	return { success: true, message: poleId ? `${data.name} enregistré` : `${data.name} créé` };
 }
 
@@ -132,20 +163,26 @@ export async function saveDutyAction({ request, locals }: RequestEvent) {
 		items: section === 'ENTRY' ? [] : fields.items
 	};
 	const peopleIds = [...new Set(people)];
+	if (await missingVolunteers(peopleIds)) return GONE();
 
-	await prisma.$transaction(async (tx) => {
-		const duty = dutyId
-			? await tx.orgDuty.update({ where: { id: dutyId }, data })
-			: await tx.orgDuty.create({
-					data: { ...data, section, order: await tx.orgDuty.count({ where: { section } }) }
+	try {
+		await prisma.$transaction(async (tx) => {
+			const duty = dutyId
+				? await tx.orgDuty.update({ where: { id: dutyId }, data })
+				: await tx.orgDuty.create({
+						data: { ...data, section, order: await tx.orgDuty.count({ where: { section } }) }
+					});
+			await tx.orgDutyPerson.deleteMany({ where: { dutyId: duty.id } });
+			if (peopleIds.length) {
+				await tx.orgDutyPerson.createMany({
+					data: peopleIds.map((volunteerId) => ({ dutyId: duty.id, volunteerId }))
 				});
-		await tx.orgDutyPerson.deleteMany({ where: { dutyId: duty.id } });
-		if (peopleIds.length) {
-			await tx.orgDutyPerson.createMany({
-				data: peopleIds.map((volunteerId) => ({ dutyId: duty.id, volunteerId }))
-			});
-		}
-	});
+			}
+		});
+	} catch (error) {
+		if (isNotFound(error)) return GONE_ITEM();
+		throw error;
+	}
 	return { success: true, message: dutyId ? 'Carte enregistrée' : 'Carte ajoutée' };
 }
 

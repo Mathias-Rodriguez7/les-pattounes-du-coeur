@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import KnownPersonSummary from './KnownPersonSummary.svelte';
 	import type { KnownPerson } from '#lib/types/form.ts';
 	import { HOUSEHOLD_FIELDS } from '#lib/hosts/household.ts';
@@ -169,6 +170,12 @@
 </script>
 
 <form method="POST" action="?/host" use:enhance class="space-y-8">
+	<!-- Le lien personnel (?lien=…) : désactivé une fois la candidature envoyée -->
+	{#if known}<input
+			type="hidden"
+			name="lien"
+			value={page.url.searchParams.get('lien') ?? ''}
+		/>{/if}
 	<RequiredLegend />
 	<!-- STEP 1 -->
 	<div class:hidden={step !== 1} class="space-y-6">

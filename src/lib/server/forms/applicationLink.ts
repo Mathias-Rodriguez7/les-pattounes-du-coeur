@@ -107,3 +107,17 @@ export async function knownPersonFromLink(
 	if (!link || link.kind !== kind || link.expiresAt < new Date()) return null;
 	return link.profil;
 }
+
+/**
+ * La candidature est envoyée : le lien personnel ne sert plus. On le supprime, pour que
+ * personne d'autre ne voie les coordonnées préremplies en le rouvrant.
+ */
+export async function consumeApplicationLink(
+	token: FormDataEntryValue | null,
+	kind: 'HOST' | 'VOLUNTEER'
+) {
+	if (typeof token !== 'string' || !token || token.length > 100) return;
+	await prisma.applicationLink.deleteMany({
+		where: { tokenHash: hashInvitationToken(token), kind }
+	});
+}

@@ -9,7 +9,7 @@ import prisma from '#lib/server/prisma.ts';
 import { FormStatus, FormType } from '@prisma/client';
 import { sendLostCatEmail, sendSosAlertEmail } from '#lib/server/mailer.ts';
 import { sendConfirmation } from '#lib/server/formConfirmation.ts';
-import { knownPersonFromLink } from '#lib/server/forms/applicationLink.ts';
+import { consumeApplicationLink, knownPersonFromLink } from '#lib/server/forms/applicationLink.ts';
 import { lostCatFormSchema } from '#lib/schemas/formShema/lostCatForm.ts';
 import { SOS_ALERT_TYPES } from '#lib/constants/sos.ts';
 
@@ -162,7 +162,8 @@ export const actions = {
 	// 🏠 HOST
 	//
 	host: async ({ request }) => {
-		const form = await superValidate(request, zod4(hostFormSchema));
+		const formData = await request.formData();
+		const form = await superValidate(formData, zod4(hostFormSchema));
 
 		// 🆕 Plus de console.log : ils écrivaient les données personnelles dans les logs
 		if (!form.valid) {
@@ -184,6 +185,9 @@ export const actions = {
 			return fail(500, { hostForm: form, message: SAVE_ERROR });
 		}
 
+		await consumeApplicationLink(formData.get('lien'), 'HOST').catch((error) =>
+			console.error('Lien de candidature non désactivé :', error)
+		);
 		await sendConfirmation('HOST', form.data.email, form.data.firstName);
 		return { hostForm: form };
 	},
@@ -192,7 +196,8 @@ export const actions = {
 	// 🤝 VOLUNTEER
 	//
 	volunteer: async ({ request }) => {
-		const form = await superValidate(request, zod4(volunteerFormSchema));
+		const formData = await request.formData();
+		const form = await superValidate(formData, zod4(volunteerFormSchema));
 
 		if (!form.valid) {
 			return fail(400, { volunteerForm: form });
@@ -212,6 +217,9 @@ export const actions = {
 			return fail(500, { volunteerForm: form, message: SAVE_ERROR });
 		}
 
+		await consumeApplicationLink(formData.get('lien'), 'VOLUNTEER').catch((error) =>
+			console.error('Lien de candidature non désactivé :', error)
+		);
 		await sendConfirmation('VOLUNTEER', form.data.email, form.data.firstName);
 		return { volunteerForm: form };
 	},
