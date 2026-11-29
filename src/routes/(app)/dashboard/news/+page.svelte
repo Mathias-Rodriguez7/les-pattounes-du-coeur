@@ -1,5 +1,9 @@
 <!-- app/dashboard/news/+page.svelte -->
 <script lang="ts">
+	import { urlFilter, syncFiltersToUrl } from '#lib/navigation/urlFilters.svelte.ts';
+	import { filterChips } from '#lib/tables/filterChips.ts';
+	import { afterNavigate } from '$app/navigation';
+	import { takeNewParam } from '#lib/navigation/entityLink.ts';
 	import ListDetailLayout from '#lib/components/layout/ListDetailLayout.svelte';
 	import { desktop } from '#lib/utils/media.svelte.ts';
 	import StatCards from '#lib/components/cards/StatCards.svelte';
@@ -16,6 +20,9 @@
 	import { Sparkles } from '@lucide/svelte';
 	import { fade, fly } from 'svelte/transition';
 	import NewsCatGenerateDialog from '#lib/components/news/NewsCatGenerateDialog.svelte';
+	import NewsShareDialog from '#lib/components/news/NewsShareDialog.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { CircleCheck, Share2 } from '@lucide/svelte';
 
 	const { data } = $props();
 
@@ -27,10 +34,27 @@
 
 	let mobilePanelOpen = $state(false);
 	let newsCreateOpen = $state(false);
+
+	// « Créer » depuis le dashboard (?nouveau=1) : le formulaire s'ouvre tout de suite
+	afterNavigate(() => {
+		if (takeNewParam()) newsCreateOpen = true;
+	});
 	let newsCatsOpen = $state(false);
 
+	// ===== PARTAGER SUR LES RÉSEAUX =====
+	let shareNewsId = $state<string | null>(null);
+	let shareOpen = $state(false);
+	const shareNews = $derived(news.find((n) => n.id === shareNewsId) ?? null);
+	function openShare(newsId: string) {
+		shareNewsId = newsId;
+		shareOpen = true;
+	}
+	// Juste après la publication : « X est en ligne » → partager maintenant, ou plus tard
+	let publishedId = $state<string | null>(null);
+	const published = $derived(news.find((n) => n.id === publishedId) ?? null);
+
 	// ===== FILTRES =====
-	let typeFilter = $state('');
+	let typeFilter = $state(urlFilter('type'));
 	let searchQuery = $state('');
 
 	function handleSelectNews(newsId: string) {
@@ -72,6 +96,20 @@
 		typeFilter = '';
 		searchQuery = '';
 	}
+
+	// ===== FILTRES DANS L'ADRESSE ET PUCES DES FILTRES ACTIFS =====
+	// Un rechargement garde les filtres, et le lien d'une liste filtrée peut s'envoyer
+	syncFiltersToUrl(() => ({ type: typeFilter }), {});
+	const chips = $derived(
+		filterChips([
+			{
+				name: 'Type',
+				value: typeFilter,
+				options: NEWS_TYPE_OPTIONS,
+				clear: () => (typeFilter = '')
+			}
+		])
+	);
 </script>
 
 <svelte:head>
@@ -85,10 +123,13 @@
 		cats={data.cats}
 		canEdit={data.canManageNews}
 		canDelete={data.canDeleteNews}
+		onShare={openShare}
 	/>
 {/snippet}
 
 <main in:fade={{ duration: 200 }}>
+	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
+	<h1 class="sr-only">News</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<!-- ================= STATS ================= -->
 		<StatCards cards={statCards} class="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" />
@@ -141,6 +182,7 @@
 								searchPlaceholder="Chercher un titre ou un chat…"
 								searchLabel="Chercher une news par titre ou par chat"
 								onReset={clearFilters}
+								{chips}
 							>
 								{#snippet filters()}
 									<SelectField
@@ -164,6 +206,7 @@
 											<Table.Head>Titre</Table.Head>
 											<Table.Head>Type</Table.Head>
 											<Table.Head>Date</Table.Head>
+											<Table.Head>Réseaux</Table.Head>
 										</Table.Row>
 									</Table.Header>
 									<Table.Body>
@@ -175,7 +218,7 @@
 											/>
 										{:else}
 											<Table.Row>
-												<Table.Cell colspan={3} class="text-muted-foreground py-10 text-center">
+												<Table.Cell colspan={4} class="text-muted-foreground py-10 text-center">
 													{#if searchQuery.trim()}
 														Aucune news trouvée pour « {searchQuery.trim()} »
 													{:else if hasActiveFilters}
@@ -202,10 +245,51 @@
 </main>
 
 {#if data.canManageNews}
-	<NewCreateDialog bind:open={newsCreateOpen} onCancel={() => (newsCreateOpen = false)} />
+	<NewCreateDialog
+		bind:open={newsCreateOpen}
+		onCancel={() => (newsCreateOpen = false)}
+		onCreated={(id) => (publishedId = id)}
+	/>
 	<NewsCatGenerateDialog
 		bind:open={newsCatsOpen}
 		cats={data.adoptableCats}
 		candidateIds={data.candidateIds}
+		onCreated={(id) => (publishedId = id)}
 	/>
+
+	<!-- Juste après la publication : partager maintenant, ou plus tard (bouton « Partager ») -->
+	<Dialog.Root
+		open={!!published}
+		onOpenChange={(open) => {
+			if (!open) publishedId = null;
+		}}
+	>
+		<Dialog.Content class="sm:max-w-md">
+			<div class="flex flex-col items-center gap-2 text-center">
+				<span
+					class="flex size-11 items-center justify-center rounded-full bg-green-100 text-green-700"
+				>
+					<CircleCheck class="size-6" />
+				</span>
+				<Dialog.Title class="text-lg">« {published?.title} » est en ligne</Dialog.Title>
+				<Dialog.Description>
+					Les textes et les images sont prêts pour les réseaux et les sites d'annonces.
+				</Dialog.Description>
+			</div>
+			<div class="mt-2 flex justify-center gap-2">
+				<Button variant="outline" onclick={() => (publishedId = null)}>Plus tard</Button>
+				<Button
+					onclick={() => {
+						const id = publishedId;
+						publishedId = null;
+						if (id) openShare(id);
+					}}
+				>
+					<Share2 class="size-4" /> Partager sur les réseaux
+				</Button>
+			</div>
+		</Dialog.Content>
+	</Dialog.Root>
+
+	<NewsShareDialog bind:open={shareOpen} news={shareNews} />
 {/if}

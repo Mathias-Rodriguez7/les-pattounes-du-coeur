@@ -35,6 +35,9 @@ export function emptyHostEditData(): HostEditData {
 		numberOfCatsAtHome: 0,
 		numberOfDogsAtHome: 0,
 		otherAnimalsAtHome: '',
+		// Composition du foyer
+		adultsAtHome: null,
+		childrenAtHome: null,
 		// Capacités
 		heal: 'NO' as Heal,
 		socialize: 'NO' as Socialize,
@@ -80,6 +83,9 @@ export function hostToEditData(host: HostFull): HostEditData {
 		numberOfCatsAtHome: host.numberOfCatsAtHome || 0,
 		numberOfDogsAtHome: host.numberOfDogsAtHome || 0,
 		otherAnimalsAtHome: host.otherAnimalsAtHome || '',
+
+		adultsAtHome: host.adultsAtHome,
+		childrenAtHome: host.childrenAtHome,
 
 		heal: host.heal,
 		socialize: host.socialize,

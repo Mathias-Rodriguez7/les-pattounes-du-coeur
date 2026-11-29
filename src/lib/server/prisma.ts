@@ -1,12 +1,15 @@
 // src/lib/server/prisma.ts
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { building } from '$app/env';
 import { volunteerSecretFields } from '#lib/types/volunteer.ts';
 
 // ✅ Utiliser process.env directement (disponible côté serveur)
 const DATABASE_URL = process.env.DATABASE_URL;
 
-if (!DATABASE_URL) {
+// Pendant le build (Docker), la base n'est pas fournie : SvelteKit charge quand même ce
+// fichier pour analyser les routes. Aucune requête n'est faite à ce moment-là.
+if (!DATABASE_URL && !building) {
 	throw new Error("DATABASE_URL est manquante dans les variables d'environnement");
 }
 

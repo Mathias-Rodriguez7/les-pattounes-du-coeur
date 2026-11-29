@@ -7,6 +7,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { fakerFR as faker } from '@faker-js/faker';
 import { hashPassword } from '../src/lib/server/hashing';
 import { randomUUID } from 'node:crypto';
+
+type OrgDutySeedSection = 'ENTRY' | 'STEP' | 'SUPPORT';
 import { S3Client, PutObjectCommand, CopyObjectCommand } from '@aws-sdk/client-s3';
 import { readFile } from 'node:fs/promises';
 
@@ -43,7 +45,7 @@ const DISTRICTS = [
 	'MOSSON'
 ] as const;
 
-const HOST_TYPE = ['CLASSIC', 'SOS', 'ADOPT', 'PROPRIO', 'RELAY'] as const;
+const HOST_TYPE = ['CLASSIC', 'LONG', 'SOS', 'ADOPT', 'PROPRIO', 'RELAY'] as const;
 const HEAL = ['NO', 'LIGHT', 'HEAVY', 'HEAVY_STING'] as const;
 const SOCIALIZE = ['NO', 'FEARFUL', 'WITHOUT_EX', 'EXPERIENCED'] as const;
 const BABY = ['NO', 'WITHOUT_EX', 'EXPERIENCED', 'RELAY'] as const;
@@ -474,7 +476,8 @@ const SAMPLE_IMAGES: Sample[] = ['cat1', 'cat2', 'cat3', 'cat4'].map((name) => (
 	sizeBytes: 0
 }));
 const SAMPLE_VIDEO: Sample = {
-	path: 'videos/cat.mp4',
+	// La vidéo de la page d'accueil (renommée cat-hero.mp4 dans « update photo »)
+	path: 'videos/cat-hero.mp4',
 	type: 'VIDEO',
 	mimeType: 'video/mp4',
 	extension: 'mp4',
@@ -624,6 +627,14 @@ function someAnimals(maxCats: number, maxDogs: number) {
 	return animals;
 }
 
+/** Qui vit chez la FA : 1 ou 2 adultes, et parfois des enfants */
+function someHousehold() {
+	return {
+		adultsAtHome: int(1, 2),
+		childrenAtHome: randomBool(0.35) ? int(1, 3) : 0
+	};
+}
+
 function generateBreakDates() {
 	return { breakStart: daysAgo(int(1, 60)), breakEnd: addDays(now, int(1, 90)) };
 }
@@ -641,11 +652,12 @@ function hostAnswers() {
 
 	return {
 		type: faker.helpers.weightedArrayElement([
-			{ weight: 6, value: HOST_TYPE[0] },
-			{ weight: 1, value: HOST_TYPE[1] },
+			{ weight: 6, value: HOST_TYPE[0] }, // Classic : le cas le plus fréquent
+			{ weight: 2, value: HOST_TYPE[1] },
 			{ weight: 1, value: HOST_TYPE[2] },
 			{ weight: 1, value: HOST_TYPE[3] },
-			{ weight: 1, value: HOST_TYPE[4] }
+			{ weight: 1, value: HOST_TYPE[4] },
+			{ weight: 1, value: HOST_TYPE[5] }
 		]),
 		catAdult,
 		kittyAndKitten,
@@ -654,6 +666,7 @@ function hostAnswers() {
 		numberOfCatsAtHome: animals?.cats ?? null,
 		numberOfDogsAtHome: animals?.dogs ?? null,
 		otherAnimalsAtHome: animals?.other ?? null,
+		...someHousehold(),
 		space: int(25, 180),
 		homeDescription: pick(HOME_DESCRIPTIONS),
 		presence: pick(PRESENCES),
@@ -811,9 +824,36 @@ function catDescription(
 }
 
 // =====================================================================
+// SITE EN LIGNE (site de test) : deux sécurités
+// Le seed EFFACE toute la base. Et en local, les mots de passe sont connus de tous
+// (admin123…) : sur un site ouvert sur Internet, n'importe qui pourrait se connecter.
+// =====================================================================
+const IS_ONLINE = process.env.NODE_ENV === 'production';
+const SEED_PASSWORD = process.env.SEED_PASSWORD ?? '';
+
+/** Vérifie, AVANT d'effacer quoi que ce soit, qu'on peut lancer le seed ici */
+function checkOnlineSeed() {
+	if (!IS_ONLINE) return;
+	if (process.env.SEED_CONFIRM !== 'effacer-tout') {
+		throw new Error(
+			'Site en ligne : le seed efface TOUTE la base. Pour confirmer, lance-le avec SEED_CONFIRM=effacer-tout'
+		);
+	}
+	if (SEED_PASSWORD.length < 16) {
+		throw new Error(
+			'Site en ligne : SEED_PASSWORD (16 caractères minimum) doit être défini dans les variables de Coolify'
+		);
+	}
+}
+
+/** En local : le mot de passe connu. En ligne : SEED_PASSWORD, pour tous les comptes */
+const seedPassword = (local: string) => (IS_ONLINE ? SEED_PASSWORD : local);
+
+// =====================================================================
 // MAIN
 // =====================================================================
 async function main() {
+	checkOnlineSeed();
 	console.log('🌱 Seeding avec données réalistes...');
 
 	// ---------------------
@@ -833,6 +873,13 @@ async function main() {
 	await prisma.news.deleteMany();
 	await prisma.media.deleteMany({ where: { infoDocument: null } });
 	await prisma.cat.deleteMany();
+	await prisma.sos.deleteMany();
+	// Les avis du dashboard admin (et leurs « J'ai vu ») : avant les bénévoles et les FA
+	await prisma.staffNotice.deleteMany();
+	// Les invitations en attente (elles survivaient d'un seed à l'autre)
+	await prisma.invitation.deleteMany();
+	await prisma.orgDuty.deleteMany();
+	await prisma.pole.deleteMany();
 	await prisma.volunteer.deleteMany();
 	await prisma.host.deleteMany();
 	await prisma.blacklistHistoric.deleteMany();
@@ -922,35 +969,32 @@ async function main() {
 	console.log('🙋 Création de 30 bénévoles...');
 	const admin = await prisma.volunteer.create({
 		data: {
-			password: await hashPassword('admin123'),
+			password: await hashPassword(seedPassword('admin123')),
 			role: 'ADMIN',
 			actif: 'ACTIVE',
-			isFlexibleDispatcher: true,
 			profilId: adminProfil.id
 		}
 	});
 	const manager = await prisma.volunteer.create({
 		data: {
-			password: await hashPassword('manager123'),
+			password: await hashPassword(seedPassword('manager123')),
 			role: 'MANAGER',
 			actif: 'ACTIVE',
-			isFlexibleDispatcher: false,
 			profilId: managerProfil.id
 		}
 	});
 	const comm = await prisma.volunteer.create({
 		data: {
-			password: await hashPassword('comm123'),
+			password: await hashPassword(seedPassword('comm123')),
 			role: 'COMMUNICATION',
 			actif: 'ACTIVE',
-			isFlexibleDispatcher: false,
 			profilId: commProfil.id
 		}
 	});
 
 	const volunteers = [admin, manager, comm];
 	// Le hash est lent : on le calcule UNE fois pour les 27 comptes de test
-	const testPassword = await hashPassword('password');
+	const testPassword = await hashPassword(seedPassword('password'));
 
 	for (let i = 0; i < 27; i++) {
 		const isBlacklisted = profils[i].id === blacklisted.volunteer.id;
@@ -973,7 +1017,6 @@ async function main() {
 						{ weight: 2, value: VOLUNTEER_ROLE[2] }
 					]),
 					actif,
-					isFlexibleDispatcher: false,
 					...(actif === 'BREAK' ? generateBreakDates() : { breakStart: null, breakEnd: null }),
 					profilId: profils[i].id
 				}
@@ -985,6 +1028,12 @@ async function main() {
 	const activeVolunteers = volunteers.filter(
 		(v) => v.actif === 'ACTIVE' && !blacklistedIds.has(v.profilId)
 	);
+
+	// Les vétérinaires de la liste : ils viennent de la migration, le seed ne les recrée pas
+	const seedVets = await prisma.veterinarian.findMany({
+		where: { isActive: true },
+		select: { id: true }
+	});
 
 	// ---------------------
 	// 🏠 FAMILLES D'ACCUEIL (80)
@@ -1467,7 +1516,11 @@ async function main() {
 					date: care.date,
 					reason: care.reason,
 					description: care.description,
-					veterinary: pick(VETERINARIES),
+					// Un vétérinaire de la liste (créée par la migration) le plus souvent,
+					// sinon un nom saisi à la main (« Autre… »)
+					...(seedVets.length > 0 && randomBool(0.8)
+						? { veterinarianId: pick(seedVets).id }
+						: { veterinary: pick(VETERINARIES) }),
 					sicknessId: care.sickness === undefined ? null : sicknessIds[care.sickness],
 					documents: { create: media.map((m) => ({ media: { create: m } })) }
 				}
@@ -1480,6 +1533,20 @@ async function main() {
 			await prisma.catVolunteer.create({ data: { catId: cat.id, volunteerId: v.id } });
 		}
 		const referentId = followers[0].id;
+
+		// Une bénévole qui a suivi ce chat avant (historique), pour environ un chat sur quatre
+		const formerVolunteer = pick(activeVolunteers);
+		if (randomBool(0.25) && !followers.some((f) => f.id === formerVolunteer.id)) {
+			const startedAt = daysAgo(int(120, 400));
+			await prisma.catVolunteerHistory.create({
+				data: {
+					catId: cat.id,
+					volunteerId: formerVolunteer.id,
+					startedAt,
+					endedAt: addDays(startedAt, int(30, 100))
+				}
+			});
+		}
 
 		// ===== 9. Familles d'accueil : des séjours qui se suivent, sans trou ni chevauchement =====
 		const isKitten = ageMonths < 6;
@@ -1908,6 +1975,614 @@ async function main() {
 				assignedToId: randomBool(0.7) ? pick(activeVolunteers).id : null
 			}
 		});
+	}
+
+	// ---------------------
+	// 🚨 SOS (16) : à traiter, en cours, clôturés (avec leurs chats), sans suite
+	// ---------------------
+	console.log('  → 16 SOS...');
+	const SOS_SITUATIONS = [
+		'Une chatte et ses chatons sous une voiture depuis 2 jours, la mère semble maigre.',
+		'Un chat blessé à la patte traîne dans la cour de la résidence.',
+		'Ma voisine part en EHPAD, elle ne peut pas garder son chat.',
+		'Plusieurs chats errants non stérilisés près des poubelles du parking.',
+		'Un chaton seul qui miaule dans un buisson depuis ce matin.',
+		'Un chat très sociable sans collier vient tous les jours chez nous.'
+	];
+	const CATEGORIES = ['GIVEN', 'FOUND', 'TREATED', 'STERILIZED'] as const;
+	const sosPlan = [
+		...Array(2).fill('PENDING'),
+		...Array(4).fill('NEW'),
+		...Array(3).fill('IN_PROGRESS'),
+		...Array(7).fill('CLOSED'),
+		...Array(2).fill('DISMISSED')
+	] as ('PENDING' | 'NEW' | 'IN_PROGRESS' | 'CLOSED' | 'DISMISSED')[];
+	// Les chats rattachés aux SOS clôturés : pris au hasard, une fois chacun
+	const catsForSos = faker.helpers.shuffle(await prisma.cat.findMany({ select: { id: true } }));
+	// Deux SOS avec un titre choisi à la main (les autres : le titre suit l'adresse)
+	const SOS_TITLES: Record<number, string> = {
+		4: 'Chatons du parking Leclerc',
+		10: 'Colonie de la résidence Les Pins'
+	};
+	const createdSos: { id: string; status: string }[] = [];
+	for (const [index, status] of sosPlan.entries()) {
+		const place = pick(NEARBY_CITIES);
+		const waiting = status === 'NEW' || status === 'PENDING';
+		const handler = waiting ? null : pick(activeVolunteers);
+		const reportedAt = waiting ? daysAgo(int(0, 3)) : daysAgo(int(5, 300));
+		const hasGps = randomBool(0.6);
+		const sos = await prisma.sos.create({
+			data: {
+				reportedAt,
+				source: waiting || randomBool(0.5) ? 'WEBSITE' : pick(['PHONE', 'EMAIL'] as const),
+				status,
+				title: SOS_TITLES[index] ?? null,
+				// Les réponses du formulaire du site : un SOS sur quatre en danger immédiat
+				catCount: pick(['ONE', 'ONE', 'FEW', 'MANY'] as const),
+				danger: randomBool(0.25) ? 'YES' : pick(['NO', 'NO', 'UNKNOWN'] as const),
+				seenSince: randomBool(0.8) ? pick(['TODAY', 'FEW_DAYS', 'WEEKS', 'LONGER'] as const) : null,
+				approachable: randomBool(0.7) ? randomBool() : null,
+				category: waiting ? null : pick(CATEGORIES),
+				// Une personne qui signale, parfois deux
+				reporters: {
+					create: Array.from({ length: randomBool(0.2) ? 2 : 1 }, (_, i) => ({
+						firstName: faker.person.firstName(),
+						lastName: faker.person.lastName(),
+						phone: frenchMobile(),
+						email: randomBool(0.7) ? faker.internet.email().toLowerCase() : null,
+						source: 'WEBSITE' as const,
+						reportedAt: addDays(reportedAt, i)
+					}))
+				},
+				address: faker.location.streetAddress().slice(0, 500),
+				city: place.city,
+				postalCode: place.postalCode,
+				latitude: hasGps ? 43.55 + Math.random() * 0.1 : null,
+				longitude: hasGps ? 3.82 + Math.random() * 0.12 : null,
+				description: SOS_SITUATIONS[index % SOS_SITUATIONS.length],
+				handledById: handler?.id ?? null,
+				handledAt: handler ? addDays(reportedAt, 1) : null,
+				closedAt: status === 'CLOSED' || status === 'DISMISSED' ? addDays(reportedAt, 3) : null,
+				dismissReason:
+					status === 'DISMISSED'
+						? pick(['DECEASED', 'NOT_SEEN_AGAIN', 'GHOST', 'OUT_OF_AREA'] as const)
+						: null
+			}
+		});
+		createdSos.push({ id: sos.id, status });
+		// Un SOS clôturé a fait entrer 1 à 3 chats
+		if (status === 'CLOSED') {
+			const linked = catsForSos.splice(0, int(1, 3));
+			await prisma.cat.updateMany({
+				where: { id: { in: linked.map((c) => c.id) } },
+				data: { sosId: sos.id }
+			});
+		}
+	}
+
+	// SOS liés : un SOS « à prendre » au même endroit qu'un SOS clôturé (le même groupe)
+	const firstOf = (status: string, skip = 0) =>
+		createdSos.filter((sos) => sos.status === status)[skip]?.id;
+	const closedPlace = await prisma.sos.findUniqueOrThrow({
+		where: { id: firstOf('CLOSED')! },
+		select: { address: true, city: true, postalCode: true, latitude: true, longitude: true }
+	});
+	const groupId = crypto.randomUUID();
+	await prisma.sos.update({ where: { id: firstOf('CLOSED')! }, data: { groupId } });
+	await prisma.sos.update({
+		where: { id: firstOf('NEW')! },
+		data: { ...closedPlace, groupId }
+	});
+	// Un SOS proche (≈ 50 m) mais pas encore lié : il apparaît dans les « SOS proches »
+	const nearbyPlace = await prisma.sos.findUniqueOrThrow({
+		where: { id: firstOf('CLOSED', 1)! },
+		select: { latitude: true, longitude: true, city: true, postalCode: true }
+	});
+	await prisma.sos.update({
+		where: { id: firstOf('IN_PROGRESS')! },
+		data: {
+			city: nearbyPlace.city,
+			postalCode: nearbyPlace.postalCode,
+			latitude: (nearbyPlace.latitude ?? 43.6) + 0.0004,
+			longitude: (nearbyPlace.longitude ?? 3.87) + 0.0002
+		}
+	});
+	// Un SOS clôturé par une bénévole partie depuis : son nom est gardé dans le SOS
+	await prisma.sos.update({
+		where: { id: firstOf('CLOSED', 2)! },
+		data: { handledById: null, handledByName: 'Sylvie Moreau' }
+	});
+
+	// ---------------------
+	// 👋 AVIS DU DASHBOARD ADMIN : un départ de bénévole, une demande d'arrêt FA
+	// ---------------------
+	console.log('👋 Création des avis du dashboard admin...');
+	// Le départ de « Sylvie Moreau » il y a 3 jours : ce qui a été rendu, comme le ferait l'outil
+	const trialCat = await prisma.adoption.findFirst({
+		where: { status: 'TRIAL' },
+		select: { cat: { select: { id: true, name: true, catNumber: true } } }
+	});
+	const leftCats = await prisma.cat.findMany({
+		where: { status: 'AVAILABLE', ...(trialCat && { id: { not: trialCat.cat.id } }) },
+		select: { id: true, name: true, catNumber: true },
+		take: 2
+	});
+	// Ces chats n'ont plus de bénévole (elle les suivait seule)
+	const orphanIds = [...(trialCat ? [trialCat.cat.id] : []), leftCats[0]?.id].filter(
+		(id): id is string => !!id
+	);
+	await prisma.catVolunteer.deleteMany({ where: { catId: { in: orphanIds } } });
+	const catLabel = (cat: { name: string | null; catNumber: string | null }) =>
+		cat.name ?? cat.catNumber ?? 'Chat sans nom';
+	const poolSos = await prisma.sos.findUniqueOrThrow({
+		where: { id: firstOf('NEW', 1)! },
+		select: { id: true, address: true, city: true }
+	});
+	const openHostForm = await prisma.form.findFirst({
+		where: { type: 'HOST', status: 'PENDING', assignedToId: null },
+		select: { id: true, data: true }
+	});
+	const formPerson = (openHostForm?.data ?? {}) as { firstName?: string; lastName?: string };
+	await prisma.staffNotice.create({
+		data: {
+			kind: 'VOLUNTEER_LEFT',
+			personName: 'Sylvie Moreau',
+			createdAt: daysAgo(3),
+			items: [
+				...(trialCat
+					? [
+							{
+								kind: 'cat',
+								id: trialCat.cat.id,
+								label: catLabel(trialCat.cat),
+								note: "adoption à l'essai, sans bénévole",
+								priority: true
+							}
+						]
+					: []),
+				...(leftCats[0]
+					? [
+							{
+								kind: 'cat',
+								id: leftCats[0].id,
+								label: catLabel(leftCats[0]),
+								note: 'sans bénévole'
+							}
+						]
+					: []),
+				...(leftCats[1]
+					? [
+							{
+								kind: 'cat',
+								id: leftCats[1].id,
+								label: catLabel(leftCats[1]),
+								note: 'toujours suivi par une autre bénévole'
+							}
+						]
+					: []),
+				{
+					kind: 'sos',
+					id: poolSos.id,
+					label: `SOS ${[poolSos.address, poolSos.city].filter(Boolean).join(', ')}`,
+					note: 'de retour dans le pool « À prendre »'
+				},
+				...(openHostForm
+					? [
+							{
+								kind: 'form',
+								id: openHostForm.id,
+								label:
+									`Candidature FA · ${formPerson.firstName ?? ''} ${(formPerson.lastName ?? '').charAt(0)}.`.trim(),
+								note: 'à assigner'
+							}
+						]
+					: [])
+			]
+		}
+	});
+	// Une FA qui est aussi bénévole demande à arrêter (de préférence une FA qui a un chat chez elle)
+	const stoppingHost =
+		(await prisma.host.findFirst({
+			where: {
+				id: { in: hosts.slice(0, 10).map((host) => host.id) },
+				placements: { some: { status: { in: ['ACTIVE', 'BREAK'] }, type: { not: 'PROPOSAL' } } }
+			},
+			select: { id: true, profil: { select: { firstName: true, lastName: true } } }
+		})) ??
+		(await prisma.host.findUniqueOrThrow({
+			where: { id: hosts[0].id },
+			select: { id: true, profil: { select: { firstName: true, lastName: true } } }
+		}));
+	await prisma.host.update({
+		where: { id: stoppingHost.id },
+		data: { stopRequestedAt: daysAgo(1) }
+	});
+	await prisma.staffNotice.create({
+		data: {
+			kind: 'HOST_STOP_REQUESTED',
+			personName: `${stoppingHost.profil.firstName} ${stoppingHost.profil.lastName}`,
+			hostId: stoppingHost.id,
+			createdAt: daysAgo(1)
+		}
+	});
+
+	// ---------------------
+	// 📋 LES BLOCS « À FAIRE » DES PAGES FA ET BÉNÉVOLES : un cas de chaque
+	// ---------------------
+	console.log('📋 Création des cas « À faire » (FA, bénévoles)...');
+	const adminId = volunteers[0].id;
+	const fakeToken = () => crypto.randomUUID().replaceAll('-', '').padEnd(64, '0');
+	// F2 : le contrat d'une FA à signer, dont le lien expire dans 3 jours
+	// B2 : l'invitation d'une bénévole, expirée il y a 5 jours (inscription jamais faite)
+	await prisma.invitation.createMany({
+		data: [
+			{
+				kind: 'HOST',
+				email: 'nouvelle.fa@example.com',
+				data: { firstName: 'Agathe', lastName: 'Morel', email: 'nouvelle.fa@example.com' },
+				tokenHash: fakeToken(),
+				expiresAt: addDays(now, 3),
+				createdById: adminId
+			},
+			{
+				kind: 'VOLUNTEER',
+				email: 'nouvelle.benevole@example.com',
+				data: {
+					firstName: 'Romane',
+					lastName: 'Faure',
+					email: 'nouvelle.benevole@example.com'
+				},
+				tokenHash: fakeToken(),
+				expiresAt: daysAgo(5),
+				createdById: adminId
+			}
+		]
+	});
+	// F5 : deux FA (sans compte bénévole) indisponibles depuis plus de 3 mois
+	const quietHosts = hosts.slice(20, 23);
+	await prisma.host.updateMany({
+		where: { id: { in: quietHosts.slice(0, 2).map((host) => host.id) } },
+		data: { actif: 'ACTIVE', isAvailable: false, unavailableSince: daysAgo(int(100, 160)) }
+	});
+	// Une FA en pause depuis 5 mois, sans date de fin : à recontacter
+	await prisma.host.update({
+		where: { id: quietHosts[2].id },
+		data: { actif: 'BREAK', breakStart: daysAgo(150), breakEnd: null }
+	});
+	// Une bénévole en pause depuis 4 mois, sans date de fin
+	await prisma.volunteer.update({
+		where: { id: volunteers[volunteers.length - 1].id },
+		data: { actif: 'BREAK', breakStart: daysAgo(120), breakEnd: null }
+	});
+	// Les propositions en cours (bloc « Propositions en cours », regroupé par chat) : un chat
+	// proposé à 3 FA (deux sans réponse depuis plus de 3 jours, une d'hier), un autre à 1 FA
+	const homelessCats = await prisma.cat.findMany({
+		where: {
+			status: { in: ['AVAILABLE', 'SOCIALIZE'] },
+			placements: { none: { status: { in: ['ACTIVE', 'BREAK'] } } }
+		},
+		select: { id: true },
+		take: 2
+	});
+	const freeHosts = await prisma.host.findMany({
+		where: { actif: 'ACTIVE', isAvailable: true },
+		select: { id: true },
+		take: 4
+	});
+	const proposalPlan: { cat: number; host: number; days: number }[] = [
+		{ cat: 0, host: 0, days: 6 },
+		{ cat: 0, host: 1, days: 4 },
+		{ cat: 0, host: 2, days: 1 },
+		{ cat: 1, host: 3, days: 5 }
+	];
+	for (const { cat, host, days } of proposalPlan) {
+		if (!homelessCats[cat] || !freeHosts[host]) continue;
+		await prisma.placement.create({
+			data: {
+				catId: homelessCats[cat].id,
+				hostId: freeHosts[host].id,
+				type: 'PROPOSAL',
+				status: 'ACTIVE',
+				createdAt: daysAgo(days)
+			}
+		});
+	}
+
+	// ---------------------
+	// 🏛️ ORGANIGRAMME : même structure que celui de l'association (bureau, 4 pôles, parcours)
+	// avec les bénévoles du seed. Une même personne peut avoir plusieurs casquettes.
+	// ---------------------
+	console.log("🏛️ Création de l'organigramme...");
+	const team = activeVolunteers.filter((v) => v.id !== admin.id && v.id !== manager.id);
+	// Le nombre de bénévoles actives varie d'un seed à l'autre : on boucle si besoin
+	const t = (i: number) => team[i % team.length];
+	const bureau = [
+		{ id: admin.id, bureauRole: 'PRESIDENT' as const },
+		{ id: manager.id, bureauRole: 'VICE_PRESIDENT' as const },
+		{ id: t(0).id, bureauRole: 'TREASURER' as const },
+		{ id: t(1).id, bureauRole: 'SECRETARY' as const }
+	];
+	for (const { id, bureauRole } of bureau) {
+		await prisma.volunteer.update({ where: { id }, data: { bureauRole } });
+	}
+	const pole = (name: string, color: string, order: number, icon: string) =>
+		prisma.pole.create({ data: { name, color, order, icon } });
+	const poleSos = await pole('Pôle SOS', 'amber', 0, 'siren');
+	const poleFa = await pole("Familles d'accueil", 'coral', 1, 'home');
+	const poleCom = await pole('Communication', 'teal', 2, 'megaphone');
+	const poleDons = await pole('Dons', 'blue', 3, 'gift');
+	// Pas de membres : il sert aux bandes du parcours (l'organigramme cache les pôles vides)
+	const poleAdoption = await pole('Adoption', 'pink', 4, 'adopt');
+	// [pôle, responsable, [fonction, membres][]]
+	const poleMembers: [typeof poleSos, string, [string | null, typeof team][]][] = [
+		[
+			poleSos,
+			manager.id,
+			[
+				['Gestion et trappage', team.slice(2, 10)],
+				['Gestion uniquement', team.slice(10, 12)],
+				['Trappage uniquement', team.slice(12, 14)]
+			]
+		],
+		[
+			poleFa,
+			admin.id,
+			[
+				['Gestionnaires FA', [...team.slice(3, 7), ...team.slice(14, 18)]],
+				['Gestionnaires occasionnelles', team.slice(18, 20)]
+			]
+		],
+		[poleCom, comm.id, [['Réseaux sociaux et partenariats', team.slice(5, 8)]]],
+		[poleDons, t(8).id, [['Stock et opérations caddies', team.slice(9, 11)]]]
+	];
+	for (const [p, leadId, groups] of poleMembers) {
+		await prisma.poleMember.create({
+			data: { poleId: p.id, volunteerId: leadId, isLead: true }
+		});
+		const seen = new Set([leadId]);
+		for (const [fonction, members] of groups) {
+			for (const m of members) {
+				if (seen.has(m.id)) continue;
+				seen.add(m.id);
+				await prisma.poleMember.create({ data: { poleId: p.id, volunteerId: m.id, fonction } });
+			}
+		}
+	}
+	// Les décisionnaires = les admins de l'outil (aucune donnée à créer)
+	type DutySeed = {
+		title: string;
+		detail?: string;
+		note?: string;
+		link?: string;
+		poleId?: string;
+		people?: string[];
+		icon?: string;
+		actor?: string;
+		items?: string[];
+		/** Une demande : le titre de l'étape où elle entre */
+		target?: string;
+	};
+	const duties: [OrgDutySeedSection, DutySeed[]][] = [
+		[
+			'ENTRY',
+			[
+				{
+					title: 'Chat sauvage, blessé, chatons',
+					icon: 'cat',
+					target: 'SOS reçu',
+					detail:
+						'Chat blessé, à stériliser, minette avec ses chatons, chat sociable abandonné dehors.',
+					note: 'Formulaire SOS du site',
+					link: '/agir',
+					poleId: poleSos.id,
+					people: [manager.id]
+				},
+				{
+					title: 'Abandon, questions diverses',
+					icon: 'mail',
+					target: 'SOS reçu',
+					detail:
+						'Particulier qui abandonne son chat, chat perdu, problème de comportement, besoin de conseils.',
+					note: "Mail de l'association",
+					people: [t(2).id]
+				},
+				{
+					title: 'Devenir FA ou bénévole',
+					icon: 'join',
+					target: 'Placé en FA',
+					note: 'Formulaires du site',
+					link: '/agir',
+					people: [t(2).id]
+				},
+				{
+					title: 'Adopter un chat',
+					icon: 'adopt',
+					target: "Demande d'adoption",
+					detail: 'Adoption ou conseils sur une adoption.',
+					note: 'Mail adoptions',
+					link: '/adoptions',
+					people: [admin.id]
+				},
+				{
+					title: 'Chats libres à stériliser',
+					icon: 'scissors',
+					detail: "Protocole de la Mairie, ou prise en charge par l'association.",
+					note: 'Mail chats libres'
+				}
+			]
+		],
+		[
+			'STEP',
+			[
+				{
+					title: 'SOS reçu',
+					icon: 'siren',
+					actor: 'Formulaire du site',
+					detail: 'Une personne signale un chat sur le site.',
+					items: ['Le SOS arrive « À valider » sur la page SOS', "Un mail part à l'association"],
+					link: '/dashboard/sos',
+					poleId: poleSos.id,
+					people: [manager.id]
+				},
+				{
+					title: 'Validé',
+					icon: 'gavel',
+					actor: 'Décisionnaire',
+					detail: 'Une décisionnaire décide si l’association prend en charge.',
+					items: [
+						'Valider : le SOS passe « À prendre »',
+						'Ou classer sans suite, avec un motif',
+						'Fusionner les doublons, relier les SOS proches'
+					],
+					link: '/dashboard/sos?vue=PENDING',
+					poleId: poleSos.id
+				},
+				{
+					title: 'Pris en charge',
+					icon: 'paw',
+					actor: 'Gestionnaire SOS',
+					items: [
+						'Prendre le SOS (il passe dans « Mes SOS »)',
+						'Trapper si besoin, noter le suivi',
+						'Créer la fiche du chat depuis le SOS',
+						'Clôturer le SOS'
+					],
+					link: '/dashboard/sos',
+					poleId: poleSos.id
+				},
+				{
+					title: 'Placé en FA',
+					icon: 'home',
+					actor: 'Gestionnaire FA',
+					items: [
+						'Proposer le chat à des FA disponibles',
+						'Relancer les FA qui ne répondent pas',
+						'Valider le placement quand une FA accepte'
+					],
+					link: '/dashboard/chat',
+					poleId: poleFa.id,
+					people: [t(2).id, t(3).id, t(4).id]
+				},
+				{
+					title: 'La bénévole gère le chat',
+					icon: 'check',
+					actor: 'Bénévole du chat',
+					items: [
+						'Remplir la fiche : santé, caractère, compatibilités',
+						'Ajouter les photos',
+						'Noter les soins et les visites véto',
+						'Rester en lien avec la FA'
+					],
+					link: '/dashboard/chat',
+					poleId: poleFa.id
+				},
+				{
+					title: 'Demande de publication',
+					icon: 'send',
+					actor: 'Bénévole du chat',
+					items: ['Vérifier que la fiche est complète', 'Cliquer sur « Demander la publication »'],
+					link: '/dashboard/chat',
+					poleId: poleCom.id
+				},
+				{
+					title: 'Publication validée',
+					icon: 'megaphone',
+					actor: 'Bénévole Communication',
+					items: [
+						'Relire la fiche et les photos',
+						'Valider : le chat apparaît sur le site',
+						'Ou refuser, avec un mot pour la bénévole',
+						'Partager sur les réseaux'
+					],
+					link: '/dashboard/chat',
+					poleId: poleCom.id,
+					people: [comm.id, t(6).id]
+				},
+				{
+					title: "Demande d'adoption",
+					icon: 'form',
+					actor: 'Personne en particulier',
+					items: [
+						"La famille remplit le formulaire d'adoption du site",
+						'La demande arrive dans Formulaires'
+					],
+					link: '/dashboard/forms',
+					poleId: poleAdoption.id
+				},
+				{
+					title: 'Réservé',
+					icon: 'bookmark',
+					actor: 'Bénévole du chat, validé par Communication',
+					items: [
+						'La bénévole du chat demande la réservation',
+						'Une bénévole Communication la valide : bandeau « Réservé » sur le site'
+					],
+					link: '/dashboard/chat',
+					poleId: poleAdoption.id
+				},
+				{
+					title: 'Adopté',
+					icon: 'heart',
+					actor: 'Bénévole du chat',
+					detail: 'Chaque bénévole gère l’adoption de son chat.',
+					items: [
+						'Rencontrer la famille, faire signer le contrat',
+						"Enregistrer l'adoption (période d'essai de 6 mois)",
+						'Changer le propriétaire sur ICAD'
+					],
+					link: '/dashboard/chat',
+					poleId: poleAdoption.id
+				}
+			]
+		],
+		[
+			'SUPPORT',
+			[
+				{
+					title: 'Stock et caddies',
+					icon: 'package',
+					items: ['Stock', 'Opérations caddies'],
+					poleId: poleDons.id,
+					people: [t(8).id, t(9).id]
+				},
+				{
+					title: 'Argent et adhésions',
+					icon: 'coins',
+					items: ['Teaming', 'Cagnotte', 'Adhésions HelloAsso'],
+					people: [t(0).id, t(1).id]
+				},
+				{
+					title: 'Partenariats',
+					icon: 'handshake',
+					items: ['Almo', 'Zoomalia', 'Lilo'],
+					poleId: poleCom.id
+				},
+				{
+					title: 'Réseaux sociaux',
+					icon: 'share',
+					items: ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'Newsletter'],
+					poleId: poleCom.id
+				}
+			]
+		]
+	];
+	// Les étapes d'abord : les demandes pointent vers elles
+	const stepIds = new Map<string, string>();
+	const sectionOrder = ['STEP', 'ENTRY', 'SUPPORT'];
+	duties.sort((a, b) => sectionOrder.indexOf(a[0]) - sectionOrder.indexOf(b[0]));
+	for (const [section, list] of duties) {
+		for (const [order, { people = [], target, ...d }] of list.entries()) {
+			const created = await prisma.orgDuty.create({
+				data: {
+					section,
+					order,
+					...d,
+					targetStepId: target ? stepIds.get(target) : undefined,
+					people: { create: people.map((volunteerId) => ({ volunteerId })) }
+				}
+			});
+			if (section === 'STEP') stepIds.set(d.title, created.id);
+		}
 	}
 
 	// ---------------------

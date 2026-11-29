@@ -1,5 +1,6 @@
 import {
 	Cat,
+	Link2,
 	HouseHeart,
 	PawPrint,
 	Search,
@@ -88,5 +89,6 @@ export const iconMap: Record<string, Component> = {
 	calendar: CalendarDays,
 	file: FileText,
 	calendarCheck: CalendarCheck2,
-	clipboardPlus: ClipboardPlus
+	clipboardPlus: ClipboardPlus,
+	link: Link2
 };

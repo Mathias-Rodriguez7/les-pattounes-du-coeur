@@ -13,7 +13,15 @@
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 
-	let { data }: { data: SuperValidated<Infer<typeof colabForm>> } = $props();
+	let {
+		data,
+		onSuccess
+	}: {
+		data: SuperValidated<Infer<typeof colabForm>>;
+		/** Envoyé : la page referme la fenêtre (un formulaire vidé mais resté ouvert affichait
+		 *  « Ce champ est obligatoire » sous chaque champ déjà rempli une fois) */
+		onSuccess?: () => void;
+	} = $props();
 
 	let step = $state(1);
 	const totalSteps = 2;
@@ -25,15 +33,16 @@
 		validators: zod4Client(colabForm),
 		onResult({ result }) {
 			if (result.type === 'success') {
-				toast.success('Demande envoyée avec succès 🤝');
+				// Pas de message : la fenêtre affiche « Et maintenant ? » (onSuccess)
 				form.reset();
+				onSuccess?.();
 				step = 1;
 			}
 			if (result.type === 'failure') {
 				// 400 = champs à corriger (affichés sous chaque champ) ; 500 = le serveur n'a pas pu enregistrer
 				toast.error(
 					result.status === 400
-						? 'Veuillez corriger les erreurs du formulaire'
+						? 'Corrigez les champs signalés en rouge'
 						: ((result.data?.message as string) ?? "Une erreur s'est produite")
 				);
 			}
@@ -55,7 +64,7 @@
 				}
 				return next as typeof current;
 			});
-			toast.error('Veuillez corriger les erreurs avant de continuer');
+			toast.error('Corrigez les champs signalés avant de continuer');
 			return false;
 		}
 		return true;
@@ -69,9 +78,11 @@
 	function prevStep() {
 		if (step > 1) step--;
 	}
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <form method="POST" action="?/colab" use:enhance class="space-y-8">
+	<RequiredLegend />
 	<!-- STEP 1: INFORMATIONS -->
 	<div class:hidden={step !== 1} class="space-y-6">
 		<div class="space-y-2">

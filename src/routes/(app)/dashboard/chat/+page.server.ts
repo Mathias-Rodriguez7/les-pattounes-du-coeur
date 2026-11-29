@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
+import { linksTo, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 import { createCat, updateCat, deleteCat } from '#lib/server/cats/mutations.ts';
 import {
 	createPlacements,
@@ -15,6 +16,22 @@ import { canManageCat, canManagePlacement } from '#lib/server/permissions/cat.ts
 import { catFullArgs } from '#lib/types/cat.ts';
 import { hostFullArgs } from '#lib/types/host.ts';
 import { createCare, deleteCare } from '#lib/server/cares/mutations.ts';
+import { activeVeterinarianOptions } from '#lib/server/veterinarians/queries.ts';
+import { linkableSosOptions, sosViewsByIds } from '#lib/server/sos/queries.ts';
+import { linkCatSosAction } from '#lib/server/sos/actions.ts';
+import {
+	approvePublicationAction,
+	refusePublicationAction,
+	requestPublicationAction
+} from '#lib/server/cats/publication.ts';
+import { reserveCatAction } from '#lib/server/cats/reservation.ts';
+import { deleteFormAction } from '#lib/server/forms/delete.ts';
+import type { Prisma } from '@prisma/client';
+import {
+	convertFreeCatAction,
+	createFreeCatAction,
+	updateFreeCatAction
+} from '#lib/server/cats/freeCat.ts';
 import {
 	addCatMedia,
 	setPrimaryCatMedia,
@@ -27,7 +44,7 @@ import { prepareMedia, discardUpload, type MediaData } from '#lib/server/media/m
 import { createAdoptionAction } from '#lib/server/adoptions/actions.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
 import { attachBlacklist, findActiveBlacklists } from '#lib/server/accountStatus.ts';
-import { updateForm, rejectForm } from '#lib/server/forms/mutations.ts';
+import { updateForm, rejectForm, markFormInProgress } from '#lib/server/forms/mutations.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole, requireUser } from '#lib/server/permissions/roles.ts';
 
@@ -40,7 +57,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 		const isAdmin = hasAdminRole(user);
 
 		// ✅ ADMIN voit tout, MANAGER/COMMUNICATION voient seulement leurs chats assignés
-		const catsWhere = isAdmin ? {} : { volunteers: { some: { volunteerId } } };
+		// Une COMMUNICATION voit aussi les chats proposés à l'adoption : elle les valide
+		const isCommunication = user.role === 'COMMUNICATION';
+		const catsWhere: Prisma.CatWhereInput = isAdmin
+			? {}
+			: isCommunication
+				? {
+						OR: [
+							{ volunteers: { some: { volunteerId } } },
+							{ publicationRequestedAt: { not: null } }
+						]
+					}
+				: { volunteers: { some: { volunteerId } } };
 
 		const yearStart = new Date(new Date().getFullYear(), 0, 1);
 
@@ -97,11 +125,22 @@ export const load: PageServerLoad = async ({ locals }) => {
 				...(adopterEmail(cat) ? [adopterEmail(cat)!] : [])
 			])
 		);
+		// La carte « Signalement » : le SOS de chaque chat (contact retiré si on n'a pas le droit)
+		const sosById = await sosViewsByIds(
+			cats.flatMap((cat) => (cat.sosId ? [cat.sosId] : [])),
+			user
+		);
 		const catsWithOwnership = cats.map((cat) => ({
 			...cat,
+			sos: cat.sosId ? (sosById.get(cat.sosId) ?? null) : null,
 			forms: cat.forms.map((form) => attachBlacklist(form, blacklists)),
 			adopterBlacklist: blacklists.get(adopterEmail(cat)?.trim().toLowerCase() ?? '') ?? null,
-			isMine: cat.volunteers.some((cv) => cv.volunteerId === volunteerId)
+			isMine: cat.volunteers.some((cv) => cv.volunteerId === volunteerId),
+			// Peut le modifier : admin, sa bénévole, ou une COMMUNICATION qui doit valider sa publication
+			canManage:
+				isAdmin ||
+				cat.volunteers.some((cv) => cv.volunteerId === volunteerId) ||
+				(isCommunication && !!cat.publicationRequestedAt)
 		}));
 
 		return {
@@ -115,7 +154,14 @@ export const load: PageServerLoad = async ({ locals }) => {
 			},
 			hosts,
 			volunteers,
-			isAdmin
+			// La liste « Vétérinaire » d'un nouveau soin
+			veterinarians: await activeVeterinarianOptions(),
+			// « Rattacher à un SOS » (carte Signalement d'un chat sans SOS)
+			linkableSos: await linkableSosOptions(user),
+			isAdmin,
+			// Le panneau vide (aucun chat choisi) : ses tâches sur des chats, les plus urgentes d'abord
+			// La vue d'ensemble : ses tâches qui mènent à un chat
+			catTasks: await pageTasks(user, linksTo('cat'))
 		};
 	} catch (error) {
 		console.error('Erreur lors du chargement des chats:', error);
@@ -124,6 +170,22 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
+	// Carte « Signalement » : rattacher le chat à un SOS (ou l'en détacher)
+	linkCatSos: linkCatSosAction,
+
+	// Publication : proposer (bénévole du chat), valider ou refuser (admin, communication)
+	requestPublication: requestPublicationAction,
+	reserveCat: reserveCatAction,
+	// Une demande d'adoption ouverte depuis la fiche du chat : « Supprimer » (admin)
+	deleteForm: deleteFormAction,
+	approvePublication: approvePublicationAction,
+	refusePublication: refusePublicationAction,
+
+	// Chats libres : créer, modifier, passer en chat asso
+	createFreeCat: createFreeCatAction,
+	updateFreeCat: updateFreeCatAction,
+	convertFreeCat: convertFreeCatAction,
+
 	// ==========================================
 	// ACTION: Cat
 	// ==========================================
@@ -136,7 +198,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur création chat:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -149,7 +211,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur updateCat:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -160,7 +222,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur deleteCat:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -202,7 +264,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur createPlacement:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -245,7 +307,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur updatePlacement:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -278,7 +340,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur deletePlacement:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -294,7 +356,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur createSickness:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -307,7 +369,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur updateSickness:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -320,7 +382,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur deleteSickness:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -336,7 +398,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur assignCatVolunteer:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -349,7 +411,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur removeCatVolunteer:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -363,7 +425,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur createCatDocument:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -374,7 +436,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur deleteCatDocument:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -460,7 +522,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur createCare:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -471,7 +533,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur deleteCare:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -485,7 +547,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur addCatMedia:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -496,7 +558,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur setPrimaryCatMedia:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -507,7 +569,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur updateCatMediaFocalPoint:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -518,7 +580,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur deleteCatMedia:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
@@ -533,8 +595,15 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur mise à jour demande:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
+	},
+
+	// « Je commence » : la demande passe « en cours de traitement »
+	markFormInProgress: async ({ request, locals }) => {
+		const result = await markFormInProgress({ request, locals });
+		if (!result.success) return fail(400, result);
+		return result;
 	},
 
 	rejectForm: async ({ request, locals }) => {
@@ -544,7 +613,7 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur refus demande:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 

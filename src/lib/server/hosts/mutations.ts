@@ -10,6 +10,7 @@ import { isEmailBlacklisted } from '../accountStatus';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
 import { applyHostRules } from '#lib/hosts/rules.ts';
+import { inviteToJoin } from '#lib/server/invitations/mutations.ts';
 
 // ✅ Constantes pour éviter la duplication
 const PROFIL_FIELDS = [
@@ -27,6 +28,9 @@ const PROFIL_FIELDS = [
 const HOST_FIELDS = [
 	'type',
 	'actif',
+	// La pause : sa date de début, et sa date de fin (vide = « ∞ », sans date de fin)
+	'breakStart',
+	'breakEnd',
 	'isAvailable',
 	'space',
 	'homeDescription',
@@ -43,6 +47,8 @@ const HOST_FIELDS = [
 	'kittyAndKitten',
 	'kitten',
 	'otherAnimalsAtHome',
+	'adultsAtHome',
+	'childrenAtHome',
 	'heal',
 	'socialize',
 	'babyFeeding',
@@ -138,8 +144,8 @@ export async function createHost({ request, locals }: { request: Request; locals
 		if (existingProfil?.host) {
 			return {
 				success: false,
-				error: 'Cet email est déjà utilisé par un bénévole',
-				errors: { email: ['Email déjà utilisé par un bénévole'] }
+				error: "Cette personne est déjà famille d'accueil",
+				errors: { email: ["Email déjà utilisé par une famille d'accueil"] }
 			};
 		}
 
@@ -153,57 +159,17 @@ export async function createHost({ request, locals }: { request: Request; locals
 			};
 		}
 
-		// ✅ Créer le Host avec TOUS les champs
-		const newHost = await prisma.host.create({
-			data: {
-				// Champs du Host
-				type: validatedData.type,
-				actif: validatedData.actif,
-				isAvailable: validatedData.isAvailable,
-				space: validatedData.space,
-				homeDescription: validatedData.homeDescription,
-				presence: validatedData.presence,
-				outside: validatedData.outside,
-				outsideDescription: validatedData.outsideDescription,
-				isStockFeed: validatedData.isStockFeed,
-				car: validatedData.car,
-				additionalInformation: validatedData.additionalInformation,
-				hasAnimalsAtHome: validatedData.hasAnimalsAtHome,
-				numberOfCatsAtHome: validatedData.numberOfCatsAtHome,
-				numberOfDogsAtHome: validatedData.numberOfDogsAtHome,
-				catAdult: validatedData.catAdult,
-				kittyAndKitten: validatedData.kittyAndKitten,
-				kitten: validatedData.kitten,
-				otherAnimalsAtHome: validatedData.otherAnimalsAtHome,
-				heal: validatedData.heal,
-				socialize: validatedData.socialize,
-				babyFeeding: validatedData.babyFeeding,
-				stopActivity: validatedData.stopActivity,
-
-				// Créer le profil associé
-				profil: {
-					create: {
-						firstName: validatedData.firstName,
-						lastName: validatedData.lastName,
-						birthDate: validatedData.birthDate,
-						email: validatedData.email,
-						phone: validatedData.phone,
-						address: validatedData.address,
-						city: validatedData.city,
-						postalCode: validatedData.postalCode,
-						district: validatedData.district
-					}
-				}
-			},
-			include: { profil: true }
+		// Rien n'est créé maintenant : une invitation part par email. La FA sera créée
+		// quand elle aura accepté la Convention (acceptInvitation)
+		return await inviteToJoin({
+			kind: 'HOST',
+			data,
+			email: validatedData.email,
+			firstName: validatedData.firstName,
+			formId: data.formId,
+			createdById: locals.user?.id ?? null,
+			origin: new URL(request.url).origin
 		});
-
-		return {
-			success: true,
-			message: "Famille d'accueil créée avec succès",
-			data: newHost,
-			errors: {}
-		};
 	} catch (error) {
 		console.error('Erreur création Host:', error);
 		return {
@@ -297,10 +263,25 @@ export async function updateHost({ request, locals }: { request: Request; locals
 		const hostData = buildHostData(applyHostRules(validatedData));
 		const profilData = buildProfilData(validatedData);
 
+		// Disponibilité : on retient depuis quand elle ne l'est plus (tâche F5 au bout de 3 mois)
+		const availabilityChange =
+			validatedData.isAvailable === undefined ||
+			validatedData.isAvailable === existingHost.isAvailable
+				? {}
+				: { unavailableSince: validatedData.isAvailable ? null : new Date() };
+
+		// Plus en pause : ses dates de pause n'ont plus de sens, on les efface
+		const breakReset =
+			validatedData.actif && validatedData.actif !== 'BREAK'
+				? { breakStart: null, breakEnd: null }
+				: {};
+
 		const updatedHost = await prisma.host.update({
 			where: { id: hostId },
 			data: {
 				...hostData,
+				...availabilityChange,
+				...breakReset,
 				...(Object.keys(profilData).length > 0 && {
 					profil: { update: profilData }
 				})
@@ -310,7 +291,7 @@ export async function updateHost({ request, locals }: { request: Request; locals
 
 		return {
 			success: true,
-			message: "Famille d'accueil mise à jour avec succès",
+			message: "Famille d'accueil mise à jour",
 			data: updatedHost
 		};
 	} catch (error) {

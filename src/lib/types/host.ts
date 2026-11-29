@@ -58,6 +58,10 @@ export type HostEditData = {
 	numberOfDogsAtHome?: number;
 	otherAnimalsAtHome?: string;
 
+	// Composition du foyer (null = pas renseignée)
+	adultsAtHome: number | null;
+	childrenAtHome: number | null;
+
 	// Capacités
 	heal: Heal;
 	socialize: Socialize;

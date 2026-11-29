@@ -1,4 +1,5 @@
 import prisma from '#lib/server/prisma.ts';
+import { sosForNewCat } from '#lib/server/sos/actions.ts';
 import {
 	createCatSchema,
 	updateCatSchema,
@@ -9,6 +10,8 @@ import { z } from 'zod';
 import { deleteFiles } from '#lib/server/storage.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
+import { canCreateCat, canManageCat } from '#lib/server/permissions/cat.ts';
+import { canPublishCats } from '#lib/permissions/publication.ts';
 
 const CAT_FIELDS = [
 	'name',
@@ -64,7 +67,7 @@ function buildCatData(data: CreateCatInput | UpdateCatInput) {
 }
 
 export async function createCat({ request, locals }: { request: Request; locals: App.Locals }) {
-	if (!locals.user || !['ADMIN', 'MANAGER', 'COMMUNICATION'].includes(locals.user.role)) {
+	if (!canCreateCat(locals.user)) {
 		return { success: false, error: 'Non autorisé', errors: {} };
 	}
 
@@ -83,6 +86,32 @@ export async function createCat({ request, locals }: { request: Request; locals:
 		}
 
 		const validatedData: CreateCatInput = result.data;
+
+		// « Libre » est réservé aux chats libres : ils ont leur propre formulaire
+		if (validatedData.status === 'FREE') {
+			return {
+				success: false,
+				error: 'Pour un chat libre, utilisez « Nouveau chat libre »',
+				errors: { status: ['Statut réservé aux chats libres'] }
+			};
+		}
+
+		// 🚨 Créé depuis un SOS (page SOS) : il faut pouvoir traiter ce SOS
+		const sosId = typeof data.sosId === 'string' && data.sosId ? data.sosId : null;
+		// La bénévole qui traite le SOS et ses renforts : elles deviennent les bénévoles du chat
+		let sosVolunteerIds: string[] = [];
+		if (sosId) {
+			const parsedSosId = z.uuid().safeParse(sosId);
+			if (!parsedSosId.success) return { success: false, error: 'SOS invalide', errors: {} };
+			const check = await sosForNewCat(sosId, locals.user);
+			if (!check.ok) return { success: false, error: check.error, errors: {} };
+			sosVolunteerIds = [
+				...new Set([
+					...(check.sos.handledById ? [check.sos.handledById] : []),
+					...check.sos.helperIds
+				])
+			];
+		}
 
 		// 🔍 Unicité catNumber
 		const catNumberExists = await checkCatNumberUniqueness(validatedData.catNumber);
@@ -106,36 +135,57 @@ export async function createCat({ request, locals }: { request: Request; locals:
 			}
 		}
 
-		const newCat = await prisma.cat.create({
-			data: {
-				catNumber: validatedData.catNumber,
-				name: validatedData.name,
-				sex: validatedData.sex,
-				birthDate: validatedData.birthDate,
-				status: validatedData.status,
-				color: validatedData.color,
-				hairLength: validatedData.hairLength,
-				origin: validatedData.origin,
-				isOkDog: validatedData.isOkDog,
-				isOkCat: validatedData.isOkCat,
-				isOkChild: validatedData.isOkChild,
-				isOutside: validatedData.isOutside,
-				vaccinate: validatedData.vaccinate,
-				isFivTest: validatedData.isFivTest,
-				isDeworming: validatedData.isDeworming,
-				isSterilize: validatedData.isSterilize,
-				isAlreadySterilized: validatedData.isAlreadySterilized,
-				isIdentify: validatedData.isIdentify,
-				chipId: validatedData.chipId,
-				isVisible: validatedData.isVisible,
-				publishedAt: validatedData.isVisible ? new Date() : null,
-				description: validatedData.description
-			}
-		});
+		// Visible sur le site : seulement l'admin et la communication (sinon, la bénévole
+		// propose le chat à l'adoption : le circuit de publication)
+		const mayPublish = canPublishCats(locals.user.role);
+		if (!mayPublish) validatedData.isVisible = false;
+
+		const catData = {
+			catNumber: validatedData.catNumber,
+			name: validatedData.name,
+			sex: validatedData.sex,
+			birthDate: validatedData.birthDate,
+			status: validatedData.status,
+			color: validatedData.color,
+			hairLength: validatedData.hairLength,
+			origin: validatedData.origin,
+			isOkDog: validatedData.isOkDog,
+			isOkCat: validatedData.isOkCat,
+			isOkChild: validatedData.isOkChild,
+			isOutside: validatedData.isOutside,
+			vaccinate: validatedData.vaccinate,
+			isFivTest: validatedData.isFivTest,
+			isDeworming: validatedData.isDeworming,
+			isSterilize: validatedData.isSterilize,
+			isAlreadySterilized: validatedData.isAlreadySterilized,
+			isIdentify: validatedData.isIdentify,
+			chipId: validatedData.chipId,
+			isVisible: validatedData.isVisible,
+			publishedAt: validatedData.isVisible ? new Date() : null,
+			description: validatedData.description
+		};
+
+		// Depuis un SOS : le chat garde le lien, le SOS passe « clôturé », et les bénévoles qui
+		// le traitent deviennent ses référentes. Tout ou rien (une transaction)
+		const newCat = sosId
+			? await prisma.$transaction(async (tx) => {
+					const cat = await tx.cat.create({ data: { ...catData, sosId } });
+					await tx.sos.update({
+						where: { id: sosId },
+						data: { status: 'CLOSED', closedAt: new Date() }
+					});
+					if (sosVolunteerIds.length > 0) {
+						await tx.catVolunteer.createMany({
+							data: sosVolunteerIds.map((volunteerId) => ({ catId: cat.id, volunteerId }))
+						});
+					}
+					return cat;
+				})
+			: await prisma.cat.create({ data: catData });
 
 		return {
 			success: true,
-			message: 'Chat créé avec succès',
+			message: 'Chat créé',
 			data: newCat,
 			errors: {}
 		};
@@ -146,7 +196,7 @@ export async function createCat({ request, locals }: { request: Request; locals:
 }
 
 export async function updateCat({ request, locals }: { request: Request; locals: App.Locals }) {
-	if (!locals.user || !['ADMIN', 'MANAGER', 'COMMUNICATION'].includes(locals.user.role)) {
+	if (!canCreateCat(locals.user)) {
 		return { success: false, error: 'Non autorisé', errors: {} };
 	}
 
@@ -171,9 +221,32 @@ export async function updateCat({ request, locals }: { request: Request; locals:
 
 		const validatedData: UpdateCatInput = result.data;
 
+		// Le droit se vérifie sur CE chat (avant : il suffisait d'avoir un rôle)
+		if (!(await canManageCat(locals.user, catId))) {
+			return { success: false, error: "Vous n'avez pas le droit de modifier ce chat", errors: {} };
+		}
+
 		const existingCat = await prisma.cat.findUnique({ where: { id: catId } });
 		if (!existingCat) {
 			return { success: false, error: 'Chat non trouvé', errors: {} };
+		}
+
+		// Visible sur le site : seulement l'admin et la communication ; les autres ne la changent pas
+		if (!canPublishCats(locals.user.role)) validatedData.isVisible = existingCat.isVisible;
+
+		// On n'entre dans « Libre » (et on n'en sort) que par les actions des chats libres
+		if (
+			validatedData.status &&
+			(validatedData.status === 'FREE') !== (existingCat.status === 'FREE')
+		) {
+			return {
+				success: false,
+				error:
+					existingCat.status === 'FREE'
+						? 'Utilisez « Passer en chat asso »'
+						: 'Un chat asso ne peut pas devenir un chat libre',
+				errors: { status: ['Statut réservé aux chats libres'] }
+			};
 		}
 
 		// 🔍 Unicités seulement si modifiées
@@ -207,6 +280,8 @@ export async function updateCat({ request, locals }: { request: Request; locals:
 		}
 
 		const catData = buildCatData(validatedData);
+		// Un chat libre n'est jamais sur le site public
+		if (existingCat.status === 'FREE') catData.isVisible = false;
 		// catNumber toujours inclus (obligatoire en update)
 		catData.catNumber = validatedData.catNumber;
 
@@ -224,7 +299,7 @@ export async function updateCat({ request, locals }: { request: Request; locals:
 
 		return {
 			success: true,
-			message: 'Chat mis à jour avec succès',
+			message: 'Chat mis à jour',
 			data: updatedCat
 		};
 	} catch (error) {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { householdShape } from '#lib/hosts/household.ts';
 import { District, HostType, Heal, Socialize, BabyFeeding, ColabActivity } from '@prisma/client';
-import { emailField } from '#lib/schemas/fields.ts';
+import { emailField, phoneField } from '#lib/schemas/fields.ts';
 
 // ✅ Convertir les enums Prisma en arrays pour z.enum()
 const districtEnum = z
@@ -44,7 +45,7 @@ export const createHostSchema = z.object({
 	lastName: z.string().min(1, 'Le nom est obligatoire'),
 	birthDate: stringToDate,
 	email: emailField(),
-	phone: z.string().regex(/^(\+33|0)[1-9](\d{2}){4}$/, 'Numéro de téléphone invalide'),
+	phone: phoneField(),
 
 	// Adresse
 	address: z.string().min(1, "L'adresse est obligatoire"),
@@ -67,6 +68,9 @@ export const createHostSchema = z.object({
 	numberOfCatsAtHome: z.coerce.number().int().min(0).nullable().optional(),
 	numberOfDogsAtHome: z.coerce.number().int().min(0).nullable().optional(),
 	otherAnimalsAtHome: z.string().nullable().optional(),
+
+	// Composition du foyer (facultative : null = pas renseignée)
+	...householdShape,
 
 	// Capacités
 	heal: healEnum,

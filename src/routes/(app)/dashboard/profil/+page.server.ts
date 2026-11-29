@@ -1,23 +1,26 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { requireUser } from '#lib/server/permissions/roles.ts';
 import prisma from '#lib/server/prisma.ts';
 import { hashPassword, verifyPassword } from '#lib/server/hashing.ts';
 import { z } from 'zod';
 import { updateVolunteer } from '#lib/server/volunteers/mutations.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
+import { ownBreakSchema } from '#lib/schemas/volunteer.ts';
+import { newPasswordField } from '#lib/schemas/password.ts';
+import { cancelOwnBreak, setOwnBreak } from '#lib/server/volunteers/breaks.ts';
+import { executeDeparture, previewDeparture } from '#lib/server/volunteers/departure.ts';
+import { cancelHostStop, catsAtHome, requestHostStop } from '#lib/server/hosts/stop.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) {
-		redirect(302, '/login');
-	}
+	const volunteerId = requireUser(locals).id;
 
 	try {
-		const volunteerId = locals.user.id;
-
 		const volunteer = await prisma.volunteer.findUnique({
 			where: { id: volunteerId },
 			include: {
-				profil: true
+				profil: { include: { host: { select: { id: true, stopRequestedAt: true } } } }
 			}
 		});
 
@@ -25,7 +28,26 @@ export const load: PageServerLoad = async ({ locals }) => {
 			redirect(302, '/login');
 		}
 
+		// Les deux chiffres de l'en-tête : les chats qu'elle suit encore (à l'adoption ou à
+		// sociabiliser) et les demandes en attente qui lui sont attribuées
+		const host = volunteer.profil.host;
+		const [catsFollowed, pendingForms, departure, hostCats] = await Promise.all([
+			prisma.catVolunteer.count({
+				where: { volunteerId, cat: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } } }
+			}),
+			prisma.form.count({
+				where: { assignedToId: volunteerId, status: { in: OPEN_FORM_STATUSES } }
+			}),
+			// « Supprimer mon compte » : ce qui serait rendu à l'association (ou pourquoi c'est bloqué)
+			previewDeparture(volunteerId),
+			// Aussi FA : les chats chez elle (« Arrêter d'être famille d'accueil »)
+			host ? catsAtHome(host.id) : []
+		]);
+
 		return {
+			stats: { catsFollowed, pendingForms },
+			departure,
+			hostStop: host ? { requestedAt: host.stopRequestedAt, cats: hostCats } : null,
 			volunteer: {
 				id: volunteer.id,
 				firstName: volunteer.profil.firstName,
@@ -39,7 +61,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 				district: volunteer.profil.district ?? '',
 				role: volunteer.role,
 				actif: volunteer.actif,
+				breakStart: volunteer.breakStart,
 				breakEnd: volunteer.breakEnd,
+				weeklyDigest: volunteer.weeklyDigest,
 				createdAt: volunteer.createdAt
 			},
 			isAuthenticated: true
@@ -58,12 +82,8 @@ const updateEmailSchema = z.object({
 const updatePasswordSchema = z
 	.object({
 		currentPassword: z.string().min(1, 'Le mot de passe actuel est obligatoire'),
-		newPassword: z
-			.string()
-			.min(8, 'Le mot de passe doit contenir au moins 8 caractères')
-			.regex(/[A-Z]/, 'Le mot de passe doit contenir au moins une majuscule')
-			.regex(/[0-9]/, 'Le mot de passe doit contenir au moins un chiffre')
-			.regex(/[!@#$%^&*]/, 'Le mot de passe doit contenir au moins un caractère spécial'),
+		// Les règles sont partagées avec l'inscription bénévole (schemas/password.ts)
+		newPassword: newPasswordField,
 		confirmPassword: z.string()
 	})
 	.refine((data) => data.newPassword === data.confirmPassword, {
@@ -72,6 +92,53 @@ const updatePasswordSchema = z
 	});
 
 export const actions: Actions = {
+	// « Supprimer mon compte bénévole » : avec son mot de passe. Ce qu'elle suit est rendu à
+	// l'association, les admins sont prévenues, puis elle est déconnectée
+	leaveAssociation: async ({ request, locals, cookies }) => {
+		if (!locals.user)
+			return fail(401, { success: false, error: 'Non authentifié', action: 'leave' });
+		const password = (await request.formData()).get('password');
+		if (typeof password !== 'string' || !password) {
+			return fail(400, {
+				success: false,
+				error: 'Le mot de passe est obligatoire',
+				errors: { password: ['Le mot de passe est obligatoire'] },
+				action: 'leave'
+			});
+		}
+		const volunteer = await prisma.volunteer.findUnique({
+			where: { id: locals.user.id },
+			omit: { password: false }
+		});
+		if (!volunteer || !(await verifyPassword(volunteer.password, password))) {
+			return fail(400, {
+				success: false,
+				error: 'Mot de passe incorrect',
+				errors: { password: ['Mot de passe incorrect'] },
+				action: 'leave'
+			});
+		}
+		const result = await executeDeparture(locals.user.id);
+		if (!result.ok) return fail(409, { success: false, error: result.error, action: 'leave' });
+		// Ses sessions sont parties avec le compte : on retire aussi le cookie
+		cookies.delete('session', { path: '/' });
+		return { success: true, action: 'leave' };
+	},
+
+	// Aussi FA : demander l'arrêt (les admins placent ses chats, puis suppriment son profil FA)
+	requestHostStop: async ({ locals }) => {
+		if (!locals.user) return fail(401, { success: false, error: 'Non authentifié' });
+		const result = await requestHostStop(locals.user.id);
+		if (!result.ok) return fail(400, { success: false, error: result.error });
+		return { success: true, message: result.message };
+	},
+	cancelHostStop: async ({ locals }) => {
+		if (!locals.user) return fail(401, { success: false, error: 'Non authentifié' });
+		const result = await cancelHostStop(locals.user.id);
+		if (!result.ok) return fail(400, { success: false, error: result.error });
+		return { success: true, message: result.message };
+	},
+
 	updateEmail: async ({ request, locals }) => {
 		if (!locals.user) {
 			return fail(401, { success: false, error: 'Non authentifié', action: 'updateEmail' });
@@ -139,14 +206,14 @@ export const actions: Actions = {
 
 			return {
 				success: true,
-				message: '✅ Email mis à jour avec succès',
+				message: 'Email mis à jour',
 				action: 'updateEmail'
 			};
 		} catch (error) {
 			console.error('Erreur updateEmail:', error);
 			return fail(500, {
 				success: false,
-				error: 'Erreur serveur',
+				error: 'Une erreur est survenue. Réessayez.',
 				action: 'updateEmail'
 			});
 		}
@@ -222,14 +289,14 @@ export const actions: Actions = {
 
 			return {
 				success: true,
-				message: '🔐 Mot de passe mis à jour avec succès',
+				message: 'Mot de passe mis à jour',
 				action: 'updatePassword'
 			};
 		} catch (error) {
 			console.error('Erreur updatePassword:', error);
 			return fail(500, {
 				success: false,
-				error: 'Erreur serveur',
+				error: 'Une erreur est survenue. Réessayez.',
 				action: 'updatePassword'
 			});
 		}
@@ -245,12 +312,67 @@ export const actions: Actions = {
 		// L'id vient de la session, JAMAIS du navigateur
 		formData.set('volunteerId', locals.user.id);
 
-		const result = await updateVolunteer({ formData, locals });
+		const result = await updateVolunteer({ formData, locals, contactEditable: true });
 
 		if (!result.success) {
 			return fail(400, { ...result, action: 'updateProfile' });
 		}
 
 		return { success: true, message: 'Profil mis à jour', action: 'updateProfile' };
+	},
+
+	// ===== PAUSE : la bénévole choisit ses dates, le statut suit tout seul =====
+	setBreak: async ({ request, locals }) => {
+		if (!locals.user) {
+			return fail(401, { success: false, error: 'Non authentifié', action: 'setBreak' });
+		}
+
+		const parsed = ownBreakSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) {
+			return fail(400, {
+				success: false,
+				error: 'Dates de pause invalides',
+				errors: zodFieldErrors(parsed.error),
+				action: 'setBreak'
+			});
+		}
+
+		const result = await setOwnBreak(locals.user.id, parsed.data);
+		if (!result.success) {
+			return fail(400, { ...result, action: 'setBreak' });
+		}
+
+		return {
+			success: true,
+			message: result.startsNow ? 'Vous êtes en pause' : 'Pause enregistrée',
+			action: 'setBreak'
+		};
+	},
+
+	// Le récapitulatif du lundi : le recevoir, ou non
+	setWeeklyDigest: async ({ request, locals }) => {
+		if (!locals.user) return fail(401, { success: false, error: 'Non connecté' });
+		const value = (await request.formData()).get('weeklyDigest');
+		if (value !== 'true' && value !== 'false') {
+			return fail(400, { success: false, error: 'Choix invalide' });
+		}
+		await prisma.volunteer.update({
+			where: { id: locals.user.id },
+			data: { weeklyDigest: value === 'true' }
+		});
+		return { success: true };
+	},
+
+	cancelBreak: async ({ locals }) => {
+		if (!locals.user) {
+			return fail(401, { success: false, error: 'Non authentifié', action: 'cancelBreak' });
+		}
+
+		const result = await cancelOwnBreak(locals.user.id);
+		if (!result.success) {
+			return fail(400, { ...result, action: 'cancelBreak' });
+		}
+
+		return { success: true, message: 'Pause annulée : vous êtes active', action: 'cancelBreak' };
 	}
 };

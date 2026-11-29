@@ -1,8 +1,7 @@
 <script lang="ts">
+	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Icon from '#lib/components/Icon.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Pencil } from '@lucide/svelte';
 	import type { CatFull, CatEditData } from '#lib/types/cat.ts';
 	import type { HostFull } from '#lib/types/host.ts';
 	import type { VolunteerBasic } from '#lib/types/volunteer.ts';
@@ -15,6 +14,9 @@
 	import CatMediaGallery from './CatMediaGallery.svelte';
 	import CatDocuments from './CatDocuments.svelte';
 	import CatCares from './CatCares.svelte';
+	import CatSosCard from './panel/CatSosCard.svelte';
+	import type { LinkableSos } from '#lib/server/sos/queries.ts';
+	import type { VeterinarianOption } from '#lib/server/veterinarians/queries.ts';
 	import CatSicknesses from './panel/CatSicknesses.svelte';
 	import CatVolunteers from './panel/CatVolunteers.svelte';
 	import CatPanelHeader from './panel/CatPanelHeader.svelte';
@@ -26,15 +28,28 @@
 	import AdoptionFormPanel from '../forms/panels/AdoptionFormPanel.svelte';
 	import CatCompatibilityCard from './profile/CatCompatibilityCard.svelte';
 	import CatHealthCard from './profile/CatHealthCard.svelte';
+	import FreeCatCards from './free/FreeCatCards.svelte';
+	import CatPublicationBanner from './panel/CatPublicationBanner.svelte';
 
 	interface Props {
 		cat: CatFull | null;
 		hosts?: HostFull[] | null;
 		volunteers?: VolunteerBasic[] | null;
+		/** La liste des vétérinaires, pour un nouveau soin */
+		veterinarians?: VeterinarianOption[];
+		/** Les SOS auxquels rattacher le chat (carte « Signalement ») */
+		linkableSos?: LinkableSos[];
 		isAdmin?: boolean;
 	}
 
-	const { cat, hosts = [], volunteers = [], isAdmin = false }: Props = $props();
+	const {
+		cat,
+		hosts = [],
+		volunteers = [],
+		veterinarians = [],
+		linkableSos = [],
+		isAdmin = false
+	}: Props = $props();
 
 	let isEditing = $state(false);
 	let editingImage = $state(false);
@@ -68,7 +83,7 @@
 		if (!cat) return;
 
 		editData = {
-			catNumber: cat.catNumber,
+			catNumber: cat.catNumber ?? '',
 			name: cat.name,
 			sex: cat.sex,
 			birthDate: cat.birthDate ? new Date(cat.birthDate) : new Date(),
@@ -110,7 +125,8 @@
 	// ===== DROITS =====
 	// Même règle que le serveur : admin, ou bénévole assigné à ce chat
 	// (maladies, documents, soins, adoption : tout ce qui concerne le chat)
-	const canManageCat = $derived(isAdmin || !!cat?.isMine);
+	// (le load le calcule : une COMMUNICATION peut aussi modifier un chat qu'elle doit publier)
+	const canManageCat = $derived(cat?.canManage ?? (isAdmin || !!cat?.isMine));
 
 	// ===== ADOPTION =====
 	// La section 2 affiche l'adoption à la place des placements si le chat est adopté.
@@ -125,11 +141,46 @@
 	const openRequest = $derived(pendingRequests.find((f) => f.id === openRequestId) ?? null);
 	// Adopter depuis la fiche : chat adoptable (disponible OU en socialisation), et droits sur le chat
 	let showAdoptDialog = $state(false);
+	// Le certificat vétérinaire : obligatoire avant d'adopter (le serveur le revérifie)
+	const hasVetCertificate = $derived(
+		cat?.documents?.some((doc) => doc.kind === 'VET_CERTIFICATE') ?? false
+	);
+	function startAdoption() {
+		if (hasVetCertificate) {
+			showAdoptDialog = true;
+			return;
+		}
+		toast.error('Ajoutez d’abord le certificat vétérinaire dans les documents du chat', {
+			action: {
+				label: 'Documents',
+				onClick: () =>
+					document.getElementById('cat-documents')?.scrollIntoView({ behavior: 'smooth' })
+			}
+		});
+	}
 	const canAdopt = $derived(
 		canManageCat && !!cat && ADOPTABLE_STATUSES.includes(cat.status) && !isAdopted
 	);
 
-	// ===== DÉRIVÉS =====
+	// ===== CHAT LIBRE =====
+	// Attrapé, stérilisé, relâché : sa fiche se limite à ses infos, ses soins et ses documents
+	const isFree = $derived(cat?.status === 'FREE');
+
+	// La barre d'ancres : les rubriques de la fiche (un chat libre en a moins)
+	import SectionNav, { SECTION_SCROLL_MARGIN as SCROLL_MARGIN } from '../layout/SectionNav.svelte';
+	const ASSO_SECTIONS = [
+		{ id: 'cat-suivi', label: 'Suivi' },
+		{ id: 'cat-profil', label: 'Profil' },
+		{ id: 'cat-maladies', label: 'Maladies' },
+		{ id: 'cat-documents', label: 'Documents' },
+		{ id: 'cat-soins', label: 'Soins' },
+		{ id: 'cat-historique', label: 'Historique' }
+	];
+	const FREE_SECTIONS = [
+		{ id: 'cat-suivi', label: 'Suivi' },
+		{ id: 'cat-soins', label: 'Soins' },
+		{ id: 'cat-documents', label: 'Documents' }
+	];
 </script>
 
 {#if cat}
@@ -142,7 +193,10 @@
 			onClose={() => (openRequestId = null)}
 		/>
 	{:else}
-		<Card.Root class={!isEditing && !editingImage ? 'overflow-hidden pt-0' : ''}>
+		<!-- overflow-clip (et pas hidden) : la photo garde ses coins arrondis, et la barre d'ancres
+		     peut rester collée en haut pendant qu'on défile -->
+		<!-- gap-0 : la photo de l'en-tête descend jusqu'au trait qui suit -->
+		<Card.Root class={!isEditing && !editingImage ? 'gap-0 overflow-clip pt-0' : ''}>
 			{#if !isEditing && !editingImage}
 				<!-- ============================================================ -->
 				<!-- 1. EN-TÊTE : qui est ce chat ?                                 -->
@@ -155,126 +209,164 @@
 					canManage={canManageCat}
 					{canAdopt}
 					onEditPhoto={() => (editingImage = true)}
-					onAdopt={() => (showAdoptDialog = true)}
+					onAdopt={startAdoption}
+					onEdit={startEditing}
 				/>
 
-				<Card.Content class="flex flex-col gap-4 text-sm">
-					<Separator />
-
-					<!-- ============================================================ -->
-					<!-- 2. QUI S'EN OCCUPE : bénévoles + placements (ou adoption)      -->
-					<!-- ============================================================ -->
-					<section class="grid gap-4">
-						<!-- Bénévoles référents (toujours affichés, même après adoption) -->
-						<CatVolunteers {cat} volunteers={volunteers ?? []} {isAdmin} />
-
-						<!-- Demandes d'adoption en attente pour ce chat (tant qu'il n'est pas adopté) -->
-						{#if !isAdopted}
-							<CatAdoptionRequests
-								requests={pendingRequests}
-								onOpen={(formId) => (openRequestId = formId)}
-							/>
-						{/if}
-
-						<!-- Familles d'accueil -->
-						<CatPlacements {cat} hosts={hosts ?? []} {isAdmin} />
-					</section>
-
-					<Separator />
-
-					<!-- ============================================================ -->
-					<!-- 3. PROFIL DU CHAT : comment est-il ?                           -->
-					<!-- ============================================================ -->
-					<SectionCard title="Profil du chat" variant="plain">
-						{#snippet action()}
-							<Button
-								variant="ghost"
-								size="icon"
-								onclick={startEditing}
-								aria-label="Modifier le chat"
-							>
-								<Pencil class="h-5 w-5" />
-							</Button>
-						{/snippet}
-						<div class="grid gap-4">
-							<!-- PC : 1 + 1 + 2 | Tablette : 2 colonnes | Mobile : 1 -->
-							<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-								<SectionCard
-									icon={CAT_SECTION_CONFIG.profile.icon}
-									title={CAT_SECTION_CONFIG.profile.label}
-									color={CAT_SECTION_CONFIG.profile.color}
-									class="lg:col-span-1"
-								>
-									<div class="ml-6 space-y-1">
-										<div class="flex items-center justify-between gap-2">
-											<span class="text-muted-foreground">Âge</span>
-											<span>{formatAge(cat.birthDate)}</span>
-										</div>
-										<div class="flex items-center justify-between gap-2">
-											<span class="text-muted-foreground">Couleur</span>
-											<span>{cat.color ?? '—'}</span>
-										</div>
-										<div class="flex items-center justify-between gap-2">
-											<span class="text-muted-foreground">Poil</span>
-											<span>{getLabel(hairLabel, cat.hairLength)}</span>
-										</div>
-										<div class="flex items-center justify-between gap-2">
-											<span class="text-muted-foreground">Origine</span>
-											<span>{cat.origin ?? '—'}</span>
-										</div>
-									</div>
-								</SectionCard>
-
-								<!-- Les mêmes cartes que le panneau d'une demande d'adoption -->
-								<CatCompatibilityCard {cat} class="lg:col-span-1" />
-								<CatHealthCard {cat} class="sm:col-span-2" />
-							</div>
-
-							{#if cat.description}
-								<SectionCard
-									icon={CAT_SECTION_CONFIG.description.icon}
-									title={CAT_SECTION_CONFIG.description.label}
-									color={CAT_SECTION_CONFIG.description.color}
-								>
-									<p class="ml-6 text-xs whitespace-pre-line text-muted-foreground">
-										{cat.description}
-									</p>
-								</SectionCard>
-							{/if}
+				{#if isFree}
+					<Card.Content class="flex flex-col gap-4 text-sm">
+						<Separator />
+						<SectionNav sections={FREE_SECTIONS} />
+						<section id="cat-suivi" class="grid gap-4 {SCROLL_MARGIN}">
+							<CatVolunteers {cat} volunteers={volunteers ?? []} {isAdmin} />
+							<FreeCatCards {cat} canManage={canManageCat} {isAdmin} />
+						</section>
+						<Separator />
+						<div id="cat-soins" class={SCROLL_MARGIN}>
+							<CatCares {cat} canManage={canManageCat} {veterinarians} />
 						</div>
-					</SectionCard>
+						<Separator />
+						<div id="cat-documents" class={SCROLL_MARGIN}>
+							<CatDocuments {cat} canManage={canManageCat} />
+						</div>
+					</Card.Content>
+				{:else}
+					<Card.Content class="flex flex-col gap-4 text-sm">
+						<Separator />
+						<!-- La barre d'ancres : aller directement à une rubrique -->
+						<SectionNav sections={ASSO_SECTIONS} />
 
-					<Separator />
+						<!-- Le circuit de publication : proposer, valider, ou le mot d'un refus -->
+						<div id="cat-publication" class={SCROLL_MARGIN}>
+							<CatPublicationBanner {cat} canManage={canManageCat} />
+						</div>
 
-					<!-- ============================================================ -->
-					<!-- 4. MALADIES                                                   -->
-					<!-- ============================================================ -->
-					<!-- Même règle que les documents et les soins : admin, ou bénévole associée au chat -->
-					<CatSicknesses {cat} canManage={canManageCat} />
+						<Separator />
 
-					<Separator />
+						<!-- ============================================================ -->
+						<!-- 2. QUI S'EN OCCUPE : bénévoles + placements (ou adoption)      -->
+						<!-- ============================================================ -->
+						<section id="cat-suivi" class="grid gap-4 {SCROLL_MARGIN}">
+							<!-- Bénévoles référents (toujours affichés, même après adoption) -->
+							<CatVolunteers {cat} volunteers={volunteers ?? []} {isAdmin} />
 
-					<!-- ============================================================ -->
-					<!-- 5. DOCUMENTS                                                  -->
-					<!-- ============================================================ -->
-					<!-- Même règle que les maladies : admin, ou bénévole associée au chat -->
-					<CatDocuments {cat} canManage={canManageCat} />
+							<!-- Demandes d'adoption en attente pour ce chat (tant qu'il n'est pas adopté) -->
+							{#if !isAdopted}
+								<CatAdoptionRequests
+									requests={pendingRequests}
+									onOpen={(formId) => (openRequestId = formId)}
+								/>
+							{/if}
 
-					<Separator />
+							<!-- Familles d'accueil -->
+							<CatPlacements {cat} hosts={hosts ?? []} {isAdmin} />
 
-					<!-- ============================================================ -->
-					<!-- 6. SOINS VÉTÉRINAIRES                                         -->
-					<!-- ============================================================ -->
-					<!-- Même règle que les maladies : admin, ou bénévole associée au chat -->
-					<CatCares {cat} canManage={canManageCat} />
+							<!-- Le SOS qui l'a fait entrer (ou le rattacher à un SOS saisi) -->
+							<CatSosCard {cat} canManage={canManageCat} {linkableSos} />
 
-					<Separator />
+							<!-- Un ancien chat libre : d'où il vient (stérilisation, relâchage, nourrisseur) -->
+							{#if cat.freeInfo}
+								<FreeCatCards {cat} canManage={canManageCat} {isAdmin} />
+							{/if}
+						</section>
 
-					<!-- ============================================================ -->
-					<!-- 7. HISTORIQUE                                                 -->
-					<!-- ============================================================ -->
-					<CatPlacementHistory {cat} />
-				</Card.Content>
+						<Separator />
+
+						<!-- ============================================================ -->
+						<!-- 3. PROFIL DU CHAT : comment est-il ?                           -->
+						<!-- ============================================================ -->
+						<div id="cat-profil" class={SCROLL_MARGIN}>
+							<!-- Le crayon est dans l'en-tête de la fiche -->
+							<SectionCard title="Profil du chat" variant="plain">
+								<div class="grid gap-4">
+									<!-- PC : 1 + 1 + 2 | Tablette : 2 colonnes | Mobile : 1 -->
+									<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+										<SectionCard
+											icon={CAT_SECTION_CONFIG.profile.icon}
+											title={CAT_SECTION_CONFIG.profile.label}
+											color={CAT_SECTION_CONFIG.profile.color}
+											class="lg:col-span-1"
+										>
+											<div class="ml-6 space-y-1">
+												<div class="flex items-center justify-between gap-2">
+													<span class="text-muted-foreground">Âge</span>
+													<span>{formatAge(cat.birthDate)}</span>
+												</div>
+												<div class="flex items-center justify-between gap-2">
+													<span class="text-muted-foreground">Couleur</span>
+													<span>{cat.color ?? '—'}</span>
+												</div>
+												<div class="flex items-center justify-between gap-2">
+													<span class="text-muted-foreground">Poil</span>
+													<span>{getLabel(hairLabel, cat.hairLength)}</span>
+												</div>
+												<div class="flex items-center justify-between gap-2">
+													<span class="text-muted-foreground">Origine</span>
+													<span>{cat.origin ?? '—'}</span>
+												</div>
+											</div>
+										</SectionCard>
+
+										<!-- Les mêmes cartes que le panneau d'une demande d'adoption -->
+										<CatCompatibilityCard {cat} class="lg:col-span-1" />
+										<CatHealthCard {cat} class="sm:col-span-2" />
+									</div>
+
+									{#if cat.description}
+										<SectionCard
+											icon={CAT_SECTION_CONFIG.description.icon}
+											title={CAT_SECTION_CONFIG.description.label}
+											color={CAT_SECTION_CONFIG.description.color}
+										>
+											<p class="ml-6 text-xs whitespace-pre-line text-muted-foreground">
+												{cat.description}
+											</p>
+										</SectionCard>
+									{/if}
+								</div>
+							</SectionCard>
+						</div>
+
+						<Separator />
+
+						<!-- ============================================================ -->
+						<!-- 4. MALADIES                                                   -->
+						<!-- ============================================================ -->
+						<!-- Même règle que les documents et les soins : admin, ou bénévole associée au chat -->
+						<div id="cat-maladies" class={SCROLL_MARGIN}>
+							<CatSicknesses {cat} canManage={canManageCat} />
+						</div>
+
+						<Separator />
+
+						<!-- ============================================================ -->
+						<!-- 5. DOCUMENTS                                                  -->
+						<!-- ============================================================ -->
+						<!-- Même règle que les maladies : admin, ou bénévole associée au chat -->
+						<div id="cat-documents" class={SCROLL_MARGIN}>
+							<CatDocuments {cat} canManage={canManageCat} />
+						</div>
+
+						<Separator />
+
+						<!-- ============================================================ -->
+						<!-- 6. SOINS VÉTÉRINAIRES                                         -->
+						<!-- ============================================================ -->
+						<!-- Même règle que les maladies : admin, ou bénévole associée au chat -->
+						<div id="cat-soins" class={SCROLL_MARGIN}>
+							<CatCares {cat} canManage={canManageCat} {veterinarians} />
+						</div>
+
+						<Separator />
+
+						<!-- ============================================================ -->
+						<!-- 7. HISTORIQUE                                                 -->
+						<!-- ============================================================ -->
+						<div id="cat-historique" class={SCROLL_MARGIN}>
+							<CatPlacementHistory {cat} />
+						</div>
+					</Card.Content>
+				{/if}
 			{:else if editingImage}
 				<Card.Content>
 					<CatMediaGallery {cat} onClose={handleCloseImageEditor} />

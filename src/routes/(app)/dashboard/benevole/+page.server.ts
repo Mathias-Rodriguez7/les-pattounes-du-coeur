@@ -3,14 +3,20 @@ import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
 import { District, VolunteerRole } from '@prisma/client';
 import { createVolunteer, updateVolunteer } from '#lib/server/volunteers/mutations.ts';
-import { deleteProfile } from '#lib/server/mutations.ts';
+import { sendApplicationFormAction } from '#lib/server/forms/applicationLink.ts';
+import { executeDeparture } from '#lib/server/volunteers/departure.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
+import { pendingVolunteerInvitations } from '#lib/server/invitations/queries.ts';
+import { cancelInvitationAction, resendInvitationAction } from '#lib/server/invitations/actions.ts';
 import { activeBlacklistArgs } from '#lib/types/blacklist.ts';
 import { hasAdminRole, requireAdmin } from '#lib/server/permissions/roles.ts';
+import { longVolunteerPauses, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
+import { allTasks, snoozesByVolunteer } from '#lib/server/tasks.ts';
+import { tasksByVolunteer } from '#lib/tasks/board.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	// Page réservée à l'admin (avant le try : redirect() lance une exception)
-	requireAdmin(locals);
+	const user = requireAdmin(locals);
 
 	try {
 		// 🔍 Récupérer les filtres depuis les query params
@@ -125,7 +131,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 						}
 					}
 				},
-				assignedForms: true
+				assignedForms: true,
+				// Les chats qu'elle ne suit plus (historique), du plus récent au plus ancien
+				catHistory: {
+					include: { cat: { select: { id: true, name: true, status: true } } },
+					orderBy: { endedAt: 'desc' }
+				}
 			},
 			orderBy: {
 				createdAt: 'desc'
@@ -133,7 +144,18 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		});
 
 		return {
+			// La vue d'ensemble : les bénévoles surchargées, les invitations
+			// (les candidatures se traitent dans Formulaires)
+			overviewTasks: await pageTasks(user, (task) => ['B3', 'B2'].includes(task.rule)),
+			// … et les bénévoles en pause depuis plus de 3 mois, sans date de fin
+			longPauses: await longVolunteerPauses(),
 			volunteers,
+			// Ce que chaque bénévole a à faire : colonne « À faire », filtre « Tâches », son panneau
+			tasksByVolunteer: tasksByVolunteer(await allTasks()),
+			// Ce que chacune a mis de côté : hors de ses compteurs, visible dans son panneau
+			snoozesByVolunteer: await snoozesByVolunteer(),
+			// Les candidatures (invitations pas encore acceptées) : affichées dans la liste, filtre « En attente »
+			invitations: await pendingVolunteerInvitations(),
 			stats: {
 				totalVolunteers,
 				incompleteProfiles,
@@ -163,9 +185,12 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur création bénévole:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
+
+	// « Lui envoyer le formulaire FA » (en-tête d'une bénévole) : le circuit classique
+	sendApplicationForm: sendApplicationFormAction,
 
 	updateVolunteer: async ({ request, locals }) => {
 		try {
@@ -176,33 +201,39 @@ export const actions: Actions = {
 			return result;
 		} catch (error) {
 			console.error('Erreur mise à jour bénévole:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
 
+	// Supprimer le compte bénévole (admin) : le même départ que depuis son profil (ce qu'elle
+	// suivait est rendu, les admins sont prévenues). Sa fiche FA, si elle en a une, reste.
 	deleteProfile: async ({ request, locals }) => {
-		try {
-			if (!hasAdminRole(locals.user)) {
-				return fail(403, { success: false, error: 'Non autorisé' });
-			}
-
-			const data = await request.formData();
-			const profileId = data.get('profileId') as string;
-
-			if (!profileId) {
-				return fail(400, {
-					success: false,
-					error: 'ID manquant'
-				});
-			}
-
-			return await deleteProfile(profileId);
-		} catch (error) {
-			console.error('Erreur suppression profil:', error);
-			return fail(500, { success: false, error: 'Erreur serveur' });
+		if (!hasAdminRole(locals.user)) {
+			return fail(403, { success: false, error: 'Non autorisé' });
 		}
+		const profileId = (await request.formData()).get('profileId');
+		if (typeof profileId !== 'string' || !profileId) {
+			return fail(400, { success: false, error: 'ID manquant' });
+		}
+		const volunteer = await prisma.volunteer.findUnique({
+			where: { profilId: profileId },
+			select: { id: true }
+		});
+		if (!volunteer) return fail(404, { success: false, error: 'Bénévole introuvable' });
+
+		const admin = await prisma.volunteer.findUnique({
+			where: { id: locals.user!.id },
+			select: { profil: { select: { firstName: true, lastName: true } } }
+		});
+		const byName = admin ? `${admin.profil.firstName} ${admin.profil.lastName}` : 'Une admin';
+		const result = await executeDeparture(volunteer.id, { id: locals.user!.id, name: byName });
+		if (!result.ok) return fail(409, { success: false, error: result.error });
+		return { success: true, message: `Compte bénévole de ${result.name} supprimé` };
 	},
 
 	// Même action que la page Blacklist (admin uniquement, compte retrouvé par l'email)
-	addToBlacklist: addToBlacklistAction
+	addToBlacklist: addToBlacklistAction,
+	// Encart « Inscriptions en attente »
+	resendInvitation: resendInvitationAction,
+	cancelInvitation: cancelInvitationAction
 };

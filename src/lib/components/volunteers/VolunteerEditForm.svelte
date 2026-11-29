@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { firstMessages } from '#lib/utils/zodErrors.ts';
 	import PersonProfileFields from '#lib/components/person/PersonProfileFields.svelte';
-	import PersonContactFields from '#lib/components/person/PersonContactFields.svelte';
+	import PersonContactView from '#lib/components/person/PersonContactView.svelte';
 	import PersonAddressFields from '#lib/components/person/PersonAddressFields.svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import type { VolunteerEditData } from '#lib/types/volunteer.ts';
@@ -46,7 +46,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success('Bénévole mis à jour avec succès');
+				toast.success('Bénévole mis à jour');
 				await update();
 				onSuccess?.();
 			} else if (result.type === 'failure') {
@@ -71,9 +71,11 @@
 		editData.breakStartDate = dates.start;
 		editData.breakEndDate = dates.end;
 	};
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <form method="POST" action="?/updateVolunteer" use:enhance={handleUpdateEnhance} class="space-y-6">
+	<RequiredLegend />
 	<!-- EN-TÊTE -->
 	<div class="flex items-center justify-between gap-2">
 		<h2 class="min-w-0 truncate text-lg font-semibold">
@@ -155,11 +157,13 @@
 			errors={firstMessages(serverErrors)}
 		/>
 
-		<PersonContactFields
-			bind:phone={editData.phone}
-			bind:email={editData.email}
-			errors={firstMessages(serverErrors)}
-		/>
+		<!-- Lecture seule : seule la bénévole modifie ses coordonnées, dans son Profil -->
+		<div class="grid content-start gap-2">
+			<PersonContactView phone={editData.phone} email={editData.email} />
+			<p class="text-xs text-muted-foreground">
+				Le téléphone et l’email se modifient par la bénévole, depuis sa page Profil.
+			</p>
+		</div>
 	</section>
 
 	<Separator />
@@ -184,7 +188,8 @@
 				{isDeleting}
 				{isSaving}
 				showDelete={true}
-				deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer ce bénévole ?"
+				deleteLabel="Supprimer le compte bénévole"
+				deleteConfirmMessage="Ce qu'elle suit (chats, SOS, demandes) sera rendu à l'association et les admins seront prévenues. Si elle est aussi famille d'accueil, sa fiche FA reste."
 				onSuccess={handleDeleted}
 			/>
 		</div>

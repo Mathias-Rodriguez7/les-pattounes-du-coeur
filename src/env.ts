@@ -34,6 +34,9 @@ export const variables = defineEnvVars({
 	SMTP_PASS: { schema: optional },
 	SMTP_FROM: { schema: optional },
 	ASSOCIATION_EMAIL: { schema: optional },
+	// Site de test uniquement : la boîte qui reçoit les mails destinés à des inconnus
+	// (voir #lib/mail/recipients.ts). Vide en production et en local (Mailpit garde tout).
+	MAIL_REDIRECT_TO: { schema: optional },
 
 	// --- Stockage S3 ---
 	S3_ENDPOINT: { schema: required, description: 'Adresse utilisée par le serveur' },
@@ -44,6 +47,12 @@ export const variables = defineEnvVars({
 	S3_SECRET_ACCESS_KEY: { schema: required },
 	S3_BUCKET_PUBLIC: { schema: required },
 	S3_BUCKET_PRIVATE: { schema: required },
+
+	// --- Récapitulatif du lundi (tâche planifiée sur le serveur) ---
+	// L'adresse du site, pour les liens des emails (ex : https://lespattounesducoeur.fr)
+	SITE_URL: { schema: optional },
+	// La clé que la tâche planifiée envoie : sans elle, l'envoi est refusé
+	CRON_SECRET: { schema: optional },
 
 	// --- Public (lisible par le navigateur) ---
 	PUBLIC_MEDIA_BASE_URL: { public: true, schema: required }

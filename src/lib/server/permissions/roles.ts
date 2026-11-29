@@ -14,17 +14,24 @@ export function hasAdminRole(user: { role: VolunteerRole } | null | undefined): 
 }
 
 /**
- * Pour un `load` : la personne doit être connectée, sinon retour à l'accueil.
+ * Pour un `load` : la personne doit être connectée, sinon direction la page de connexion
+ * (la même règle pour toutes les pages du dashboard).
  * Renvoie l'utilisatrice, typée NON nulle pour la suite du code.
  * ⚠️ redirect() fonctionne en lançant une exception : appeler AVANT un try/catch.
  */
 export function requireUser(locals: App.Locals): AppUser {
-	if (!locals.user) redirect(302, '/');
+	if (!locals.user) redirect(302, '/login');
 	return locals.user;
 }
 
-/** Pour le `load` d'une page réservée à l'admin (même règle : AVANT un try/catch) */
-export function requireAdmin(locals: App.Locals, fallback: '/' | '/dashboard' = '/'): AppUser {
+/**
+ * Pour le `load` d'une page réservée à l'admin (même règle : AVANT un try/catch).
+ * Connectée mais pas admin : retour au dashboard.
+ */
+export function requireAdmin(
+	locals: App.Locals,
+	fallback: '/' | '/dashboard' = '/dashboard'
+): AppUser {
 	const user = requireUser(locals);
 	if (!hasAdminRole(user)) redirect(302, fallback);
 	return user;

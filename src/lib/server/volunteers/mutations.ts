@@ -5,12 +5,15 @@ import {
 	type CreateVolunteerInput,
 	type UpdateVolunteerInput
 } from '#lib/schemas/volunteer.ts';
-import { hashPassword } from '#lib/server/hashing.ts';
-import { randomBytes } from 'node:crypto';
-import { sendVolunteerWelcomeEmail } from '../mailer';
+import { inviteToJoin } from '#lib/server/invitations/mutations.ts';
 import { isEmailBlacklisted } from '../accountStatus';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
+import {
+	isWorkingAdmin,
+	LAST_ADMIN_CHANGE_MESSAGE,
+	removesLastAdmin
+} from '#lib/volunteers/lastAdmin.ts';
 
 const PROFIL_FIELDS = [
 	'firstName',
@@ -143,65 +146,17 @@ export async function createVolunteer({
 			};
 		}
 
-		const tempPassword = randomBytes(12).toString('base64url');
-		const hashedPassword = await hashPassword(tempPassword);
-
-		const newVolunteer = await prisma.volunteer.create({
-			data: {
-				role: validatedData.role,
-				actif: validatedData.actif,
-				breakStart: validatedData.breakStart,
-				breakEnd: validatedData.breakEnd,
-				password: hashedPassword,
-				profil: existingProfil
-					? { connect: { id: existingProfil.id } }
-					: {
-							create: {
-								firstName: validatedData.firstName,
-								lastName: validatedData.lastName,
-								birthDate: validatedData.birthDate,
-								email: validatedData.email,
-								phone: validatedData.phone,
-								address: validatedData.address,
-								city: validatedData.city,
-								postalCode: validatedData.postalCode,
-								district: validatedData.district
-							}
-						}
-			},
-			include: { profil: true },
-			omit: { password: true, resetToken: true, resetTokenExpiresAt: true }
+		// Rien n'est créé maintenant : une invitation part par email. Le compte sera créé
+		// quand elle aura accepté le Manuel et choisi son mot de passe (acceptInvitation)
+		return await inviteToJoin({
+			kind: 'VOLUNTEER',
+			data,
+			email: validatedData.email,
+			firstName: validatedData.firstName,
+			formId: data.formId,
+			createdById: locals.user?.id ?? null,
+			origin: new URL(request.url).origin
 		});
-
-		try {
-			const isExistingProfil = Boolean(existingProfil);
-
-			await sendVolunteerWelcomeEmail({
-				to: newVolunteer.profil.email,
-				firstName: newVolunteer.profil.firstName,
-				email: newVolunteer.profil.email,
-				tempPassword,
-				isExistingProfil
-			});
-		} catch (err) {
-			console.error('Échec envoi mail bénévole:', err);
-			// Le volunteer est créé : on signale l'échec sans annuler la création
-			return {
-				success: true,
-				message: "Bénévole créé, mais l'email n'a pas pu être envoyé",
-				data: newVolunteer,
-				errors: {},
-				emailSent: false
-			};
-		}
-
-		return {
-			success: true,
-			message: 'Bénévole créé et email envoyé',
-			data: newVolunteer,
-			errors: {},
-			emailSent: true
-		};
 	} catch (error) {
 		console.error('Erreur création Bénévole:', error);
 		return {
@@ -214,10 +169,16 @@ export async function createVolunteer({
 
 export async function updateVolunteer({
 	formData,
-	locals
+	locals,
+	contactEditable = false
 }: {
 	formData: FormData;
 	locals: App.Locals;
+	/**
+	 * Téléphone et email : modifiables seulement depuis la page Profil (par la bénévole
+	 * elle-même). Depuis la page Bénévoles, ils sont ignorés même s'ils sont envoyés.
+	 */
+	contactEditable?: boolean;
 }) {
 	if (!locals.user) {
 		return {
@@ -229,6 +190,10 @@ export async function updateVolunteer({
 
 	try {
 		const data = convertFormData(formData);
+		if (!contactEditable) {
+			delete data.email;
+			delete data.phone;
+		}
 
 		const volunteerId = data.volunteerId as string;
 
@@ -284,6 +249,20 @@ export async function updateVolunteer({
 				error: 'Non autorisé à modifier le rôle',
 				errors: {}
 			};
+		}
+
+		// La dernière admin active ne perd ni son rôle ni son accès (passage en STOP)
+		if (isWorkingAdmin(existingVolunteer.role, existingVolunteer.actif)) {
+			const workingAdmins = await prisma.volunteer.count({
+				where: { role: 'ADMIN', OR: [{ actif: null }, { actif: { not: 'STOP' } }] }
+			});
+			if (removesLastAdmin(existingVolunteer, validatedData, workingAdmins)) {
+				return {
+					success: false,
+					error: LAST_ADMIN_CHANGE_MESSAGE,
+					errors: { role: [LAST_ADMIN_CHANGE_MESSAGE] }
+				};
+			}
 		}
 
 		// Seul un ADMIN peut modifier les champs de VOLUNTEER_FIELDS
@@ -361,7 +340,7 @@ export async function updateVolunteer({
 
 		return {
 			success: true,
-			message: 'Bénévole mis à jour avec succès',
+			message: 'Bénévole mis à jour',
 			data: updatedVolunteer
 		};
 	} catch (error) {

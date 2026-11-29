@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { householdShape } from '#lib/hosts/household.ts';
 import { District, HostType, Heal, Socialize, BabyFeeding } from '@prisma/client';
-import { booleanField, emailField } from '#lib/schemas/fields.ts';
+import { booleanField, emailField, phoneField } from '#lib/schemas/fields.ts';
 
 // ✅ Convertir les enums Prisma en arrays pour z.enum()
 const districtEnum = z
@@ -32,7 +33,7 @@ const stringToBoolean = booleanField();
 export const hostStep1Schema = z.object({
 	firstName: z.string().min(1, 'Le prénom est obligatoire'),
 	lastName: z.string().min(1, 'Le nom est obligatoire'),
-	phone: z.string().regex(/^(\+33|0)[1-9](\d{2}){4}$/, 'Numéro de téléphone invalide'),
+	phone: phoneField(),
 	email: emailField(),
 	address: z.string().min(1, "L'adresse est obligatoire"),
 	birthDate: stringToDate,
@@ -57,6 +58,8 @@ export const hostStep2Schema = z.object({
 	numberOfCatsAtHome: z.coerce.number().int().min(0).nullable().optional(),
 	numberOfDogsAtHome: z.coerce.number().int().min(0).nullable().optional(),
 	otherAnimalsAtHome: z.string().nullable().optional(),
+	// Composition du foyer (facultative)
+	...householdShape,
 	homeDescription: z.string().min(10, 'La description doit contenir au moins 10 caractères')
 });
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HostHouseholdFields from '#lib/components/hosts/fields/HostHouseholdFields.svelte';
 	import PersonProfileFields from '#lib/components/person/PersonProfileFields.svelte';
 	import PersonContactFields from '#lib/components/person/PersonContactFields.svelte';
 	import PersonAddressFields from '#lib/components/person/PersonAddressFields.svelte';
@@ -52,7 +53,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success("Formulaire d'accueil mis à jour avec succès ! ✅");
+				toast.success("Formulaire d'accueil mis à jour");
 				if (onSuccess) {
 					onSuccess();
 				}
@@ -79,6 +80,7 @@
 			onSuccess();
 		}
 	};
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 {#if editData && editData.data}
@@ -88,6 +90,7 @@
 		use:enhance={handleUpdateEnhance}
 		class="@container space-y-6"
 	>
+		<RequiredLegend />
 		<!-- 🔑 HIDDEN INPUTS -->
 		<input type="hidden" name="formId" value={formId} />
 		<input type="hidden" name="status" value={editData.status} />
@@ -140,6 +143,8 @@
 			<HostHomeFields bind:data={editData.data} errors={formErrors} withStockFeed={false} />
 
 			<HostAnimalsFields bind:data={editData.data} errors={formErrors} />
+
+			<HostHouseholdFields bind:data={editData.data} errors={formErrors} />
 
 			<HostCapacityFields bind:data={editData.data} withType />
 
@@ -199,11 +204,14 @@
 				{/if}
 				<DeleteButton
 					entityId={formId}
+					actionName="?/deleteForm"
+					fieldName="formId"
+					successMessage="Formulaire supprimé"
 					firstName={editData.data.firstName}
 					lastName={editData.data.lastName}
 					{isDeleting}
 					{isSaving}
-					showDelete={true}
+					showDelete={isAdmin}
 					deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer ce formulaire ?"
 					onSuccess={handleDeleted}
 				/>

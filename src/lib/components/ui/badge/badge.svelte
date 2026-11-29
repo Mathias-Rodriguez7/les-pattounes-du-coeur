@@ -9,7 +9,7 @@
 				secondary: 'border-transparent bg-secondary/80 text-secondary-foreground',
 				destructive: 'border-transparent bg-destructive/10 text-destructive dark:bg-destructive/20',
 				outline: 'border-border bg-background text-foreground',
-				soft: 'border-transparent bg-primary/10 text-primary dark:bg-primary/20',
+				soft: 'border-transparent bg-primary/10 text-primary-text dark:bg-primary/20',
 				ghost: 'border-transparent bg-muted/60 text-muted-foreground'
 			}
 		},

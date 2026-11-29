@@ -1,18 +1,20 @@
 <script lang="ts">
-	import * as Card from '#lib/components/ui/card/index.js';
+	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import BlacklistBadge from '#lib/components/blacklist/BlacklistBadge.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
 	import Icon from '#lib/components/Icon.svelte';
-	import { Pencil } from '@lucide/svelte';
+	import { CalendarDays, Cat, CirclePause } from '@lucide/svelte';
+	import PanelHeader from '#lib/components/panels/PanelHeader.svelte';
+	import PanelMetaItem from '#lib/components/panels/PanelMetaItem.svelte';
+	import SendApplicationFormButton from '#lib/components/forms/SendApplicationFormButton.svelte';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import { formatAge } from '#lib/utils/age.ts';
-	import SectionCard from '#lib/components/cards/SectionCard.svelte';
-	import { formatDate } from '#lib/utils/date.ts';
-	import { HOST_SECTION_CONFIG, STATUS_CONFIG, TYPE_COLORS } from '#lib/constants/host.ts';
+	import { formatDateNum } from '#lib/utils/date.ts';
+	import { STATUS_CONFIG, TYPE_COLORS } from '#lib/constants/host.ts';
 	import type { HostFull } from '#lib/types/host.ts';
 
-	// En-tête de la fiche d'une FA : statut, type, nom, âge, badges, pause, bouton « Modifier »
+	// En-tête de la fiche d'une FA (l'en-tête commun des fiches) : statut, nom, âge, badges,
+	// depuis quand, ses chats du moment, sa pause, « Envoyer le formulaire bénévole », le crayon
 	interface Props {
 		host: HostFull;
 		/** Le bouton « Modifier » n'est proposé qu'à l'admin */
@@ -23,6 +25,8 @@
 
 	let { host, isAdmin, onEdit }: Props = $props();
 
+	// Devenir bénévole (admin) : le dialogue de création, pré-rempli avec SON profil
+
 	const fullName = $derived(`${host.profil.firstName} ${host.profil.lastName}`);
 	// Sa blacklist active (0 ou 1), chargée avec la FA (hostFullArgs)
 	const blacklist = $derived(host.profil.blacklists[0] ?? null);
@@ -32,91 +36,100 @@
 	// Le type peut ne pas être renseigné en base
 	const typeInfo = $derived(host.type ? TYPE_COLORS[host.type] : null);
 	const isOnBreak = $derived(host.actif === 'BREAK' && !!(host.breakStart || host.breakEnd));
+
+	// Le badge du statut, de la couleur de sa tuile
+	const STATUS_BADGE: Record<string, string> = {
+		ACTIVE: 'bg-green-100 text-green-800',
+		BREAK: 'bg-orange-100 text-orange-800',
+		STOP: 'bg-gray-100 text-gray-700'
+	};
+	// Ses chats en ce moment : placements en cours (actifs ou en pause), sans les propositions
+	const activeCats = $derived(
+		host.placements.filter(
+			(p) => p.type !== 'PROPOSAL' && (p.status === 'ACTIVE' || p.status === 'BREAK')
+		).length
+	);
+	const monthYear = (date: Date | string) =>
+		new Date(date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+	// L'admin peut lui envoyer le formulaire bénévole (si elle ne l'est pas, et n'est pas blacklistée)
+	const canBecomeVolunteer = $derived(isAdmin && !host.profil.volunteer && !blacklist);
 </script>
 
-<Card.Header>
-	<!-- PC : ta ligne d'origine (h-25) | Mobile : le bloc pause passe à la ligne -->
-	<section class="flex justify-between gap-4 lg:h-25">
-		<div class="flex min-w-0 flex-wrap gap-4 lg:flex-nowrap lg:gap-8">
-			<!-- Status Icon -->
-			<div class="flex flex-col items-center justify-around gap-2">
-				{#key host.actif}
-					<Icon
-						name={currentStatus.icon}
-						withWrapper={true}
-						wrapperClass="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl text-white shadow-lg"
-						style="background: {getGradientStyle(currentStatus.theme)}"
-						iconClass="h-6 w-6"
-					/>
-				{/key}
-				<Badge class={typeInfo?.color ?? 'bg-gray-100 text-gray-800'}>
-					{typeInfo?.label ?? 'Type non renseigné'}
-				</Badge>
-			</div>
-
-			<!-- Infos personnelles -->
-			<div class="flex min-w-0 flex-col justify-between gap-1">
-				<Card.Title class="text-xl sm:text-2xl">{fullName}</Card.Title>
-
-				<div class="flex flex-wrap items-center gap-2 lg:gap-4">
-					<Card.Description class="text-lg sm:text-xl">
-						{formatAge(host.profil.birthDate)}
-					</Card.Description>
-					<Badge
-						class={host.isAvailable ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}
-					>
-						{host.isAvailable ? '✓ Disponible' : '✗ Non disponible'}
-					</Badge>
-					{#if blacklist}
-						<BlacklistBadge {blacklist} />
-					{/if}
-
-					{#if host.profil.volunteer}
-						<div title="Cette FA est aussi bénévole">
-							<Icon name="star" iconClass="h-6 w-6 text-amber-500 fill-amber-500" />
-						</div>
-					{/if}
-				</div>
-			</div>
-
-			<!-- PAUSE : pleine largeur sur mobile, à côté des infos sur PC -->
-			{#if isOnBreak}
-				<div class="basis-full lg:basis-auto">
-					<SectionCard
-						icon={HOST_SECTION_CONFIG.pause.icon}
-						title={HOST_SECTION_CONFIG.pause.label}
-						color={HOST_SECTION_CONFIG.pause.color}
-					>
-						<div class="ml-6 grid gap-4">
-							<div class="text-sm">
-								{#if host.breakStart}
-									<p class="font-medium text-gray-900">
-										Début : {formatDate(new Date(host.breakStart))}
-									</p>
-								{/if}
-								{#if host.breakEnd}
-									<p class="font-medium text-gray-900">
-										Fin : {formatDate(new Date(host.breakEnd))}
-									</p>
-								{/if}
-							</div>
-						</div>
-					</SectionCard>
-				</div>
-			{/if}
-		</div>
-
-		<!-- Bouton édition -->
-		{#if isAdmin}
-			<Button
-				variant="ghost"
-				size="icon"
-				onclick={onEdit}
-				class="shrink-0"
-				aria-label="Modifier la famille d'accueil"
-			>
-				<Pencil class="h-5 w-5" />
-			</Button>
+<PanelHeader
+	title={fullName}
+	onEdit={isAdmin ? onEdit : undefined}
+	editLabel="Modifier la famille d'accueil"
+	hasActions={canBecomeVolunteer}
+	actionsInline
+>
+	{#snippet avatar()}
+		<!-- La tuile de statut (en activité, en pause, arrêtée) -->
+		{#key host.actif}
+			<Icon
+				name={currentStatus.icon}
+				withWrapper={true}
+				wrapperClass="flex size-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-md"
+				style="background: {getGradientStyle(currentStatus.theme)}"
+				iconClass="size-6"
+			/>
+		{/key}
+	{/snippet}
+	{#snippet titleExtra()}
+		{#if host.profil.birthDate}
+			<Badge class="bg-blue-100 text-blue-700">{formatAge(host.profil.birthDate)}</Badge>
 		{/if}
-	</section>
-</Card.Header>
+		{#if host.profil.volunteer}
+			<!-- L'étoile mène à sa fiche bénévole (admin) -->
+			<EntityLink
+				kind="volunteer"
+				id={host.profil.volunteer.id}
+				title="Cette FA est aussi bénévole : ouvrir sa fiche bénévole"
+			>
+				<Icon name="star" iconClass="size-5 text-amber-500 fill-amber-500" />
+			</EntityLink>
+		{/if}
+	{/snippet}
+	{#snippet badges()}
+		<Badge class={STATUS_BADGE[host.actif ?? 'ACTIVE'] ?? STATUS_BADGE.ACTIVE}>
+			{currentStatus.label}
+		</Badge>
+		<Badge class={typeInfo?.color ?? 'bg-gray-100 text-gray-800'}>
+			{typeInfo?.label ?? 'Type non renseigné'}
+		</Badge>
+		<Badge class={host.isAvailable ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+			{host.isAvailable ? 'Disponible' : 'Non disponible'}
+		</Badge>
+		{#if blacklist}
+			<BlacklistBadge {blacklist} />
+		{/if}
+		<!-- Elle a demandé à ne plus être FA (depuis son profil bénévole) -->
+		{#if host.stopRequestedAt}
+			<Badge class="bg-amber-100 text-amber-800">
+				Arrêt demandé le {formatDateNum(host.stopRequestedAt)}
+			</Badge>
+		{/if}
+	{/snippet}
+	{#snippet meta()}
+		<PanelMetaItem icon={CalendarDays}>FA depuis {monthYear(host.createdAt)}</PanelMetaItem>
+		<PanelMetaItem icon={Cat}>
+			{activeCats === 0
+				? 'Aucun chat en ce moment'
+				: `${activeCats} chat${activeCats > 1 ? 's' : ''} en ce moment`}
+		</PanelMetaItem>
+		<!-- La pause : une simple info (date de fin vide = « ∞ ») -->
+		{#if isOnBreak}
+			<PanelMetaItem icon={CirclePause}>
+				Pause {host.breakStart ? `du ${formatDateNum(host.breakStart)}` : ''}
+				→ {host.breakEnd ? formatDateNum(host.breakEnd) : '∞'}
+			</PanelMetaItem>
+		{/if}
+	{/snippet}
+	{#snippet actions()}
+		<SendApplicationFormButton
+			profilId={host.profil.id}
+			kind="VOLUNTEER"
+			firstName={host.profil.firstName}
+			email={host.profil.email}
+		/>
+	{/snippet}
+</PanelHeader>

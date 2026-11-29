@@ -3,6 +3,7 @@
 	import type { PageData } from '../../../../routes/(app)/dashboard/$types';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import { Separator } from '#lib/components/ui/separator/index.js';
+	import MonthBars from '#lib/components/charts/MonthBars.svelte';
 
 	interface Props {
 		data: PageData;
@@ -12,68 +13,83 @@
 
 	const stats = $derived(data.stats);
 
-	const overviewItems = $derived([
+	const now = new Date();
+	const year = now.getFullYear();
+	// Une ligne « ce mois-ci / cette année » avec ses barres mois par mois
+	const series = $derived([
 		{
 			id: 'adoptions',
-			label: 'Adoptions cette année',
-			value: stats.totalYearAdoptions,
+			label: 'Adoptions',
 			icon: 'heart',
-			iconTheme: 'adoptions'
+			iconTheme: 'adoptions',
+			data: stats.adoptions,
+			bar: 'bg-pink-200',
+			current: 'bg-pink-500'
 		},
 		{
-			id: 'cats',
-			label: 'Chats',
-			value: stats.totalCatsInManagement,
+			id: 'cats-in',
+			label: "Chats entrés à l'asso",
 			icon: 'cat',
-			iconTheme: 'cats'
-		},
-		{
-			id: 'FA',
-			label: 'FA actives',
-			value: stats.totalActiveHosts,
-			icon: 'house',
-			iconTheme: 'fa'
-		},
-		{
-			id: 'volunteers',
-			label: 'Bénévoles actifs',
-			value: stats.totalActiveVolunteers,
-			icon: 'users',
-			iconTheme: 'volunteers'
-		},
-		{
-			id: 'pending-apps',
-			label: 'Formulaires',
-			value: stats.pendingApplications,
-			icon: 'clipboard',
-			iconTheme: 'pending'
+			iconTheme: 'cats',
+			data: stats.catsIn,
+			bar: 'bg-blue-200',
+			current: 'bg-blue-500'
 		}
 	]);
 </script>
 
-<section class="flex flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card">
-	{#each overviewItems as item, index (item.id)}
-		<div class="flex flex-1 flex-col px-6 py-4">
-			<div class="flex items-center justify-between">
-				<div class="flex flex-col gap-1">
-					<p class="text-sm font-medium text-gray-600">{item.label}</p>
-					<div
-						class="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-lg"
-						style="background: {getGradientStyle(item.iconTheme)}"
-					>
-						<Icon name={item.icon} iconClass="h-5 w-5 text-white" />
-					</div>
-				</div>
-				<span
-					class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white"
+<section class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+	{#each series as item (item.id)}
+		<div class="flex flex-col gap-3 px-5 py-4">
+			<div class="flex items-center gap-3">
+				<div
+					class="flex size-8 shrink-0 items-center justify-center rounded-xl text-white shadow-md"
 					style="background: {getGradientStyle(item.iconTheme)}"
 				>
-					{item.value}
-				</span>
+					<Icon name={item.icon} iconClass="h-4 w-4 text-white" />
+				</div>
+				<h3 class="min-w-0 flex-1 text-sm font-medium text-muted-foreground">{item.label}</h3>
 			</div>
+
+			<div class="flex items-end justify-between">
+				<p class="flex items-baseline gap-1.5">
+					<span class="text-3xl leading-none font-bold tabular-nums">{item.data.month}</span>
+					<span class="text-xs text-muted-foreground">ce mois-ci</span>
+				</p>
+				<p class="flex flex-col items-end">
+					<span class="text-lg leading-none font-semibold tabular-nums">{item.data.year}</span>
+					<span class="mt-1 text-xs text-muted-foreground">en {year}</span>
+				</p>
+			</div>
+
+			<MonthBars
+				series={[
+					{
+						label: item.label,
+						byMonth: item.data.byMonth,
+						barClass: item.bar,
+						currentClass: item.current
+					}
+				]}
+			/>
 		</div>
-		{#if index < overviewItems.length - 1}
-			<Separator />
-		{/if}
+		<Separator />
 	{/each}
+
+	<!-- Les chats en FA, et la place qu'il reste -->
+	<div class="flex flex-col gap-3 px-5 py-4">
+		<div class="flex items-center gap-3">
+			<div
+				class="flex size-8 shrink-0 items-center justify-center rounded-xl text-white shadow-md"
+				style="background: {getGradientStyle('fa')}"
+			>
+				<Icon name="house" iconClass="h-4 w-4 text-white" />
+			</div>
+			<h3 class="min-w-0 flex-1 text-sm font-medium text-muted-foreground">Chats en FA</h3>
+		</div>
+		<p class="flex items-baseline gap-1.5">
+			<span class="text-3xl leading-none font-bold tabular-nums">{stats.catsInHost}</span>
+			<span class="text-xs text-muted-foreground">en ce moment, dans {stats.hostsWithCat} FA</span>
+		</p>
+	</div>
 </section>

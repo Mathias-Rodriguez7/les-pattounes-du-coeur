@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import KnownPersonSummary from './KnownPersonSummary.svelte';
+	import type { KnownPerson } from '#lib/types/form.ts';
+	import { HOUSEHOLD_FIELDS } from '#lib/hosts/household.ts';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { get } from 'svelte/store';
@@ -21,9 +25,23 @@
 	import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 
 	// Annoter les props (et non `$props<…>()`) : sinon `data` est `any`, et tout le formulaire perd ses types
-	let { data }: { data: SuperValidated<Infer<typeof hostFormSchema>> } = $props();
+	let {
+		data,
+		onSuccess,
+		known = null
+	}: {
+		data: SuperValidated<Infer<typeof hostFormSchema>>;
+		/** Envoyé : la page referme la fenêtre (un formulaire vidé mais resté ouvert affichait
+		 *  « Ce champ est obligatoire » sous chaque champ déjà rempli une fois) */
+		onSuccess?: () => void;
+		/** Ouvert depuis le lien personnel d'une admin : ce que l'association sait déjà d'elle.
+		 *  L'étape « Vos coordonnées » est passée (déjà remplie), un encadré la résume. */
+		known?: KnownPerson | null;
+	} = $props();
 
-	let step = $state(1);
+	// svelte-ignore state_referenced_locally
+	const firstStep = known ? 2 : 1;
+	let step = $state(firstStep);
 	const totalSteps = 4;
 	const progress = $derived(((step - 1) / (totalSteps - 1)) * 100);
 
@@ -33,17 +51,18 @@
 		validators: zod4Client(hostFormSchema),
 		onResult({ result }) {
 			if (result.type === 'success') {
-				toast.success('Candidature envoyée avec succès 🎉');
+				// Pas de message : la fenêtre affiche « Et maintenant ? » (onSuccess)
 				birthDate = undefined;
 				form.reset();
-				step = 1;
+				onSuccess?.();
+				step = firstStep;
 			}
 			if (result.type === 'failure') {
 				// Erreur de validation : on affiche l'étape concernée
 				if (result.status === 400) goToFirstStepWithError(get(errors));
 				toast.error(
 					result.status === 400
-						? 'Veuillez corriger les erreurs du formulaire'
+						? 'Corrigez les champs signalés en rouge'
 						: ((result.data?.message as string) ?? "Une erreur s'est produite")
 				);
 			}
@@ -74,7 +93,7 @@
 				}
 				return next as typeof current;
 			});
-			toast.error('Veuillez corriger les erreurs avant de continuer');
+			toast.error('Corrigez les champs signalés avant de continuer');
 			return false;
 		}
 		return true;
@@ -147,9 +166,17 @@
 		'Disponible le week-end',
 		'Présence occasionnelle'
 	].map((label) => ({ value: label, label }));
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <form method="POST" action="?/host" use:enhance class="space-y-8">
+	<!-- Le lien personnel (?lien=…) : désactivé une fois la candidature envoyée -->
+	{#if known}<input
+			type="hidden"
+			name="lien"
+			value={page.url.searchParams.get('lien') ?? ''}
+		/>{/if}
+	<RequiredLegend />
 	<!-- STEP 1 -->
 	<div class:hidden={step !== 1} class="space-y-6">
 		<div class="space-y-2">
@@ -260,6 +287,9 @@
 
 	<!-- STEP 2 -->
 	<div class:hidden={step !== 2} class="space-y-6">
+		{#if known}
+			<KnownPersonSummary person={known} onEdit={() => (step = 1)} />
+		{/if}
 		<h2 class="text-xl font-semibold">Accueil & capacités</h2>
 
 		<!-- La fiche FA enregistre une surface en m² (un nombre), pas une taille « petit / moyen / grand » -->
@@ -365,6 +395,27 @@
 				}
 			/>
 		{/if}
+
+		<!-- Composition du foyer (facultative) : les 4 champs viennent de HOUSEHOLD_FIELDS -->
+		<fieldset class="space-y-3">
+			<legend class="text-sm font-medium">Qui vit chez vous ?</legend>
+			<div class="grid grid-cols-2 gap-4">
+				{#each HOUSEHOLD_FIELDS as field (field.key)}
+					<InputField
+						id={field.key}
+						name={field.key}
+						label={`${field.label} (${field.hint})`}
+						type="number"
+						placeholder="0"
+						bind:value={
+							() => $formData[field.key] ?? '', (v) => ($formData[field.key] = toNullableNumber(v))
+						}
+						error={$errors[field.key]?.[0]}
+						size="sm"
+					/>
+				{/each}
+			</div>
+		</fieldset>
 	</div>
 
 	<!-- STEP 3 -->

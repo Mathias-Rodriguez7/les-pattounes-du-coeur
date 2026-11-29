@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { addDays, addYears } from 'date-fns';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import { Plus, LoaderCircle } from '@lucide/svelte';
 	import SelectField from '../fields/SelectField.svelte';
-	import InputField from '../fields/InputField.svelte';
 	import TextareaField from '../fields/TextareaField.svelte';
 	import DatePicker from '../fields/DatePicker.svelte';
 	import MediaUpload from '../media/MediaUpload.svelte';
@@ -11,6 +11,8 @@
 	import { uploadFile, fileKey, UploadError } from '#lib/media/upload.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
+	import VeterinarianSelect from '#lib/components/veterinarians/VeterinarianSelect.svelte';
+	import type { VeterinarianOption } from '#lib/server/veterinarians/queries.ts';
 
 	type SicknessOption = { id: string; name: string; status: string };
 
@@ -18,16 +20,22 @@
 		catId: string;
 		/** Les maladies du chat, pour lier le soin à l'une d'elles */
 		sicknesses?: SicknessOption[];
+		/** La liste des vétérinaires (page Vétérinaires), pour le champ « Vétérinaire » */
+		veterinarians?: VeterinarianOption[];
 	}
 
-	let { catId, sicknesses = [] }: Props = $props();
+	let { catId, sicknesses = [], veterinarians = [] }: Props = $props();
 
 	const MAX_DOCUMENTS = 5;
 
 	let open = $state(false);
 	let type = $state('CONTROL');
 	let date = $state<Date | undefined>(new Date());
+	// Vaccin : la date du rappel (facultative) ; une tâche prévient la bénévole 14 jours avant
+	let nextDueDate = $state<Date | undefined>(undefined);
 	let reason = $state('');
+	// Le vétérinaire : un de la liste (son id), '' (non précisé) ou « Autre… » + le nom saisi
+	let veterinarianChoice = $state('');
 	let veterinary = $state('');
 	let description = $state('');
 	let sicknessId = $state('');
@@ -46,7 +54,9 @@
 	function resetForm() {
 		type = 'CONTROL';
 		date = new Date();
+		nextDueDate = undefined;
 		reason = '';
+		veterinarianChoice = '';
 		veterinary = '';
 		description = '';
 		sicknessId = '';
@@ -98,6 +108,7 @@
 			}
 		};
 	};
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <!-- src/lib/components/cats/CareCreateDialog.svelte -->
@@ -117,6 +128,7 @@
 				connectées pourront les ouvrir.
 			</Dialog.Description>
 		</Dialog.Header>
+		<RequiredLegend class="-mt-3" />
 
 		<form
 			method="POST"
@@ -138,6 +150,29 @@
 				/>
 
 				<DatePicker name="date" label="Date du soin" value={date} onSelect={(d) => (date = d)} />
+
+				{#if type === 'VACCINE'}
+					<!-- Une date à venir : de demain à 3 ans (le rappel d'un vaccin est au plus annuel) -->
+					<div class="grid gap-1">
+						<DatePicker
+							name="nextDueDate"
+							label="Date du rappel (facultatif)"
+							value={nextDueDate}
+							onSelect={(d) => (nextDueDate = d)}
+							minValue={addDays(new Date(), 1)}
+							maxValue={addYears(new Date(), 3)}
+						/>
+						{#if nextDueDate}
+							<button
+								type="button"
+								onclick={() => (nextDueDate = undefined)}
+								class="w-fit text-xs text-muted-foreground underline hover:text-foreground"
+							>
+								Retirer le rappel
+							</button>
+						{/if}
+					</div>
+				{/if}
 			</div>
 
 			<!-- Motif (obligatoire) -->
@@ -151,14 +186,13 @@
 				required
 			/>
 
-			<!-- Véto + maladie liée -->
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<InputField
-					id="care-veterinary"
-					name="veterinary"
-					label="Vétérinaire (facultatif)"
-					bind:value={veterinary}
-					placeholder="Nom de la clinique ou du véto"
+			<!-- Véto + maladie liée : le véto prend toute la largeur s'il n'y a pas de maladie -->
+			<div class="grid grid-cols-1 gap-4 {sicknesses.length > 0 ? 'sm:grid-cols-2' : ''}">
+				<VeterinarianSelect
+					{veterinarians}
+					bind:choice={veterinarianChoice}
+					bind:other={veterinary}
+					disabled={submitting}
 				/>
 
 				{#if sicknesses.length > 0}

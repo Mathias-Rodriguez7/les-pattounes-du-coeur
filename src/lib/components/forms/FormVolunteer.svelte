@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import KnownPersonSummary from './KnownPersonSummary.svelte';
+	import type { KnownPerson } from '#lib/types/form.ts';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { get } from 'svelte/store';
@@ -19,9 +22,23 @@
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 
-	let { data }: { data: SuperValidated<Infer<typeof volunteerFormSchema>> } = $props();
+	let {
+		data,
+		onSuccess,
+		known = null
+	}: {
+		data: SuperValidated<Infer<typeof volunteerFormSchema>>;
+		/** Envoyé : la page referme la fenêtre (un formulaire vidé mais resté ouvert affichait
+		 *  « Ce champ est obligatoire » sous chaque champ déjà rempli une fois) */
+		onSuccess?: () => void;
+		/** Ouvert depuis le lien personnel d'une admin : ce que l'association sait déjà d'elle.
+		 *  L'étape « Vos coordonnées » est passée (déjà remplie), un encadré la résume. */
+		known?: KnownPerson | null;
+	} = $props();
 
-	let step = $state(1);
+	// svelte-ignore state_referenced_locally
+	const firstStep = known ? 2 : 1;
+	let step = $state(firstStep);
 	const totalSteps = 4;
 	const progress = $derived(((step - 1) / (totalSteps - 1)) * 100);
 
@@ -31,17 +48,18 @@
 		validators: zod4Client(volunteerFormSchema),
 		onResult({ result }) {
 			if (result.type === 'success') {
-				toast.success('Candidature envoyée 🎉');
+				// Pas de message : la fenêtre affiche « Et maintenant ? » (onSuccess)
 				birthDate = undefined;
 				form.reset();
-				step = 1;
+				onSuccess?.();
+				step = firstStep;
 			}
 			if (result.type === 'failure') {
 				// Erreur de validation : on affiche l'étape concernée
 				if (result.status === 400) goToFirstStepWithError(get(errors));
 				toast.error(
 					result.status === 400
-						? 'Veuillez corriger les erreurs du formulaire'
+						? 'Corrigez les champs signalés en rouge'
 						: ((result.data?.message as string) ?? "Une erreur s'est produite")
 				);
 			}
@@ -93,7 +111,7 @@
 				}
 				return next as typeof current;
 			});
-			toast.error('Veuillez corriger les erreurs avant de continuer');
+			toast.error('Corrigez les champs signalés avant de continuer');
 			return false;
 		}
 		return true;
@@ -123,9 +141,17 @@
 		);
 		if (index !== -1) step = index + 1;
 	}
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <form method="POST" action="?/volunteer" use:enhance class="space-y-8">
+	<!-- Le lien personnel (?lien=…) : désactivé une fois la candidature envoyée -->
+	{#if known}<input
+			type="hidden"
+			name="lien"
+			value={page.url.searchParams.get('lien') ?? ''}
+		/>{/if}
+	<RequiredLegend />
 	<!-- STEP 1 -->
 	<div class:hidden={step !== 1} class="space-y-6">
 		<div class="space-y-2">
@@ -235,6 +261,9 @@
 	</div>
 	<!-- STEP 2 -->
 	<div class:hidden={step !== 2} class="space-y-6">
+		{#if known}
+			<KnownPersonSummary person={known} onEdit={() => (step = 1)} />
+		{/if}
 		<div class="space-y-2">
 			<h2 class="text-2xl font-semibold">Expérience</h2>
 			<p class="text-sm text-muted-foreground">

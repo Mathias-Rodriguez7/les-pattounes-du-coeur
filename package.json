@@ -22,6 +22,7 @@
 		"db:migrate": "docker compose exec app npx prisma migrate dev",
 		"db:reset": "docker compose exec app npx prisma migrate reset",
 		"db:seed": "docker compose exec app npx tsx prisma/seed.ts",
+		"db:seed-demo": "docker compose exec app npx tsx prisma/seed-demo.ts",
 		"storage:setup": "docker compose exec app npx tsx scripts/setup-storage.ts",
 		"db:full-reset": "docker compose down -v && docker compose up --build -d && docker compose exec app npx prisma migrate reset && npm run storage:setup && npm run db:seed && npm run info:import",
 		"info:import": "docker compose exec app npx tsx scripts/import-info-documents.ts"
@@ -42,6 +43,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/d3-scale": "^4.0.9",
 		"@types/d3-shape": "^3.2.0",
+		"@types/leaflet": "^1.9.23",
 		"@types/node": "^24.12.2",
 		"@types/node-cron": "^3.0.11",
 		"@types/pg": "^8.23.1",
@@ -84,9 +86,11 @@
 		"argon2": "^0.44.0",
 		"date-fns": "^4.4.0",
 		"dotenv": "^17.4.2",
+		"leaflet": "^1.9.4",
 		"mode-watcher": "^1.1.0",
 		"node-cron": "^4.6.0",
 		"nodemailer": "^10.5.0",
+		"pdfjs-dist": "^6.5.438",
 		"pg": "^8.23.1",
 		"svelte-charts": "^0.0.1",
 		"tailwindcss-animate": "^1.0.7"

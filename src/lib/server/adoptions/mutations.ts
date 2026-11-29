@@ -1,11 +1,12 @@
 import prisma from '#lib/server/prisma.ts';
+import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type { CancelAdoptionInput, CreateAdoptionInput } from '#lib/schemas/adoption.ts';
 import { CatStatus, FormStatus } from '@prisma/client';
 import { isEmailBlacklisted } from '../accountStatus';
 import { addMonths, formatDateNum, todayDateOnly } from '#lib/utils/date.ts';
 import type { MediaData } from '#lib/server/media/mutations.ts';
 import { deleteFiles } from '#lib/server/storage.ts';
-import { ADOPTABLE_STATUSES, ADOPTION_TRIAL_MONTHS } from '#lib/constants/adoption.ts';
+import { ADOPTABLE_STATUSES } from '#lib/constants/adoption.ts';
 
 /** L'adoptant est blacklisté et personne n'a autorisé l'adoption : l'action affiche la raison */
 export class BlacklistedAdopterError extends Error {
@@ -35,12 +36,21 @@ export async function createAdoption(
 		// 1. Vérifier que le chat est disponible
 		const cat = await tx.cat.findUnique({
 			where: { id: input.catId },
-			select: { id: true, status: true, name: true }
+			select: {
+				id: true,
+				status: true,
+				name: true,
+				// Le certificat vétérinaire : obligatoire pour adopter, admins comprises
+				_count: { select: { documents: { where: { kind: 'VET_CERTIFICATE' } } } }
+			}
 		});
 
 		if (!cat) throw new Error('Chat introuvable');
 		if (!ADOPTABLE_STATUSES.includes(cat.status)) {
 			throw new Error(`Le chat ${cat.name} n'est plus disponible`);
+		}
+		if (cat._count.documents === 0) {
+			throw new Error('Ajoutez d’abord le certificat vétérinaire dans les documents du chat');
 		}
 
 		// 2. Vérifier qu'il n'a pas déjà une adoption en cours (essai ou définitive)
@@ -76,19 +86,20 @@ export async function createAdoption(
 			}
 		});
 
-		// 4. Créer l'adoption : elle commence TOUJOURS par une période d'essai
+		// 4. Créer l'adoption : elle commence TOUJOURS par une période d'essai,
+		//    dont la bénévole a choisi la durée
 		const adoption = await tx.adoption.create({
 			data: {
 				catId: input.catId,
 				profilId: profil.id,
-				trialEndsAt: addMonths(new Date(), ADOPTION_TRIAL_MONTHS)
+				trialEndsAt: addMonths(new Date(), input.trialMonths)
 			}
 		});
 
-		// 5. Passer le chat en ADOPTED
+		// 5. Passer le chat en ADOPTED (sa réservation, s'il en avait une, s'arrête là)
 		await tx.cat.update({
 			where: { id: input.catId },
-			data: { status: CatStatus.ADOPTED }
+			data: { status: CatStatus.ADOPTED, reservedAt: null, reservedById: null }
 		});
 
 		const today = new Date();
@@ -126,6 +137,7 @@ export async function createAdoption(
 				where: { id: input.formId },
 				data: {
 					status: FormStatus.APPROVED,
+					decidedAt: new Date(),
 					catId: input.catId,
 					...(overrideNote && {
 						notes: [request?.notes, overrideNote].filter(Boolean).join('\n')
@@ -138,23 +150,29 @@ export async function createAdoption(
 		const otherRequests = await tx.form.findMany({
 			where: {
 				catId: input.catId,
-				status: 'PENDING',
+				status: { in: OPEN_FORM_STATUSES },
 				...(input.formId && { id: { not: input.formId } })
 			},
-			select: { id: true, notes: true }
+			select: { id: true, notes: true, email: true, data: true }
 		});
 		for (const other of otherRequests) {
 			await tx.form.update({
 				where: { id: other.id },
 				data: {
 					status: FormStatus.REJECTED,
+					decidedAt: new Date(),
 					// On AJOUTE la raison aux notes existantes, sans les effacer
 					notes: [other.notes, REJECTED_NOTE].filter(Boolean).join('\n')
 				}
 			});
 		}
 
-		return { adoption, rejectedCount: otherRequests.length };
+		// Les personnes refusées, pour leur écrire APRÈS la transaction (un email ne s'annule pas)
+		const rejected = otherRequests.map((other) => ({
+			email: other.email,
+			firstName: (other.data as { firstName?: string } | null)?.firstName ?? null
+		}));
+		return { adoption, rejected, catName: cat.name };
 	});
 }
 
@@ -162,6 +180,7 @@ export async function createAdoption(
  * Fin de la période d'essai : l'adoption devient définitive.
  * - uniquement depuis TRIAL, et pas avant trialEndsAt ;
  * - la bénévole a vérifié la stérilisation : la fiche du chat est mise à jour si besoin ;
+ * - elle a changé le propriétaire sur l'I-CAD : la date est enregistrée sur l'adoption ;
  * - ménage de la galerie : on garde UNE photo (la principale, sinon la plus ancienne),
  *   on supprime les autres photos et les vidéos. Les PDF (contrat, documents, soins) restent.
  */
@@ -192,7 +211,7 @@ export async function finalizeAdoption(adoptionId: string) {
 		// 1. L'adoption devient définitive
 		await tx.adoption.update({
 			where: { id: adoptionId },
-			data: { status: 'FINAL', finalizedAt: today }
+			data: { status: 'FINAL', finalizedAt: today, icadTransferredAt: today }
 		});
 
 		// 2. Stérilisation vérifiée : la fiche du chat le reflète

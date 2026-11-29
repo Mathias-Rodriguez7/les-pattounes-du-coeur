@@ -41,7 +41,7 @@
 		iconOnly = false,
 		actionName = '?/deleteProfile',
 		fieldName = 'profileId',
-		successMessage = 'Supprimé avec succès ! ✅',
+		successMessage = 'Supprimé',
 		onSuccess
 	}: Props = $props();
 
@@ -59,7 +59,8 @@
 
 			if (result.type === 'success') {
 				console.log('✅ Supprimé avec succès');
-				toast.success(successMessage);
+				// Le message du serveur s'il en donne un (ex : « FA arrêtée… »)
+				toast.success((result.data?.message as string | undefined) ?? successMessage);
 				showDeleteDialog = false;
 				if (onSuccess) {
 					onSuccess();

@@ -6,6 +6,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import { getCatReferentId } from '#lib/server/forms/assignment.ts';
+import { sendConfirmation } from '#lib/server/formConfirmation.ts';
 
 export const load: PageServerLoad = async ({ params }) => {
 	// Un id mal formé ferait planter PostgreSQL (colonne uuid) : on répond 404 avant
@@ -14,7 +15,8 @@ export const load: PageServerLoad = async ({ params }) => {
 	// Seulement un chat visible ET encore à l'adoption, et seulement son nom
 	const cat = await prisma.cat.findFirst({
 		where: { id: params.id, isVisible: true, status: 'AVAILABLE' },
-		select: { name: true }
+		// Réservé : la page le dit, sans formulaire
+		select: { name: true, reservedAt: true }
 	});
 	if (!cat) error(404, "Ce chat n'est plus à l'adoption");
 
@@ -36,8 +38,15 @@ export const actions: Actions = {
 		// Le load l'a vérifié à l'affichage, mais le chat a pu être adopté entre-temps
 		const cat = await prisma.cat.findFirst({
 			where: { id: params.id, isVisible: true, status: 'AVAILABLE' },
-			select: { id: true }
+			select: { id: true, reservedAt: true }
 		});
+		if (cat?.reservedAt) {
+			return fail(400, {
+				form,
+				message:
+					'Ce chat est réservé : une famille est en cours d’adoption. Découvrez les autres chats qui attendent une famille !'
+			});
+		}
 		if (!cat) {
 			return fail(400, {
 				form,
@@ -60,6 +69,7 @@ export const actions: Actions = {
 				}
 			});
 
+			await sendConfirmation('ADOPTION_SPECIFIC', form.data.email, form.data.firstName);
 			return { form, success: true };
 		} catch (e) {
 			// Le détail reste dans le terminal du serveur, le visiteur reçoit un message simple

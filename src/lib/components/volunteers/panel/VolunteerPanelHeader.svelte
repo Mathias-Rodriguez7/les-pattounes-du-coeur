@@ -1,23 +1,21 @@
 <script lang="ts">
-	import * as Card from '#lib/components/ui/card/index.js';
+	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import BlacklistBadge from '#lib/components/blacklist/BlacklistBadge.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
 	import Icon from '#lib/components/Icon.svelte';
-	import { Pencil } from '@lucide/svelte';
+	import { CalendarDays, Cat, CirclePause } from '@lucide/svelte';
+	import PanelHeader from '#lib/components/panels/PanelHeader.svelte';
+	import PanelMetaItem from '#lib/components/panels/PanelMetaItem.svelte';
+	import SendApplicationFormButton from '#lib/components/forms/SendApplicationFormButton.svelte';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import { formatAge } from '#lib/utils/age.ts';
-	import { formatDate } from '#lib/utils/date.ts';
-	import SectionCard from '#lib/components/cards/SectionCard.svelte';
-	import {
-		VOLUNTEER_SECTION_CONFIG,
-		VOLUNTEER_ROLE_OPTIONS,
-		roleColors
-	} from '#lib/constants/volunteer.ts';
+	import { formatDateNum } from '#lib/utils/date.ts';
+	import { VOLUNTEER_ROLE_OPTIONS, roleColors } from '#lib/constants/volunteer.ts';
 	import { STATUS_CONFIG } from '#lib/types/index.ts';
 	import type { VolunteerWithRelations } from '#lib/types/volunteer.ts';
 
-	// En-tête de la fiche d'un bénévole : statut, rôle, nom, âge, badges, pause, bouton « Modifier »
+	// En-tête de la fiche d'un bénévole (l'en-tête commun des fiches) : statut, nom, âge, rôle,
+	// depuis quand, ses chats suivis, sa pause, « Envoyer le formulaire FA », le crayon
 	interface Props {
 		volunteer: VolunteerWithRelations;
 		/** Le bouton « Modifier » n'est proposé qu'à l'admin */
@@ -42,79 +40,90 @@
 	const isOnBreak = $derived(
 		volunteer.actif === 'BREAK' && !!(volunteer.breakStart || volunteer.breakEnd)
 	);
+
+	// Le badge du statut, de la couleur de sa tuile
+	const STATUS_BADGE: Record<string, string> = {
+		ACTIVE: 'bg-green-100 text-green-800',
+		BREAK: 'bg-orange-100 text-orange-800',
+		STOP: 'bg-gray-100 text-gray-700'
+	};
+	// Ses chats suivis en ce moment : pas encore adoptés (ni libres, ni décédés)
+	const activeCats = $derived(
+		volunteer.cats.filter(({ cat }) => cat.status === 'AVAILABLE' || cat.status === 'SOCIALIZE')
+			.length
+	);
+	const monthYear = (date: Date | string) =>
+		new Date(date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+	// L'admin peut lui envoyer le formulaire FA (si elle ne l'est pas, et n'est pas blacklistée)
+	const canBecomeHost = $derived(isAdmin && !volunteer.profil.host && !blacklist);
 </script>
 
-<Card.Header class="gap-4">
-	<div class="flex items-start gap-4">
-		<!-- Icône de statut + rôle -->
-		<div class="flex shrink-0 flex-col items-center gap-2">
-			{#key volunteer.actif}
-				<Icon
-					name={currentStatus.icon}
-					withWrapper={true}
-					wrapperClass="flex size-12 items-center justify-center rounded-2xl text-white shadow-lg"
-					style="background: {getGradientStyle(currentStatus.theme)}"
-					iconClass="size-6"
-				/>
-			{/key}
-			<Badge class={roleColors[volunteer.role] || 'bg-gray-100 text-gray-800'}>
-				{roleLabel}
-			</Badge>
-		</div>
-
-		<!-- Nom + âge -->
-		<div class="min-w-0 flex-1">
-			<Card.Title class="truncate text-xl @md:text-2xl" title={fullName}>
-				{fullName}
-			</Card.Title>
-			<div class="mt-1 flex items-center gap-2">
-				<Card.Description class="text-base @md:text-lg">
-					{formatAge(volunteer.profil.birthDate)}
-				</Card.Description>
-				{#if blacklist}
-					<BlacklistBadge {blacklist} />
-				{/if}
-				{#if volunteer.profil.host}
-					<span title="Ce bénévole est aussi famille d'accueil">
-						<Icon name="star" iconClass="size-5 text-amber-500 fill-amber-500" />
-					</span>
-				{/if}
-			</div>
-		</div>
-
-		<!-- Édition -->
-		{#if isAdmin}
-			<Button
-				variant="ghost"
-				size="icon"
-				class="shrink-0"
-				onclick={onEdit}
-				aria-label="Modifier le bénévole"
-			>
-				<Pencil class="size-5" />
-			</Button>
+<PanelHeader
+	title={fullName}
+	onEdit={isAdmin ? onEdit : undefined}
+	editLabel="Modifier le bénévole"
+	hasActions={canBecomeHost}
+	actionsInline
+>
+	{#snippet avatar()}
+		<!-- La tuile de statut (en activité, en pause, arrêtée) -->
+		{#key volunteer.actif}
+			<Icon
+				name={currentStatus.icon}
+				withWrapper={true}
+				wrapperClass="flex size-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-md"
+				style="background: {getGradientStyle(currentStatus.theme)}"
+				iconClass="size-6"
+			/>
+		{/key}
+	{/snippet}
+	{#snippet titleExtra()}
+		{#if volunteer.profil.birthDate}
+			<Badge class="bg-blue-100 text-blue-700">{formatAge(volunteer.profil.birthDate)}</Badge>
 		{/if}
-	</div>
-
-	<!-- Pause : bandeau pleine largeur sous l'en-tête -->
-	{#if isOnBreak}
-		<SectionCard
-			icon={VOLUNTEER_SECTION_CONFIG.pause.icon}
-			title={VOLUNTEER_SECTION_CONFIG.pause.label}
-			color={VOLUNTEER_SECTION_CONFIG.pause.color}
+		{#if volunteer.profil.host}
+			<!-- L'étoile mène à sa fiche FA (admin) -->
+			<EntityLink
+				kind="host"
+				id={volunteer.profil.host.id}
+				title="Ce bénévole est aussi famille d'accueil : ouvrir sa fiche FA"
+			>
+				<Icon name="star" iconClass="size-5 text-amber-500 fill-amber-500" />
+			</EntityLink>
+		{/if}
+	{/snippet}
+	{#snippet badges()}
+		<Badge class={STATUS_BADGE[volunteer.actif ?? 'ACTIVE'] ?? STATUS_BADGE.ACTIVE}>
+			{currentStatus.label}
+		</Badge>
+		<Badge class={roleColors[volunteer.role] || 'bg-gray-100 text-gray-800'}>{roleLabel}</Badge>
+		{#if blacklist}
+			<BlacklistBadge {blacklist} />
+		{/if}
+	{/snippet}
+	{#snippet meta()}
+		<PanelMetaItem icon={CalendarDays}
+			>Bénévole depuis {monthYear(volunteer.createdAt)}</PanelMetaItem
 		>
-			<div class="ml-6 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-				{#if volunteer.breakStart}
-					<p class="font-medium text-gray-900">
-						Début : {formatDate(new Date(volunteer.breakStart))}
-					</p>
-				{/if}
-				{#if volunteer.breakEnd}
-					<p class="font-medium text-gray-900">
-						Fin : {formatDate(new Date(volunteer.breakEnd))}
-					</p>
-				{/if}
-			</div>
-		</SectionCard>
-	{/if}
-</Card.Header>
+		<PanelMetaItem icon={Cat}>
+			{activeCats === 0
+				? 'Aucun chat suivi'
+				: `${activeCats} chat${activeCats > 1 ? 's' : ''} suivi${activeCats > 1 ? 's' : ''}`}
+		</PanelMetaItem>
+		<!-- La pause : une simple info (date de fin vide = « ∞ ») -->
+		{#if isOnBreak}
+			<PanelMetaItem icon={CirclePause}>
+				Pause {volunteer.breakStart ? `du ${formatDateNum(volunteer.breakStart)}` : ''}
+				→ {volunteer.breakEnd ? formatDateNum(volunteer.breakEnd) : '∞'}
+			</PanelMetaItem>
+		{/if}
+	{/snippet}
+	{#snippet actions()}
+		<SendApplicationFormButton
+			profilId={volunteer.profil.id}
+			kind="HOST"
+			firstName={volunteer.profil.firstName}
+			email={volunteer.profil.email}
+		/>
+	{/snippet}
+</PanelHeader>

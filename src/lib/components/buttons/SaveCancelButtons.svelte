@@ -5,9 +5,16 @@
 	interface Props {
 		onCancel?: () => void;
 		isSaving?: boolean;
+		/**
+		 * Dans une longue fenêtre (Dialog) qui défile : les boutons restent collés en bas,
+		 * toujours visibles, au lieu de disparaître sous le formulaire.
+		 * -bottom-6 : « sticky » se cale sur le bord intérieur du padding (p-6) de la fenêtre ;
+		 * avec bottom-0, le formulaire restait visible dans les 24 px sous la barre
+		 */
+		sticky?: boolean;
 	}
 
-	let { onCancel, isSaving = false }: Props = $props();
+	let { onCancel, isSaving = false, sticky = false }: Props = $props();
 
 	const handleCancel = () => {
 		if (onCancel) {
@@ -16,7 +23,11 @@
 	};
 </script>
 
-<div class="flex justify-end gap-3">
+<div
+	class="flex justify-end gap-3 {sticky
+		? 'sticky -bottom-6 z-10 -mx-6 -mb-6 border-t bg-popover/95 px-6 py-4 backdrop-blur'
+		: ''}"
+>
 	<Button type="button" variant="outline" onclick={handleCancel} disabled={isSaving}>
 		<X class="mr-2 h-4 w-4" />
 		Annuler

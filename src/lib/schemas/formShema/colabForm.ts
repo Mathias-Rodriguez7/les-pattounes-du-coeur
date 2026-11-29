@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { emailField } from '#lib/schemas/fields.ts';
+import { emailField, phoneField } from '#lib/schemas/fields.ts';
 
 //
 // 🔧 Helpers
@@ -25,10 +25,7 @@ export const colabStep1Schema = z.object({
 	// Même règle que les autres formulaires : espaces retirés, minuscules, puis vérification
 	email: emailField(),
 
-	phone: z
-		.string()
-		.trim()
-		.regex(/^(\+33|0)[1-9](\d{2}){4}$/, 'Numéro de téléphone invalide')
+	phone: phoneField()
 });
 
 //

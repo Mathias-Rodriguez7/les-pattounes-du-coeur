@@ -64,6 +64,8 @@
 </svelte:head>
 
 <main in:fade={{ duration: 200 }}>
+	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
+	<h1 class="sr-only">Blacklist</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<!-- Bandeau stats : 3 cartes (2 + 1 sur téléphone) -->
 		<StatCards cards={statCards} class="grid-cols-2 sm:grid-cols-3" />
@@ -77,9 +79,12 @@
 				<Card.Root class="flex min-w-0 flex-col lg:col-span-2">
 					<Card.Header class="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2">
 						<Card.Title class="text-xl font-bold sm:text-2xl">Blacklist</Card.Title>
-						<CardAction>
-							<BlacklistAddDialog />
-						</CardAction>
+						<!-- Ajouter : réservé à l'admin (le serveur refuse de toute façon les autres) -->
+						{#if data.isAdmin}
+							<CardAction>
+								<BlacklistAddDialog />
+							</CardAction>
+						{/if}
 					</Card.Header>
 
 					<Card.Content>
@@ -126,7 +131,7 @@
 			{/snippet}
 
 			{#snippet detail()}
-				<BlacklistPanel person={selectedPerson} />
+				<BlacklistPanel person={selectedPerson} canLift={data.isAdmin} />
 			{/snippet}
 		</ListDetailLayout>
 	</div>

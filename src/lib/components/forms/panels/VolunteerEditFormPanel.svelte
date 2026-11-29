@@ -51,7 +51,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success('Formulaire bénévole mis à jour avec succès ! ✅');
+				toast.success('Formulaire bénévole mis à jour');
 				if (onSuccess) {
 					onSuccess();
 				}
@@ -77,6 +77,7 @@
 			onSuccess();
 		}
 	};
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 {#if editData && editData.data}
@@ -86,6 +87,7 @@
 		use:enhance={handleUpdateEnhance}
 		class="@container space-y-6"
 	>
+		<RequiredLegend />
 		<!-- 🔑 HIDDEN INPUTS -->
 		<input type="hidden" name="formId" value={formId} />
 		<input type="hidden" name="status" value={editData.status} />
@@ -175,11 +177,14 @@
 				{/if}
 				<DeleteButton
 					entityId={formId}
+					actionName="?/deleteForm"
+					fieldName="formId"
+					successMessage="Formulaire supprimé"
 					firstName={editData.data.firstName}
 					lastName={editData.data.lastName}
 					{isDeleting}
 					{isSaving}
-					showDelete={true}
+					showDelete={isAdmin}
 					deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer ce formulaire ?"
 					onSuccess={handleDeleted}
 				/>

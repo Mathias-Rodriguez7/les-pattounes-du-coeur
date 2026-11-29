@@ -79,6 +79,8 @@ export type HostFormData = {
 	numberOfCatsAtHome?: number;
 	numberOfDogsAtHome?: number;
 	otherAnimalsAtHome?: string;
+	adultsAtHome?: number | null;
+	childrenAtHome?: number | null;
 	homeDescription: string;
 	type: string;
 	heal: string;
@@ -126,6 +128,13 @@ export const formInclude = {
 	assignedTo: {
 		select: { id: true, profil: { select: { firstName: true, lastName: true } } }
 	},
+	// Candidatures bénévole / colab : les admins qui la suivent (elles peuvent être plusieurs)
+	assignees: {
+		orderBy: { createdAt: 'asc' },
+		select: {
+			volunteer: { select: { id: true, profil: { select: { firstName: true, lastName: true } } } }
+		}
+	},
 	cat: {
 		select: {
 			// Le profil complet du chat : le panneau l'affiche pour juger la compatibilité
@@ -157,3 +166,18 @@ export type BlacklistInfo = { reason: string; since: Date };
 
 /** Une demande avec, si son email est blacklisté, la raison (calculée par le load) */
 export type FormWithBlacklist = FormWithRelations & { blacklist: BlacklistInfo | null };
+
+/**
+ * Ce que l'association sait déjà d'une personne (lien personnel du formulaire de candidature,
+ * FA ↔ bénévole) : affiché à la place de l'étape « Vos coordonnées »
+ */
+export type KnownPerson = {
+	firstName: string;
+	lastName: string;
+	email: string;
+	phone: string;
+	address: string;
+	postalCode: string;
+	city: string;
+	district: string | null;
+};

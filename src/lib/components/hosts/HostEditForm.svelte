@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HostHouseholdFields from '#lib/components/hosts/fields/HostHouseholdFields.svelte';
 	import PersonProfileFields from '#lib/components/person/PersonProfileFields.svelte';
 	import PersonContactFields from '#lib/components/person/PersonContactFields.svelte';
 	import PersonAddressFields from '#lib/components/person/PersonAddressFields.svelte';
@@ -50,7 +51,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success("Famille d'accueil mise à jour avec succès");
+				toast.success("Famille d'accueil mise à jour");
 				await update();
 				onSuccess?.();
 			} else if (result.type === 'failure') {
@@ -77,9 +78,11 @@
 	};
 
 	const showBreakDateRange = $derived(editData.actif === 'BREAK');
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <form method="POST" action="?/updateHost" use:enhance={handleUpdateEnhance} class="space-y-6">
+	<RequiredLegend />
 	<input type="hidden" name="hostId" value={hostId} />
 
 	<div class="flex items-center justify-between gap-2">
@@ -187,6 +190,8 @@
 
 		<HostAnimalsFields bind:data={editData} errors={firstMessages(serverErrors)} />
 
+		<HostHouseholdFields bind:data={editData} errors={firstMessages(serverErrors)} />
+
 		<HostCapacityFields bind:data={editData} />
 
 		<HostCatTypeFields bind:data={editData} errors={firstMessages(serverErrors)} />
@@ -252,7 +257,8 @@
 				{isDeleting}
 				{isSaving}
 				showDelete={true}
-				deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer cette famille d'accueil ?"
+				deleteLabel="Supprimer la FA"
+				deleteConfirmMessage="Impossible tant que des chats sont chez elle. Si elle a déjà accueilli des chats, elle passe « Arrêtée » pour rester dans leur historique. Son compte bénévole, si elle en a un, reste."
 				onSuccess={handleDeleted}
 			/>
 		</div>

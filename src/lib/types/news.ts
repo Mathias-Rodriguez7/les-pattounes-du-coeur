@@ -17,6 +17,13 @@ export interface NewsFull {
 	mediaFile: NewsMediaFile | null;
 	createdAt: Date;
 	cats: CatListItem[];
+	/** Partagée sur Facebook / Instagram / TikTok, et quand (dashboard seulement) */
+	facebookSharedAt?: Date | null;
+	instagramSharedAt?: Date | null;
+	tiktokSharedAt?: Date | null;
+	petAlertSharedAt?: Date | null;
+	saintBernardSharedAt?: Date | null;
+	secondeChanceSharedAt?: Date | null;
 }
 
 export interface NewsEditData {

@@ -47,11 +47,12 @@
 				toast.error((result.data?.error as string) ?? 'Erreur lors de la levée');
 				await update({ reset: false });
 			} else {
-				toast.error('Erreur serveur');
+				toast.error('Une erreur est survenue. Réessayez.');
 				await update();
 			}
 		};
 	};
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <Dialog.Root bind:open>
@@ -70,6 +71,7 @@
 				{/if}
 			</Dialog.Description>
 		</Dialog.Header>
+		<RequiredLegend class="-mt-3" />
 
 		<form method="POST" action="?/liftBlacklist" use:enhance={handleEnhance} class="grid gap-4">
 			<input type="hidden" name="email" value={email} />

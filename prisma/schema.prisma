@@ -29,6 +29,8 @@ model Profil {
   host          Host?
   blacklists    BlacklistHistoric[]
   adoptions     Adoption[]
+  charterAcceptances CharterAcceptance[]
+  applicationLinks ApplicationLink[]
 }
 
 model Volunteer {
@@ -40,7 +42,6 @@ model Volunteer {
   actif                ColabActivity?
   profilId             String @unique @db.Uuid @map("profil_id")
   profil               Profil @relation(fields: [profilId], references: [id], onDelete: Cascade)
-  isFlexibleDispatcher Boolean @default(false)
 
   breakStart           DateTime? @map("break_start")
   breakEnd             DateTime? @map("break_end")
@@ -49,8 +50,23 @@ model Volunteer {
   updatedAt            DateTime @default(now()) @updatedAt @map("updatedAt")
 
   cats                 CatVolunteer[]
+  catHistory           CatVolunteerHistory[] // les chats qu'elle a suivis (liens terminés)
+  handledSos           Sos[] // les SOS qu'elle a pris en charge
   sessions             Session[]
   assignedForms        Form[] @relation("assignedForms")
+  createdInvitations   Invitation[] @relation("createdInvitations")
+  taskSnoozes          TaskSnooze[] // les tâches qu'elle a mises de côté (« Plus tard »)
+  sosHelps             SosHelper[] // les SOS où elle est en renfort
+  formAssignments      FormAssignee[] // les candidatures bénévole / colab qu'elle suit (admin)
+  publicationRequests  Cat[] @relation("publicationRequests") // les chats qu'elle a proposés à l'adoption
+  catReservations      Cat[] @relation("catReservations") // les chats qu'elle a réservés
+  // Le récapitulatif de ses tâches, chaque lundi matin (elle peut le désactiver dans son profil)
+  weeklyDigest         Boolean @default(true) @map("weekly_digest")
+  noticeDismissals     StaffNoticeDismissal[] // les avis du dashboard qu'elle a marqués « J'ai vu »
+  // Organigramme : sa fonction au bureau (vide pour la plupart), ses pôles et ses missions
+  bureauRole           BureauRole? @map("bureau_role")
+  poles                PoleMember[]
+  duties               OrgDutyPerson[]
 }
 
 model Host {
@@ -63,11 +79,16 @@ model Host {
   kittyAndKitten        Boolean @default(true)
   kitten                Int?
   isAvailable           Boolean @default(true) @map("is_available")
+  // Depuis quand elle n'est plus disponible (tâche F5 : lui redemander au bout de 3 mois)
+  unavailableSince      DateTime? @map("unavailable_since")
   additionalInformation String? @db.Text
   hasAnimalsAtHome      Boolean @map("has_animals_at_home")
   numberOfCatsAtHome    Int? @map("number_of_cats_at_home")
   numberOfDogsAtHome    Int? @map("number_of_dogs_at_home")
   otherAnimalsAtHome    String? @map("other_animals_at_home")
+  // Composition du foyer : adultes et enfants (null = pas encore renseignée)
+  adultsAtHome          Int? @map("adults_at_home")
+  childrenAtHome        Int? @map("children_at_home")
   space                 Int
   homeDescription       String @map("home_description") @db.Text
   presence              String @db.VarChar(255)
@@ -87,6 +108,11 @@ model Host {
   updatedAt             DateTime @default(now()) @updatedAt @map("updatedAt")
 
   placements            Placement[]
+
+  // Elle a demandé à ne plus être FA (depuis son profil bénévole) : une admin place ses chats
+  // ailleurs, puis supprime son profil FA
+  stopRequestedAt       DateTime? @map("stop_requested_at")
+  notices               StaffNotice[]
 }
 
 model BlacklistHistoric {
@@ -106,7 +132,9 @@ model BlacklistHistoric {
 
 model Cat {
   id                  String @id @default(uuid()) @db.Uuid
-  catNumber           String @unique @db.VarChar(8) @map("cat_number")
+  // Le N° Pattounes : toujours là pour un chat asso ; un chat libre n'en a que si l'asso
+  // a payé sa stérilisation (plusieurs NULL ne gênent pas l'unicité)
+  catNumber           String? @unique @db.VarChar(8) @map("cat_number")
   name                String? @db.VarChar(255)
   sex                 SexCat
   birthDate           DateTime? @map("birth_date") @db.Date
@@ -117,6 +145,9 @@ model Cat {
   hairLength          HairLength? @map("hair_length")
   color               String? @db.VarChar(255)
   origin              String? @db.VarChar(255)
+  // Le SOS qui a fait entrer le chat à l'association (s'il y en a un)
+  sosId               String? @db.Uuid @map("sos_id")
+  sos                 Sos? @relation(fields: [sosId], references: [id], onDelete: SetNull)
   isSterilize         Boolean @default(false) @map("is_sterilize")
   isAlreadySterilized Boolean @default(false) @map("is_already_sterilized")
   vaccinate           Vaccinate?
@@ -129,6 +160,23 @@ model Cat {
   isOutside           Boolean? @default(false) @map("is_outside")
   isIdentify          Boolean @default(false) @map("is_identify")
   chipId              String? @unique @db.VarChar(255) @map("chip_id")
+  tattooId            String? @unique @db.VarChar(50) @map("tattoo_id")
+  // Chat libre (statut FREE) : attrapé, stérilisé, relâché. Gardé s'il devient un chat asso
+  freeInfo            FreeCatInfo?
+
+  // Publication : la bénévole du chat la demande, l'admin ou une COMMUNICATION la valide
+  // (le chat devient visible et disponible) ou la refuse avec un mot
+  publicationRequestedAt   DateTime? @map("publication_requested_at")
+  publicationRequestedById String?   @db.Uuid @map("publication_requested_by_id")
+  publicationRequestedBy   Volunteer? @relation("publicationRequests", fields: [publicationRequestedById], references: [id], onDelete: SetNull)
+  publicationRefusedAt     DateTime? @map("publication_refused_at")
+  publicationRefusalNote   String?   @map("publication_refusal_note") @db.VarChar(500)
+
+  // Réservé : une famille est en cours. Le chat reste sur le site (bandeau « Réservé ») mais
+  // on ne peut plus demander à l'adopter. Retiré à la main, ou tout seul à l'adoption
+  reservedAt               DateTime?  @map("reserved_at")
+  reservedById             String?    @db.Uuid @map("reserved_by_id")
+  reservedBy               Volunteer? @relation("catReservations", fields: [reservedById], references: [id], onDelete: SetNull)
 
   createdAt           DateTime @default(now()) @map("createdAt")
   updatedAt           DateTime @default(now()) @updatedAt @map("updatedAt")
@@ -137,6 +185,7 @@ model Cat {
   media               MediaCat[]
   documents           CatDocument[] // 🆕 abandon, contrats, retours…
   volunteers          CatVolunteer[]
+  volunteerHistory    CatVolunteerHistory[] // les bénévoles qui l'ont suivi (liens terminés)
   placements          Placement[]
   cares               Care[]
   news                NewsCat[]
@@ -144,6 +193,49 @@ model Cat {
   forms               Form[]
 
   @@index([isVisible, status, publishedAt])
+  @@index([sosId])
+}
+
+/// Un chat libre : attrapé par une bénévole, stérilisé, puis relâché sur son lieu de vie.
+/// La stérilisation elle-même est un soin (Care STERILIZE) ; la gestionnaire, un CatVolunteer.
+/// Le contact du nourrisseur : visible seulement par l'admin et la bénévole du chat.
+model FreeCatInfo {
+  catId      String @id @db.Uuid @map("cat_id")
+  cat        Cat    @relation(fields: [catId], references: [id], onDelete: Cascade)
+
+  // Qui paye la stérilisation (« Autre » : le nom dans payerOther)
+  payer      SterilizationPayer
+  payerOther String? @map("payer_other") @db.VarChar(255)
+
+  // Le lieu de relâchage, comme le lieu d'un SOS
+  address    String  @db.VarChar(500)
+  city       String  @db.VarChar(100)
+  postalCode String? @map("postal_code") @db.VarChar(10)
+  district   District?
+  latitude   Float?
+  longitude  Float?
+
+  // Le nourrisseur (ou le contact sur place)
+  feederName    String @map("feeder_name") @db.VarChar(255)
+  feederContact String @map("feeder_contact") @db.VarChar(255)
+
+  notes      String? @db.Text
+
+  // Passé en chat asso (les infos restent : la carte « Origine : chat libre »)
+  convertedAt DateTime? @map("converted_at")
+
+  createdAt  DateTime @default(now()) @map("createdAt")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updatedAt")
+}
+
+enum SterilizationPayer {
+  ASSO
+  MONTPELLIER
+  JUVIGNAC
+  LATTES
+  SAINT_CLEMENT_DE_RIVIERE
+  SAINT_JEAN_DE_VEDAS
+  OTHER
 }
 
 // État de santé : ce que le chat A (rempli à la main par la bénévole)
@@ -182,6 +274,14 @@ model Care {
   sicknessId  String? @db.Uuid @map("sickness_id")
   sickness    Sickness? @relation(fields: [sicknessId], references: [id], onDelete: SetNull)
 
+  // Le vétérinaire de la liste. Absent : « Autre », le nom est alors dans `veterinary`
+  // (et les soins saisis avant la liste gardent leur texte)
+  veterinarianId String? @db.Uuid @map("veterinarian_id")
+  veterinarian   Veterinarian? @relation(fields: [veterinarianId], references: [id], onDelete: SetNull)
+
+  // Vaccin : la date du rappel (tâche V1, 14 jours avant)
+  nextDueDate    DateTime? @db.Date @map("next_due_date")
+
   createdAt   DateTime @default(now()) @map("createdAt")
   updatedAt   DateTime @default(now()) @updatedAt @map("updatedAt")
 
@@ -189,6 +289,37 @@ model Care {
 
   @@index([catId])
   @@index([sicknessId])
+  @@index([veterinarianId])
+}
+
+/// Les vétérinaires de l'association : partenaires, urgences, spécialistes (liste gérée par l'admin)
+model Veterinarian {
+  id        String @id @default(uuid()) @db.Uuid
+  category  VeterinarianCategory @default(PARTNER)
+  name      String @db.VarChar(255) // la clinique (ou le cabinet)
+  doctors   String? @db.VarChar(255) // « Dr MENARD », « Dr GILLES et Dr COIGNET »
+  specialty String? @db.VarChar(255) // « dermatologie », « ophtalmologie »…
+  area      String? @db.VarChar(100) // le secteur : « Montpellier / Port Marianne »
+  address   String? @db.VarChar(255)
+  phone     String? @db.VarChar(30)
+  website   String? @db.VarChar(255)
+  hours     String? @db.Text
+  notes     String? @db.Text
+  // Retiré de la liste : il n'est plus proposé, mais les soins passés gardent son nom
+  isActive  Boolean @default(true) @map("is_active")
+  // Partenaire de la mairie de Montpellier (stérilisation des chats libres)
+  isCityPartner Boolean @default(false) @map("is_city_partner")
+
+  cares     Care[]
+
+  createdAt DateTime @default(now()) @map("createdAt")
+  updatedAt DateTime @default(now()) @updatedAt @map("updatedAt")
+}
+
+enum VeterinarianCategory {
+  PARTNER    // toutes prises en charge
+  EMERGENCY  // urgences (nuit, week-end)
+  SPECIALIST // uniquement sur orientation d'un autre vétérinaire
 }
 
 //////////////////////////
@@ -286,6 +417,10 @@ model InfoDocument {
   createdAt   DateTime             @default(now()) @map("createdAt")
   updatedAt   DateTime             @updatedAt @map("updatedAt")
 
+  // Les acceptations de ce document (convention FA, manuel bénévole) : on ne peut plus
+  // le supprimer une fois accepté (onDelete: Restrict côté CharterAcceptance)
+  acceptances CharterAcceptance[]
+
   @@index([category])
 }
 
@@ -302,6 +437,15 @@ model News {
   // 🆕 Un seul PDF par news
   mediaId   String? @unique @db.Uuid @map("media_id")
   media     Media?  @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+
+  // Partagée sur les réseaux (case « Publié » cochée par la communication) : quand
+  facebookSharedAt  DateTime? @map("facebook_shared_at")
+  instagramSharedAt DateTime? @map("instagram_shared_at")
+  tiktokSharedAt    DateTime? @map("tiktok_shared_at")
+  // Les sites d'annonces d'adoption (une annonce par chat, publiée à la main)
+  petAlertSharedAt      DateTime? @map("pet_alert_shared_at")
+  saintBernardSharedAt  DateTime? @map("saint_bernard_shared_at")
+  secondeChanceSharedAt DateTime? @map("seconde_chance_shared_at")
 
   createdAt DateTime @default(now()) @map("createdAt")
   updatedAt DateTime @default(now()) @updatedAt @map("updatedAt")
@@ -335,6 +479,21 @@ model CatVolunteer {
   @@id([catId, volunteerId])
 }
 
+/// Un lien bénévole ↔ chat TERMINÉ (la bénévole a été retirée du chat) : son historique.
+/// Les liens en cours restent dans CatVolunteer : rien ne change pour le reste de l'appli.
+model CatVolunteerHistory {
+  id          String @id @default(uuid()) @db.Uuid
+  catId       String @db.Uuid @map("cat_id")
+  cat         Cat @relation(fields: [catId], references: [id], onDelete: Cascade)
+  volunteerId String @db.Uuid @map("volunteer_id")
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  startedAt   DateTime @map("started_at") // la date du lien d'origine (CatVolunteer.createdAt)
+  endedAt     DateTime @default(now()) @map("ended_at")
+
+  @@index([volunteerId])
+  @@index([catId])
+}
+
 model Placement {
   id        String @id @default(uuid()) @db.Uuid
   catId     String @db.Uuid @map("cat_id")
@@ -362,6 +521,7 @@ model Adoption {
   finalizedAt DateTime?      @map("finalized_at") @db.Date
   endDate     DateTime?      @map("end_date") @db.Date // date d'annulation / de retour
   cancelReason String?     @map("cancel_reason") @db.Text // pourquoi l'adoption a été annulée (facultatif)
+  icadTransferredAt DateTime? @map("icad_transferred_at") @db.Date // propriétaire changé sur l'I-CAD (à la finalisation)
 
   createdAt DateTime @default(now()) @map("createdAt")
   updatedAt DateTime @default(now()) @updatedAt @map("updatedAt")
@@ -405,6 +565,12 @@ model Form {
   assignedTo   Volunteer? @relation("assignedForms", fields: [assignedToId], references: [id], onDelete: SetNull)
 
   notes        String? @db.Text
+  // Quand la candidature a été acceptée ou refusée (vide tant qu'elle est ouverte) :
+  // le délai de traitement des stats. Voir decisionDate() dans constants/forms.ts
+  decidedAt    DateTime? @map("decided_at")
+  // Candidatures bénévole et colab : plusieurs admins peuvent les suivre (les autres types
+  // gardent une seule personne : assignedTo)
+  assignees    FormAssignee[]
   createdAt    DateTime @default(now()) @map("createdAt")
   updatedAt    DateTime @default(now()) @updatedAt @map("updatedAt")
 
@@ -412,6 +578,39 @@ model Form {
   @@index([status])
   @@index([assignedToId])
   @@index([catId])
+}
+
+model Invitation {
+  id          String         @id @default(uuid()) @db.Uuid
+  kind        InvitationKind
+  email       String         @db.VarChar(100)
+  /// Les données du formulaire de création, déjà validées (createHostSchema / createVolunteerSchema)
+  data        Json
+  /// sha256 du jeton envoyé par email : le jeton lui-même n'est jamais stocké
+  tokenHash   String         @unique @map("token_hash") @db.VarChar(64)
+  expiresAt   DateTime       @map("expires_at")
+  /// La demande (formulaire public) à l'origine de la création, s'il y en a une
+  formId      String?        @map("form_id") @db.Uuid
+  createdById String?        @map("created_by_id") @db.Uuid
+  createdBy   Volunteer?     @relation("createdInvitations", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime       @default(now()) @map("createdAt")
+
+  @@index([kind])
+  @@index([email])
+}
+
+/// La preuve : telle personne a accepté tel document, à telle date
+model CharterAcceptance {
+  id         String       @id @default(uuid()) @db.Uuid
+  profilId   String       @map("profil_id") @db.Uuid
+  profil     Profil       @relation(fields: [profilId], references: [id], onDelete: Cascade)
+  documentId String       @map("document_id") @db.Uuid
+  document   InfoDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  acceptedAt DateTime     @default(now()) @map("accepted_at")
+
+  @@unique([profilId, documentId])
+  @@index([documentId])
 }
 
 //////////////////////////
@@ -442,6 +641,7 @@ enum VolunteerRole {
 
 enum HostType {
   CLASSIC
+  LONG
   SOS
   ADOPT
   PROPRIO
@@ -535,6 +735,36 @@ enum FormStatus {
   PENDING
   APPROVED
   REJECTED
+  IN_PROGRESS // en cours de traitement (la personne en charge s'en occupe)
+}
+
+/// Une admin qui suit une candidature bénévole ou colab (elles peuvent être plusieurs)
+model FormAssignee {
+  formId      String    @db.Uuid @map("form_id")
+  form        Form      @relation(fields: [formId], references: [id], onDelete: Cascade)
+  volunteerId String    @db.Uuid @map("volunteer_id")
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now()) @map("createdAt")
+
+  @@id([formId, volunteerId])
+  @@index([volunteerId])
+}
+
+/// Une tâche mise de côté par UNE personne, jusqu'à une date (« Plus tard »).
+/// Les tâches sont calculées : on retient seulement leur identifiant (« C4:<id du chat> »).
+/// Elle revient à la date choisie, ou plus tôt si elle est devenue plus urgente.
+model TaskSnooze {
+  id          String    @id @default(uuid()) @db.Uuid
+  volunteerId String    @db.Uuid @map("volunteer_id")
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  taskId      String    @map("task_id") @db.VarChar(100)
+  until       DateTime
+  note        String?   @db.VarChar(255)
+  // L'urgence au moment de la mise de côté (URGENT, WEEK, WATCH)
+  urgency     String    @db.VarChar(10)
+  createdAt   DateTime  @default(now()) @map("createdAt")
+
+  @@unique([volunteerId, taskId])
 }
 
 enum SicknessStatus {
@@ -561,6 +791,7 @@ enum CatDocumentKind {
   SURRENDER         // abandon / cession à l'association
   ADOPTION_CONTRACT // contrat d'adoption
   ADOPTION_RETURN   // retour / annulation d'adoption
+  VET_CERTIFICATE   // certificat vétérinaire : obligatoire avant l'adoption
   OTHER
 }
 
@@ -570,4 +801,302 @@ enum InfoDocumentCategory {
   HEALTH
   ADOPTION
   OTHER
+  FA_CHARTER        // Convention FA, à accepter avant la création d'une FA (le plus récent fait foi)
+  VOLUNTEER_CHARTER // Manuel de la gestionnaire, à accepter avant la création d'une bénévole
+}
+
+enum InvitationKind {
+  HOST
+  VOLUNTEER
+}
+
+//////////////////////////
+// SOS : un signalement de chat(s) en détresse, suivi jusqu'à la prise en charge
+//////////////////////////
+
+/// Un SOS : reçu par le site (enregistré automatiquement) ou saisi à la main (téléphone, mail…).
+/// Il se termine par un ou plusieurs chats créés (CLOSED), ou sans suite (DISMISSED).
+model Sos {
+  id         String @id @default(uuid()) @db.Uuid
+  reportedAt DateTime @default(now()) @map("reported_at") // la date du SOS
+  source     SosSource @default(WEBSITE)
+  status     SosStatus @default(PENDING)
+  // Le titre choisi à la main ; vide : le titre suit l'adresse (sosTitle)
+  title      String? @db.VarChar(200)
+  // Choisie par la bénévole qui le traite (remplace le type choisi sur le site)
+  category   SosCategory?
+
+  // Les personnes qui signalent (au moins une) : leur contact n'est visible que par l'admin
+  // et les bénévoles qui traitent le SOS
+  reporters SosReporter[]
+
+  // Les SOS liés (le même endroit) : ils partagent le même groupId. Chacun garde son statut.
+  groupId String? @db.Uuid @map("group_id")
+
+  // Le lieu, comme l'adresse d'un profil : rue, ville, code postal, quartier (Montpellier),
+  // et la position GPS si on l'a
+  address    String? @db.VarChar(500) // la rue (ou un lieu-dit : « parking du Leclerc »)
+  city       String? @db.VarChar(100)
+  postalCode String? @map("postal_code") @db.VarChar(10)
+  district   District?
+  latitude   Float?
+  longitude  Float?
+
+  description String? @db.Text // la situation décrite
+
+  // Les réponses du formulaire du site, pour trier les SOS (vides : saisi avant, ou inconnu)
+  catCount     SosCatCount?  @map("cat_count")
+  danger       SosDanger?    // un chat en danger immédiat passe en premier
+  seenSince    SosSeenSince? @map("seen_since")
+  approachable Boolean?      // la personne peut-elle l'approcher
+
+  // La bénévole qui le traite
+  handledById String? @db.Uuid @map("handled_by_id")
+  handledBy   Volunteer? @relation(fields: [handledById], references: [id], onDelete: SetNull)
+  // Son nom, gardé quand son compte bénévole est supprimé (l'historique reste lisible)
+  handledByName String? @map("handled_by_name") @db.VarChar(130)
+  handledAt   DateTime? @map("handled_at")
+
+  // La fin : chat(s) créé(s), ou sans suite (avec la raison)
+  closedAt      DateTime? @map("closed_at")
+  dismissReason SosDismissReason? @map("dismiss_reason")
+  dismissNote   String? @map("dismiss_note") @db.Text
+
+  cats Cat[]
+
+  // Les bénévoles en renfort (ajoutées par l'admin) : mêmes droits que celle qui le traite
+  helpers SosHelper[]
+
+  createdAt DateTime @default(now()) @map("createdAt")
+  updatedAt DateTime @default(now()) @updatedAt @map("updatedAt")
+
+  @@index([status])
+  @@index([handledById])
+  @@index([groupId])
+}
+
+/// Une personne qui signale un SOS (plusieurs personnes peuvent signaler le même)
+model SosReporter {
+  id         String    @id @default(uuid()) @db.Uuid
+  sosId      String    @db.Uuid @map("sos_id")
+  sos        Sos       @relation(fields: [sosId], references: [id], onDelete: Cascade)
+  firstName  String    @map("first_name") @db.VarChar(100)
+  lastName   String    @map("last_name") @db.VarChar(100)
+  phone      String?   @db.VarChar(30)
+  email      String?   @db.VarChar(255)
+  source     SosSource @default(WEBSITE)
+  reportedAt DateTime  @default(now()) @map("reported_at") // le jour où elle a signalé
+  createdAt  DateTime  @default(now()) @map("createdAt")
+
+  @@index([sosId])
+}
+
+/// Une bénévole en renfort sur un SOS (en plus de celle qui le traite)
+model SosHelper {
+  sosId       String    @db.Uuid @map("sos_id")
+  sos         Sos       @relation(fields: [sosId], references: [id], onDelete: Cascade)
+  volunteerId String    @db.Uuid @map("volunteer_id")
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now()) @map("createdAt")
+
+  @@id([sosId, volunteerId])
+  @@index([volunteerId])
+}
+
+enum SosStatus {
+  PENDING     // à valider par une admin (tous les SOS commencent ici)
+  NEW         // à prendre : dans le pool, visible par toutes les bénévoles
+  IN_PROGRESS // une bénévole s'en occupe
+  CLOSED      // chat(s) créé(s)
+  DISMISSED   // sans suite
+}
+
+enum SosCategory {
+  GIVEN      // chat donné
+  FOUND      // chat trouvé
+  TREATED    // chat soigné
+  STERILIZED // chat stérilisé
+}
+
+enum SosCatCount {
+  ONE  // 1 chat
+  FEW  // 2 à 3
+  MANY // plus
+}
+
+enum SosDanger {
+  YES
+  NO
+  UNKNOWN // « je ne sais pas »
+}
+
+enum SosSeenSince {
+  TODAY
+  FEW_DAYS
+  WEEKS
+  LONGER
+}
+
+enum SosSource {
+  WEBSITE
+  PHONE
+  EMAIL
+  OTHER
+}
+
+enum SosDismissReason {
+  GHOST               // plus de nouvelles de la personne qui a signalé
+  HANDLED_BY_REPORTER // géré par la personne qui a signalé
+  DECEASED            // chat(s) décédé(s) avant la prise en charge
+  OTHER_ASSOCIATION   // géré par une autre association
+  OUT_OF_AREA         // hors secteur
+  CARE_REQUEST        // une demande de soins, pas un SOS
+  DUPLICATE           // doublon d'un autre SOS
+  NOT_SEEN_AGAIN      // chat pas revu
+  OWNER_FOUND         // propriétaire retrouvé
+}
+
+// La position GPS d'une adresse, trouvée une fois par le service de l'IGN (Géoplateforme) puis
+// gardée : la page Carte ne redemande pas une adresse déjà connue. `found` faux : adresse
+// introuvable (à corriger dans la fiche). La clé : l'adresse écrite en minuscules, sans accents.
+model GeocodeCache {
+  address   String   @id @db.VarChar(700)
+  latitude  Float?
+  longitude Float?
+  found     Boolean
+  createdAt DateTime @default(now()) @map("createdAt")
+
+  @@map("geocode_cache")
+}
+
+/// Un avis pour les admins, en tête du dashboard : le départ d'une bénévole (ce qui a été rendu
+/// à l'association), ou une demande d'arrêt d'une FA. Visible 30 jours, ou jusqu'à « J'ai vu ».
+model StaffNotice {
+  id         String          @id @default(uuid()) @db.Uuid
+  kind       StaffNoticeKind
+  personName String          @map("person_name") @db.VarChar(130)
+  // Arrêt FA : la FA concernée (ses chats sont relus à l'affichage)
+  hostId     String?         @db.Uuid @map("host_id")
+  host       Host?           @relation(fields: [hostId], references: [id], onDelete: SetNull)
+  // Départ : ce qui a été rendu, figé au moment du départ ([{ kind, id, label, note, priority }])
+  items      Json            @default("[]")
+  createdAt  DateTime        @default(now()) @map("createdAt")
+  // Réglé (FA supprimée, demande annulée) : l'avis ne s'affiche plus
+  closedAt   DateTime?       @map("closed_at")
+  dismissals StaffNoticeDismissal[]
+
+  @@index([createdAt])
+  @@map("staff_notice")
+}
+
+enum StaffNoticeKind {
+  VOLUNTEER_LEFT      // une bénévole a supprimé son compte (ou une admin l'a supprimé)
+  HOST_STOP_REQUESTED // une FA (aussi bénévole) demande à ne plus être FA
+}
+
+/// « J'ai vu » : l'avis ne s'affiche plus pour cette admin
+model StaffNoticeDismissal {
+  noticeId    String      @db.Uuid @map("notice_id")
+  notice      StaffNotice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  volunteerId String      @db.Uuid @map("volunteer_id")
+  volunteer   Volunteer   @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now()) @map("createdAt")
+
+  @@id([noticeId, volunteerId])
+  @@map("staff_notice_dismissal")
+}
+
+/// Le lien personnel du formulaire de candidature (une bénévole qui devient FA, ou l'inverse) :
+/// ouvert avec ce lien, le formulaire est déjà rempli avec ce que l'association sait d'elle.
+/// Comme les invitations : la base ne garde que l'empreinte du jeton.
+model ApplicationLink {
+  tokenHash String         @id @map("token_hash") @db.VarChar(64)
+  profilId  String         @db.Uuid @map("profil_id")
+  profil    Profil         @relation(fields: [profilId], references: [id], onDelete: Cascade)
+  kind      InvitationKind
+  expiresAt DateTime       @map("expires_at")
+  createdAt DateTime       @default(now()) @map("createdAt")
+
+  @@index([profilId])
+  @@map("application_link")
+}
+
+// ── Organigramme ───────────────────────────────────────────────────────────────
+
+enum BureauRole {
+  PRESIDENT
+  VICE_PRESIDENT
+  TREASURER
+  SECRETARY
+}
+
+// Un pôle de l'association (SOS, Familles d'accueil, Communication, Dons…), géré par les admins
+model Pole {
+  id        String       @id @default(uuid()) @db.Uuid
+  name      String       @db.VarChar(60)
+  color     String       @db.VarChar(20) // une clé de POLE_COLORS
+  order     Int          @default(0)
+  icon      String?      @db.VarChar(30) // une clé de ORG_ICONS
+  createdAt DateTime     @default(now()) @map("createdAt")
+  members   PoleMember[]
+  duties    OrgDuty[]
+
+  @@map("pole")
+}
+
+// Une bénévole dans un pôle : responsable ou non, avec sa fonction (« Gestion et trappage »…)
+model PoleMember {
+  volunteerId String    @db.Uuid @map("volunteer_id")
+  poleId      String    @db.Uuid @map("pole_id")
+  isLead      Boolean   @default(false) @map("is_lead")
+  fonction    String?   @db.VarChar(60)
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  pole        Pole      @relation(fields: [poleId], references: [id], onDelete: Cascade)
+
+  @@id([volunteerId, poleId])
+  @@map("pole_member")
+}
+
+enum OrgDutySection {
+  ENTRY   // une demande arrive : où l'envoyer
+  STEP    // le parcours d'un chat
+  SUPPORT // en soutien
+}
+
+// Vue Fonctionnement : une porte d'entrée, une étape du parcours ou une activité en soutien
+model OrgDuty {
+  id      String          @id @default(uuid()) @db.Uuid
+  section OrgDutySection
+  order   Int             @default(0)
+  title   String          @db.VarChar(60)
+  detail  String?         @db.VarChar(500)
+  // Qui, en texte libre quand ce n'est pas une bénévole (« Jimmy, Mairie »)
+  note    String?         @db.VarChar(120)
+  // Lien vers une page de l'outil (« /dashboard/sos ») ou un document externe
+  link    String?         @db.VarChar(300)
+  icon    String?         @db.VarChar(30) // une clé de ORG_ICONS
+  // Une étape : qui agit (« Bénévole du chat »)
+  actor   String?         @db.VarChar(80)
+  // Une étape : ce qu'on fait dans l'outil · une tuile « En soutien » : les noms (Almo, Instagram…)
+  items   String[]        @default([])
+  poleId  String?         @db.Uuid @map("pole_id")
+  pole    Pole?           @relation(fields: [poleId], references: [id], onDelete: SetNull)
+  // Une demande qui arrive → l'étape du parcours où elle entre (« → Étape 1 »)
+  targetStepId String?    @db.Uuid @map("target_step_id")
+  targetStep   OrgDuty?   @relation("dutyTarget", fields: [targetStepId], references: [id], onDelete: SetNull)
+  entries      OrgDuty[]  @relation("dutyTarget")
+  people  OrgDutyPerson[]
+
+  @@index([section, order])
+  @@map("org_duty")
+}
+
+model OrgDutyPerson {
+  dutyId      String    @db.Uuid @map("duty_id")
+  volunteerId String    @db.Uuid @map("volunteer_id")
+  duty        OrgDuty   @relation(fields: [dutyId], references: [id], onDelete: Cascade)
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  @@id([dutyId, volunteerId])
+  @@map("org_duty_person")
 }

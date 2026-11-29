@@ -3,13 +3,17 @@
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { fade, fly } from 'svelte/transition';
-	import FormSOS from '#lib/components/forms/FormSOS.svelte';
+	import SosStart from '#lib/components/forms/SosStart.svelte';
+	import FormThanks from '#lib/components/forms/FormThanks.svelte';
 	import FormHost from '#lib/components/forms/FormHost.svelte';
+	import HostIntro from '#lib/components/forms/HostIntro.svelte';
 	import FormVolunteer from '#lib/components/forms/FormVolunteer.svelte';
 	import FormColab from '#lib/components/forms/FormColab.svelte';
 	import CountUp from '#lib/components/CountUp.svelte';
 	import { Mail } from '@lucide/svelte';
 	import type { PageData } from './$types';
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 
 	// 🆕 Typé : chaque formulaire reçoit le bon type de données (avant : `any`)
 	let { data }: { data: PageData } = $props();
@@ -19,9 +23,67 @@
 
 	// Les formulaires sont longs : la fenêtre défile au lieu de dépasser de l'écran
 	const dialogClass = 'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-125';
+	// Le texte à lire avant le formulaire FA : une fenêtre plus large, plus confortable à lire.
+	// Attention : Dialog.Content a sa propre largeur par taille d'écran (sm: ET lg:, voir
+	// dialog-content.svelte). Il faut redonner les DEUX : un sm: seul est écrasé par son lg:.
+	// Le signalement (pastilles côte à côte, deux colonnes) : plus large. sm: ET lg:, même raison
+	const sosDialogClass =
+		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-3xl lg:max-w-4xl';
+	const readingDialogClass =
+		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-6xl lg:max-w-6xl transition-[max-width] duration-200';
+
+	// Le lien envoyé par l'association (« ?formulaire=fa » ou « benevole ») ouvre directement
+	// le bon formulaire : une FA qui devient bénévole, une bénévole qui devient FA
+	const startWith = page.url.searchParams.get('formulaire');
+
+	// Devenir FA : d'abord le texte à lire, puis le formulaire. À chaque ouverture, on repart du texte
+	let hostOpen = $state(false);
+	let volunteerOpen = $state(false);
+	let sosOpen = $state(false);
+	let colabOpen = $state(false);
+	// Une fois la page affichée (une fenêtre ouverte dès le rendu serveur ne s'affiche pas)
+	onMount(() => {
+		if (startWith === 'fa') hostOpen = true;
+		if (startWith === 'benevole') volunteerOpen = true;
+	});
+	let hostIntroRead = $state(false);
+	$effect(() => {
+		if (!hostOpen) hostIntroRead = false;
+	});
+
+	// Envoyé : la fenêtre affiche « Et maintenant ? » à la place du formulaire. Refermée, elle
+	// repart du formulaire
+	let hostDone = $state(false);
+	let volunteerDone = $state(false);
+	let colabDone = $state(false);
+	$effect(() => {
+		if (!hostOpen) hostDone = false;
+		if (!volunteerOpen) volunteerDone = false;
+		if (!colabOpen) colabDone = false;
+	});
+
+	// La fenêtre SOS défile : à chaque écran (choix, formulaire, merci), on remonte en haut
+	let sosDialogContent = $state<HTMLElement | null>(null);
+
+	// Le texte est long : en passant au formulaire, on remonte en haut de la fenêtre
+	let hostDialogContent = $state<HTMLElement | null>(null);
+	function startHostForm() {
+		hostIntroRead = true;
+		hostDialogContent?.scrollTo({ top: 0 });
+	}
 </script>
 
+<svelte:head>
+	<title>Agir – Les Pattounes du Cœur</title>
+	<meta
+		name="description"
+		content="Signalez un chat en détresse, devenez famille d'accueil, bénévole ou partenaire des Pattounes du Cœur."
+	/>
+</svelte:head>
+
 <main in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
+	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
+	<h1 class="sr-only">Agir pour les chats</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-7xl flex-col gap-6">
 		<!-- 🚨 HERO -->
 		<Card.Root class="overflow-hidden border-destructive/20">
@@ -66,7 +128,7 @@
 						<!-- eslint-disable svelte/no-navigation-without-resolve -- lien mailto, pas une route -->
 						<a
 							href="mailto:{CONTACT_EMAIL}"
-							class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
+							class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary-text"
 						>
 							<Mail class="h-4 w-4" />
 							{CONTACT_EMAIL}
@@ -75,13 +137,18 @@
 					</Card.Content>
 
 					<Card.Footer class="mt-8 justify-start p-0">
-						<Dialog.Root>
+						<Dialog.Root bind:open={sosOpen}>
 							<!-- Le Trigger EST le bouton : pas de <button> dans un <button> -->
 							<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>
 								Faire un signalement
 							</Dialog.Trigger>
-							<Dialog.Content class={dialogClass}>
-								<FormSOS data={data.sosForm} />
+							<Dialog.Content class={sosDialogClass} bind:ref={sosDialogContent}>
+								<SosStart
+									sosForm={data.sosForm}
+									lostCatForm={data.lostCatForm}
+									onClose={() => (sosOpen = false)}
+									onScrollTop={() => sosDialogContent?.scrollTo({ top: 0 })}
+								/>
 							</Dialog.Content>
 						</Dialog.Root>
 					</Card.Footer>
@@ -90,7 +157,7 @@
 				<!-- IMAGE -->
 				<div class="flex items-center justify-center p-6">
 					<img
-						src="/img/cats/cats.help.jpg"
+						src="/img/cats/cats.help.webp"
 						alt="Chat secouru"
 						class="h-full w-full rounded-2xl object-contain"
 					/>
@@ -115,12 +182,28 @@
 				</Card.Content>
 
 				<Card.Footer class="justify-end">
-					<Dialog.Root>
+					<Dialog.Root bind:open={hostOpen}>
 						<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>
 							Devenir famille d’accueil
 						</Dialog.Trigger>
-						<Dialog.Content class={dialogClass}>
-							<FormHost data={data.hostForm} />
+						<Dialog.Content
+							class={hostIntroRead ? dialogClass : readingDialogClass}
+							bind:ref={hostDialogContent}
+						>
+							{#if hostDone}
+								<FormThanks kind="HOST" onClose={() => (hostOpen = false)} />
+							{:else if hostIntroRead}
+								<FormHost
+									data={data.hostForm}
+									known={data.knownHost}
+									onSuccess={() => {
+										hostDone = true;
+										hostDialogContent?.scrollTo({ top: 0 });
+									}}
+								/>
+							{:else}
+								<HostIntro onContinue={startHostForm} />
+							{/if}
 						</Dialog.Content>
 					</Dialog.Root>
 				</Card.Footer>
@@ -143,10 +226,18 @@
 				</Card.Content>
 
 				<Card.Footer class="justify-end">
-					<Dialog.Root>
+					<Dialog.Root bind:open={volunteerOpen}>
 						<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>Je veux aider</Dialog.Trigger>
 						<Dialog.Content class={dialogClass}>
-							<FormVolunteer data={data.volunteerForm} />
+							{#if volunteerDone}
+								<FormThanks kind="VOLUNTEER" onClose={() => (volunteerOpen = false)} />
+							{:else}
+								<FormVolunteer
+									data={data.volunteerForm}
+									known={data.knownVolunteer}
+									onSuccess={() => (volunteerDone = true)}
+								/>
+							{/if}
 						</Dialog.Content>
 					</Dialog.Root>
 				</Card.Footer>
@@ -180,10 +271,14 @@
 					</Card.Content>
 
 					<Card.Footer class="mt-8 justify-start p-0">
-						<Dialog.Root>
+						<Dialog.Root bind:open={colabOpen}>
 							<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>Nous contacter</Dialog.Trigger>
 							<Dialog.Content class={dialogClass}>
-								<FormColab data={data.colabForm} />
+								{#if colabDone}
+									<FormThanks kind="COLAB" onClose={() => (colabOpen = false)} />
+								{:else}
+									<FormColab data={data.colabForm} onSuccess={() => (colabDone = true)} />
+								{/if}
 							</Dialog.Content>
 						</Dialog.Root>
 					</Card.Footer>

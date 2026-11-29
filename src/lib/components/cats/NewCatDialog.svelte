@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { canPublishCats } from '#lib/permissions/publication.ts';
+	import { untrack } from 'svelte';
 	import { createCatSchema } from '#lib/schemas/cat.ts';
 	import { getFieldError, flattenErrors } from '#lib/utils/zodErrors.ts';
 	import type { FlattenedErrors } from '#lib/utils/zodErrors.ts';
@@ -16,14 +19,23 @@
 	import SectionCard from '../cards/SectionCard.svelte';
 	import {
 		CAT_SEX,
-		CAT_STATUS,
+		ASSO_CAT_STATUS,
 		CAT_HAIR_LENGTH,
 		CAT_VACCINATE,
 		CAT_SECTION_CONFIG
 	} from '#lib/constants/cat.ts';
 	import SaveCancelButtons from '../buttons/SaveCancelButtons.svelte';
 
-	let { open = $bindable(false), onCancel } = $props();
+	interface Props {
+		open?: boolean;
+		onCancel?: () => void;
+		/** Créé depuis un SOS (page SOS) : le chat y sera rattaché */
+		sosId?: string | null;
+		/** Le texte de départ du champ « Origine » (ex : le lieu du SOS) */
+		initialOrigin?: string;
+	}
+
+	let { open = $bindable(false), onCancel, sosId = null, initialOrigin = '' }: Props = $props();
 	let isSubmitting = $state(false);
 	let fieldErrors: FlattenedErrors = $state({});
 
@@ -33,7 +45,9 @@
 	let sex = $state('UNKNOWN');
 	let birthDate = $state<Date | undefined>(undefined);
 	let status = $state('AVAILABLE');
-	let isVisible = $state(true);
+	// Visible tout de suite : seulement l'admin et la communication (les autres proposent le chat)
+	const mayPublish = $derived(canPublishCats(page.data.user?.role));
+	let isVisible = $state(false);
 
 	// Profil
 	let color = $state('');
@@ -91,7 +105,7 @@
 		if (!result.success) {
 			// Un message par champ : la forme qu'attend getFieldError
 			fieldErrors = flattenErrors(result.error);
-			toast.error('Veuillez corriger les erreurs du formulaire');
+			toast.error('Corrigez les champs signalés en rouge');
 			return false;
 		}
 
@@ -105,7 +119,8 @@
 		sex = 'UNKNOWN';
 		birthDate = undefined;
 		status = 'AVAILABLE';
-		isVisible = true;
+		// Comme avant pour l'admin et la communication (visible) ; masqué pour les autres
+		isVisible = mayPublish;
 
 		color = '';
 		hairLength = '';
@@ -129,9 +144,12 @@
 		fieldErrors = {};
 	}
 
-	// Vide le formulaire à chaque fermeture (Annuler, croix, Échap, clic à côté)
+	// Vide le formulaire à chaque fermeture (Annuler, croix, Échap, clic à côté).
+	// À l'ouverture depuis un SOS : l'origine reprend le lieu du SOS
 	$effect(() => {
 		if (!open) resetForm();
+		// untrack : seule l'ouverture déclenche ; vider le champ ne le re-remplit pas
+		else if (initialOrigin) untrack(() => (origin ||= initialOrigin));
 	});
 
 	const handleEnhance: SubmitFunction = ({ cancel }) => {
@@ -145,7 +163,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success('Chat créé avec succès');
+				toast.success('Chat créé');
 				open = false;
 				await update();
 			} else if (result.type === 'failure') {
@@ -155,7 +173,7 @@
 				toast.error((result.data?.error as string) || 'Erreur lors de la création');
 				await update({ reset: false });
 			} else if (result.type === 'error') {
-				toast.error('Erreur serveur');
+				toast.error('Une erreur est survenue. Réessayez.');
 			}
 
 			isSubmitting = false;
@@ -166,19 +184,25 @@
 		open = false;
 		onCancel?.();
 	};
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <Dialog.Root bind:open>
 	<Dialog.Content size="xl" class="max-h-[90dvh] overflow-y-auto">
 		<Dialog.Header>
-			<Dialog.Title>Créer un nouveau chat</Dialog.Title>
+			<Dialog.Title>{sosId ? 'Créer un chat depuis ce SOS' : 'Créer un nouveau chat'}</Dialog.Title>
 			<Dialog.Description>
 				Seul le numéro de suivi (*) est obligatoire, les autres champs peuvent être complétés plus
 				tard
 			</Dialog.Description>
 		</Dialog.Header>
+		<RequiredLegend class="-mt-3" />
 
 		<form method="POST" action="?/createCat" use:enhance={handleEnhance} class="space-y-6">
+			{#if sosId}
+				<!-- Le serveur rattache le chat au SOS, et donne le chat à la bénévole qui le traite -->
+				<input type="hidden" name="sosId" value={sosId} />
+			{/if}
 			<!-- Identité & Statut : PC 2 colonnes (comme avant) | Mobile empilés -->
 			<section class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 				<SectionCard
@@ -204,21 +228,23 @@
 							name="status"
 							label="Statut"
 							bind:value={status}
-							options={CAT_STATUS}
+							options={ASSO_CAT_STATUS}
 							size="sm"
 							disabled={isSubmitting}
 						/>
 
-						<SwitchField
-							id="isVisible"
-							name="isVisible"
-							label="Visibilité"
-							checked={isVisible}
-							checkedLabel="✓ Visible"
-							uncheckedLabel="✗ Masqué"
-							onChange={(value) => (isVisible = value)}
-							disabled={isSubmitting}
-						/>
+						{#if mayPublish}
+							<SwitchField
+								id="isVisible"
+								name="isVisible"
+								label="Visibilité"
+								checked={isVisible}
+								checkedLabel="✓ Visible"
+								uncheckedLabel="✗ Masqué"
+								onChange={(value) => (isVisible = value)}
+								disabled={isSubmitting}
+							/>
+						{/if}
 					</div>
 				</SectionCard>
 
@@ -427,7 +453,7 @@
 
 			<Separator />
 
-			<SaveCancelButtons onCancel={handleCancelClick} isSaving={isSubmitting} />
+			<SaveCancelButtons onCancel={handleCancelClick} isSaving={isSubmitting} sticky />
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

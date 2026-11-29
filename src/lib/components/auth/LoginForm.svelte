@@ -30,7 +30,9 @@
 	}
 </script>
 
+<!-- data-guard="off" : pas d'alerte « modifications non enregistrées » pour la connexion -->
 <form
+	data-guard="off"
 	method="POST"
 	action="/login"
 	class="grid gap-5"
@@ -82,7 +84,7 @@
 			<a
 				href={resolve('forgot-password')}
 				onclick={onForgotPassword}
-				class="text-sm text-muted-foreground transition-colors hover:text-primary"
+				class="text-sm text-muted-foreground transition-colors hover:text-primary-text"
 			>
 				Mot de passe oublié ?
 			</a>

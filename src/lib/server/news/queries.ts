@@ -16,7 +16,25 @@ export const newsListSelect = {
 	media: { select: { storageKey: true, mimeType: true, sizeBytes: true, originalName: true } }
 } satisfies Prisma.NewsSelect;
 
-type NewsRow = Prisma.NewsGetPayload<{ select: typeof newsListSelect }>;
+/** Le dashboard : en plus, où la news a été partagée (le site public n'en a pas besoin) */
+export const newsDashboardSelect = {
+	...newsListSelect,
+	facebookSharedAt: true,
+	instagramSharedAt: true,
+	tiktokSharedAt: true,
+	petAlertSharedAt: true,
+	saintBernardSharedAt: true,
+	secondeChanceSharedAt: true
+} satisfies Prisma.NewsSelect;
+
+type NewsRow = Prisma.NewsGetPayload<{ select: typeof newsListSelect }> & {
+	facebookSharedAt?: Date | null;
+	instagramSharedAt?: Date | null;
+	tiktokSharedAt?: Date | null;
+	petAlertSharedAt?: Date | null;
+	saintBernardSharedAt?: Date | null;
+	secondeChanceSharedAt?: Date | null;
+};
 
 /** Une carte de news (accueil) : pas de chats, pas de document */
 export const newsCardSelect = {

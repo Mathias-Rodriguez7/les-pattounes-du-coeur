@@ -1,7 +1,9 @@
 <script lang="ts">
+	import HostHouseholdFields from '#lib/components/hosts/fields/HostHouseholdFields.svelte';
 	import PersonProfileFields from '#lib/components/person/PersonProfileFields.svelte';
 	import PersonContactFields from '#lib/components/person/PersonContactFields.svelte';
 	import PersonAddressFields from '#lib/components/person/PersonAddressFields.svelte';
+	import PersonFromProfile from '#lib/components/person/PersonFromProfile.svelte';
 	import HostAnimalsFields from '#lib/components/hosts/fields/HostAnimalsFields.svelte';
 	import HostHomeFields from '#lib/components/hosts/fields/HostHomeFields.svelte';
 	import HostCapacityFields from '#lib/components/hosts/fields/HostCapacityFields.svelte';
@@ -35,9 +37,20 @@
 		initialData?: NewHostInitialData | null;
 		/** L'identifiant de cette demande, envoyé avec la création */
 		formId?: string;
+		/**
+		 * Une bénévole qui devient FA : initialData est SON profil. Ses coordonnées sont
+		 * affichées sans être modifiables (la FA est rattachée à son profil)
+		 */
+		fromProfile?: boolean;
 	}
 
-	let { open = $bindable(false), onCancel, initialData = null, formId = '' }: Props = $props();
+	let {
+		open = $bindable(false),
+		onCancel,
+		initialData = null,
+		formId = '',
+		fromProfile = false
+	}: Props = $props();
 
 	let isSubmitting = $state(false);
 	let fieldErrors: FlattenedErrors = $state({});
@@ -57,7 +70,7 @@
 		if (!result.success) {
 			// Un message par champ : la forme qu'attend getFieldError
 			fieldErrors = flattenErrors(result.error);
-			toast.error('Veuillez corriger les erreurs du formulaire');
+			toast.error('Corrigez les champs signalés en rouge');
 			return false;
 		}
 
@@ -91,7 +104,10 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success('FA créé avec succès ✅');
+				// Le serveur envoie une invitation : son message dit à qui, et si l'email est parti
+				const message = (result.data?.message as string) ?? 'Invitation envoyée';
+				if (result.data?.emailSent === false) toast.warning(message);
+				else toast.success(message);
 				resetForm();
 				open = false;
 				await update();
@@ -99,13 +115,14 @@
 				if (result.data?.errors) {
 					// Le serveur renvoie { champ: ['message'] } : on garde le 1er message
 					fieldErrors = firstMessages(result.data.errors);
-					toast.error('Erreurs de validation du serveur');
+					toast.error('Certaines informations sont invalides : vérifiez le formulaire');
 				} else {
-					toast.error('Erreur lors de la création');
+					// Ex : « Déposez d'abord la Convention FA dans la page Documents… »
+					toast.error((result.data?.error as string) ?? 'Erreur lors de la création');
 				}
 				await update();
 			} else if (result.type === 'error') {
-				toast.error('Erreur serveur');
+				toast.error('Une erreur est survenue. Réessayez.');
 				console.error('Erreur:', result.error);
 			}
 
@@ -117,17 +134,24 @@
 		open = false;
 		onCancel?.();
 	};
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <!-- Template -->
 <Dialog.Root bind:open>
 	<Dialog.Content size="xl" class="max-h-[90dvh] overflow-y-auto">
 		<Dialog.Header>
-			<Dialog.Title>Créer une nouvelle famille d'accueil</Dialog.Title>
+			<Dialog.Title>
+				{fromProfile
+					? `${form.firstName} ${form.lastName} devient famille d'accueil`
+					: "Créer une nouvelle famille d'accueil"}
+			</Dialog.Title>
 			<Dialog.Description>
-				Remplissez les champs obligatoires (*) pour ajouter une nouvelle famille d'accueil
+				Remplissez les champs obligatoires (*). Elle recevra un email pour lire et accepter la
+				Convention FA : la famille d'accueil sera créée à ce moment-là.
 			</Dialog.Description>
 		</Dialog.Header>
+		<RequiredLegend class="-mt-3" />
 
 		<form method="POST" action="?/createHost" use:enhance={handleEnhance} class="space-y-6">
 			<!-- SECTION 1 : PC 4 colonnes (comme avant) | Tablette 2 | Mobile 1 -->
@@ -162,32 +186,41 @@
 					</div>
 				</SectionCard>
 
-				<!-- Profil -->
-				<PersonProfileFields
-					bind:firstName={form.firstName}
-					bind:lastName={form.lastName}
-					bind:birthDate={form.birthDate}
-					errors={fieldErrors}
-					disabled={isSubmitting}
-				/>
+				{#if fromProfile}
+					<!-- Personne déjà connue : ses coordonnées, en lecture -->
+					<PersonFromProfile
+						person={form}
+						errors={fieldErrors}
+						class="sm:col-span-1 lg:col-span-3"
+					/>
+				{:else}
+					<!-- Profil -->
+					<PersonProfileFields
+						bind:firstName={form.firstName}
+						bind:lastName={form.lastName}
+						bind:birthDate={form.birthDate}
+						errors={fieldErrors}
+						disabled={isSubmitting}
+					/>
 
-				<!-- Adresse -->
-				<PersonAddressFields
-					bind:address={form.address}
-					bind:city={form.city}
-					bind:postalCode={form.postalCode}
-					bind:district={form.district}
-					errors={fieldErrors}
-					disabled={isSubmitting}
-				/>
+					<!-- Adresse -->
+					<PersonAddressFields
+						bind:address={form.address}
+						bind:city={form.city}
+						bind:postalCode={form.postalCode}
+						bind:district={form.district}
+						errors={fieldErrors}
+						disabled={isSubmitting}
+					/>
 
-				<!-- Contact -->
-				<PersonContactFields
-					bind:phone={form.phone}
-					bind:email={form.email}
-					errors={fieldErrors}
-					disabled={isSubmitting}
-				/>
+					<!-- Contact -->
+					<PersonContactFields
+						bind:phone={form.phone}
+						bind:email={form.email}
+						errors={fieldErrors}
+						disabled={isSubmitting}
+					/>
+				{/if}
 			</section>
 
 			<Separator />
@@ -199,6 +232,9 @@
 
 				<!-- Animaux -->
 				<HostAnimalsFields bind:data={form} errors={fieldErrors} disabled={isSubmitting} />
+
+				<!-- Composition du foyer -->
+				<HostHouseholdFields bind:data={form} errors={fieldErrors} disabled={isSubmitting} />
 
 				<!-- Capacités -->
 				<HostCapacityFields bind:data={form} disabled={isSubmitting} />
@@ -232,7 +268,7 @@
 
 			<Separator />
 
-			<SaveCancelButtons onCancel={handleCancelClick} isSaving={isSubmitting} />
+			<SaveCancelButtons onCancel={handleCancelClick} isSaving={isSubmitting} sticky />
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

@@ -2,19 +2,32 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import type { CatFull } from '#lib/types/cat.ts';
-	import { focalPointStyle, getSexIcon } from '#lib/utils/catHelpers.ts';
+	import {
+		catAltText,
+		catDisplayName,
+		focalPointStyle,
+		getSexIcon
+	} from '#lib/utils/catHelpers.ts';
 	import { getAgeBadge } from '#lib/utils/age.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { ChevronRight } from '@lucide/svelte';
 	import { publicMediaUrl } from '#lib/media/urls.ts';
 	import { getAdoptionTone } from '#lib/utils/adoption.ts';
 	import { ADOPTION_TONE } from '#lib/constants/adoption.ts';
+	import { PUBLICATION_STATE, type PublicationState } from '#lib/permissions/publication.ts';
 
 	const {
 		cat,
 		onclick,
-		isSelected = false
-	}: { cat: CatFull; onclick: () => void; isSelected?: boolean } = $props();
+		isSelected = false,
+		publication = null
+	}: {
+		cat: CatFull;
+		onclick: () => void;
+		isSelected?: boolean;
+		/** Onglet « Publication » : où en est la demande (petit badge sous le nom) */
+		publication?: PublicationState | null;
+	} = $props();
 
 	// $derived : recalculés quand `cat` change (ex : après un rechargement des données)
 	const sexIcon = $derived(getSexIcon(cat.sex));
@@ -27,6 +40,11 @@
 	// Chat adopté : le nom prend la couleur de l'état de l'adoption (essai, à finaliser, définitive)
 	const adoptionTone = $derived(getAdoptionTone(cat));
 	const tone = $derived(adoptionTone ? ADOPTION_TONE[adoptionTone] : null);
+	const volunteerNames = $derived(
+		cat.volunteers
+			.map((cv) => `${cv.volunteer.profil.firstName} ${cv.volunteer.profil.lastName.charAt(0)}.`)
+			.join(', ')
+	);
 	const activeSicknessesCount = $derived(
 		cat.sicknesses.filter((s) => s.status !== 'RESOLVED').length
 	);
@@ -37,23 +55,35 @@
 		? 'bg-accent hover:bg-accent'
 		: 'hover:bg-muted/50'} h-14 cursor-pointer transition-colors"
 	{onclick}
+	data-row-id={cat.id}
 >
 	<Table.Cell>
 		<img
 			src={imageSrc}
-			alt={cat.name ?? cat.catNumber}
+			alt={catAltText(cat)}
 			loading="lazy"
 			class="size-9 rounded-full object-cover sm:size-12"
 			style={imageStyle}
 		/>
 	</Table.Cell>
 
-	<!-- Num : sa propre colonne à partir de 640 px -->
-	<Table.Cell class="hidden text-xs sm:table-cell">{cat.catNumber}</Table.Cell>
-
-	<!-- Nom (+ numéro dessous sur mobile) -->
-	<Table.Cell class="max-w-28 font-medium sm:max-w-40" title={tone?.label}>
-		<span class="block truncate {tone?.textClass ?? ''}">{cat.name ?? 'Sans nom'}</span>
+	<!-- Nom, et dessous le N° (et la ville du relâchage pour un chat libre) -->
+	<Table.Cell class="max-w-32 sm:max-w-44" title={tone?.label}>
+		<span class="block truncate font-medium {tone?.textClass ?? ''}">{catDisplayName(cat)}</span>
+		<span class="flex items-center gap-1.5 text-xs text-muted-foreground">
+			<span class="truncate">
+				{[cat.catNumber, cat.status === 'FREE' ? cat.freeInfo?.city : null]
+					.filter(Boolean)
+					.join(' · ') || '—'}
+			</span>
+			{#if publication}
+				<span
+					class="shrink-0 rounded-md px-1.5 font-medium {PUBLICATION_STATE[publication].badgeClass}"
+				>
+					{PUBLICATION_STATE[publication].label}
+				</span>
+			{/if}
+		</span>
 		{#if tone}
 			<span class="sr-only">({tone.label})</span>
 		{/if}
@@ -75,6 +105,15 @@
 				<span class="sm:hidden">—</span>
 				<span class="hidden sm:inline">Aucune</span>
 			</span>
+		{/if}
+	</Table.Cell>
+
+	<!-- La ou les bénévoles associées : « Julie M. » -->
+	<Table.Cell class="hidden max-w-32 text-xs md:table-cell">
+		{#if volunteerNames}
+			<span class="block truncate" title={volunteerNames}>{volunteerNames}</span>
+		{:else}
+			<span class="text-muted-foreground">—</span>
 		{/if}
 	</Table.Cell>
 

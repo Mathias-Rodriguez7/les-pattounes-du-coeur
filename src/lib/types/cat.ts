@@ -1,4 +1,6 @@
 // src/lib/types/cat.ts
+import type { SosView } from '#lib/server/sos/queries.ts';
+import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type {
 	Prisma,
 	SexCat,
@@ -33,6 +35,14 @@ export const catFullArgs = {
 	include: {
 		media: catGalleryArgs,
 		sicknesses: true,
+		// Chat libre (ou ancien chat libre) : payeur, relâchage, nourrisseur.
+		// La page Chats ne charge que les chats de la bénévole (tous pour l'admin) : le contact
+		// du nourrisseur n'est vu que par l'admin et la bénévole du chat
+		freeInfo: true,
+		// Qui a proposé le chat à l'adoption (le circuit de publication)
+		publicationRequestedBy: { select: { profil: { select: { firstName: true, lastName: true } } } },
+		// Qui l'a réservé (« Réservé le 20/11 par Margaux »)
+		reservedBy: { select: { profil: { select: { firstName: true, lastName: true } } } },
 		placements: {
 			include: { host: { include: { profil: true } } }
 		},
@@ -42,7 +52,7 @@ export const catFullArgs = {
 		// Les demandes d'adoption en attente pour CE chat (demandes précises) :
 		// la fiche les affiche et permet de les traiter, comme la page Formulaires
 		forms: {
-			where: { status: 'PENDING', type: 'ADOPTION_SPECIFIC' },
+			where: { status: { in: OPEN_FORM_STATUSES }, type: 'ADOPTION_SPECIFIC' },
 			orderBy: { createdAt: 'desc' },
 			include: formInclude
 		},
@@ -69,6 +79,7 @@ export const catFullArgs = {
 			orderBy: { date: 'desc' },
 			include: {
 				sickness: { select: { id: true, name: true } },
+				veterinarian: { select: { id: true, name: true } },
 				documents: {
 					orderBy: { createdAt: 'asc' },
 					include: { media: { select: { id: true, originalName: true, sizeBytes: true } } }
@@ -81,10 +92,14 @@ export const catFullArgs = {
 export type CatFull = Omit<Prisma.CatGetPayload<typeof catFullArgs>, 'forms'> & {
 	/** Calculé par le load de la page Chats : la bénévole connectée est-elle associée au chat ? */
 	isMine?: boolean;
+	/** Calculé par le load : peut le modifier (admin, sa bénévole, ou COMMUNICATION qui valide) */
+	canManage?: boolean;
 	/** Les demandes en attente, avec leur éventuelle blacklist (ajoutée par le load) */
 	forms?: FormWithBlacklist[];
 	/** Blacklist active de l'adoptant de la dernière adoption (ajoutée par le load) */
 	adopterBlacklist?: BlacklistInfo | null;
+	/** Le SOS qui l'a fait entrer (carte « Signalement »), contact retiré si besoin (ajouté par le load) */
+	sos?: SosView | null;
 };
 
 // ✅ Select réutilisable pour la liste (source unique de vérité)
@@ -97,6 +112,8 @@ export const catListSelect = {
 	birthDate: true,
 	isVisible: true,
 	description: true,
+	// Réservé : bandeau sur la carte, plus de demande d'adoption
+	reservedAt: true,
 	media: {
 		where: { isPrimary: true },
 		take: 1,

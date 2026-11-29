@@ -1,9 +1,14 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { canPublishCats } from '#lib/permissions/publication.ts';
+
+	// Rendre un chat visible : réservé à l'admin et à la communication (le circuit de publication)
+	const mayPublish = $derived(canPublishCats(page.data.user?.role));
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import type { CatEditData } from '#lib/types/cat.ts';
 	import {
 		CAT_SEX,
-		CAT_STATUS,
+		ASSO_CAT_STATUS,
 		CAT_HAIR_LENGTH,
 		CAT_VACCINATE,
 		CAT_SECTION_CONFIG
@@ -46,7 +51,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success('Le chat a été mis à jour avec succès');
+				toast.success('Chat mis à jour');
 				await update();
 				onSuccess?.();
 			} else if (result.type === 'failure') {
@@ -64,9 +69,11 @@
 		isDeleting = false;
 		onSuccess?.();
 	};
+	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 </script>
 
 <form method="POST" action="?/updateCat" use:enhance={handleUpdateEnhance} class="space-y-6">
+	<RequiredLegend />
 	<input type="hidden" name="catId" value={catId} />
 
 	<div class="flex items-center justify-between gap-2">
@@ -104,10 +111,11 @@
 					name="status"
 					label="Statut"
 					bind:value={editData.status}
-					options={CAT_STATUS}
+					options={ASSO_CAT_STATUS}
 					size="sm"
 					required
 				/>
+				<!-- Visible sur le site : l'admin et la communication ; les autres proposent le chat -->
 				<SwitchField
 					id="isVisible"
 					name="isVisible"
@@ -116,6 +124,10 @@
 					checkedLabel="✓ Visible"
 					uncheckedLabel="✗ Masqué"
 					onChange={(value) => (editData.isVisible = value)}
+					disabled={!mayPublish}
+					description={mayPublish
+						? undefined
+						: "Proposez le chat à l'adoption depuis sa fiche : la communication valide"}
 				/>
 			</div>
 		</SectionCard>

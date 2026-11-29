@@ -17,3 +17,18 @@ export const booleanField = () =>
  */
 export const emailField = (message = 'Email invalide') =>
 	z.string().trim().toLowerCase().pipe(z.email(message));
+
+/** Un numéro français : 0612345678 ou +33612345678 (une fois les séparateurs retirés) */
+export const PHONE_PATTERN = /^(\+33|0)[1-9](\d{2}){4}$/;
+
+/**
+ * Champ téléphone : accepte les espaces, points, tirets et parenthèses qu'on tape naturellement
+ * (« 06 12 34 56 78 », « 06.12.34.56.78 »), les retire, puis vérifie le numéro.
+ * Le numéro est donc toujours enregistré sans séparateurs.
+ */
+export const phoneField = (message = 'Numéro de téléphone invalide') =>
+	z
+		.string()
+		.trim()
+		.transform((value) => value.replace(/[\s.\-()]/g, ''))
+		.pipe(z.string().regex(PHONE_PATTERN, message));

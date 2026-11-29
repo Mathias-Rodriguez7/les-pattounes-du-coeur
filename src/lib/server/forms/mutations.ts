@@ -1,4 +1,5 @@
 import prisma from '#lib/server/prisma.ts';
+import { OPEN_FORM_STATUSES, decisionDate } from '#lib/constants/forms.ts';
 import { FormType } from '@prisma/client';
 import {
 	updateAdoptionFormSchema,
@@ -10,13 +11,19 @@ import {
 } from '#lib/schemas/formShema/volunteerForm.ts';
 import { updateHostSchema, type UpdateHostInput } from '#lib/schemas/formShema/hostForm.ts';
 import { updateColabSchema, type UpdateColabInput } from '#lib/schemas/formShema/colabForm.ts';
-import { canManageForm } from '#lib/server/permissions/form.ts';
+import {
+	canAssignForm,
+	canManageForm,
+	MULTI_ASSIGNEE_FORM_TYPES
+} from '#lib/server/permissions/form.ts';
 import { z } from 'zod';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
 import { applyHostRules } from '#lib/hosts/rules.ts';
 import { applyVolunteerRules } from '#lib/volunteers/rules.ts';
 import { applyAdoptionRules } from '#lib/adoptions/rules.ts';
+import { hasPlaceholder } from '#lib/adoptions/rejectMessage.ts';
+import { sendAdoptionRejectedEmail } from '#lib/server/mailer.ts';
 
 // 🎯 Union type (utilise les types)
 type UpdateFormInput =
@@ -143,6 +150,10 @@ export async function updateForm({
 		if (isAdmin) {
 			if ('status' in validatedData && validatedData.status !== undefined) {
 				updateData.status = validatedData.status;
+				// La date de décision ne bouge que si le statut change vraiment
+				if (validatedData.status !== existingForm.status) {
+					updateData.decidedAt = decisionDate(validatedData.status);
+				}
 			}
 			if ('assignedToId' in validatedData && validatedData.assignedToId !== undefined) {
 				updateData.assignedToId = validatedData.assignedToId;
@@ -203,7 +214,7 @@ export async function updateForm({
 
 		return {
 			success: true,
-			message: 'Formulaire mis à jour avec succès',
+			message: 'Formulaire mis à jour',
 			data: updatedForm,
 			error: '',
 			errors: {}
@@ -242,24 +253,16 @@ export async function assignVolunteer({
 		return { success: false, error: 'Bénévole invalide' };
 	}
 
-	// Admin : toutes les demandes. Répartitrice : seulement les demandes LIBRES
-	const [currentVolunteer, form] = await Promise.all([
-		prisma.volunteer.findUnique({
-			where: { id: locals.user.id },
-			select: { role: true, isFlexibleDispatcher: true }
-		}),
-		prisma.form.findUnique({ where: { id: formId }, select: { type: true } })
-	]);
-
+	const form = await prisma.form.findUnique({
+		where: { id: formId },
+		select: { type: true, assignedToId: true }
+	});
 	if (!form) {
 		return { success: false, error: 'Formulaire introuvable' };
 	}
 
-	const isAdmin = hasAdminRole(currentVolunteer);
-	const isDispatcherOfThisForm =
-		currentVolunteer?.isFlexibleDispatcher === true && form.type === 'ADOPTION_FLEXIBLE';
-
-	if (!isAdmin && !isDispatcherOfThisForm) {
+	// Admin : tout. Demande libre : celle qui l'a la passe ; à personne, chacune la prend pour elle
+	if (!canAssignForm(locals.user, form, volunteerId)) {
 		return { success: false, error: "Vous n'êtes pas autorisée à assigner cette demande" };
 	}
 
@@ -286,50 +289,7 @@ export async function assignVolunteer({
 		}
 	});
 
-	return { success: true, form: updatedForm, message: 'Bénévole assigné avec succès' };
-}
-
-export async function setFlexibleDispatcher({
-	request,
-	locals
-}: {
-	request: Request;
-	locals: App.Locals;
-}) {
-	// Seuls les ADMIN peuvent désigner le dispatcher
-	if (!hasAdminRole(locals.user)) {
-		return { success: false, error: 'Action réservée aux administrateurs' };
-	}
-
-	const formData = await request.formData();
-	const volunteerId = formData.get('volunteerId')?.toString();
-
-	if (!volunteerId) {
-		return { success: false, error: 'Bénévole manquant' };
-	}
-
-	const target = await prisma.volunteer.findUnique({
-		where: { id: volunteerId },
-		select: { id: true }
-	});
-
-	if (!target) {
-		return { success: false, error: 'Bénévole introuvable' };
-	}
-
-	// Transaction : on retire le rôle à tous les autres, puis on l'attribue à la cible
-	await prisma.$transaction([
-		prisma.volunteer.updateMany({
-			where: { isFlexibleDispatcher: true, NOT: { id: volunteerId } },
-			data: { isFlexibleDispatcher: false }
-		}),
-		prisma.volunteer.update({
-			where: { id: volunteerId },
-			data: { isFlexibleDispatcher: true }
-		})
-	]);
-
-	return { success: true, message: 'Dispatcher flexible mis à jour' };
+	return { success: true, form: updatedForm, message: 'Bénévole assigné' };
 }
 
 // ==========================================
@@ -339,7 +299,19 @@ export async function setFlexibleDispatcher({
 // ==========================================
 const rejectFormSchema = z.object({
 	formId: z.uuid('Demande invalide'),
-	reason: z.string().trim().min(1, 'Indiquez la raison du refus').max(500, '500 caractères maximum')
+	// La raison : une note INTERNE, pour l'équipe
+	reason: z
+		.string()
+		.trim()
+		.min(1, 'Indiquez la raison du refus')
+		.max(500, '500 caractères maximum'),
+	// Le message : envoyé par email à l'adoptant
+	message: z
+		.string()
+		.trim()
+		.min(20, 'Écrivez le message envoyé à l’adoptant')
+		.max(3000, '3000 caractères maximum')
+		.refine((text) => !hasPlaceholder(text), 'Complétez le passage entre crochets')
 });
 
 export async function rejectForm({ request, locals }: { request: Request; locals: App.Locals }) {
@@ -353,11 +325,11 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 			errors: zodFieldErrors(parsed.error)
 		};
 	}
-	const { formId, reason } = parsed.data;
+	const { formId, reason, message } = parsed.data;
 
 	const form = await prisma.form.findUnique({
 		where: { id: formId },
-		select: { type: true, status: true, notes: true, assignedToId: true, catId: true }
+		select: { type: true, status: true, notes: true, assignedToId: true, catId: true, email: true }
 	});
 	if (!form || !form.type.startsWith('ADOPTION')) {
 		return { success: false, error: 'Demande introuvable' };
@@ -366,19 +338,145 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 		return { success: false, error: "Vous n'êtes pas autorisée à traiter cette demande" };
 	}
 	// Une demande acceptée l'a été par une adoption : on ne la refuse pas après coup
-	if (form.status !== 'PENDING') {
+	if (!OPEN_FORM_STATUSES.includes(form.status)) {
 		return { success: false, error: 'Cette demande a déjà été traitée' };
 	}
 
-	// La raison s'AJOUTE aux notes existantes, datée
+	// L'email part au nom de la bénévole : « Répondre » lui écrit directement.
+	// Un email qui échoue ne bloque pas le refus : on le note, et on le dit.
+	const volunteer = {
+		name: `${locals.user.profil.firstName} ${locals.user.profil.lastName}`,
+		email: locals.user.profil.email
+	};
+	let emailSent = true;
+	try {
+		await sendAdoptionRejectedEmail({ to: form.email, message, volunteer });
+	} catch (error) {
+		console.error('❌ Email de refus non envoyé :', error);
+		emailSent = false;
+	}
+
+	// La raison et le sort de l'email s'AJOUTENT aux notes existantes, datés
 	const today = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
+	const emailNote = emailSent
+		? `Email de refus envoyé par ${volunteer.name}.`
+		: '⚠️ Email de refus non envoyé : prévenir l’adoptant.';
 	await prisma.form.update({
 		where: { id: formId },
 		data: {
 			status: 'REJECTED',
-			notes: [form.notes, `Refusée le ${today} : ${reason}`].filter(Boolean).join('\n')
+			decidedAt: new Date(),
+			notes: [form.notes, `Refusée le ${today} : ${reason}`, emailNote].filter(Boolean).join('\n')
 		}
 	});
 
-	return { success: true, message: 'Demande refusée' };
+	return {
+		success: true,
+		message: emailSent
+			? 'Demande refusée, email envoyé à l’adoptant'
+			: 'Demande refusée, mais l’email n’a pas pu partir : pensez à prévenir l’adoptant'
+	};
+}
+
+// ==========================================
+// « En cours de traitement » : la personne en charge a commencé (la tâche « Répondre » disparaît)
+// ==========================================
+const formIdSchema = z.object({ formId: z.uuid('Demande invalide') });
+
+export async function markFormInProgress({
+	request,
+	locals
+}: {
+	request: Request;
+	locals: App.Locals;
+}) {
+	if (!locals.user) return { success: false, error: 'Non authentifié' };
+
+	const parsed = formIdSchema.safeParse(Object.fromEntries(await request.formData()));
+	if (!parsed.success) return { success: false, error: 'Demande invalide' };
+	const { formId } = parsed.data;
+
+	const form = await prisma.form.findUnique({
+		where: { id: formId },
+		select: {
+			status: true,
+			assignedToId: true,
+			catId: true,
+			_count: { select: { assignees: true } }
+		}
+	});
+	if (!form) return { success: false, error: 'Demande introuvable' };
+	if (!(await canManageForm(locals.user, form))) {
+		return { success: false, error: "Vous n'êtes pas autorisée à traiter cette demande" };
+	}
+	// Règle : on ne commence qu'une demande qui a une référente (ou des admins qui la suivent)
+	if (!form.assignedToId && form._count.assignees === 0) {
+		return { success: false, error: "Assignez d'abord cette demande à quelqu'un" };
+	}
+
+	// Seulement depuis « En attente » (deux clics en même temps : un seul passe)
+	const updated = await prisma.form.updateMany({
+		where: { id: formId, status: 'PENDING' },
+		data: { status: 'IN_PROGRESS' }
+	});
+	if (updated.count === 0) return { success: false, error: "Cette demande n'est plus en attente" };
+	return { success: true, message: 'Demande passée « en cours de traitement »' };
+}
+
+// ==========================================
+// Candidatures bénévole / colab : les admins qui les suivent (plusieurs possibles)
+// ==========================================
+const formAssigneeSchema = z.object({
+	formId: z.uuid('Demande invalide'),
+	volunteerId: z.uuid('Choisissez une admin')
+});
+
+/** Ajouter une admin (réservé aux admins ; seulement une admin peut être ajoutée) */
+export async function addFormAssignee({
+	request,
+	locals
+}: {
+	request: Request;
+	locals: App.Locals;
+}) {
+	if (!hasAdminRole(locals.user)) return { success: false, error: 'Action réservée à l’admin' };
+
+	const parsed = formAssigneeSchema.safeParse(Object.fromEntries(await request.formData()));
+	if (!parsed.success) return { success: false, error: 'Données invalides' };
+	const { formId, volunteerId } = parsed.data;
+
+	const [form, volunteer] = await Promise.all([
+		prisma.form.findUnique({ where: { id: formId }, select: { type: true } }),
+		prisma.volunteer.findUnique({ where: { id: volunteerId }, select: { role: true } })
+	]);
+	if (!form || !MULTI_ASSIGNEE_FORM_TYPES.includes(form.type)) {
+		return { success: false, error: 'Demande introuvable' };
+	}
+	if (!volunteer || volunteer.role !== 'ADMIN') {
+		return { success: false, error: 'Seule une admin peut suivre cette candidature' };
+	}
+
+	await prisma.formAssignee.upsert({
+		where: { formId_volunteerId: { formId, volunteerId } },
+		create: { formId, volunteerId },
+		update: {}
+	});
+	return { success: true, message: 'Admin ajoutée' };
+}
+
+/** Retirer une admin (une admin peut retirer n'importe laquelle, elle-même comprise) */
+export async function removeFormAssignee({
+	request,
+	locals
+}: {
+	request: Request;
+	locals: App.Locals;
+}) {
+	if (!hasAdminRole(locals.user)) return { success: false, error: 'Action réservée à l’admin' };
+
+	const parsed = formAssigneeSchema.safeParse(Object.fromEntries(await request.formData()));
+	if (!parsed.success) return { success: false, error: 'Données invalides' };
+
+	await prisma.formAssignee.deleteMany({ where: parsed.data });
+	return { success: true, message: 'Admin retirée' };
 }

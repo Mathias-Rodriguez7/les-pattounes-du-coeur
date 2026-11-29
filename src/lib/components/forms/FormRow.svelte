@@ -6,10 +6,16 @@
 
 	let { form, isSelected = false, onclick } = $props();
 
+	// Qui la suit : la personne en charge, ou (candidatures bénévole / colab) les admins
+	type Person = { profil: { firstName: string; lastName: string } };
 	const assignedName = $derived(
 		form.assignedTo
 			? `${form.assignedTo.profil.firstName} ${form.assignedTo.profil.lastName}`
-			: 'Non assigné'
+			: form.assignees?.length
+				? form.assignees
+						.map((a: { volunteer: Person }) => `${a.volunteer.profil.firstName}`)
+						.join(', ')
+				: 'Non assigné'
 	);
 </script>
 
@@ -18,6 +24,7 @@
 		? 'bg-accent hover:bg-accent'
 		: 'hover:bg-muted/50'} h-14 cursor-pointer transition-colors"
 	{onclick}
+	data-row-id={form.id}
 >
 	<Table.Cell>
 		<Badge class={typesLabels[form.type]?.color || 'bg-gray-100 text-gray-800'}>
