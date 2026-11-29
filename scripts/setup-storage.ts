@@ -1,5 +1,7 @@
 /// <reference types="node" />
 // Crée les buckets et la règle de lecture publique. Rejouable sans risque.
+// Avec Cloudflare R2, les buckets sont créés dans son interface : le script vérifie seulement
+// qu'ils existent et que les clés fonctionnent.
 import 'dotenv/config';
 import {
 	S3Client,
@@ -60,10 +62,21 @@ async function main() {
 	await ensureBucket(PUBLIC_BUCKET);
 	await ensureBucket(PRIVATE_BUCKET);
 
-	await client.send(
-		new PutBucketPolicyCommand({ Bucket: PUBLIC_BUCKET, Policy: publicReadPolicy(PUBLIC_BUCKET) })
-	);
-	console.log(`🔓 ${PUBLIC_BUCKET} : lecture publique`);
+	try {
+		await client.send(
+			new PutBucketPolicyCommand({ Bucket: PUBLIC_BUCKET, Policy: publicReadPolicy(PUBLIC_BUCKET) })
+		);
+		console.log(`🔓 ${PUBLIC_BUCKET} : lecture publique`);
+	} catch (error) {
+		// Cloudflare R2 ne gère pas ces règles : la lecture publique s'active dans son interface
+		// (R2 → bucket → Paramètres → « URL publique »). Ce n'est pas une erreur.
+		const name = (error as { name?: string }).name;
+		if (name !== 'NotImplemented' && name !== 'AccessDenied') throw error;
+		console.log(
+			`ℹ️  ${PUBLIC_BUCKET} : règle de lecture non gérée par ce fournisseur, ` +
+				'active la lecture publique dans son interface (R2 : « URL publique »)'
+		);
+	}
 
 	// Volontairement AUCUNE règle sur le bucket privé :
 	// seul quelqu'un qui possède les clés (ton serveur) peut y accéder.

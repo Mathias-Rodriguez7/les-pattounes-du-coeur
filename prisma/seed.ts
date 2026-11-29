@@ -824,9 +824,36 @@ function catDescription(
 }
 
 // =====================================================================
+// SITE EN LIGNE (site de test) : deux sécurités
+// Le seed EFFACE toute la base. Et en local, les mots de passe sont connus de tous
+// (admin123…) : sur un site ouvert sur Internet, n'importe qui pourrait se connecter.
+// =====================================================================
+const IS_ONLINE = process.env.NODE_ENV === 'production';
+const SEED_PASSWORD = process.env.SEED_PASSWORD ?? '';
+
+/** Vérifie, AVANT d'effacer quoi que ce soit, qu'on peut lancer le seed ici */
+function checkOnlineSeed() {
+	if (!IS_ONLINE) return;
+	if (process.env.SEED_CONFIRM !== 'effacer-tout') {
+		throw new Error(
+			'Site en ligne : le seed efface TOUTE la base. Pour confirmer, lance-le avec SEED_CONFIRM=effacer-tout'
+		);
+	}
+	if (SEED_PASSWORD.length < 16) {
+		throw new Error(
+			'Site en ligne : SEED_PASSWORD (16 caractères minimum) doit être défini dans les variables de Coolify'
+		);
+	}
+}
+
+/** En local : le mot de passe connu. En ligne : SEED_PASSWORD, pour tous les comptes */
+const seedPassword = (local: string) => (IS_ONLINE ? SEED_PASSWORD : local);
+
+// =====================================================================
 // MAIN
 // =====================================================================
 async function main() {
+	checkOnlineSeed();
 	console.log('🌱 Seeding avec données réalistes...');
 
 	// ---------------------
@@ -942,7 +969,7 @@ async function main() {
 	console.log('🙋 Création de 30 bénévoles...');
 	const admin = await prisma.volunteer.create({
 		data: {
-			password: await hashPassword('admin123'),
+			password: await hashPassword(seedPassword('admin123')),
 			role: 'ADMIN',
 			actif: 'ACTIVE',
 			profilId: adminProfil.id
@@ -950,7 +977,7 @@ async function main() {
 	});
 	const manager = await prisma.volunteer.create({
 		data: {
-			password: await hashPassword('manager123'),
+			password: await hashPassword(seedPassword('manager123')),
 			role: 'MANAGER',
 			actif: 'ACTIVE',
 			profilId: managerProfil.id
@@ -958,7 +985,7 @@ async function main() {
 	});
 	const comm = await prisma.volunteer.create({
 		data: {
-			password: await hashPassword('comm123'),
+			password: await hashPassword(seedPassword('comm123')),
 			role: 'COMMUNICATION',
 			actif: 'ACTIVE',
 			profilId: commProfil.id
@@ -967,7 +994,7 @@ async function main() {
 
 	const volunteers = [admin, manager, comm];
 	// Le hash est lent : on le calcule UNE fois pour les 27 comptes de test
-	const testPassword = await hashPassword('password');
+	const testPassword = await hashPassword(seedPassword('password'));
 
 	for (let i = 0; i < 27; i++) {
 		const isBlacklisted = profils[i].id === blacklisted.volunteer.id;

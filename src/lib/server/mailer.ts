@@ -1,5 +1,7 @@
 // src/lib/server/mailer.ts
-import nodemailer from 'nodemailer';
+// Le SEUL endroit qui envoie des mails : un transport, et la fonction send() qui applique
+// le filtre du site de test (voir #lib/mail/recipients.ts).
+import nodemailer, { type SendMailOptions } from 'nodemailer';
 
 import {
 	SMTP_HOST,
@@ -8,9 +10,12 @@ import {
 	SMTP_PASS,
 	SMTP_FROM,
 	ASSOCIATION_EMAIL,
-	SITE_URL
+	SITE_URL,
+	MAIL_REDIRECT_TO
 } from '$app/env/private';
 
+import prisma from '#lib/server/prisma.ts';
+import { normalizeEmail, redirectNotice, routeRecipient } from '#lib/mail/recipients.ts';
 import {
 	SOS_ALERT_TYPES,
 	SOS_CAT_COUNT,
@@ -27,9 +32,85 @@ import type { InvitationKind } from '@prisma/client';
 const transporter = nodemailer.createTransport({
 	host: SMTP_HOST,
 	port: Number(SMTP_PORT), // 587 par défaut (src/env.ts)
-	secure: false,
+	// 465 : chiffré dès la connexion. 587 (Brevo) : la connexion passe en chiffré juste après (STARTTLS)
+	secure: SMTP_PORT === '465',
 	auth: { user: SMTP_USER, pass: SMTP_PASS }
 });
+
+// =====================================================================
+// L'ENVOI (avec le filtre du site de test)
+// =====================================================================
+
+type Mail = Omit<SendMailOptions, 'from' | 'to'> & {
+	to: string;
+	subject: string;
+	text: string;
+	html: string;
+};
+
+/**
+ * Un destinataire « réel » du site de test : l'association, une personne qui a un compte,
+ * ou une personne invitée (invitation pas encore expirée)
+ */
+async function isAllowedRecipient(email: string) {
+	const address = normalizeEmail(email);
+	if (ASSOCIATION_EMAIL && normalizeEmail(ASSOCIATION_EMAIL) === address) return true;
+
+	const [account, invitation] = await Promise.all([
+		prisma.profil.findFirst({
+			where: { email: { equals: address, mode: 'insensitive' }, volunteer: { isNot: null } },
+			select: { id: true }
+		}),
+		prisma.invitation.findFirst({
+			where: { email: { equals: address, mode: 'insensitive' }, expiresAt: { gt: new Date() } },
+			select: { id: true }
+		})
+	]);
+	return !!account || !!invitation;
+}
+
+/**
+ * Envoie un mail. L'expéditeur est toujours SMTP_FROM (une adresse « ne-pas-repondre ») :
+ * sans « Répondre à » précis, la réponse va à l'association.
+ * Site de test (MAIL_REDIRECT_TO rempli) : un destinataire non autorisé ne reçoit rien,
+ * le mail part à MAIL_REDIRECT_TO avec un bandeau qui dit à qui il était destiné.
+ */
+async function send(mail: Mail) {
+	const replyTo = mail.replyTo ?? (ASSOCIATION_EMAIL || undefined);
+	// La base n'est interrogée que sur le site de test
+	const allowed = MAIL_REDIRECT_TO ? await isAllowedRecipient(mail.to) : true;
+	const route = routeRecipient({ to: mail.to, redirectTo: MAIL_REDIRECT_TO, allowed });
+
+	if (route.kind === 'send') {
+		await transporter.sendMail({ ...mail, from: SMTP_FROM, replyTo });
+		return;
+	}
+
+	const notice = redirectNotice(route.original);
+	console.info('✉️ [mail] Site de test : mail redirigé vers la boîte de test');
+	await transporter.sendMail({
+		...mail,
+		from: SMTP_FROM,
+		replyTo,
+		to: route.to,
+		subject: `${notice.subject}${mail.subject}`,
+		text: `${notice.text}${mail.text}`,
+		html: `${notice.html}${mail.html}`
+	});
+}
+
+/** Mot de passe oublié : le lien de réinitialisation (valable 1 heure) */
+export async function sendResetPasswordEmail(to: string, resetUrl: string) {
+	await send({
+		to,
+		subject: 'Réinitialisation de votre mot de passe',
+		text: `Bonjour,\n\nPour réinitialiser votre mot de passe, cliquez sur le lien suivant (valable 1 heure) :\n${resetUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.`,
+		html: `<p>Bonjour,</p>
+<p>Pour réinitialiser votre mot de passe, cliquez sur le lien suivant (valable 1 heure) :</p>
+<p><a href="${escapeHtml(resetUrl)}">Réinitialiser mon mot de passe</a></p>
+<p>Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>`
+	});
+}
 
 /**
  * Le bandeau en tête des mails qui viennent du formulaire du site public : l'association voit
@@ -101,8 +182,7 @@ export async function sendSosAlertEmail(alert: SosAlert) {
 			? `https://www.google.com/maps?q=${alert.latitude},${alert.longitude}`
 			: null;
 
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		replyTo: alert.email,
 		subject: `${inDanger ? '🚨 DANGER · ' : '🚨 '}[Site] SOS : ${type} (${place})`,
@@ -171,8 +251,7 @@ export async function sendLostCatEmail(message: LostCatMessage) {
 		message.identification ? `Puce ou tatouage : ${message.identification}` : null
 	].filter((line): line is string => !!line);
 
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		replyTo: message.email,
 		subject: `🔎 [Site] Chat perdu : ${message.catName ?? 'chat'} (${place})`,
@@ -218,8 +297,7 @@ export async function sendFormConfirmationEmail({
 	const links = 'links' in texts ? texts.links : [];
 	const steps = texts.steps.map((step, index) => `${index + 1}. ${step}`);
 
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		...(ASSOCIATION_EMAIL && { replyTo: ASSOCIATION_EMAIL }),
 		subject: `Les Pattounes du Cœur · ${texts.subject}`,
@@ -272,8 +350,7 @@ export async function sendAdoptionRejectedEmail({
 	volunteer: VolunteerContact;
 }) {
 	const signature = volunteerSignature(volunteer);
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		replyTo: volunteer.email,
 		subject: 'Votre demande d’adoption – Les Pattounes du Cœur',
@@ -303,8 +380,7 @@ export async function sendAdoptedElsewhereEmail({
 	const cat = catName ?? 'Le chat que vous avez demandé';
 	const signature = volunteerSignature(volunteer);
 
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		replyTo: volunteer.email,
 		subject: `${cat} a trouvé une famille – Les Pattounes du Cœur`,
@@ -363,8 +439,7 @@ export async function sendInvitationEmail({
 	const texts = INVITATION_TEXTS[kind];
 	const until = expiresAt.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
 
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		subject: texts.subject,
 		text: `Bonjour ${firstName},
@@ -416,8 +491,7 @@ export async function sendApplicationFormEmail({
 	url: string;
 }) {
 	const texts = APPLICATION_TEXTS[kind];
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		subject: texts.subject,
 		text: `Bonjour ${firstName},
@@ -511,7 +585,7 @@ Pour ne plus recevoir ce récapitulatif : ${profileUrl}`;
 		<p style="margin-top:24px"><a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:10px 18px;background:#dd6476;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir mon tableau de bord</a></p>
 		<p style="color:#666;font-size:12px">Pour ne plus recevoir ce récapitulatif, décochez-le dans <a href="${escapeHtml(profileUrl)}">votre profil</a>.</p>`;
 
-	await transporter.sendMail({ from: SMTP_FROM, to, subject, text, html });
+	await send({ to, subject, text, html });
 }
 
 // =====================================================================
@@ -569,8 +643,7 @@ export async function sendVolunteerLeftEmail({
 	const dashboard = toolUrl('/dashboard');
 	const hostLine = isHost ? 'Elle était aussi famille d’accueil : sa fiche FA reste active.' : null;
 
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		subject: `👋 ${personName} a quitté l'association`,
 		text: `Bonjour ${adminFirstName},
@@ -613,8 +686,7 @@ export async function sendHostStopRequestEmail({
 		? `${cats.length} chat${cats.length > 1 ? 's sont' : ' est'} chez elle : ${cats.join(', ')}. Placez-${cats.length > 1 ? 'les' : 'le'} dans une autre famille d'accueil, puis supprimez son profil FA.`
 		: "Aucun chat n'est chez elle : vous pouvez supprimer son profil FA.";
 
-	await transporter.sendMail({
-		from: SMTP_FROM,
+	await send({
 		to,
 		subject: `🏠 ${personName} demande à ne plus être famille d'accueil`,
 		text: `Bonjour ${adminFirstName},

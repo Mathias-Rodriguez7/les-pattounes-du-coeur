@@ -34,6 +34,9 @@ export const variables = defineEnvVars({
 	SMTP_PASS: { schema: optional },
 	SMTP_FROM: { schema: optional },
 	ASSOCIATION_EMAIL: { schema: optional },
+	// Site de test uniquement : la boîte qui reçoit les mails destinés à des inconnus
+	// (voir #lib/mail/recipients.ts). Vide en production et en local (Mailpit garde tout).
+	MAIL_REDIRECT_TO: { schema: optional },
 
 	// --- Stockage S3 ---
 	S3_ENDPOINT: { schema: required, description: 'Adresse utilisée par le serveur' },

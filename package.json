@@ -22,6 +22,7 @@
 		"db:migrate": "docker compose exec app npx prisma migrate dev",
 		"db:reset": "docker compose exec app npx prisma migrate reset",
 		"db:seed": "docker compose exec app npx tsx prisma/seed.ts",
+		"db:seed-demo": "docker compose exec app npx tsx prisma/seed-demo.ts",
 		"storage:setup": "docker compose exec app npx tsx scripts/setup-storage.ts",
 		"db:full-reset": "docker compose down -v && docker compose up --build -d && docker compose exec app npx prisma migrate reset && npm run storage:setup && npm run db:seed && npm run info:import",
 		"info:import": "docker compose exec app npx tsx scripts/import-info-documents.ts"
