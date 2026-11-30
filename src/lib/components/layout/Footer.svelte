@@ -169,7 +169,7 @@
 						>
 					</li>
 					<li>
-						<a href={resolve('agir')} class="transition-opacity hover:opacity-100">Partenaria</a>
+						<a href={resolve('agir')} class="transition-opacity hover:opacity-100">Partenariat</a>
 					</li>
 				</ul>
 			</nav>

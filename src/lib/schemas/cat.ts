@@ -10,13 +10,19 @@ const catStatusEnum = z
 	.enum(Object.values(CatStatus) as [string, ...string[]])
 	.transform((val) => val as CatStatus);
 
+// Facultatifs (comme le formulaire l'annonce) : une liste laissée sur « Sélectionner… »
+// arrive vide (null) et ne doit pas bloquer la création ni la modification du chat
 const hairLengthEnum = z
 	.enum(Object.values(HairLength) as [string, ...string[]])
-	.transform((val) => val as HairLength);
+	.transform((val) => val as HairLength)
+	.nullable()
+	.optional();
 
 const vaccinateEnum = z
 	.enum(Object.values(Vaccinate) as [string, ...string[]])
-	.transform((val) => val as Vaccinate);
+	.transform((val) => val as Vaccinate)
+	.nullable()
+	.optional();
 
 // ✅ Validation stricte du catNumber : C + AA(01-99) + MM(01-12) + NNN(001-999)
 export const catNumberRegex =

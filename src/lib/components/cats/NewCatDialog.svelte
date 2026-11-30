@@ -229,6 +229,7 @@
 							label="Statut"
 							bind:value={status}
 							options={ASSO_CAT_STATUS}
+							error={getFieldError(fieldErrors, 'status')}
 							size="sm"
 							disabled={isSubmitting}
 						/>
@@ -271,6 +272,7 @@
 							label="Sexe"
 							bind:value={sex}
 							options={CAT_SEX}
+							error={getFieldError(fieldErrors, 'sex')}
 							size="sm"
 							disabled={isSubmitting}
 						/>
@@ -299,6 +301,7 @@
 							label="Longueur de poil"
 							bind:value={hairLength}
 							options={CAT_HAIR_LENGTH}
+							error={getFieldError(fieldErrors, 'hairLength')}
 							size="sm"
 							disabled={isSubmitting}
 						/>
@@ -374,6 +377,7 @@
 							label="Vaccination"
 							bind:value={vaccinate}
 							options={CAT_VACCINATE}
+							error={getFieldError(fieldErrors, 'vaccinate')}
 							size="sm"
 							disabled={isSubmitting}
 						/>
