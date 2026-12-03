@@ -155,6 +155,25 @@
 
 	<!-- BOTTOM -->
 	<div class="flex flex-col gap-1 border-t border-border px-2 py-3">
+		<!-- Le chemin inverse du chat endormi : retour au site public -->
+		<a
+			href={resolve('')}
+			onclick={() => onClose?.()}
+			class="group relative flex w-full items-center rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-accent/50 hover:text-foreground
+			{collapsed ? 'justify-center' : 'gap-3'}"
+		>
+			<img src="/img/logo.webp" alt="" class="size-5 shrink-0 rounded-full" />
+			{#if collapsed}
+				<span
+					class="pointer-events-none absolute left-full ml-3 rounded-lg border border-border bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground opacity-0 shadow-xl transition-opacity group-hover:opacity-100"
+				>
+					Voir le site public
+				</span>
+				<span class="sr-only">Voir le site public</span>
+			{:else}
+				<span>Voir le site public</span>
+			{/if}
+		</a>
 		<form method="POST" action="/logout" use:enhance>
 			<button
 				type="submit"

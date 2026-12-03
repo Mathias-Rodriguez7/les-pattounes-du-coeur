@@ -82,7 +82,8 @@
 			<!-- Le DatePicker envoie lui-même la date (champ caché « lostAt ») -->
 			<DatePicker
 				name="lostAt"
-				label="Perdu le *"
+				label="Perdu le"
+				required
 				value={lostAt}
 				onSelect={onLostAtSelect}
 				error={$errors.lostAt?.[0]}

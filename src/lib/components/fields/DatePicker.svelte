@@ -19,6 +19,8 @@
 		onSelect?: (date: Date) => void;
 		error?: string;
 		label?: string;
+		/** Champ obligatoire : l'astérisque rouge, comme InputField (la règle reste dans le schéma) */
+		required?: boolean;
 		/** La première date permise (rien : pas de limite) */
 		minValue?: Date;
 		/**
@@ -34,6 +36,7 @@
 		onSelect,
 		error,
 		label = "Date d'anniversaire",
+		required = false,
 		minValue,
 		maxValue
 	}: Props = $props();
@@ -66,7 +69,12 @@
 
 <div class="space-y-2">
 	{#if label}
-		<Label for="{id}-date" class="text-xs font-medium text-gray-700">{label}</Label>
+		<Label for="{id}-date" class="text-xs font-medium text-gray-700">
+			{label}
+			{#if required}
+				<span class="text-red-500">*</span>
+			{/if}
+		</Label>
 	{/if}
 
 	<!-- ✅ INPUT HIDDEN POUR ENVOYER LA DATE AU SERVER -->

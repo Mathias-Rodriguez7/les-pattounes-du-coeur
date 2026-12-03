@@ -1,5 +1,9 @@
 @import 'tailwindcss';
-@import '../static/fonts/fonts.css';
+/* La police du site : Nunito (licence libre OFL), servie par notre serveur (pas Google Fonts : RGPD).
+   Variable : un seul fichier couvre toutes les graisses ; le navigateur ne télécharge que
+   l'alphabet latin dont la page a besoin (unicode-range). */
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/nunito/wght-italic.css';
 
 /* =========================
 DESIGN TOKENS
@@ -185,7 +189,7 @@ BASE STYLES
 
 @layer base {
 	html {
-		font-family: 'TT Rounds Neue', Inter, system-ui, sans-serif;
+		font-family: 'Nunito Variable', system-ui, sans-serif;
 	}
 
 	body {

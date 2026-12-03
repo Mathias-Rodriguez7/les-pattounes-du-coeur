@@ -58,16 +58,9 @@
 
 						<Accordion.Content class="space-y-2 pt-2 text-sm">
 							<p class="text-muted-foreground">
-								Le protocole de cohabitation est valable également pour un chien, mais quelques
-								précautions supplémentaires sont à prendre:
+								Il n'existe pas de protocole spécial chien : celui entre deux chats s'applique
+								aussi, avec quelques précautions en plus :
 							</p>
-							<a
-								href="https://drive.google.com/file/d/1RykO1L_D0e1Jdfy_5t_NbNuRKgk5JTIk/view?usp=sharing"
-								target="_blank"
-								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
-							>
-								📄 Télécharger le protocole
-							</a>
 							<ul class="list-disc space-y-1 pl-5 text-muted-foreground">
 								<li class="text-muted-foreground">
 									Installer les gamelles du chat en hauteur pour les rendre inaccessibles au chien
@@ -78,6 +71,15 @@
 								</li>
 								<li class="text-muted-foreground">Introduction progressive</li>
 							</ul>
+							<!-- Un seul protocole (entre chats) : les précautions chien d'abord, puis le document,
+							     nommé clairement pour qu'on ne s'étonne pas d'y lire « deux chats » -->
+							<a
+								href="https://drive.google.com/file/d/1RykO1L_D0e1Jdfy_5t_NbNuRKgk5JTIk/view?usp=sharing"
+								target="_blank"
+								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+							>
+								📄 Télécharger le protocole (entre chats)
+							</a>
 						</Accordion.Content>
 					</Accordion.Item>
 				</Accordion.Root>

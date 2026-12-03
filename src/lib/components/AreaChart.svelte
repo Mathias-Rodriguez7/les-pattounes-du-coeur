@@ -7,6 +7,7 @@
 	import { curveNatural } from 'd3-shape';
 	import ChartContainer from '#lib/components/ui/chart/chart-container.svelte';
 	import { cubicInOut } from 'svelte/easing';
+	import { desktop } from '#lib/utils/media.svelte.ts';
 
 	const chartData = [
 		{ date: new Date('2024-01-01'), cats: 32, adoptions: 34, sterilizations: 0 },
@@ -75,6 +76,22 @@
 		return chartData.filter((item) => item.date >= limit);
 	});
 
+	// L'AXE DES DATES : autant d'étiquettes que la largeur le permet.
+	// Sur téléphone (~340 px), 10 dates « janv. 2024 » se chevauchaient (signalement n°2) :
+	// moins d'étiquettes, et plus courtes (« 2025 », « janv. 25 », « janv. »).
+	type DateFormat = Intl.DateTimeFormatOptions;
+	const xAxis = $derived.by((): { ticks: number; format: DateFormat } => {
+		if (desktop.current) {
+			return {
+				ticks: timeRange === '1y' ? 6 : timeRange === '2y' ? 8 : 10,
+				format: { month: 'short', year: timeRange === '1y' ? undefined : 'numeric' }
+			};
+		}
+		if (timeRange === '3y') return { ticks: 3, format: { year: 'numeric' } };
+		if (timeRange === '2y') return { ticks: 4, format: { month: 'short', year: '2-digit' } };
+		return { ticks: 4, format: { month: 'short' } };
+	});
+
 	const chartConfig = {
 		cats: {
 			label: 'Chats pris en charge',
@@ -131,12 +148,8 @@
 				seriesLayout="overlap"
 				props={{
 					xAxis: {
-						ticks: timeRange === '1y' ? 6 : timeRange === '2y' ? 8 : 10,
-						format: (v: Date) =>
-							v.toLocaleDateString('fr-FR', {
-								month: 'short',
-								year: timeRange === '1y' ? undefined : 'numeric'
-							})
+						ticks: xAxis.ticks,
+						format: (v: Date) => v.toLocaleDateString('fr-FR', xAxis.format)
 					},
 					yAxis: { format: () => '' }
 				}}

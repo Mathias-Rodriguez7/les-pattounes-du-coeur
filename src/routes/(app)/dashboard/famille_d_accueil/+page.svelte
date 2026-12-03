@@ -558,7 +558,7 @@
 				class="flex items-center gap-3 bg-muted/50 px-3 py-2 transition-colors hover:bg-muted"
 			>
 				<img
-					src={cat.photoKey ? publicMediaUrl(cat.photoKey) : '/img/logo.png'}
+					src={cat.photoKey ? publicMediaUrl(cat.photoKey) : '/img/logo.webp'}
 					alt=""
 					loading="lazy"
 					class="size-9 shrink-0 rounded-full bg-muted object-cover"

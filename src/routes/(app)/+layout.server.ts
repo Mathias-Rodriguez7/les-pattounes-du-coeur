@@ -18,10 +18,11 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			])
 		: [0, 0, 0];
 
-	// Visiteur : le nombre de chats à adopter, affiché dans le menu (« 12 chats attendent… »)
-	const adoptableCatsCount = locals.user
-		? 0
-		: await prisma.cat.count({ where: { isVisible: true, status: 'AVAILABLE' } });
+	// Le nombre de chats à adopter, affiché dans le menu public (« 12 chats attendent… »).
+	// Pour tout le monde : une bénévole connectée voit aussi le site public avec sa navbar.
+	const adoptableCatsCount = await prisma.cat.count({
+		where: { isVisible: true, status: 'AVAILABLE' }
+	});
 
 	return {
 		user: locals.user,

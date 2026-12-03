@@ -287,7 +287,7 @@
 				<!-- IMAGE -->
 				<div class="flex items-center justify-center p-6">
 					<img
-						src="/img/logo.png"
+						src="/img/logo.webp"
 						alt="Collaboration association"
 						class="h-full max-h-70 w-full object-contain"
 					/>

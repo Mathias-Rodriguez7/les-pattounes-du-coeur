@@ -34,7 +34,7 @@
 	// La galerie est triée : la photo principale arrive en premier
 	const primaryMedia = $derived(cat.media[0] ?? null);
 	const imageSrc = $derived(
-		primaryMedia ? publicMediaUrl(primaryMedia.file.storageKey) : '/img/logo.png'
+		primaryMedia ? publicMediaUrl(primaryMedia.file.storageKey) : '/img/logo.webp'
 	);
 	const imageStyle = $derived(focalPointStyle(primaryMedia));
 	// Chat adopté : le nom prend la couleur de l'état de l'adoption (essai, à finaliser, définitive)

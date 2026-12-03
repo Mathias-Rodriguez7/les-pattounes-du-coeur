@@ -12,7 +12,11 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// Les petits fichiers CSS (< 5 Ko : ceux du graphique, des tooltips…) sont intégrés dans la
+			// page au lieu d'être demandés un par un : moins de requêtes qui bloquent l'affichage.
+			// Le gros CSS de l'app (Tailwind) reste un fichier à part, gardé en cache par le navigateur.
+			inlineStyleThreshold: 5000
 			// 🆕 Plus d'option `alias` (dépréciée en SvelteKit 3) : les imports passent par
 			// « #lib/… », déclaré dans le champ "imports" de package.json (standard Node)
 		})
