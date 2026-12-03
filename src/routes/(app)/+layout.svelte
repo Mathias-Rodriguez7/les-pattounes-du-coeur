@@ -7,6 +7,7 @@
 	import { Toaster } from 'svelte-sonner';
 	import { desktop } from '#lib/utils/media.svelte.ts';
 	import { beforeNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import {
 		startFormGuard,
@@ -24,6 +25,12 @@
 		'dashboard/chat': data.dueAdoptionsCount + data.catsToPublishCount,
 		'dashboard/sos': data.newSosCount
 	} as const);
+
+	// Quelle barre afficher ? Elle dépend de la PAGE, pas de qui la regarde :
+	// - l'outil de gestion (/dashboard…) : la sidebar ;
+	// - le site public : la navbar et le footer, même pour une bénévole connectée.
+	// route.id : le chemin du fichier de la route ('/(app)/dashboard/chat'), sans les paramètres
+	const inDashboard = $derived(page.route.id?.startsWith('/(app)/dashboard') ?? false);
 
 	// Tous les formulaires : alerte avant de quitter une saisie non enregistrée,
 	// et défilement jusqu'au premier champ en erreur après un envoi (lib/forms/formGuard.ts)
@@ -43,7 +50,7 @@
 <!-- Une fine barre en haut pendant le chargement d'une page -->
 <NavigationProgress />
 
-{#if data.user}
+{#if data.user && inDashboard}
 	<!-- ================= DASHBOARD ================= -->
 	<div class="flex h-dvh overflow-hidden">
 		<!-- Sidebar fixe : ordinateur uniquement -->
@@ -67,7 +74,8 @@
 	     dvh : la hauteur réellement visible sur mobile (barres du navigateur comprises) -->
 	<!-- pb (mobile) : la barre d'onglets en bas ne cache pas le pied de page -->
 	<div class="flex min-h-dvh flex-col pb-24 md:pb-0">
-		<Navbar adoptableCatsCount={data.adoptableCatsCount} />
+		<!-- loggedIn : le chat endormi mène à l'outil au lieu d'ouvrir la connexion -->
+		<Navbar adoptableCatsCount={data.adoptableCatsCount} loggedIn={!!data.user} />
 
 		<!-- id : la cible du lien « Aller au contenu » (clavier) -->
 		<div id="contenu" tabindex="-1" class="flex-1 outline-none">

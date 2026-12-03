@@ -28,8 +28,22 @@
 	// il rentre dans la barre (qui s'affine).
 	// L'empreinte rose marque la rubrique en cours, et suit la souris : le chemin se colore jusqu'à elle.
 
-	/** Les chats visibles et disponibles : affichés dans le sous-menu « Adoptions » */
-	let { adoptableCatsCount = 0 }: { adoptableCatsCount?: number } = $props();
+	let {
+		adoptableCatsCount = 0,
+		loggedIn = false
+	}: {
+		/** Les chats visibles et disponibles : affichés dans le sous-menu « Adoptions » */
+		adoptableCatsCount?: number;
+		/** Une bénévole connectée : le chat endormi la ramène à l'outil (pas de connexion à refaire) */
+		loggedIn?: boolean;
+	} = $props();
+
+	// Le chat endormi : un lien vers l'outil si on est connectée, sinon un bouton qui ouvre la connexion
+	const catHouse = $derived(
+		loggedIn
+			? { label: 'Mon espace bénévole', title: 'Retour à mon espace' }
+			: { label: 'Espace bénévole', title: 'Psst… espace bénévole' }
+	);
 
 	let mobileMenuOpen = $state(false);
 	let loginOpen = $state(false);
@@ -110,7 +124,7 @@
 		{
 			href: 'https://www.creapourtoi.fr/boutique/',
 			label: 'Boutique',
-			description: 'Créa pour toi, au profit de l’asso',
+			description: '<CreaPourToi>, au profit de l’asso',
 			icon: ShoppingBag,
 			external: true
 		}
@@ -384,12 +398,16 @@
 		</div>
 
 		<!-- Au bout du chemin, la maison : le chat y dort, c'est la connexion
-		     (cachée, mais il se réveille un peu au survol) -->
-		<button
-			type="button"
-			onclick={() => (loginOpen = true)}
-			aria-label="Espace bénévole"
-			title="Psst… espace bénévole"
+		     (cachée, mais il se réveille un peu au survol).
+		     Connectée : c'est un lien vers l'outil, et une pastille rose le signale. -->
+		<svelte:element
+			this={loggedIn ? 'a' : 'button'}
+			href={loggedIn ? resolve('dashboard') : undefined}
+			type={loggedIn ? undefined : 'button'}
+			role={loggedIn ? undefined : 'button'}
+			onclick={loggedIn ? undefined : () => (loginOpen = true)}
+			aria-label={catHouse.label}
+			title={catHouse.title}
 			class="group absolute right-5 bottom-1 transition-transform duration-300 hover:scale-105 focus-visible:scale-105"
 		>
 			<svg
@@ -410,7 +428,13 @@
 				alt=""
 				class="absolute bottom-1 left-1/2 w-[78%] -translate-x-1/2 transition-transform duration-300 group-hover:-rotate-6"
 			/>
-		</button>
+			{#if loggedIn}
+				<span
+					aria-hidden="true"
+					class="absolute top-1 right-0 size-3 rounded-full bg-primary ring-2 ring-background"
+				></span>
+			{/if}
+		</svelte:element>
 	</div>
 
 	<!-- ================= MOBILE : en haut, le logo, le nom et le petit chemin ================= -->
@@ -570,18 +594,32 @@
 							</section>
 						{/each}
 
-						<!-- Tout en bas : le chat qui dort, pour se connecter -->
-						<button
-							type="button"
-							aria-label="Espace bénévole"
-							onclick={() => {
-								mobileMenuOpen = false;
-								loginOpen = true;
-							}}
+						<!-- Tout en bas : le chat qui dort, pour se connecter
+						     (connectée : un lien vers l'outil, avec la pastille rose) -->
+						<svelte:element
+							this={loggedIn ? 'a' : 'button'}
+							href={loggedIn ? resolve('dashboard') : undefined}
+							type={loggedIn ? undefined : 'button'}
+							role={loggedIn ? undefined : 'button'}
+							aria-label={catHouse.label}
+							onclick={loggedIn
+								? undefined
+								: () => {
+										mobileMenuOpen = false;
+										loginOpen = true;
+									}}
 							class="flex items-center justify-center gap-3 rounded-2xl border border-dashed border-accent p-3 text-sm text-muted-foreground transition-colors hover:bg-accent/50"
 						>
-							<img src="/img/cat-sleeping.webp" alt="" class="h-10 w-auto" />
-						</button>
+							<span class="relative">
+								<img src="/img/cat-sleeping.webp" alt="" class="h-10 w-auto" />
+								{#if loggedIn}
+									<span
+										aria-hidden="true"
+										class="absolute -top-0.5 -right-1 size-3 rounded-full bg-primary ring-2 ring-background"
+									></span>
+								{/if}
+							</span>
+						</svelte:element>
 					</div>
 				</Sheet.Content>
 			</Sheet.Root>

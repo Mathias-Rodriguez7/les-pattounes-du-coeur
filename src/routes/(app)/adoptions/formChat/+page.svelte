@@ -215,6 +215,7 @@
 										value={birthDate}
 										onSelect={onBirthDateSelect}
 										label="Date de naissance"
+										required
 										error={$errors.birthDate?.[0]}
 									/>
 								</div>
