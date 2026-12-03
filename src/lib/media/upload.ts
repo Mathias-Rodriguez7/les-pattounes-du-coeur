@@ -1,7 +1,9 @@
 // Envoi d'un fichier du navigateur vers S3, en deux temps :
 // 1. on demande une URL signée à NOTRE serveur
 // 2. on envoie le fichier DIRECTEMENT à S3 avec cette URL
+// Avant tout ça, une photo (galerie, news) est réduite dans le navigateur (media/compress.ts)
 import type { UploadPurpose } from './rules';
+import { compressPhoto, PHOTO_PURPOSES } from './compress';
 
 export class UploadError extends Error {
 	constructor(
@@ -98,14 +100,18 @@ export async function uploadFile(
 	const { purpose, targetId, onProgress, signal } = options;
 
 	onProgress?.(0);
-	const { uploadUrl, storageKey } = await requestUploadUrl(file, purpose, targetId, signal);
-	await putToStorage(uploadUrl, file, onProgress, signal);
+	// Une photo de 4 Mo part en ~150 Ko : le type, le nom et la taille signés sont ceux du fichier réduit
+	const toSend = PHOTO_PURPOSES.has(purpose) ? await compressPhoto(file) : file;
+	if (signal?.aborted) throw new UploadError('Envoi annulé', 'aborted');
+
+	const { uploadUrl, storageKey } = await requestUploadUrl(toSend, purpose, targetId, signal);
+	await putToStorage(uploadUrl, toSend, onProgress, signal);
 	onProgress?.(100);
 
 	return {
 		storageKey,
-		originalName: file.name,
-		mimeType: file.type,
-		sizeBytes: file.size
+		originalName: toSend.name,
+		mimeType: toSend.type,
+		sizeBytes: toSend.size
 	};
 }

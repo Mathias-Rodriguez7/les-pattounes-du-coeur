@@ -40,6 +40,8 @@
 					>
 						<img
 							src="/img/helloasso.webp"
+							width="240"
+							height="242"
 							alt="Faire un don sur HelloAsso"
 							class="h-14 w-auto object-contain"
 						/>
@@ -52,6 +54,8 @@
 					>
 						<img
 							src="/img/teaming.webp"
+							width="240"
+							height="242"
 							alt="Don mensuel sur Teaming"
 							class="h-14 w-auto object-contain"
 						/>
