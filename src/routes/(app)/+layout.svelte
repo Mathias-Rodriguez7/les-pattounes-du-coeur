@@ -43,10 +43,6 @@
 	});
 </script>
 
-<svelte:head>
-	<link rel="icon" href="/favicon.svg" />
-</svelte:head>
-
 <!-- Une fine barre en haut pendant le chargement d'une page -->
 <NavigationProgress />
 

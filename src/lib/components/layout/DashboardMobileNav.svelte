@@ -265,7 +265,7 @@
 							href={resolve('')}
 							class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-accent"
 						>
-							<img src="/img/logo.png" alt="" class="size-5 shrink-0 rounded-full" />
+							<img src="/img/logo.webp" alt="" class="size-5 shrink-0 rounded-full" />
 							Voir le site public
 						</a>
 

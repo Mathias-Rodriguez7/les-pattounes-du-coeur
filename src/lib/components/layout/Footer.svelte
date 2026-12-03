@@ -21,7 +21,7 @@
 		<div class="flex flex-col items-center gap-6">
 			<!-- LOGO -->
 			<div class="flex w-80 items-center gap-3">
-				<img src="/img/logo.png" alt="Les Pattounes du Cœur" class="h-25 w-25 object-contain" />
+				<img src="/img/logo.webp" alt="Les Pattounes du Cœur" class="h-25 w-25 object-contain" />
 				<p class="text-sm leading-relaxed text-wrap opacity-70">
 					Association pour la protection des animaux abandonnés sur Montpellier et ses alentours.
 				</p>
@@ -29,7 +29,7 @@
 
 			<!-- SOCIALS -->
 			<div class="flex flex-col gap-3">
-				<h4 class="text-sm font-semibold tracking-wider uppercase">Nous suivre</h4>
+				<h2 class="text-sm font-semibold tracking-wider uppercase">Nous suivre</h2>
 				<div class="flex flex-wrap gap-3">
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- sites de dons, pas des routes -->
 					<a
@@ -105,7 +105,7 @@
 		<div class="grid grid-cols-3 gap-6">
 			<!-- NAV 1 -->
 			<nav class="flex flex-col gap-3">
-				<h4 class="text-sm font-semibold tracking-wider uppercase">Adoption</h4>
+				<h2 class="text-sm font-semibold tracking-wider uppercase">Adoption</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
 						<a href={resolve('')} class="transition-opacity hover:opacity-100">Accueil</a>
@@ -129,7 +129,7 @@
 
 			<!-- NAV 2 -->
 			<nav class="flex flex-col gap-3">
-				<h4 class="text-sm font-semibold tracking-wider uppercase">Association</h4>
+				<h2 class="text-sm font-semibold tracking-wider uppercase">Association</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
 						<a href={resolve('association/info')} class="transition-opacity hover:opacity-100"
@@ -151,7 +151,7 @@
 
 			<!-- NAV 3 -->
 			<nav class="flex flex-col gap-3">
-				<h4 class="text-sm font-semibold tracking-wider uppercase">Agir</h4>
+				<h2 class="text-sm font-semibold tracking-wider uppercase">Agir</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
 						<a href={resolve('agir')} class="transition-opacity hover:opacity-100"

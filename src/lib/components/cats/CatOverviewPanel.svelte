@@ -45,7 +45,7 @@
 				task,
 				name: cat?.name ?? task.short,
 				sub: cat?.catNumber,
-				photo: cat?.media[0] ? publicMediaUrl(cat.media[0].file.storageKey) : '/img/logo.png'
+				photo: cat?.media[0] ? publicMediaUrl(cat.media[0].file.storageKey) : '/img/logo.webp'
 			};
 		})
 	);

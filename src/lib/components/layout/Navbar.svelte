@@ -124,7 +124,8 @@
 		{
 			href: 'https://www.creapourtoi.fr/boutique/',
 			label: 'Boutique',
-			description: '<CreaPourToi>, au profit de l’asso',
+			// Guillemets français avec espaces insécables : le nom ne se coupe pas en fin de ligne
+			description: 'Boutique « CreaPourToi », au profit de l’asso',
 			icon: ShoppingBag,
 			external: true
 		}
@@ -358,7 +359,7 @@
 							? 'size-10'
 							: 'size-16 group-hover:rotate-6'}"
 					>
-						<img src="/img/logo.png" alt="" class="size-full rounded-full object-contain" />
+						<img src="/img/logo.webp" alt="" class="size-full rounded-full object-contain" />
 					</span>
 				</a>
 			</div>
@@ -448,7 +449,7 @@
 			class="flex flex-1 items-center justify-center gap-2"
 		>
 			<span class="block size-9 shrink-0 rounded-full bg-background p-0.5 ring-2 ring-primary/70">
-				<img src="/img/logo.png" alt="" class="size-full rounded-full object-contain" />
+				<img src="/img/logo.webp" alt="" class="size-full rounded-full object-contain" />
 			</span>
 			<span class="truncate font-semibold">Pattounes du Cœur</span>
 			<!-- Le chemin, en petit : trois empreintes vers la maison -->
@@ -544,7 +545,7 @@
 					class="max-h-[85dvh] gap-0 overflow-y-auto rounded-t-3xl border-0 p-0"
 				>
 					<Sheet.Title class="flex items-center gap-3 px-5 pt-5 pb-1">
-						<img src="/img/logo.png" alt="" class="size-10" />
+						<img src="/img/logo.webp" alt="" class="size-10" />
 						<span class="flex flex-col">
 							<span class="font-semibold">Pattounes du Cœur</span>
 							<span class="text-xs font-normal text-muted-foreground">Association Montpellier</span>

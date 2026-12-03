@@ -13,7 +13,7 @@
 	// Image principale : le load serveur filtre déjà sur isPrimary, on prend la première
 	const primaryMedia = $derived(cat.media[0] ?? null);
 	const imageSrc = $derived(
-		primaryMedia ? publicMediaUrl(primaryMedia.file.storageKey) : '/img/logo.png'
+		primaryMedia ? publicMediaUrl(primaryMedia.file.storageKey) : '/img/logo.webp'
 	);
 	const imageStyle = $derived(focalPointStyle(primaryMedia));
 </script>
