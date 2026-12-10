@@ -15,6 +15,13 @@
 		error?: string;
 		/** Appelé à chaque choix (ex : effacer l'erreur) */
 		onChange?: (value: T) => void;
+		/**
+		 * pills (défaut) : petites pastilles à la suite ;
+		 * tiles : grandes tuiles sur 2 colonnes (des choix longs : « Chat blessé ou malade ») ;
+		 * segmented : boutons de même largeur sur une ligne (des choix courts : Oui / Non).
+		 * tiles et segmented : la question en gras, plus grande (maquette A des formulaires en étapes)
+		 */
+		variant?: 'pills' | 'tiles' | 'segmented';
 	}
 
 	let {
@@ -25,14 +32,32 @@
 		value = $bindable(),
 		required = false,
 		error,
-		onChange
+		onChange,
+		variant = 'pills'
 	}: Props = $props();
+
+	const big = $derived(variant !== 'pills');
+	// Tuiles : 2 colonnes, la dernière prend toute la ligne si elle est seule
+	const groupClass = $derived(
+		variant === 'tiles'
+			? 'grid grid-cols-2 gap-2 [&>label:last-child:nth-child(odd)]:col-span-2'
+			: variant === 'segmented'
+				? 'grid gap-2'
+				: 'flex flex-wrap gap-1.5'
+	);
+	const shapeClass = $derived(
+		variant === 'tiles'
+			? 'flex h-full min-h-14 w-full rounded-2xl px-3 py-2 text-left'
+			: variant === 'segmented'
+				? 'flex min-h-12 w-full justify-center rounded-full px-3 py-2 text-center'
+				: 'inline-flex min-h-8 rounded-full px-3 py-1'
+	);
 
 	const errorId = $derived(`${id}-error`);
 </script>
 
 <fieldset {id} class="grid gap-1.5">
-	<legend id="{id}-label" class="mb-1.5 text-sm font-medium">
+	<legend id="{id}-label" class="mb-1.5 {big ? 'text-base font-bold' : 'text-sm font-medium'}">
 		{label}{#if required}<span class="text-primary-text" aria-hidden="true"> *</span><span
 				class="sr-only"
 			>
@@ -40,7 +65,10 @@
 			>{/if}
 	</legend>
 	<div
-		class="flex flex-wrap gap-1.5"
+		class={groupClass}
+		style={variant === 'segmented'
+			? `grid-template-columns: repeat(${options.length}, minmax(0, 1fr))`
+			: undefined}
 		role="radiogroup"
 		aria-labelledby="{id}-label"
 		aria-required={required ? 'true' : undefined}
@@ -48,7 +76,7 @@
 		aria-describedby={error ? errorId : undefined}
 	>
 		{#each options as option (option.value)}
-			<label class="cursor-pointer">
+			<label class="cursor-pointer {big ? 'flex' : ''}">
 				<input
 					type="radio"
 					class="peer sr-only"
@@ -61,12 +89,12 @@
 					}}
 				/>
 				<span
-					class="inline-flex min-h-8 items-center rounded-full border px-3 py-1 text-sm transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 {value ===
+					class="{shapeClass} items-center border text-sm transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 {value ===
 					option.value
-						? 'border-primary bg-primary/10 font-medium text-primary-text'
+						? `border-primary bg-primary/10 text-primary-text ${big ? 'font-bold ring-1 ring-primary' : 'font-medium'}`
 						: error
 							? 'border-red-300 hover:bg-muted'
-							: 'border-border hover:bg-muted'}"
+							: `border-border hover:bg-muted ${big ? 'bg-background font-semibold' : ''}`}"
 				>
 					{option.label}
 				</span>

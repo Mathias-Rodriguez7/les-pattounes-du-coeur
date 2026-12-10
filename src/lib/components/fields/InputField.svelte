@@ -18,6 +18,8 @@
 		size?: 'sm' | 'md' | 'lg';
 		/** Rien : déduit du nom dans un formulaire public (lib/forms/autofill.ts) */
 		autocomplete?: FullAutoFill;
+		/** La question en gras, comme les pastilles « tiles » / « segmented » (formulaires en étapes) */
+		emphasis?: boolean;
 	};
 
 	let {
@@ -31,7 +33,8 @@
 		disabled = false,
 		required = false,
 		size = 'md',
-		autocomplete
+		autocomplete,
+		emphasis = false
 	}: Props = $props();
 
 	// Le formulaire public qui contient ce champ (contact / personne) : le navigateur peut préremplir
@@ -55,7 +58,7 @@
 
 <div class="space-y-2">
 	{#if label}
-		<label for={id} class="text-xs font-medium text-gray-700">
+		<label for={id} class={emphasis ? 'text-base font-bold' : 'text-xs font-medium text-gray-700'}>
 			{label}
 			{#if required}
 				<span class="text-red-500">*</span>

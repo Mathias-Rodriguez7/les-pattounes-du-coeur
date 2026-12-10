@@ -28,7 +28,7 @@
 	// dialog-content.svelte). Il faut redonner les DEUX : un sm: seul est écrasé par son lg:.
 	// Le signalement (pastilles côte à côte, deux colonnes) : plus large. sm: ET lg:, même raison
 	const sosDialogClass =
-		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-3xl lg:max-w-4xl';
+		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-3xl lg:max-w-2xl';
 	const readingDialogClass =
 		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-6xl lg:max-w-6xl transition-[max-width] duration-200';
 

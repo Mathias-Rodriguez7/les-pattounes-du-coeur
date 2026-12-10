@@ -13,6 +13,10 @@
 		disabled?: boolean;
 		required?: boolean;
 		rows?: number;
+		/** Une aide sous la question (« Son état, où il se cache… ») */
+		hint?: string;
+		/** La question en gras, comme les pastilles « tiles » / « segmented » */
+		emphasis?: boolean;
 	};
 
 	let {
@@ -24,7 +28,9 @@
 		error = '',
 		disabled = false,
 		required = false,
-		rows = 3
+		rows = 3,
+		hint,
+		emphasis = false
 	}: Props = $props();
 
 	// Vérifié quand on quitte le champ (obligatoire vide, email mal écrit) ; l'erreur du serveur passe avant
@@ -35,12 +41,13 @@
 
 <div class="space-y-2">
 	{#if label}
-		<label for={id} class="text-xs font-medium text-gray-700">
+		<label for={id} class={emphasis ? 'text-base font-bold' : 'text-xs font-medium text-gray-700'}>
 			{label}
 			{#if required}
 				<span class="text-red-500">*</span>
 			{/if}
 		</label>
+		{#if hint}<p id="{id}-hint" class="-mt-1 text-sm text-muted-foreground">{hint}</p>{/if}
 	{/if}
 	<Textarea
 		{id}
@@ -51,7 +58,9 @@
 		{rows}
 		onblur={() => (touched = true)}
 		aria-invalid={shownError ? 'true' : undefined}
-		aria-describedby={shownError ? errorId : undefined}
+		aria-describedby={[hint ? `${id}-hint` : '', shownError ? errorId : '']
+			.filter(Boolean)
+			.join(' ') || undefined}
 		class={shownError ? 'border-red-500' : ''}
 	/>
 	<FieldError id={errorId} error={shownError} />

@@ -1,9 +1,7 @@
 <script lang="ts">
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
-	import * as Form from '#lib/components/ui/form/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { ChevronRight, ChevronLeft } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import {
 		QuickAdoptionFormSchema,
@@ -30,6 +28,8 @@
 	import { focusFirstError } from '#lib/forms/formGuard.ts';
 	import { setAutofill } from '#lib/forms/autofill.ts';
 	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
+	import FormSteps from '#lib/components/forms/FormSteps.svelte';
+	import FormStepNav from '#lib/components/forms/FormStepNav.svelte';
 
 	// 🆕 Le type vient du load (cat = { name }, catId, form) : plus besoin de l'écrire à la main
 	let { data }: { data: PageData } = $props();
@@ -73,9 +73,9 @@
 	// ✅ STATE
 	let sent = $state(false);
 	let step = $state(1);
-	const totalSteps = 2;
-
-	const progress = $derived((step / totalSteps) * 100);
+	// Le nom des étapes : l'en-tête et le bouton « Suivant : … » (FormSteps, FormStepNav)
+	const STEPS = ['Vous', 'Votre foyer'];
+	const totalSteps = STEPS.length;
 
 	// 🆕 $derived : si la page se recharge pour un autre chat, le nom suit.
 	// Un chat peut ne pas avoir de nom (seulement un numéro) : on prévoit un texte de secours.
@@ -197,6 +197,7 @@
 					<form method="POST" use:enhance class="space-y-6">
 						<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
 						<SpamTrap idPrefix="quick-adoption" />
+						<FormSteps steps={STEPS} current={step} />
 						<!-- 👤 STEP 1 : PROFIL -->
 						<div class:hidden={step !== 1} class="space-y-4">
 							<SectionCard
@@ -437,41 +438,17 @@
 							</p>
 						</div>
 
-						<!-- NAVIGATION -->
-						<div class="flex justify-between pt-4">
-							{#if step > 1}
-								<button type="button" onclick={prevStep} class="flex items-center gap-2">
-									<ChevronLeft class="h-4 w-4" />
-									Retour
-								</button>
-							{/if}
-
-							{#if step < totalSteps}
-								<button type="button" onclick={nextStep} class="flex items-center gap-2">
-									Suivant
-									<ChevronRight class="h-4 w-4" />
-								</button>
-							{:else}
-								<Form.Button type="submit">Envoyer</Form.Button>
-							{/if}
-						</div>
+						<!-- NAVIGATION : la même partout (FormStepNav) -->
+						<FormStepNav
+							{step}
+							steps={STEPS}
+							submitLabel="Envoyer ma demande"
+							onPrev={prevStep}
+							onNext={nextStep}
+						/>
 					</form>
 				{/if}
 			</Card.Content>
-
-			<!-- PROGRESS -->
-			{#if !sent}<Card.Footer class="flex flex-col gap-2">
-					<div class="h-2 w-full rounded-full bg-muted">
-						<div
-							class="h-2 rounded-full bg-primary transition-all duration-300"
-							style={`width: ${progress}%`}
-						></div>
-					</div>
-
-					<p class="text-center text-xs text-muted-foreground">
-						Étape {step} / {totalSteps}
-					</p>
-				</Card.Footer>{/if}
 		</Card.Root>
 	</div>
 </div>

@@ -20,8 +20,15 @@
 	import { Check, LoaderCircle, LocateFixed, Lock, X } from '@lucide/svelte';
 	import type { SosCatCount, SosDanger } from '@prisma/client';
 	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
+	import FormSteps from '#lib/components/forms/FormSteps.svelte';
+	import FormStepNav from '#lib/components/forms/FormStepNav.svelte';
+	import { focusFirstError } from '#lib/forms/formGuard.ts';
+	import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
+	import { get } from 'svelte/store';
 
-	// Le formulaire SOS du site public, en trois parties : ce que la personne voit, où, et elle.
+	// Le formulaire SOS du site public, en trois ÉTAPES (maquette A) : le chat, où, et la personne.
+	// Chaque étape est vérifiée avec sa part du schéma avant de passer à la suivante (avant : les
+	// bulles du navigateur ne voyaient pas les pastilles, et tout tombait sur « Rue ou lieu »).
 	// Envoyé : la fenêtre affiche « Et maintenant ? » (onSuccess) et un mail de confirmation part.
 	let {
 		data,
@@ -44,10 +51,14 @@
 			if (result.type === 'success') {
 				form.reset();
 				clearPosition();
+				seenSince = '';
+				step = 1;
 				onSuccess?.();
 			}
 
 			if (result.type === 'failure') {
+				// Erreur du serveur : on affiche l'étape concernée (sinon, l'erreur serait cachée)
+				if (result.status === 400) goToFirstStepWithError(get(errors));
 				toast.error(
 					result.status === 400
 						? 'Corrigez les champs signalés en rouge'
@@ -58,6 +69,47 @@
 	});
 
 	const { form: formData, enhance, errors, delayed } = form;
+
+	// ===== Les étapes =====
+	const STEPS = ['Le chat', 'Où', 'Vous'];
+	const stepSchemas = [
+		sosFormSchema.pick({
+			alertType: true,
+			catCount: true,
+			danger: true,
+			seenSince: true,
+			approachable: true,
+			description: true
+		}),
+		sosFormSchema.pick({ address: true, city: true, postalCode: true }),
+		sosFormSchema.pick({ firstName: true, lastName: true, phone: true, email: true })
+	];
+	let step = $state(1);
+
+	function validateCurrentStep(): boolean {
+		const result = stepSchemas[step - 1].safeParse(get(formData));
+		if (result.success) return true;
+		const fieldErrors = zodFieldErrors(result.error) as Record<string, string[]>;
+		errors.update(($e) => ({ ...$e, ...fieldErrors }));
+		toast.error('Corrigez les champs signalés en rouge');
+		void focusFirstError();
+		return false;
+	}
+
+	function nextStep() {
+		if (validateCurrentStep() && step < STEPS.length) step++;
+	}
+
+	function prevStep() {
+		if (step > 1) step--;
+	}
+
+	function goToFirstStepWithError(fieldErrors: Record<string, unknown>) {
+		const index = stepSchemas.findIndex((schema) =>
+			Object.keys(schema.shape).some((field) => fieldErrors[field])
+		);
+		if (index !== -1) step = index + 1;
+	}
 
 	const toOptions = <K extends string>(labels: Record<K, string>) =>
 		(Object.keys(labels) as K[]).map((value) => ({ value, label: labels[value] }));
@@ -143,76 +195,82 @@
 	);
 </script>
 
-<form method="POST" action="?/sos" use:enhance class="grid gap-5">
+<form method="POST" action="?/sos" use:enhance class="grid gap-6">
 	<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
 	<SpamTrap idPrefix="sos" />
-	<RequiredLegend />
+	<FormSteps steps={STEPS} current={step} />
 
-	<!-- ===== CE QUE VOUS VOYEZ ===== -->
-	<section class="grid gap-4" aria-labelledby="sos-part-what">
-		<h3 id="sos-part-what" class="text-sm font-semibold text-muted-foreground">
-			Ce que vous voyez
-		</h3>
+	<!-- ===== 1. LE CHAT ===== -->
+	<div class:hidden={step !== 1} class="grid gap-6">
+		<RequiredLegend />
 		<ChoiceChips
 			id="sos-alert-type"
+			variant="tiles"
 			name="alertType"
-			label="Type de signalement"
+			label="Que se passe-t-il ?"
 			options={ALERT_OPTIONS}
 			bind:value={$formData.alertType}
 			error={$errors.alertType?.[0]}
 			required
 		/>
-		<div class="grid gap-4 sm:grid-cols-2">
-			<ChoiceChips
-				id="sos-cat-count"
-				name="catCount"
-				label="Combien de chats ?"
-				options={COUNT_OPTIONS}
-				bind:value={$formData.catCount}
-				error={$errors.catCount?.[0]}
-				required
-			/>
-			<ChoiceChips
-				id="sos-danger"
-				name="danger"
-				label="En danger immédiat ?"
-				options={DANGER_OPTIONS}
-				bind:value={$formData.danger}
-				error={$errors.danger?.[0]}
-				required
-			/>
-			<SelectField
-				id="sos-seen-since"
-				name="seenSince"
-				label="Depuis quand ?"
-				options={SEEN_OPTIONS}
-				bind:value={seenSince}
-				placeholder="Je ne sais pas"
-				size="sm"
-			/>
-			<ChoiceChips
-				id="sos-approachable"
-				name="approachable"
-				label="Pouvez-vous l'approcher ?"
-				options={APPROACH_OPTIONS}
-				bind:value={$formData.approachable}
-			/>
-		</div>
+		<ChoiceChips
+			id="sos-danger"
+			variant="segmented"
+			name="danger"
+			label="Est-il en danger immédiat ?"
+			options={DANGER_OPTIONS}
+			bind:value={$formData.danger}
+			error={$errors.danger?.[0]}
+			required
+		/>
+		<ChoiceChips
+			id="sos-cat-count"
+			variant="segmented"
+			name="catCount"
+			label="Combien de chats ?"
+			options={COUNT_OPTIONS}
+			bind:value={$formData.catCount}
+			error={$errors.catCount?.[0]}
+			required
+		/>
 		<TextareaField
 			id="description"
 			name="description"
 			label="Décrivez la situation"
-			placeholder="Ce que vous voyez, l'état du chat, où il se cache…"
+			hint="Son état, où il se cache, s'il est blessé…"
+			emphasis
+			placeholder="ex. : il boite et se cache sous une voiture"
 			bind:value={$formData.description}
 			error={$errors.description?.[0]}
 			required
 		/>
-	</section>
+		<!-- Le facultatif, replié : l'écran reste léger (maquette A) -->
+		<details class="group rounded-2xl border border-dashed border-border p-4">
+			<summary class="cursor-pointer text-sm font-semibold">Plus de détails (facultatif)</summary>
+			<div class="mt-4 grid gap-4 sm:grid-cols-2">
+				<SelectField
+					id="sos-seen-since"
+					name="seenSince"
+					label="Depuis quand ?"
+					options={SEEN_OPTIONS}
+					bind:value={seenSince}
+					placeholder="Je ne sais pas"
+					size="sm"
+				/>
+				<ChoiceChips
+					id="sos-approachable"
+					variant="segmented"
+					name="approachable"
+					label="Pouvez-vous l'approcher ?"
+					options={APPROACH_OPTIONS}
+					bind:value={$formData.approachable}
+				/>
+			</div>
+		</details>
+	</div>
 
-	<!-- ===== OÙ ===== -->
-	<section class="grid gap-4 border-t border-border pt-4" aria-labelledby="sos-part-where">
-		<h3 id="sos-part-where" class="text-sm font-semibold text-muted-foreground">Où</h3>
-
+	<!-- ===== 2. OÙ ===== -->
+	<div class:hidden={step !== 2} class="grid gap-4">
 		<!-- La position du téléphone : la carte des bénévoles est bien plus précise qu'avec une adresse -->
 		{#if hasPosition}
 			<input type="hidden" name="latitude" value={$formData.latitude} />
@@ -233,18 +291,27 @@
 				</button>
 			</p>
 		{:else}
-			<div class="grid gap-1">
-				<Button type="button" variant="outline" onclick={useMyPosition} disabled={locating}>
+			<div class="grid gap-2">
+				<Button
+					type="button"
+					variant="outline"
+					size="lg"
+					class="rounded-full border-2 border-primary font-bold text-primary-text"
+					onclick={useMyPosition}
+					disabled={locating}
+				>
 					{#if locating}<LoaderCircle class="size-4 animate-spin" />{:else}<LocateFixed
 							class="size-4"
 						/>{/if}
-					Utiliser ma position actuelle
+					Je suis à côté : utiliser ma position
 				</Button>
 				{#if positionError}
 					<p class="text-xs text-amber-700" role="alert">{positionError}</p>
 				{:else}
-					<p class="text-center text-xs text-muted-foreground">
-						Si vous êtes à côté du chat. Sinon, écrivez l'adresse :
+					<p class="flex items-center gap-3 text-xs text-muted-foreground">
+						<span class="h-px flex-1 bg-border"></span>ou écrivez l'adresse<span
+							class="h-px flex-1 bg-border"
+						></span>
 					</p>
 				{/if}
 			</div>
@@ -252,92 +319,94 @@
 
 		<InputField
 			id="address"
+			emphasis
 			name="address"
 			label="Rue ou lieu"
-			placeholder="Rue ou lieu (ex : parking du Leclerc)"
+			placeholder="ex. : parking du Leclerc"
 			bind:value={$formData.address}
 			error={$errors.address?.[0]}
 			required
-			size="sm"
 		/>
-		<div class="grid grid-cols-2 gap-4">
+		<div class="grid grid-cols-[3fr_2fr] gap-4">
 			<InputField
 				id="city"
+				emphasis
 				name="city"
 				label="Ville"
 				placeholder="ex. : Montpellier"
 				bind:value={$formData.city}
 				error={$errors.city?.[0]}
 				required
-				size="sm"
 			/>
 			<InputField
 				id="postalCode"
+				emphasis
 				name="postalCode"
 				label="Code postal"
 				placeholder="ex. : 34000"
 				bind:value={$formData.postalCode}
 				error={$errors.postalCode?.[0]}
 				required
-				size="sm"
 			/>
 		</div>
-	</section>
+	</div>
 
-	<!-- ===== VOUS ===== -->
-	<section class="grid gap-4 border-t border-border pt-4" aria-labelledby="sos-part-you">
-		<h3 id="sos-part-you" class="text-sm font-semibold text-muted-foreground">Vous</h3>
+	<!-- ===== 3. VOUS ===== -->
+	<div class:hidden={step !== 3} class="grid gap-4">
 		<div class="grid grid-cols-2 gap-4">
 			<InputField
 				id="firstName"
+				emphasis
 				name="firstName"
 				label="Prénom"
 				bind:value={$formData.firstName}
 				error={$errors.firstName?.[0]}
 				required
-				size="sm"
 			/>
 			<InputField
 				id="lastName"
+				emphasis
 				name="lastName"
 				label="Nom"
 				bind:value={$formData.lastName}
 				error={$errors.lastName?.[0]}
 				required
-				size="sm"
-			/>
-			<InputField
-				id="phone"
-				name="phone"
-				label="Téléphone"
-				type="tel"
-				placeholder="ex. : 06 12 34 56 78"
-				bind:value={$formData.phone}
-				error={$errors.phone?.[0]}
-				required
-				size="sm"
-			/>
-			<InputField
-				id="email"
-				name="email"
-				label="Email"
-				type="email"
-				bind:value={$formData.email}
-				error={$errors.email?.[0]}
-				required
-				size="sm"
 			/>
 		</div>
+		<InputField
+			id="phone"
+			emphasis
+			name="phone"
+			label="Téléphone"
+			type="tel"
+			placeholder="ex. : 06 12 34 56 78"
+			bind:value={$formData.phone}
+			error={$errors.phone?.[0]}
+			required
+		/>
+		<InputField
+			id="email"
+			emphasis
+			name="email"
+			label="Email"
+			type="email"
+			bind:value={$formData.email}
+			error={$errors.email?.[0]}
+			required
+		/>
 		<p class="flex items-start gap-2 text-xs text-muted-foreground">
 			<Lock class="mt-px size-3.5 shrink-0" aria-hidden="true" />
 			Vos coordonnées servent seulement à vous recontacter pour ce signalement. Elles ne sont vues que
 			par les bénévoles qui s'en occupent.
 		</p>
-	</section>
-
-	<div class="flex justify-end">
-		<Button type="submit" disabled={$delayed}>
-			{#if $delayed}<LoaderCircle class="size-4 animate-spin" /> Envoi…{:else}Envoyer le signalement{/if}
-		</Button>
 	</div>
+
+	<FormStepNav
+		{step}
+		steps={STEPS}
+		submitLabel="Envoyer le signalement"
+		submitting={$delayed}
+		onPrev={prevStep}
+		onNext={nextStep}
+	/>
 </form>

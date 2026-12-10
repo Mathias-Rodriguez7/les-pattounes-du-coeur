@@ -1,7 +1,7 @@
 <script lang="ts">
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { ChevronRight, ChevronLeft, LoaderCircle } from '@lucide/svelte';
+	import { ChevronRight } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
 	import { fade, fly } from '#lib/utils/motion.ts';
@@ -22,7 +22,6 @@
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		ADOPTION_AGE_OPTIONS,
 		ADOPTION_FUR_OPTIONS,
@@ -35,6 +34,8 @@
 	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { goto } from '$app/navigation';
 	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
+	import FormSteps from '#lib/components/forms/FormSteps.svelte';
+	import FormStepNav from '#lib/components/forms/FormStepNav.svelte';
 
 	let { data }: { data: { form: SuperValidated<Infer<typeof adoptionFormSchema>> } } = $props();
 
@@ -43,8 +44,9 @@
 
 	let sent = $state(false);
 	let step = $state(1);
-	const totalSteps = 3;
-	const progress = $derived(((step - 1) / (totalSteps - 1)) * 100);
+	// Le nom des étapes : l'en-tête et le bouton « Suivant : … » (FormSteps, FormStepNav)
+	const STEPS = ['Vous', 'Le chat', 'Votre foyer'];
+	const totalSteps = STEPS.length;
 
 	// superForm ne doit recevoir que les données de DÉPART : il gère ensuite son propre état
 	// svelte-ignore state_referenced_locally
@@ -193,6 +195,7 @@
 					<form method="POST" use:enhance class="space-y-6">
 						<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
 						<SpamTrap idPrefix="adoption" />
+						<FormSteps steps={STEPS} current={step} />
 						<!-- 👤 STEP 1 : PROFIL -->
 						<div class:hidden={step !== 1} class="space-y-4">
 							<SectionCard
@@ -496,48 +499,18 @@
 							</p>
 						</div>
 
-						<!-- NAVIGATION -->
-						<div class="flex justify-between pt-4">
-							{#if step > 1}
-								<button type="button" onclick={prevStep} class="flex items-center gap-2">
-									<ChevronLeft class="h-4 w-4" />
-									Retour
-								</button>
-							{:else}
-								<span></span>
-							{/if}
-
-							{#if step < totalSteps}
-								<button type="button" onclick={nextStep} class="flex items-center gap-2">
-									Suivant
-									<ChevronRight class="h-4 w-4" />
-								</button>
-							{:else}
-								<Button type="submit" class="rounded-2xl" disabled={$delayed}>
-									{#if $delayed}
-										<LoaderCircle class="size-4 animate-spin" />
-										Envoi…
-									{:else}
-										Envoyer ma demande
-									{/if}
-								</Button>
-							{/if}
-						</div>
+						<!-- NAVIGATION : la même partout (FormStepNav) -->
+						<FormStepNav
+							{step}
+							steps={STEPS}
+							submitLabel="Envoyer ma demande"
+							submitting={$delayed}
+							onPrev={prevStep}
+							onNext={nextStep}
+						/>
 					</form>
 				{/if}
 			</Card.Content>
-
-			{#if !sent}<Card.Footer class="flex flex-col gap-2">
-					<div class="h-2 w-full rounded-full bg-muted">
-						<div
-							class="h-2 rounded-full bg-primary transition-all duration-300"
-							style={`width: ${progress}%`}
-						></div>
-					</div>
-					<p class="text-center text-xs text-muted-foreground">
-						Étape {step} / {totalSteps}
-					</p>
-				</Card.Footer>{/if}
 		</Card.Root>
 	</div>
 </div>
