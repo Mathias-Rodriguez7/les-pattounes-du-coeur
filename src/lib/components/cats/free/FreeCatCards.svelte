@@ -4,7 +4,7 @@
 	import FreeCatEditDialog from './FreeCatEditDialog.svelte';
 	import { FREE_CAT_STERILIZATION_REASON, payerLabel } from '#lib/constants/freeCat.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
-	import { formatAddress, mapsAddressUrl, mapsUrl } from '#lib/utils/geo.ts';
+	import { formatAddress, formatCoordinates, mapsAddressUrl, mapsUrl } from '#lib/utils/geo.ts';
 	import { getLabel, sexLabel } from '#lib/utils/catHelpers.ts';
 	import type { CatFull } from '#lib/types/cat.ts';
 
@@ -81,6 +81,10 @@
 			<SectionCard icon="map" title="Relâchage" color="emerald">
 				<div class="ml-6 grid gap-1">
 					<p>{place ?? '—'}</p>
+					{#if !info.address && point}
+						<!-- Relâché sur un point GPS, sans adresse (un parking, un terrain vague) -->
+						<p class="text-muted-foreground">Point GPS : {formatCoordinates(point)}</p>
+					{/if}
 					{#if point || place}
 						<!-- Un site externe (Google Maps) : pas une route de l'appli -->
 						<!-- eslint-disable svelte/no-navigation-without-resolve -->

@@ -20,6 +20,8 @@
 		required?: boolean;
 		/** Le code postal, lui, peut rester facultatif (ex : le relâchage d'un chat libre) */
 		postalCodeRequired?: boolean;
+		/** La rue aussi (ex : un chat relâché sur un parking, repéré par un point GPS) */
+		streetRequired?: boolean;
 		/** Le titre de la carte (par défaut : « Adresse ») */
 		title?: string;
 		/** Libellé du champ rue (par défaut : « Rue ») */
@@ -38,6 +40,7 @@
 		class: className = '',
 		required = true,
 		postalCodeRequired = required,
+		streetRequired = required,
 		title = PERSON_SECTION_CONFIG.address.label,
 		streetLabel = 'Rue',
 		idPrefix = ''
@@ -63,7 +66,7 @@
 					bind:value={address}
 					placeholder="12 rue de la Paix"
 					error={errors.address}
-					{required}
+					required={streetRequired}
 					size="sm"
 					{disabled}
 				/>

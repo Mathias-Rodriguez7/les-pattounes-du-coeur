@@ -2,6 +2,7 @@
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import InputField from '#lib/components/fields/InputField.svelte';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
+	import { PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
 	import { PERSON_SECTION_CONFIG } from '#lib/constants/person.ts';
 
 	// Section « Profil » d'une personne (bénévole, FA…) : prénom, nom, date de naissance.
@@ -59,6 +60,7 @@
 				{disabled}
 			/>
 			<DatePicker
+				minValue={yearsAgo(PERSON_MAX_YEARS)}
 				name="birthDate"
 				value={birthDate}
 				onSelect={(date) => (birthDate = date)}

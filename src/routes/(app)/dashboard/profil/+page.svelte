@@ -5,6 +5,7 @@
 	import InputField from '#lib/components/fields/InputField.svelte';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
+	import { PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
 	import PasswordField from '#lib/components/fields/PasswordField.svelte';
 	import { PASSWORD_RULES } from '#lib/schemas/password.ts';
 	import ProfileHeader from '#lib/components/profile/ProfileHeader.svelte';
@@ -213,6 +214,7 @@
 							<!-- Naissance / Téléphone / (Rôle) : 3 colonnes seulement si le Rôle est affiché -->
 							<div class="grid grid-cols-1 gap-4 {isAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}">
 								<DatePicker
+									minValue={yearsAgo(PERSON_MAX_YEARS)}
 									name="birthDate"
 									label="Date de naissance"
 									value={data.volunteer.birthDate ?? undefined}

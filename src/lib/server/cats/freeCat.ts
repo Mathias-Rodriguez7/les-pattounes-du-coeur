@@ -79,7 +79,7 @@ function freeInfoData(data: Omit<UpdateFreeCatInput, 'catId'>) {
 	return {
 		payer: data.payer,
 		payerOther: data.payer === 'OTHER' ? (data.payerOther ?? null) : null,
-		address: data.address,
+		address: data.address ?? null,
 		city: data.city,
 		postalCode: data.postalCode ?? null,
 		district: data.district ?? null,

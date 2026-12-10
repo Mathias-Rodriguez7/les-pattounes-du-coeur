@@ -207,8 +207,8 @@ model FreeCatInfo {
   payer      SterilizationPayer
   payerOther String? @map("payer_other") @db.VarChar(255)
 
-  // Le lieu de relâchage, comme le lieu d'un SOS
-  address    String  @db.VarChar(500)
+  // Le lieu de relâchage, comme le lieu d'un SOS : une adresse OU un point GPS (ou les deux)
+  address    String? @db.VarChar(500)
   city       String  @db.VarChar(100)
   postalCode String? @map("postal_code") @db.VarChar(10)
   district   District?

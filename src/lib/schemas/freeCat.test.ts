@@ -68,6 +68,12 @@ describe('createFreeCatSchema', () => {
 			expect.arrayContaining(['address', 'city', 'feederName', 'feederContact'])
 		);
 	});
+
+	it('accepte un point GPS sans adresse (signalement n°7 : un relâchage sur un parking)', () => {
+		const gpsOnly = { ...valid, address: '', latitude: '43.6108', longitude: '3.8767' };
+		expect(issuePaths(gpsOnly)).toEqual([]);
+		expect(createFreeCatSchema.parse(gpsOnly).address).toBeNull();
+	});
 });
 
 describe('convertFreeCatSchema', () => {

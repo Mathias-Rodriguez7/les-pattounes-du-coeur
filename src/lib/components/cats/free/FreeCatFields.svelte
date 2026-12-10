@@ -143,8 +143,9 @@
 			bind:postalCode={fields.postalCode}
 			bind:district={fields.district}
 			postalCodeRequired={false}
+			streetRequired={false}
 			title="Lieu de relâchage"
-			streetLabel="Lieu (adresse ou repère)"
+			streetLabel="Lieu (adresse ou repère, ou le point GPS ci-dessous)"
 			idPrefix="{idPrefix}release-"
 			errors={{
 				address: error('address'),

@@ -18,6 +18,7 @@
 	import InputField from '#lib/components/fields/InputField.svelte';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
+	import { PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
@@ -181,6 +182,7 @@
 				error={$errors.lastName?.[0]}
 			/>
 			<DatePicker
+				minValue={yearsAgo(PERSON_MAX_YEARS)}
 				name="birthDate"
 				value={birthDate}
 				onSelect={onBirthDateSelect}
