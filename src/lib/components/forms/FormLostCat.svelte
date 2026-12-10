@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
+	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { format } from 'date-fns';
@@ -10,6 +11,7 @@
 	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { LoaderCircle, Lock } from '@lucide/svelte';
+	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
 
 	// « J'ai perdu mon chat » : un message aux Pattounes (rien n'est enregistré dans l'outil),
 	// puis l'écran « Et maintenant ? » avec les liens I-CAD et Pet Alert
@@ -20,6 +22,9 @@
 		data: SuperValidated<Infer<typeof lostCatFormSchema>>;
 		onSuccess?: () => void;
 	} = $props();
+
+	// Le navigateur peut préremplir les champs (contact : l'adresse saisie est celle du chat, pas de la personne)
+	setAutofill('contact');
 
 	// svelte-ignore state_referenced_locally
 	const form = superForm(data, {
@@ -51,22 +56,9 @@
 </script>
 
 <form method="POST" action="?/lostCat" use:enhance class="grid gap-5">
+	<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
+	<SpamTrap idPrefix="lost" />
 	<RequiredLegend />
-	<!-- Anti-spam : invisible pour les humains, les robots le remplissent -->
-	<div
-		style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;"
-		aria-hidden="true"
-	>
-		<label for="lost-website">Site web</label>
-		<input
-			id="lost-website"
-			name="website"
-			type="text"
-			tabindex="-1"
-			autocomplete="off"
-			bind:value={$formData.website}
-		/>
-	</div>
 
 	<section class="grid gap-4" aria-labelledby="lost-part-cat">
 		<h3 id="lost-part-cat" class="text-sm font-semibold text-muted-foreground">Votre chat</h3>
@@ -118,7 +110,7 @@
 				id="lost-city"
 				name="city"
 				label="Ville"
-				placeholder="Montpellier"
+				placeholder="ex. : Montpellier"
 				bind:value={$formData.city}
 				error={$errors.city?.[0]}
 				required
@@ -128,7 +120,7 @@
 				id="lost-postal-code"
 				name="postalCode"
 				label="Code postal"
-				placeholder="34000"
+				placeholder="ex. : 34000"
 				bind:value={$formData.postalCode}
 				error={$errors.postalCode?.[0]}
 				required
@@ -163,7 +155,7 @@
 				name="phone"
 				label="Téléphone"
 				type="tel"
-				placeholder="06 12 34 56 78"
+				placeholder="ex. : 06 12 34 56 78"
 				bind:value={$formData.phone}
 				error={$errors.phone?.[0]}
 				required

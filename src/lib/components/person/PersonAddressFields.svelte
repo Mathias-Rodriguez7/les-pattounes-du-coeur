@@ -64,7 +64,7 @@
 					name="address"
 					label={streetLabel}
 					bind:value={address}
-					placeholder="12 rue de la Paix"
+					placeholder="ex. : 12 rue de la Paix"
 					error={errors.address}
 					required={streetRequired}
 					size="sm"
@@ -76,7 +76,7 @@
 				name="city"
 				label="Ville"
 				bind:value={city}
-				placeholder="Montpellier"
+				placeholder="ex. : Montpellier"
 				error={errors.city}
 				{required}
 				size="sm"
@@ -87,7 +87,7 @@
 				name="postalCode"
 				label="Code postal"
 				bind:value={postalCode}
-				placeholder="34000"
+				placeholder="ex. : 34000"
 				error={errors.postalCode}
 				required={postalCodeRequired}
 				size="sm"

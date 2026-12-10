@@ -131,7 +131,6 @@
 							name="firstName"
 							label="Prénom"
 							bind:value={editData.data.firstName}
-							placeholder="Jean"
 							error={formErrors.firstName}
 							required
 							size="sm"
@@ -142,7 +141,6 @@
 							name="lastName"
 							label="Nom"
 							bind:value={editData.data.lastName}
-							placeholder="Dupont"
 							error={formErrors.lastName}
 							required
 							size="sm"
@@ -173,7 +171,7 @@
 						name="phone"
 						label="Téléphone"
 						bind:value={editData.data.phone}
-						placeholder="06 12 34 56 78"
+						placeholder="ex. : 06 12 34 56 78"
 						error={formErrors.phone}
 						required
 						size="sm"
@@ -185,7 +183,7 @@
 						label="Email"
 						type="email"
 						bind:value={editData.email}
-						placeholder="jean@example.com"
+						placeholder="ex. : jean@exemple.fr"
 						error={formErrors.email}
 						required
 						size="sm"

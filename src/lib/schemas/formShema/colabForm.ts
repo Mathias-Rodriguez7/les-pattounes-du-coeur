@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { spamShape } from '#lib/schemas/spam.ts';
 import { emailField, phoneField } from '#lib/schemas/fields.ts';
 
 //
@@ -46,6 +47,9 @@ export const colabStep2Schema = z.object({
 //
 
 export const colabForm = colabStep1Schema.extend(colabStep2Schema.shape);
+
+// Le formulaire public : + l'anti-spam (colabForm sert aussi au schéma de mise à jour)
+export const colabPublicForm = colabForm.extend(spamShape);
 
 //
 // TYPES

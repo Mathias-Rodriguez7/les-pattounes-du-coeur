@@ -7,6 +7,7 @@
 //
 // 2. Erreurs après envoi : quand le serveur signale des champs en erreur (aria-invalid),
 //    on fait défiler jusqu'au PREMIER et on y place le curseur.
+import { tick } from 'svelte';
 
 const dirtyForms = new Set<HTMLFormElement>();
 
@@ -29,12 +30,21 @@ function guardedForm(target: EventTarget | null): HTMLFormElement | null {
 	return form && form.dataset.guard !== 'off' ? form : null;
 }
 
-function focusFirstInvalid(form: HTMLFormElement): boolean {
+function focusFirstInvalid(form: ParentNode): boolean {
 	const field = form.querySelector<HTMLElement>('[aria-invalid="true"]');
 	if (!field) return false;
 	field.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	field.focus({ preventScroll: true });
 	return true;
+}
+
+/**
+ * Va au premier champ en erreur, une fois les erreurs affichées (après tick).
+ * Pour les formulaires en étapes : au clic sur « Suivant » refusé, le focus restait sur le bouton.
+ */
+export async function focusFirstError(root: ParentNode = document): Promise<void> {
+	await tick();
+	focusFirstInvalid(root);
 }
 
 /** Après un envoi : guette l'apparition des erreurs (3 s au plus) et va à la première */

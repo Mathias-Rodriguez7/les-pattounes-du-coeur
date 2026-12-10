@@ -87,7 +87,15 @@
 	<Popover.Root bind:open>
 		<Popover.Trigger id="{id}-date">
 			{#snippet child({ props })}
-				<Button {...props} variant="outline" class="w-full justify-between font-normal">
+				<!-- aria-invalid + aria-describedby : le message d'erreur est lu avec le champ,
+				     et le focus « premier champ en erreur » le trouve (review frontend) -->
+				<Button
+					{...props}
+					variant="outline"
+					aria-invalid={error ? 'true' : undefined}
+					aria-describedby={error ? `${id}-error` : undefined}
+					class="w-full justify-between font-normal {error ? 'border-red-500' : ''}"
+				>
 					{#if calendarValue}
 						{format(calendarValue.toDate(getLocalTimeZone()), 'dd. MM. yyyy', { locale: fr })}
 					{:else}
@@ -114,5 +122,5 @@
 		</Popover.Content>
 	</Popover.Root>
 
-	<FieldError {error} />
+	<FieldError id="{id}-error" {error} />
 </div>

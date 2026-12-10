@@ -31,9 +31,15 @@
 	} from '#lib/constants/forms.ts';
 	import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 	import FormThanks from '#lib/components/forms/FormThanks.svelte';
+	import { focusFirstError } from '#lib/forms/formGuard.ts';
+	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { goto } from '$app/navigation';
+	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
 
 	let { data }: { data: { form: SuperValidated<Infer<typeof adoptionFormSchema>> } } = $props();
+
+	// Le navigateur peut préremplir les champs (person : contact + adresse postale)
+	setAutofill('person');
 
 	let sent = $state(false);
 	let step = $state(1);
@@ -84,6 +90,8 @@
 		const flat = zodFieldErrors(result.error) as Record<string, string[]>;
 		errors.update(($e) => ({ ...$e, ...flat }));
 		toast.error('Corrigez les champs signalés en rouge');
+		// Le focus allait rester sur « Suivant » : on va au premier champ en erreur
+		void focusFirstError();
 		return false;
 	}
 
@@ -183,6 +191,8 @@
 					/>
 				{:else}
 					<form method="POST" use:enhance class="space-y-6">
+						<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
+						<SpamTrap idPrefix="adoption" />
 						<!-- 👤 STEP 1 : PROFIL -->
 						<div class:hidden={step !== 1} class="space-y-4">
 							<SectionCard
@@ -198,7 +208,6 @@
 										required
 										size="sm"
 										bind:value={$formData.firstName}
-										placeholder="Jean"
 										error={$errors.firstName?.[0]}
 									/>
 									<InputField
@@ -208,7 +217,6 @@
 										required
 										size="sm"
 										bind:value={$formData.lastName}
-										placeholder="Dupont"
 										error={$errors.lastName?.[0]}
 									/>
 									<DatePicker
@@ -237,7 +245,7 @@
 										required
 										size="sm"
 										bind:value={$formData.email}
-										placeholder="jean@example.com"
+										placeholder="ex. : jean@exemple.fr"
 										error={$errors.email?.[0]}
 									/>
 									<InputField
@@ -246,7 +254,7 @@
 										label="Téléphone"
 										required
 										size="sm"
-										placeholder="06 12 34 56 78"
+										placeholder="ex. : 06 12 34 56 78"
 										bind:value={$formData.phone}
 										error={$errors.phone?.[0]}
 									/>
@@ -266,7 +274,7 @@
 										required
 										size="sm"
 										bind:value={$formData.address}
-										placeholder="123 rue de la Paix"
+										placeholder="ex. : 12 rue de la Paix"
 										error={$errors.address?.[0]}
 									/>
 									<div class="grid grid-cols-3 gap-4">
@@ -277,7 +285,7 @@
 											required
 											size="sm"
 											bind:value={$formData.city}
-											placeholder="Montpellier"
+											placeholder="ex. : Montpellier"
 											error={$errors.city?.[0]}
 										/>
 										<InputField
@@ -287,7 +295,7 @@
 											required
 											size="sm"
 											bind:value={$formData.postalCode}
-											placeholder="34000"
+											placeholder="ex. : 34000"
 											error={$errors.postalCode?.[0]}
 										/>
 										{#if $formData.city?.toLowerCase() === 'montpellier'}

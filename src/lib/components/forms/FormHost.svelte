@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { setAutofill } from '#lib/forms/autofill.ts';
 	import KnownPersonSummary from './KnownPersonSummary.svelte';
 	import type { KnownPerson } from '#lib/types/form.ts';
 	import { HOUSEHOLD_FIELDS } from '#lib/hosts/household.ts';
@@ -39,6 +40,9 @@
 		 *  L'étape « Vos coordonnées » est passée (déjà remplie), un encadré la résume. */
 		known?: KnownPerson | null;
 	} = $props();
+
+	// Le navigateur peut préremplir les champs (person : contact + adresse postale)
+	setAutofill('person');
 
 	// svelte-ignore state_referenced_locally
 	const firstStep = known ? 2 : 1;
@@ -168,9 +172,12 @@
 		'Présence occasionnelle'
 	].map((label) => ({ value: label, label }));
 	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
+	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
 </script>
 
 <form method="POST" action="?/host" use:enhance class="space-y-8">
+	<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
+	<SpamTrap idPrefix="host" />
 	<!-- Le lien personnel (?lien=…) : désactivé une fois la candidature envoyée -->
 	{#if known}<input
 			type="hidden"
@@ -193,7 +200,6 @@
 				required
 				size="sm"
 				bind:value={$formData.firstName}
-				placeholder="Jean"
 				error={$errors.firstName?.[0]}
 			/>
 			<InputField
@@ -203,7 +209,6 @@
 				required
 				size="sm"
 				bind:value={$formData.lastName}
-				placeholder="Dupont"
 				error={$errors.lastName?.[0]}
 			/>
 			<DatePicker
@@ -225,7 +230,7 @@
 				required
 				size="sm"
 				bind:value={$formData.email}
-				placeholder="jean@example.com"
+				placeholder="ex. : jean@exemple.fr"
 				error={$errors.email?.[0]}
 			/>
 			<InputField
@@ -234,7 +239,7 @@
 				label="Téléphone"
 				required
 				size="sm"
-				placeholder="06 12 34 56 78"
+				placeholder="ex. : 06 12 34 56 78"
 				bind:value={$formData.phone}
 				error={$errors.phone?.[0]}
 			/>
@@ -248,7 +253,7 @@
 				required
 				size="sm"
 				bind:value={$formData.address}
-				placeholder="123 rue de la Paix"
+				placeholder="ex. : 12 rue de la Paix"
 				error={$errors.address?.[0]}
 			/>
 			<div class="grid grid-cols-3 gap-4">
@@ -259,7 +264,7 @@
 					required
 					size="sm"
 					bind:value={$formData.city}
-					placeholder="Montpellier"
+					placeholder="ex. : Montpellier"
 					error={$errors.city?.[0]}
 				/>
 				<InputField
@@ -269,7 +274,7 @@
 					required
 					size="sm"
 					bind:value={$formData.postalCode}
-					placeholder="34000"
+					placeholder="ex. : 34000"
 					error={$errors.postalCode?.[0]}
 				/>
 				{#if $formData.city?.toLowerCase() === 'montpellier'}
@@ -300,7 +305,7 @@
 			name="space"
 			label="Surface du logement (m²)"
 			type="number"
-			placeholder="50"
+			placeholder="ex. : 50"
 			bind:value={$formData.space}
 			error={$errors.space?.[0]}
 			required
@@ -408,7 +413,6 @@
 						name={field.key}
 						label={`${field.label} (${field.hint})`}
 						type="number"
-						placeholder="0"
 						bind:value={
 							() => $formData[field.key] ?? '', (v) => ($formData[field.key] = toNullableNumber(v))
 						}
@@ -513,7 +517,6 @@
 					name="catAdult"
 					label="🐱 Chats adultes"
 					type="number"
-					placeholder="0"
 					bind:value={$formData.catAdult}
 					error={$errors.catAdult?.[0]}
 					size="sm"
@@ -523,7 +526,6 @@
 					name="kitten"
 					label="🐾 Chatons"
 					type="number"
-					placeholder="0"
 					bind:value={$formData.kitten}
 					error={$errors.kitten?.[0]}
 					size="sm"

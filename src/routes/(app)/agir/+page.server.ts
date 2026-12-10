@@ -4,7 +4,7 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { sosFormSchema } from '#lib/schemas/formShema/sosForm.ts';
 import { hostFormSchema } from '#lib/schemas/formShema/hostForm.ts';
 import { volunteerFormSchema } from '#lib/schemas/formShema/volunteerForm.ts';
-import { colabForm } from '#lib/schemas/formShema/colabForm.js';
+import { colabPublicForm } from '#lib/schemas/formShema/colabForm.js';
 import prisma from '#lib/server/prisma.ts';
 import { FormStatus, FormType } from '@prisma/client';
 import { sendLostCatEmail, sendSosAlertEmail } from '#lib/server/mailer.ts';
@@ -12,6 +12,7 @@ import { sendConfirmation } from '#lib/server/formConfirmation.ts';
 import { consumeApplicationLink, knownPersonFromLink } from '#lib/server/forms/applicationLink.ts';
 import { lostCatFormSchema } from '#lib/schemas/formShema/lostCatForm.ts';
 import { SOS_ALERT_TYPES } from '#lib/constants/sos.ts';
+import { isSpam, withoutSpamFields } from '#lib/server/forms/spam.ts';
 
 /** Le message envoyé au visiteur quand l'enregistrement échoue (le détail reste dans les logs) */
 const SAVE_ERROR = "Votre demande n'a pas pu être envoyée. Réessayez dans quelques minutes.";
@@ -50,7 +51,7 @@ export const load = async ({ url }) => {
 		// Affichés à la place de l'étape « Vos coordonnées »
 		knownHost,
 		knownVolunteer,
-		colabForm: await superValidate(zod4(colabForm)),
+		colabForm: await superValidate(zod4(colabPublicForm)),
 		lostCatForm: await superValidate(zod4(lostCatFormSchema))
 	};
 };
@@ -67,11 +68,9 @@ export const actions = {
 			return fail(400, { sosForm: form });
 		}
 
-		// Pot de miel rempli : c'est un robot. On fait comme si tout allait bien, sans rien envoyer
-		// (lui renvoyer une erreur lui apprendrait à contourner la protection)
-		if (form.data.website) {
-			return { sosForm: form };
-		}
+		// Un robot (pot de miel rempli, ou envoi trop rapide) : on fait comme si tout allait bien,
+		// sans rien envoyer (lui renvoyer une erreur lui apprendrait à contourner la protection)
+		if (isSpam(form.data, 'SOS')) return { sosForm: form };
 
 		// Les choix obligatoires sont vérifiés par le schéma ; ici, TypeScript le sait aussi
 		const { alertType, catCount, danger, ...rest } = form.data;
@@ -142,7 +141,7 @@ export const actions = {
 	lostCat: async ({ request }) => {
 		const form = await superValidate(request, zod4(lostCatFormSchema));
 		if (!form.valid) return fail(400, { lostCatForm: form });
-		if (form.data.website) return { lostCatForm: form };
+		if (isSpam(form.data, 'chat perdu')) return { lostCatForm: form };
 
 		try {
 			await sendLostCatEmail(form.data);
@@ -169,6 +168,7 @@ export const actions = {
 		if (!form.valid) {
 			return fail(400, { hostForm: form });
 		}
+		if (isSpam(form.data, 'famille d’accueil')) return { hostForm: form };
 
 		try {
 			await prisma.form.create({
@@ -176,7 +176,7 @@ export const actions = {
 					type: FormType.HOST,
 					status: FormStatus.PENDING,
 					email: form.data.email,
-					data: form.data
+					data: withoutSpamFields(form.data)
 				}
 			});
 		} catch (error) {
@@ -202,6 +202,7 @@ export const actions = {
 		if (!form.valid) {
 			return fail(400, { volunteerForm: form });
 		}
+		if (isSpam(form.data, 'bénévole')) return { volunteerForm: form };
 
 		try {
 			await prisma.form.create({
@@ -209,7 +210,7 @@ export const actions = {
 					type: FormType.VOLUNTEER,
 					status: FormStatus.PENDING,
 					email: form.data.email,
-					data: form.data
+					data: withoutSpamFields(form.data)
 				}
 			});
 		} catch (error) {
@@ -228,11 +229,12 @@ export const actions = {
 	// 🤝 COLAB
 	//
 	colab: async ({ request }) => {
-		const form = await superValidate(request, zod4(colabForm));
+		const form = await superValidate(request, zod4(colabPublicForm));
 
 		if (!form.valid) {
 			return fail(400, { colabForm: form });
 		}
+		if (isSpam(form.data, 'partenariat')) return { colabForm: form };
 
 		try {
 			await prisma.form.create({
@@ -240,7 +242,7 @@ export const actions = {
 					type: FormType.COLAB,
 					status: FormStatus.PENDING,
 					email: form.data.email,
-					data: form.data
+					data: withoutSpamFields(form.data)
 				}
 			});
 		} catch (error) {

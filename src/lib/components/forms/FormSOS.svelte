@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
+	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { sosFormSchema } from '#lib/schemas/formShema/sosForm.ts';
@@ -18,6 +19,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Check, LoaderCircle, LocateFixed, Lock, X } from '@lucide/svelte';
 	import type { SosCatCount, SosDanger } from '@prisma/client';
+	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
 
 	// Le formulaire SOS du site public, en trois parties : ce que la personne voit, où, et elle.
 	// Envoyé : la fenêtre affiche « Et maintenant ? » (onSuccess) et un mail de confirmation part.
@@ -29,6 +31,9 @@
 		/** Envoyé : la page affiche l'écran de remerciement */
 		onSuccess?: () => void;
 	} = $props();
+
+	// Le navigateur peut préremplir les champs (contact : l'adresse saisie est celle du chat, pas de la personne)
+	setAutofill('contact');
 
 	// superForm ne doit recevoir que les données de DÉPART : il gère ensuite son propre état
 	// svelte-ignore state_referenced_locally
@@ -139,23 +144,9 @@
 </script>
 
 <form method="POST" action="?/sos" use:enhance class="grid gap-5">
+	<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
+	<SpamTrap idPrefix="sos" />
 	<RequiredLegend />
-	<!-- Anti-spam : invisible et hors du parcours clavier pour les humains, les robots le remplissent.
-	     style (et non une classe) : ce champ ne doit JAMAIS redevenir visible -->
-	<div
-		style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;"
-		aria-hidden="true"
-	>
-		<label for="sos-website">Site web</label>
-		<input
-			id="sos-website"
-			name="website"
-			type="text"
-			tabindex="-1"
-			autocomplete="off"
-			bind:value={$formData.website}
-		/>
-	</div>
 
 	<!-- ===== CE QUE VOUS VOYEZ ===== -->
 	<section class="grid gap-4" aria-labelledby="sos-part-what">
@@ -274,7 +265,7 @@
 				id="city"
 				name="city"
 				label="Ville"
-				placeholder="Montpellier"
+				placeholder="ex. : Montpellier"
 				bind:value={$formData.city}
 				error={$errors.city?.[0]}
 				required
@@ -284,7 +275,7 @@
 				id="postalCode"
 				name="postalCode"
 				label="Code postal"
-				placeholder="34000"
+				placeholder="ex. : 34000"
 				bind:value={$formData.postalCode}
 				error={$errors.postalCode?.[0]}
 				required
@@ -320,7 +311,7 @@
 				name="phone"
 				label="Téléphone"
 				type="tel"
-				placeholder="06 12 34 56 78"
+				placeholder="ex. : 06 12 34 56 78"
 				bind:value={$formData.phone}
 				error={$errors.phone?.[0]}
 				required

@@ -11,12 +11,26 @@ export const booleanField = () =>
 		.transform((v) => v === true || v === 'true' || v === 'on')
 		.optional();
 
+/** Les messages d'un champ vide : « obligatoire » passe avant « invalide » */
+export const REQUIRED_EMAIL = 'L’email est obligatoire';
+export const REQUIRED_PHONE = 'Le téléphone est obligatoire';
+export const REQUIRED_POSTAL_CODE = 'Le code postal est obligatoire';
+
 /**
  * Champ email normalisé : espaces retirés + minuscules, puis validation.
  * Garantit que tous les emails sont stockés et comparés de la même façon.
  */
 export const emailField = (message = 'Email invalide') =>
-	z.string().trim().toLowerCase().pipe(z.email(message));
+	// Vide : « obligatoire » (avant : « Email invalide », trompeur sur un champ pas encore rempli)
+	z.string().trim().toLowerCase().min(1, REQUIRED_EMAIL).pipe(z.email(message));
+
+/** Code postal français : 5 chiffres. Vide : « obligatoire », mal écrit : « invalide » */
+export const postalCodeField = (message = 'Code postal invalide (5 chiffres)') =>
+	z
+		.string()
+		.trim()
+		.min(1, REQUIRED_POSTAL_CODE)
+		.regex(/^\d{5}$/, message);
 
 /** Un numéro français : 0612345678 ou +33612345678 (une fois les séparateurs retirés) */
 export const PHONE_PATTERN = /^(\+33|0)[1-9](\d{2}){4}$/;
@@ -30,5 +44,6 @@ export const phoneField = (message = 'Numéro de téléphone invalide') =>
 	z
 		.string()
 		.trim()
+		.min(1, REQUIRED_PHONE)
 		.transform((value) => value.replace(/[\s.\-()]/g, ''))
 		.pipe(z.string().regex(PHONE_PATTERN, message));

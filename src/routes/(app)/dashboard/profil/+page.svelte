@@ -262,7 +262,7 @@
 								<InputField
 									id="postalCode"
 									label="Code postal"
-									placeholder="34000"
+									placeholder="ex. : 34000"
 									value={data.volunteer.postalCode}
 									error={errorFor('updateProfile', 'postalCode')}
 									required

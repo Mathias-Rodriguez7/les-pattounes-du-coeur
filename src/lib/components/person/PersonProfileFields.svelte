@@ -42,7 +42,6 @@
 				name="firstName"
 				label="Prénom"
 				bind:value={firstName}
-				placeholder="Jean"
 				error={errors.firstName}
 				required
 				size="sm"
@@ -53,7 +52,6 @@
 				name="lastName"
 				label="Nom"
 				bind:value={lastName}
-				placeholder="Dupont"
 				error={errors.lastName}
 				required
 				size="sm"

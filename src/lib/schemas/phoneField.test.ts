@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { phoneField } from './fields';
+import {
+	emailField,
+	phoneField,
+	postalCodeField,
+	REQUIRED_EMAIL,
+	REQUIRED_PHONE,
+	REQUIRED_POSTAL_CODE
+} from './fields';
 
 describe('phoneField', () => {
 	const phone = phoneField();
@@ -23,5 +30,29 @@ describe('phoneField', () => {
 		const optional = phoneField().optional().nullable();
 		expect(optional.parse(undefined)).toBeUndefined();
 		expect(optional.parse(null)).toBeNull();
+	});
+});
+
+// Un champ vide dit « obligatoire », un champ mal rempli dit « invalide » (review frontend)
+const firstMessage = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
+	result.success ? null : result.error?.issues[0]?.message;
+
+describe('messages des champs vides', () => {
+	it('email : obligatoire puis invalide', () => {
+		expect(firstMessage(emailField().safeParse(''))).toBe(REQUIRED_EMAIL);
+		expect(firstMessage(emailField().safeParse('jean@'))).toBe('Email invalide');
+	});
+
+	it('téléphone : obligatoire puis invalide', () => {
+		expect(firstMessage(phoneField().safeParse('  '))).toBe(REQUIRED_PHONE);
+		expect(firstMessage(phoneField().safeParse('06 12'))).toBe('Numéro de téléphone invalide');
+	});
+
+	it('code postal : obligatoire puis invalide', () => {
+		expect(firstMessage(postalCodeField().safeParse(''))).toBe(REQUIRED_POSTAL_CODE);
+		expect(firstMessage(postalCodeField().safeParse('3400'))).toBe(
+			'Code postal invalide (5 chiffres)'
+		);
+		expect(postalCodeField().parse(' 34000 ')).toBe('34000');
 	});
 });
