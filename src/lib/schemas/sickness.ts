@@ -1,5 +1,6 @@
 import { SicknessStatus } from '@prisma/client';
 import { z } from 'zod';
+import { CAT_DATE_MESSAGE, isWithinCatYears } from '#lib/utils/dateLimits.ts';
 
 const sicknessStatusEnum = z
 	.enum(Object.values(SicknessStatus) as [string, ...string[]])
@@ -9,8 +10,9 @@ const sicknessFieldsSchema = {
 	name: z.string().max(255),
 	description: z.string().optional(),
 	treatment: z.string().optional(),
-	startDate: z.date().optional(),
-	endDate: z.date().optional(),
+	// Pas plus de 40 ans en arrière : une date absurde est refusée avec un message (signalement n°8)
+	startDate: z.date().optional().refine(isWithinCatYears, CAT_DATE_MESSAGE),
+	endDate: z.date().optional().refine(isWithinCatYears, CAT_DATE_MESSAGE),
 	status: sicknessStatusEnum
 };
 

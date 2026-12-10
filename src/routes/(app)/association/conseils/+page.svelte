@@ -3,7 +3,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { FileText, PawPrint, AlertTriangle } from '@lucide/svelte';
 	import { Separator } from '#lib/components/ui/separator/index.js';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 </script>
 
@@ -15,7 +15,7 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-16">
 		<PageHeader
 			title="Conseils"
@@ -46,7 +46,7 @@
 							<a
 								href="https://drive.google.com/file/d/1RykO1L_D0e1Jdfy_5t_NbNuRKgk5JTIk/view?usp=sharing"
 								target="_blank"
-								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover"
 							>
 								📄 Télécharger le protocole
 							</a>
@@ -76,7 +76,7 @@
 							<a
 								href="https://drive.google.com/file/d/1RykO1L_D0e1Jdfy_5t_NbNuRKgk5JTIk/view?usp=sharing"
 								target="_blank"
-								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover"
 							>
 								📄 Télécharger le protocole (entre chats)
 							</a>
@@ -92,7 +92,8 @@
 						<FileText class="h-4 w-4" />
 						Perdu / Trouvé
 					</h2>
-					<Badge variant="secondary">Urgence</Badge>
+					<!-- Rouge : « Urgence » en vert ne collait pas au sens (review frontend) -->
+					<Badge variant="destructive">Urgence</Badge>
 				</div>
 
 				<Accordion.Root type="single">
@@ -103,7 +104,7 @@
 							<a
 								href="https://drive.google.com/file/d/1pLGFdUBs8EqYobSi30-M8oWmdYGA85OB/view?usp=sharing"
 								target="_blank"
-								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover"
 							>
 								📄 Télécharger la fiche
 							</a>
@@ -117,7 +118,7 @@
 							<a
 								href="https://drive.google.com/file/d/1bbi_so6YKm4HT71rJALpIc17Nx0gDbdC/view?usp=sharing"
 								target="_blank"
-								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover"
 							>
 								📄 Télécharger la fiche
 							</a>
@@ -240,4 +241,4 @@
 			</section>
 		</div>
 	</div>
-</main>
+</div>

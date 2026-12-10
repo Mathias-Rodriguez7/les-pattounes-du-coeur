@@ -18,7 +18,7 @@
 	import NewCreateDialog from '#lib/components/news/NewCreateDialog.svelte';
 	import { NEWS_TYPE_OPTIONS } from '#lib/constants/news.js';
 	import { Sparkles } from '@lucide/svelte';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import NewsCatGenerateDialog from '#lib/components/news/NewsCatGenerateDialog.svelte';
 	import NewsShareDialog from '#lib/components/news/NewsShareDialog.svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
@@ -127,7 +127,7 @@
 	/>
 {/snippet}
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">News</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
@@ -242,7 +242,7 @@
 			{/snippet}
 		</ListDetailLayout>
 	</div>
-</main>
+</div>
 
 {#if data.canManageNews}
 	<NewCreateDialog

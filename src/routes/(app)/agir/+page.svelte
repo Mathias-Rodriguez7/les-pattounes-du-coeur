@@ -2,7 +2,7 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import SosStart from '#lib/components/forms/SosStart.svelte';
 	import FormThanks from '#lib/components/forms/FormThanks.svelte';
 	import FormHost from '#lib/components/forms/FormHost.svelte';
@@ -28,7 +28,7 @@
 	// dialog-content.svelte). Il faut redonner les DEUX : un sm: seul est écrasé par son lg:.
 	// Le signalement (pastilles côte à côte, deux colonnes) : plus large. sm: ET lg:, même raison
 	const sosDialogClass =
-		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-3xl lg:max-w-4xl';
+		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-3xl lg:max-w-2xl';
 	const readingDialogClass =
 		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-6xl lg:max-w-6xl transition-[max-width] duration-200';
 
@@ -81,7 +81,7 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
+<div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Agir pour les chats</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-7xl flex-col gap-6">
@@ -100,22 +100,22 @@
 					<Card.Content class="mt-6 space-y-4 p-0">
 						<ul class="space-y-3">
 							<li class="flex items-start gap-3">
-								<span class="mt-1 text-primary">•</span>
+								<span class="mt-1 text-primary" aria-hidden="true">•</span>
 								<span>Chats errants repérés dans les rues</span>
 							</li>
 
 							<li class="flex items-start gap-3">
-								<span class="mt-1 text-primary">•</span>
+								<span class="mt-1 text-primary" aria-hidden="true">•</span>
 								<span>Chats maltraités ou abandonnés</span>
 							</li>
 
 							<li class="flex items-start gap-3">
-								<span class="mt-1 text-primary">•</span>
+								<span class="mt-1 text-primary" aria-hidden="true">•</span>
 								<span>Intervention rapide grâce à vos signalements</span>
 							</li>
 
 							<li class="flex items-start gap-3">
-								<span class="mt-1 text-primary">•</span>
+								<span class="mt-1 text-primary" aria-hidden="true">•</span>
 								<span>Offrez une nouvelle chance à un animal en danger</span>
 							</li>
 						</ul>
@@ -170,7 +170,7 @@
 			<!-- 🏠 FAMILLE -->
 			<Card.Root class="flex flex-col">
 				<Card.Header>
-					<Card.Title class="text-2xl font-bold lg:text-3xl">Devenir Famille d’Accueil</Card.Title>
+					<Card.Title class="text-2xl font-bold lg:text-3xl">Devenir famille d’accueil</Card.Title>
 				</Card.Header>
 
 				<Card.Content class="flex-1 space-y-4 leading-relaxed">
@@ -212,7 +212,7 @@
 			<!-- 🙌 BÉNÉVOLE -->
 			<Card.Root class="flex flex-col">
 				<Card.Header>
-					<Card.Title class="text-2xl font-bold lg:text-3xl">Devenir Bénévole</Card.Title>
+					<Card.Title class="text-2xl font-bold lg:text-3xl">Devenir bénévole</Card.Title>
 				</Card.Header>
 
 				<Card.Content class="flex-1 space-y-4 leading-relaxed">
@@ -288,11 +288,11 @@
 				<div class="flex items-center justify-center p-6">
 					<img
 						src="/img/logo.webp"
-						alt="Collaboration association"
+						alt="Logo des Pattounes du Cœur"
 						class="h-full max-h-70 w-full object-contain"
 					/>
 				</div>
 			</div>
 		</Card.Root>
 	</div>
-</main>
+</div>

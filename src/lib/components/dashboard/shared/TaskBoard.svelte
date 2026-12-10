@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { VolunteerRole } from '@prisma/client';
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/utils/motion.ts';
 	import {
 		ArrowRight,
 		Cat,

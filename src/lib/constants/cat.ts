@@ -46,7 +46,7 @@ export const CAT_SECTION_CONFIG = {
 	placements: { icon: 'house', label: 'Accueil', color: 'blue' },
 	profile: { icon: 'user', label: 'Profil', color: 'emerald' },
 	compatibility: { icon: 'paw', label: 'Compatibilité', color: 'orange' },
-	description: { icon: 'plus', label: 'Description', color: 'gray' },
+	description: { icon: 'fileUser', label: 'Description', color: 'gray' },
 	history: { icon: 'history', label: 'Historique des placements', color: 'gray' },
 	documents: { icon: 'file', label: 'Documents', color: 'amber' },
 	cares: { icon: 'syringe', label: 'Soins', color: 'emerald' }

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { toast } from 'svelte-sonner';
 	import { get } from 'svelte/store';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import {
-		colabForm,
+		colabPublicForm,
 		colabStep1Schema,
 		colabStep2Schema
 	} from '#lib/schemas/formShema/colabForm.ts';
@@ -17,20 +17,24 @@
 		data,
 		onSuccess
 	}: {
-		data: SuperValidated<Infer<typeof colabForm>>;
+		data: SuperValidated<Infer<typeof colabPublicForm>>;
 		/** Envoyé : la page referme la fenêtre (un formulaire vidé mais resté ouvert affichait
 		 *  « Ce champ est obligatoire » sous chaque champ déjà rempli une fois) */
 		onSuccess?: () => void;
 	} = $props();
 
+	// Le navigateur peut préremplir les champs (contact : l'adresse saisie est celle du chat, pas de la personne)
+	setAutofill('contact');
+
 	let step = $state(1);
-	const totalSteps = 2;
-	const progress = $derived(((step - 1) / (totalSteps - 1)) * 100);
+	// Le nom des étapes : l'en-tête et le bouton « Suivant : … » (FormSteps, FormStepNav)
+	const STEPS = ['Vous', 'Partenariat'];
+	const totalSteps = STEPS.length;
 
 	// superForm ne doit recevoir que les données de DÉPART : il gère ensuite son propre état
 	// svelte-ignore state_referenced_locally
 	const form = superForm(data, {
-		validators: zod4Client(colabForm),
+		validators: zod4Client(colabPublicForm),
 		onResult({ result }) {
 			if (result.type === 'success') {
 				// Pas de message : la fenêtre affiche « Et maintenant ? » (onSuccess)
@@ -79,10 +83,16 @@
 		if (step > 1) step--;
 	}
 	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
+	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
+	import FormSteps from '#lib/components/forms/FormSteps.svelte';
+	import FormStepNav from '#lib/components/forms/FormStepNav.svelte';
 </script>
 
 <form method="POST" action="?/colab" use:enhance class="space-y-8">
+	<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
+	<SpamTrap idPrefix="colab" />
 	<RequiredLegend />
+	<FormSteps steps={STEPS} current={step} />
 	<!-- STEP 1: INFORMATIONS -->
 	<div class:hidden={step !== 1} class="space-y-6">
 		<div class="space-y-2">
@@ -135,7 +145,7 @@
 				id="phone"
 				name="phone"
 				label="Téléphone"
-				placeholder="06 12 34 56 78"
+				placeholder="ex. : 06 12 34 56 78"
 				bind:value={$formData.phone}
 				error={$errors.phone?.[0]}
 				required
@@ -174,43 +184,13 @@
 		/>
 	</div>
 
-	<!-- NAVIGATION -->
-	<div class="flex justify-between pt-4">
-		{#if step > 1}
-			<button type="button" onclick={prevStep} class="flex items-center gap-2">
-				<ChevronLeft class="h-4 w-4" />
-				Retour
-			</button>
-		{:else}
-			<span></span>
-		{/if}
-
-		{#if step < totalSteps}
-			<button type="button" onclick={nextStep} class="flex items-center gap-2">
-				Suivant
-				<ChevronRight class="h-4 w-4" />
-			</button>
-		{:else}
-			<button
-				type="submit"
-				disabled={$delayed}
-				class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-			>
-				{$delayed ? 'Envoi...' : 'Envoyer la demande'}
-			</button>
-		{/if}
-	</div>
-
-	<!-- PROGRESS -->
-	<div class="space-y-2 pt-4">
-		<div class="h-2 w-full rounded-full bg-muted">
-			<div
-				class="h-2 rounded-full bg-primary transition-all duration-300"
-				style={`width: ${progress}%`}
-			></div>
-		</div>
-		<p class="text-center text-xs text-muted-foreground">
-			Étape {step} / {totalSteps}
-		</p>
-	</div>
+	<!-- NAVIGATION : la même partout (FormStepNav) -->
+	<FormStepNav
+		{step}
+		steps={STEPS}
+		submitLabel="Envoyer la demande"
+		submitting={$delayed}
+		onPrev={prevStep}
+		onNext={nextStep}
+	/>
 </form>

@@ -10,7 +10,7 @@
 		PawPrint,
 		SlidersHorizontal
 	} from '@lucide/svelte';
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/utils/motion.ts';
 	import type { HostFull } from '#lib/types/host.ts';
 	import { columns as defaultColumns, type ColumnDef } from './columns';
 	import HostPlacementRow from './HostPlacementRow.svelte';

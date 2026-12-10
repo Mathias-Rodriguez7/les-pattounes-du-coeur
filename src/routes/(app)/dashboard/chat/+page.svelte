@@ -28,7 +28,7 @@
 	import type { Task } from '#lib/tasks/tasks.ts';
 	import CatRow from '#lib/components/cats/CatRow.svelte';
 	import { ASSO_CAT_STATUS, CAT_AGE, CAT_SEX } from '#lib/constants/cat.js';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import TableToolbar from '#lib/components/tables/TableToolbar.svelte';
 	import { getAdoptionTone } from '#lib/utils/adoption.ts';
 	import { untrack } from 'svelte';
@@ -461,7 +461,7 @@
 	<title>Chats – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<!-- ================= STATS ================= -->
 		<StatCards cards={statCards} class="grid-cols-2 sm:grid-cols-3 xl:grid-cols-5" />
@@ -476,7 +476,7 @@
 							class="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2"
 						>
 							<!-- Les onglets font office de titre ; le titre reste pour les lecteurs d'écran -->
-							<Card.Title class="sr-only" role="heading" aria-level={1}>Chats</Card.Title>
+							<Card.Title class="sr-only" as="h1">Chats</Card.Title>
 							<div
 								class="flex w-full items-center justify-between gap-2"
 								bind:clientWidth={headerWidth}
@@ -667,7 +667,7 @@
 			{/snippet}
 		</ListDetailLayout>
 	</div>
-</main>
+</div>
 
 <NewCatKindDialog
 	bind:open={newCatKindOpen}

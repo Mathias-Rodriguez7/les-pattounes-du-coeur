@@ -154,10 +154,11 @@ model Cat {
   isFivTest           Boolean @default(false) @map("is_fiv_test")
   isDeworming         Boolean @default(false) @map("is_deworming")
   description         String? @db.Text
-  isOkCat             Boolean? @default(false) @map("is_ok_cat")
-  isOkDog             Boolean? @default(false) @map("is_ok_dog")
-  isOkChild           Boolean? @default(false) @map("is_ok_child")
-  isOutside           Boolean? @default(false) @map("is_outside")
+  // Compatibilités : null = « Non renseigné » (plus de false par défaut, qui se lisait « Non »)
+  isOkCat             Boolean? @map("is_ok_cat")
+  isOkDog             Boolean? @map("is_ok_dog")
+  isOkChild           Boolean? @map("is_ok_child")
+  isOutside           Boolean? @map("is_outside")
   isIdentify          Boolean @default(false) @map("is_identify")
   chipId              String? @unique @db.VarChar(255) @map("chip_id")
   tattooId            String? @unique @db.VarChar(50) @map("tattoo_id")
@@ -207,9 +208,9 @@ model FreeCatInfo {
   payer      SterilizationPayer
   payerOther String? @map("payer_other") @db.VarChar(255)
 
-  // Le lieu de relâchage, comme le lieu d'un SOS
-  address    String  @db.VarChar(500)
-  city       String  @db.VarChar(100)
+  // Le lieu de relâchage, comme le lieu d'un SOS : un point GPS, ou une adresse et sa ville
+  address    String? @db.VarChar(500)
+  city       String? @db.VarChar(100)
   postalCode String? @map("postal_code") @db.VarChar(10)
   district   District?
   latitude   Float?

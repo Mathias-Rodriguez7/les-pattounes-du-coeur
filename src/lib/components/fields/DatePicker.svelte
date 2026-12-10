@@ -12,6 +12,7 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { fr } from 'date-fns/locale';
 	import { format } from 'date-fns';
+	import { CAT_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
 
 	interface Props {
 		value?: Date;
@@ -21,7 +22,10 @@
 		label?: string;
 		/** Champ obligatoire : l'astérisque rouge, comme InputField (la règle reste dans le schéma) */
 		required?: boolean;
-		/** La première date permise (rien : pas de limite) */
+		/**
+		 * La première date permise. Par défaut il y a 40 ans (une date liée à un chat) ;
+		 * la date de naissance d'une personne passe yearsAgo(PERSON_MAX_YEARS)
+		 */
 		minValue?: Date;
 		/**
 		 * La dernière date permise. Par défaut aujourd'hui (une date de naissance, un soin passé…) ;
@@ -37,18 +41,25 @@
 		error,
 		label = "Date d'anniversaire",
 		required = false,
-		minValue,
+		minValue = yearsAgo(CAT_MAX_YEARS),
 		maxValue
 	}: Props = $props();
 
 	const toCalendarDate = (date: Date) =>
 		new CalendarDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
-	const calendarMin = $derived(minValue ? toCalendarDate(minValue) : undefined);
+	const calendarMin = $derived(toCalendarDate(minValue));
 	const calendarMax = $derived(maxValue ? toCalendarDate(maxValue) : today(getLocalTimeZone()));
 
 	const id = crypto.getRandomValues(new Uint8Array(4)).reduce((acc, x) => acc + x.toString(16), '');
 
 	let open = $state(false);
+
+	// Le mois affiché à l'ouverture : la date choisie, sinon la date la plus récente permise.
+	// Une date de naissance d'adulte s'ouvre ainsi sur « il y a 18 ans », pas sur aujourd'hui (grisé)
+	let placeholder = $state<CalendarDateType | undefined>(undefined);
+	$effect(() => {
+		if (open) placeholder = calendarValue ?? calendarMax;
+	});
 
 	// Se recalcule quand `value` change, mais l'utilisateur peut la modifier via le calendrier
 	let calendarValue = $derived<CalendarDateType | undefined>(
@@ -83,7 +94,15 @@
 	<Popover.Root bind:open>
 		<Popover.Trigger id="{id}-date">
 			{#snippet child({ props })}
-				<Button {...props} variant="outline" class="w-full justify-between font-normal">
+				<!-- aria-invalid + aria-describedby : le message d'erreur est lu avec le champ,
+				     et le focus « premier champ en erreur » le trouve (review frontend) -->
+				<Button
+					{...props}
+					variant="outline"
+					aria-invalid={error ? 'true' : undefined}
+					aria-describedby={error ? `${id}-error` : undefined}
+					class="w-full justify-between font-normal {error ? 'border-red-500' : ''}"
+				>
 					{#if calendarValue}
 						{format(calendarValue.toDate(getLocalTimeZone()), 'dd. MM. yyyy', { locale: fr })}
 					{:else}
@@ -95,10 +114,14 @@
 		</Popover.Trigger>
 
 		<Popover.Content class="w-auto overflow-hidden p-0" align="start">
+			<!-- disableDaysOutsideMonth : les jours grisés des mois voisins ne se cliquent pas.
+			     Cliquer le 31/12 d'une année absente de la liste faisait planter la page (signalement n°8) -->
 			<Calendar
 				type="single"
 				bind:value={calendarValue}
+				bind:placeholder
 				captionLayout="dropdown"
+				disableDaysOutsideMonth
 				onValueChange={handleValueChange}
 				minValue={calendarMin}
 				maxValue={calendarMax}
@@ -107,5 +130,5 @@
 		</Popover.Content>
 	</Popover.Root>
 
-	<FieldError {error} />
+	<FieldError id="{id}-error" {error} />
 </div>

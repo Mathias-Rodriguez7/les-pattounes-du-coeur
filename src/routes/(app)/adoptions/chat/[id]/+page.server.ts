@@ -7,6 +7,7 @@ import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import { getCatReferentId } from '#lib/server/forms/assignment.ts';
 import { sendConfirmation } from '#lib/server/formConfirmation.ts';
+import { isSpam, withoutSpamFields } from '#lib/server/forms/spam.ts';
 
 export const load: PageServerLoad = async ({ params }) => {
 	// Un id mal formé ferait planter PostgreSQL (colonne uuid) : on répond 404 avant
@@ -34,6 +35,8 @@ export const actions: Actions = {
 		if (!form.valid) {
 			return fail(400, { form });
 		}
+		// Un robot : faux succès, rien d'enregistré (lib/server/forms/spam.ts)
+		if (isSpam(form.data, 'adoption d’un chat')) return { form, success: true };
 
 		// Le load l'a vérifié à l'affichage, mais le chat a pu être adopté entre-temps
 		const cat = await prisma.cat.findFirst({
@@ -65,7 +68,7 @@ export const actions: Actions = {
 					catId: cat.id,
 					// La demande arrive directement chez la bénévole référente du chat
 					assignedToId: await getCatReferentId(cat.id),
-					data: form.data
+					data: withoutSpamFields(form.data)
 				}
 			});
 

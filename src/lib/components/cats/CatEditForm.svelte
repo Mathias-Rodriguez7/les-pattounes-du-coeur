@@ -21,6 +21,7 @@
 	import SelectField from '../fields/SelectField.svelte';
 	import SwitchField from '../fields/SwitchField.svelte';
 	import CheckboxField from '../fields/CheckboxField.svelte';
+	import TriStateField from '#lib/components/fields/TriStateField.svelte';
 	import TextareaField from '../fields/TextareaField.svelte';
 	import DatePicker from '../fields/DatePicker.svelte';
 	import SectionCard from '../cards/SectionCard.svelte';
@@ -211,33 +212,19 @@
 		>
 			<!-- 2 colonnes quand le bloc est large (mobile, tablette), 1 quand il est étroit (PC) -->
 			<div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
-				<CheckboxField
-					id="isOkDog"
-					name="isOkDog"
-					label="OK chiens"
-					checked={editData.isOkDog ?? false}
-					onChange={(value) => (editData.isOkDog = value)}
-				/>
-				<CheckboxField
-					id="isOkCat"
-					name="isOkCat"
-					label="OK chats"
-					checked={editData.isOkCat ?? false}
-					onChange={(value) => (editData.isOkCat = value)}
-				/>
-				<CheckboxField
+				<TriStateField id="isOkDog" name="isOkDog" label="Chien" bind:value={editData.isOkDog} />
+				<TriStateField id="isOkCat" name="isOkCat" label="Chat" bind:value={editData.isOkCat} />
+				<TriStateField
 					id="isOkChild"
 					name="isOkChild"
-					label="OK enfants"
-					checked={editData.isOkChild ?? false}
-					onChange={(value) => (editData.isOkChild = value)}
+					label="Enfant"
+					bind:value={editData.isOkChild}
 				/>
-				<CheckboxField
+				<TriStateField
 					id="isOutside"
 					name="isOutside"
 					label="Accès extérieur"
-					checked={editData.isOutside ?? false}
-					onChange={(value) => (editData.isOutside = value)}
+					bind:value={editData.isOutside}
 				/>
 			</div>
 		</SectionCard>

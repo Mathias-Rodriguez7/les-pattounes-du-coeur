@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { fade } from 'svelte/transition';
+	import { fade } from '#lib/utils/motion.ts';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
@@ -206,7 +206,7 @@
 	<title>Carte – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }} class="flex flex-col gap-4 p-4 sm:p-6 lg:p-10">
+<div in:fade={{ duration: 200 }} class="flex flex-col gap-4 p-4 sm:p-6 lg:p-10">
 	<div class="flex flex-wrap items-center gap-2">
 		<h1 class="mr-2 text-2xl font-bold">Carte</h1>
 
@@ -437,4 +437,4 @@
 			</ul>
 		</section>
 	{/if}
-</main>
+</div>

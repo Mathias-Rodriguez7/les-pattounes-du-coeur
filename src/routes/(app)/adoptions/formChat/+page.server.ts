@@ -6,6 +6,7 @@ import prisma from '#lib/server/prisma.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
 import { sendConfirmation } from '#lib/server/formConfirmation.ts';
+import { isSpam, withoutSpamFields } from '#lib/server/forms/spam.ts';
 
 export const load: PageServerLoad = async () => {
 	return {
@@ -20,6 +21,8 @@ export const actions: Actions = {
 		if (!form.valid) {
 			return fail(400, { form });
 		}
+		// Un robot : faux succès, rien d'enregistré (lib/server/forms/spam.ts)
+		if (isSpam(form.data, 'adoption')) return { form, success: true as const };
 
 		try {
 			await prisma.form.create({
@@ -27,7 +30,7 @@ export const actions: Actions = {
 					type: 'ADOPTION_FLEXIBLE',
 					status: 'PENDING',
 					email: form.data.email,
-					data: form.data
+					data: withoutSpamFields(form.data)
 				}
 			});
 

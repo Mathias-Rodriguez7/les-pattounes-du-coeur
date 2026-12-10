@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/utils/motion.ts';
 	import { ChevronDown, ClockArrowUp } from '@lucide/svelte';
 	import { formatDateNum } from '#lib/utils/date.ts';
 	import { TASK_TAG } from '#lib/constants/tasks.ts';

@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { spamShape } from '#lib/schemas/spam.ts';
 import { District } from '@prisma/client';
-import { emailField, phoneField } from '#lib/schemas/fields.ts';
+import { emailField, phoneField, postalCodeField } from '#lib/schemas/fields.ts';
 
 // 🔧 Helper nombres sécurisés
 const optionalString = (min = 1, msg?: string) =>
@@ -42,7 +43,7 @@ export const step1Schema = z.object({
 	address: z.string().trim().min(1, "L'adresse est obligatoire"),
 	birthDate: adultBirthDate,
 	city: z.string().trim().min(1, 'La ville est obligatoire'),
-	postalCode: z.string().regex(/^\d{5}$/, 'Code postal invalide'),
+	postalCode: postalCodeField(),
 	district: z
 		.enum(Object.values(District) as [string, ...string[]])
 		.nullable()
@@ -68,7 +69,9 @@ export const step2Schema = z.object({
 export const QuickAdoptionFormSchema = z
 	.object({
 		...step1Schema.shape,
-		...step2Schema.shape
+		...step2Schema.shape,
+		// Anti-spam : pot de miel et délai (composant SpamTrap, lib/server/forms/spam.ts)
+		...spamShape
 	})
 	.superRefine((data, ctx) => {
 		if (data.hasGarden && (data.gardenSize === undefined || data.gardenSize === null)) {

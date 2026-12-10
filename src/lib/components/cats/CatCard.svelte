@@ -51,7 +51,8 @@
 
 	<Card.Content class="flex flex-col gap-4">
 		<p class="text-sm leading-relaxed text-muted-foreground">
-			{truncate(cat.description, 60)}...
+			<!-- truncate ajoute déjà « … », seulement si le texte est coupé (avant : « .... ») -->
+			{truncate(cat.description, 60)}
 		</p>
 	</Card.Content>
 </Card.Root>

@@ -58,9 +58,10 @@
 
 			<!-- Contenu : la seule zone qui défile -->
 			<!-- pb (mobile) : la barre d'onglets en bas ne cache pas la fin de la page -->
-			<div class="flex-1 overflow-y-auto pb-24 lg:pb-0">
+			<!-- main : le seul de la page (les pages n'en posent plus) -->
+			<main class="flex-1 overflow-y-auto pb-24 lg:pb-0">
 				{@render children()}
-			</div>
+			</main>
 		</div>
 	</div>
 {:else}
@@ -74,9 +75,11 @@
 		<Navbar adoptableCatsCount={data.adoptableCatsCount} loggedIn={!!data.user} />
 
 		<!-- id : la cible du lien « Aller au contenu » (clavier) -->
-		<div id="contenu" tabindex="-1" class="flex-1 outline-none">
+		<!-- main : le seul de la page (les pages n'en posent plus : la review en trouvait deux sur News,
+		     aucun sur Connexion) -->
+		<main id="contenu" tabindex="-1" class="flex-1 outline-none">
 			{@render children()}
-		</div>
+		</main>
 
 		<Footer />
 	</div>

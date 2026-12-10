@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { spamShape } from '#lib/schemas/spam.ts';
 import { District } from '@prisma/client';
-import { emailField, phoneField } from '#lib/schemas/fields.ts';
+import { emailField, phoneField, postalCodeField } from '#lib/schemas/fields.ts';
 import {
 	CAT_AGE_PREFERENCES,
 	CAT_SEX_PREFERENCES,
@@ -62,7 +63,7 @@ export const step1Schema = z.object({
 	address: z.string().trim().min(1, "L'adresse est obligatoire"),
 	birthDate: adultBirthDate,
 	city: z.string().trim().min(1, 'La ville est obligatoire'),
-	postalCode: z.string().regex(/^\d{5}$/, 'Code postal invalide'),
+	postalCode: postalCodeField(),
 	district: z
 		.enum(Object.values(District) as [string, ...string[]])
 		.nullable()
@@ -139,7 +140,10 @@ export const adoptionFormSchemaBase = z.object({
 	...step3Schema.shape
 });
 
-export const adoptionFormSchema = adoptionFormSchemaBase.superRefine(adoptionFormRefinements);
+// Le formulaire public : + l'anti-spam
+export const adoptionFormSchema = adoptionFormSchemaBase
+	.extend(spamShape)
+	.superRefine(adoptionFormRefinements);
 
 //
 // TYPES

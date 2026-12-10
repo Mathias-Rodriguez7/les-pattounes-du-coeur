@@ -68,7 +68,7 @@
 	</span>
 {/snippet}
 
-<main class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6 lg:py-12">
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6 lg:py-12">
 	{#if form?.success}
 		<!-- FA : inscription terminée. Testé EN PREMIER : après la validation, la page est rechargée
 		     et l'invitation (utilisée, donc supprimée) n'existe plus → le load dit « invalide ».
@@ -256,4 +256,4 @@
 			</Card.Root>
 		</form>
 	{/if}
-</main>
+</div>

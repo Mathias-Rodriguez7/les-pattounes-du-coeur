@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { spamShape } from '#lib/schemas/spam.ts';
 import type { SosCatCount, SosDanger, SosSeenSince } from '@prisma/client';
 import { emailField, phoneField } from '#lib/schemas/fields.ts';
 import {
@@ -57,8 +58,8 @@ export const sosFormSchema = z.object({
 	phone: phoneField(),
 	email: emailField("L'email n'est pas valide"),
 
-	// Anti-spam (« pot de miel ») : champ invisible pour les humains, rempli par les robots
-	website: z.string().optional()
+	// Anti-spam : pot de miel et délai (composant SpamTrap, lib/server/forms/spam.ts)
+	...spamShape
 });
 
 export type SosFormData = z.infer<typeof sosFormSchema>;

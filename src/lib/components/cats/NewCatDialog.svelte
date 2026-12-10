@@ -11,6 +11,7 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { format } from 'date-fns';
 	import CheckboxField from '../fields/CheckboxField.svelte';
+	import TriStateField from '#lib/components/fields/TriStateField.svelte';
 	import DatePicker from '../fields/DatePicker.svelte';
 	import InputField from '../fields/InputField.svelte';
 	import SelectField from '../fields/SelectField.svelte';
@@ -55,10 +56,10 @@
 	let origin = $state('');
 
 	// Compatibilités
-	let isOkDog = $state(false);
-	let isOkCat = $state(false);
-	let isOkChild = $state(false);
-	let isOutside = $state(false);
+	let isOkDog = $state<boolean | null>(null);
+	let isOkCat = $state<boolean | null>(null);
+	let isOkChild = $state<boolean | null>(null);
+	let isOutside = $state<boolean | null>(null);
 
 	// Santé
 	let vaccinate = $state('');
@@ -126,10 +127,10 @@
 		hairLength = '';
 		origin = '';
 
-		isOkDog = false;
-		isOkCat = false;
-		isOkChild = false;
-		isOutside = false;
+		isOkDog = null;
+		isOkCat = null;
+		isOkChild = null;
+		isOutside = null;
 
 		vaccinate = '';
 		isFivTest = false;
@@ -330,36 +331,32 @@
 				>
 					<!-- Libellés courts : 2 colonnes même sur mobile -->
 					<div class="grid grid-cols-2 gap-4">
-						<CheckboxField
+						<TriStateField
 							id="isOkDog"
 							name="isOkDog"
-							label="OK Chien"
-							checked={isOkDog}
-							onChange={(value) => (isOkDog = value)}
+							label="Chien"
+							bind:value={isOkDog}
 							disabled={isSubmitting}
 						/>
-						<CheckboxField
+						<TriStateField
 							id="isOkCat"
 							name="isOkCat"
-							label="OK Chat"
-							checked={isOkCat}
-							onChange={(value) => (isOkCat = value)}
+							label="Chat"
+							bind:value={isOkCat}
 							disabled={isSubmitting}
 						/>
-						<CheckboxField
+						<TriStateField
 							id="isOkChild"
 							name="isOkChild"
-							label="OK Enfant"
-							checked={isOkChild}
-							onChange={(value) => (isOkChild = value)}
+							label="Enfant"
+							bind:value={isOkChild}
 							disabled={isSubmitting}
 						/>
-						<CheckboxField
+						<TriStateField
 							id="isOutside"
 							name="isOutside"
-							label="OK Extérieur"
-							checked={isOutside}
-							onChange={(value) => (isOutside = value)}
+							label="Accès extérieur"
+							bind:value={isOutside}
 							disabled={isSubmitting}
 						/>
 					</div>

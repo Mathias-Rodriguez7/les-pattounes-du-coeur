@@ -38,7 +38,7 @@
 				label="Téléphone"
 				type="tel"
 				bind:value={phone}
-				placeholder="06 12 34 56 78"
+				placeholder="ex. : 06 12 34 56 78"
 				error={errors.phone}
 				required
 				size="sm"
@@ -50,7 +50,7 @@
 				label="Email"
 				type="email"
 				bind:value={email}
-				placeholder="jean@example.com"
+				placeholder="ex. : jean@exemple.fr"
 				error={errors.email}
 				required
 				size="sm"

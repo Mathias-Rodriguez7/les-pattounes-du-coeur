@@ -21,7 +21,8 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 	// Le nombre de chats à adopter, affiché dans le menu public (« 12 chats attendent… »).
 	// Pour tout le monde : une bénévole connectée voit aussi le site public avec sa navbar.
 	const adoptableCatsCount = await prisma.cat.count({
-		where: { isVisible: true, status: 'AVAILABLE' }
+		// Sans les chats réservés : ils ont déjà une famille (review : « 5 chats » avec Câline réservée)
+		where: { isVisible: true, status: 'AVAILABLE', reservedAt: null }
 	});
 
 	return {

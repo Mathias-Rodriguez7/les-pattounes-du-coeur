@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { spamShape } from '#lib/schemas/spam.ts';
 import { emailField, phoneField } from '#lib/schemas/fields.ts';
 
 // « J'ai perdu mon chat » (site public) : un message envoyé aux Pattounes, rien dans l'outil
@@ -30,6 +31,6 @@ export const lostCatFormSchema = z.object({
 	phone: phoneField(),
 	email: emailField("L'email n'est pas valide"),
 
-	// Anti-spam (« pot de miel ») : champ invisible pour les humains, rempli par les robots
-	website: z.string().optional()
+	// Anti-spam : pot de miel et délai (composant SpamTrap, lib/server/forms/spam.ts)
+	...spamShape
 });

@@ -34,7 +34,7 @@
 		HOST_BABY_FEEDING_OPTIONS,
 		HOST_TYPES
 	} from '#lib/constants/host.js';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import TableToolbar from '#lib/components/tables/TableToolbar.svelte';
 	import { untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -311,7 +311,7 @@
 	<title>Familles d'accueil – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Familles d'accueil</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
@@ -540,7 +540,7 @@
 			{/snippet}
 		</ListDetailLayout>
 	</div>
-</main>
+</div>
 
 <NewHostDialog
 	bind:open={newHostOpen}

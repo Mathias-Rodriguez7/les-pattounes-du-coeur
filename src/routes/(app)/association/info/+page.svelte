@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -24,7 +24,7 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-4 sm:p-8 lg:p-16">
 		<PageHeader title="L'association" />
 		<section>
@@ -32,12 +32,12 @@
 				<div class="flex-1">
 					<Card.Root>
 						<Card.Header>
-							<Card.Title>Présentation de l’association</Card.Title>
+							<Card.Title as="h2">Présentation de l’association</Card.Title>
 							<Card.Description>
 								Créée en février 2013, Les Pattounes du Cœur est une association de protection
-								féline basée à Montpellier et ses alentours. Née de l’initiative de passionnées
-								rassemblées autour d'une même cause : venir en aide aux chats abandonnés et sans
-								foyer.
+								féline basée à Montpellier et active dans ses alentours. Née de l’initiative de
+								passionnées rassemblées autour d'une même cause : venir en aide aux chats abandonnés
+								et sans foyer.
 							</Card.Description>
 						</Card.Header>
 
@@ -60,7 +60,7 @@
 				<div class="flex-1">
 					<Card.Root>
 						<Card.Header>
-							<Card.Title>Les actions de l’association</Card.Title>
+							<Card.Title as="h2">Les actions de l’association</Card.Title>
 							<Card.Description>
 								Sur le terrain, l’association intervient auprès des chats errants pour les soigner,
 								les stériliser et les identifier. Cette approche permet de stabiliser les
@@ -128,7 +128,7 @@
 		<section>
 			<Card.Root>
 				<Card.Header>
-					<Card.Title>Présentation des rôles dans l’association</Card.Title>
+					<Card.Title as="h2">Présentation des rôles dans l’association</Card.Title>
 				</Card.Header>
 
 				<Card.Content class="flex flex-col gap-4">
@@ -145,7 +145,7 @@
 							tout en leur apportant plein d’amour.
 						</li>
 						<li>
-							<span class="font-bold">Les bénévoles trappeur-ses</span> s’occupent des soins et stérilisations
+							<span class="font-bold">Les bénévoles trappeur·euses</span> s’occupent des soins et stérilisations
 							des chats errants. À l’aide d’une cage trappe, les chats sauvages peuvent être récupérés,
 							et sont ensuite libérés après les soins.
 						</li>
@@ -159,14 +159,14 @@
 							de récupérer les dons et de fournir le matériel aux familles d’accueil.
 						</li>
 						<li>
-							<span class="font-bold">Les bénévoles administratif</span> gèrent le tri des mails, la gestion
-							des registres et des suivis, les entretiens aux familles d’accueil et bénévoles, la trésorerie,
-							et plein d’autres tâches invisibles mais très utiles !
+							<span class="font-bold">Les bénévoles administratifs</span> gèrent le tri des mails, la
+							gestion des registres et des suivis, les entretiens aux familles d’accueil et bénévoles,
+							la trésorerie, et plein d’autres tâches invisibles mais très utiles !
 						</li>
 						<li>
 							<span class="font-bold">Les bénévoles trajet</span> interviennent ponctuellement pour emmener
-							un chat chez le véto, chez sa nouvelle famille d’accueil, ou encore pour récupérer un minou
-							abandonné.
+							un chat chez le vétérinaire, chez sa nouvelle famille d’accueil, ou encore pour récupérer
+							un minou abandonné.
 						</li>
 						<li>
 							<span class="font-bold">Les bénévoles événementiel</span> organisent les événements ou y
@@ -180,9 +180,8 @@
 					</ul>
 
 					<div class="mt-4 flex">
-						<a href={resolve(`association/news`)}
-							><Button><span class="flex items-center gap-2">Nous rejoindre</span></Button></a
-						>
+						<!-- « Nous rejoindre » : la page Agir (devenir bénévole ou famille d'accueil), pas les news -->
+						<Button href={resolve('agir')}>Nous rejoindre</Button>
 					</div>
 				</Card.Content>
 			</Card.Root>
@@ -228,7 +227,7 @@
 		<section>
 			<Card.Root>
 				<Card.Header>
-					<Card.Title>Nos partenaires</Card.Title>
+					<Card.Title as="h2">Nos partenaires</Card.Title>
 					<Card.Description
 						>L’association n’est pas seule dans ses actions ! Nous recevons des financements et
 						collaborons avec de nombreux partenaires, que nous remercions chaleureusement.
@@ -309,14 +308,21 @@
 						</div>
 
 						<div>
-							<!-- Un bouton (et plus un lien) : il ouvre le dialogue au lieu de quitter la page -->
+							<!-- Le logo mène au site de SAFTI, comme les autres partenaires ; les photos du
+							     partenariat restent accessibles par le petit lien en dessous -->
+							<a href="https://www.safti.fr/" target="_blank" rel="noopener noreferrer">
+								<img
+									src="/img/partners/safti.png"
+									alt="Safti"
+									class="mx-auto h-20 object-contain"
+								/>
+							</a>
 							<button
 								type="button"
-								class="mx-auto block cursor-pointer rounded-md transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+								class="mx-auto mt-1 block text-xs text-primary-text underline underline-offset-4 transition-opacity hover:opacity-70"
 								onclick={() => (saftiOpen = true)}
-								aria-label="Voir les images du partenariat avec Safti"
 							>
-								<img src="/img/partners/safti.png" alt="Safti" class="h-20 object-contain" />
+								Voir les photos du partenariat
 							</button>
 						</div>
 
@@ -367,4 +373,4 @@
 			</div>
 		</Dialog.Content>
 	</Dialog.Root>
-</main>
+</div>

@@ -45,7 +45,7 @@
 		startDate = sickness?.startDate ? new Date(sickness.startDate) : undefined;
 		endDate = sickness?.endDate ? new Date(sickness.endDate) : undefined;
 		status = sickness?.status ?? 'ACTIVE';
-		formErrors = { name: '' };
+		formErrors = { name: '', startDate: '', endDate: '' };
 	}
 
 	// untrack : seul `open` déclenche le remplissage (pas chaque rechargement de `sickness`)
@@ -53,7 +53,7 @@
 		if (open) untrack(fillFromSickness);
 	});
 
-	let formErrors = $state({ name: '' });
+	let formErrors = $state({ name: '', startDate: '', endDate: '' });
 
 	// catId et sicknessId partent déjà dans les champs cachés du formulaire
 	// (avant, ils étaient aussi ajoutés ici : envoyés deux fois)
@@ -67,6 +67,13 @@
 				if (onSuccess) onSuccess();
 			} else if (result.type === 'failure') {
 				console.error('Erreur:', result.data);
+				// Les erreurs du serveur, sous leur champ (ex : une date trop ancienne)
+				const errors = (result.data?.errors ?? {}) as Record<string, string>;
+				formErrors = {
+					name: errors.name ?? '',
+					startDate: errors.startDate ?? '',
+					endDate: errors.endDate ?? ''
+				};
 				toast.error(result.data?.error || 'Erreur lors de l’enregistrement');
 			}
 			await update();
@@ -152,6 +159,7 @@
 					value={startDate}
 					onSelect={(date) => (startDate = date)}
 					label="Date de début"
+					error={formErrors.startDate}
 				/>
 
 				<DatePicker
@@ -159,6 +167,7 @@
 					value={endDate}
 					onSelect={(date) => (endDate = date)}
 					label="Date de fin"
+					error={formErrors.endDate}
 				/>
 			</div>
 

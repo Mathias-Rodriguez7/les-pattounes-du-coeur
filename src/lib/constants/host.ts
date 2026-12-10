@@ -102,7 +102,7 @@ export const HOST_SECTION_CONFIG = {
 	presence: { icon: 'clock', label: 'Présence à domicile', color: 'indigo' },
 	outsideDescription: { icon: 'trees', label: 'Description du jardin', color: 'green' },
 	stopActivity: { icon: 'CircleX', label: "Raison d'arrêt", color: 'red' },
-	additionalInformation: { icon: 'plus', label: 'Infos additionnelles', color: 'gray' },
+	additionalInformation: { icon: 'bookPlus', label: 'Infos additionnelles', color: 'gray' },
 	placements: { icon: 'house', label: 'Placements', color: 'emerald' },
 	motivation: { icon: 'heart', label: 'Motivation', color: 'rose' },
 	notes: { icon: 'note', label: 'Notes de la bénévole', color: 'gray' },

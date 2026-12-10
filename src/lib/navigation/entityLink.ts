@@ -1,6 +1,6 @@
 import { tick } from 'svelte';
 import { page } from '$app/state';
-import { replaceState } from '$app/navigation';
+import { goto } from '$app/navigation';
 import { ENTITY_PARAM } from './entityPages.ts';
 
 // =====================================================================
@@ -29,7 +29,7 @@ export function rememberSelection(id: string | null) {
 
 	// Même page, seul le « ?id » change : resolve() n'a rien à vérifier ici
 	// eslint-disable-next-line svelte/no-navigation-without-resolve
-	replaceState(url, page.state);
+	void goto(url, { state: { ...page.state }, shallow: true, replace: true });
 }
 
 /** Fait défiler la liste jusqu'à la ligne (elle porte data-row-id) */
@@ -50,7 +50,7 @@ export const NEW_PARAM = 'nouveau';
 /**
  * L'adresse demande-t-elle d'ouvrir le formulaire de création ? Si oui, on retire le
  * paramètre (un rechargement de la page ne le rouvrira pas). À appeler dans afterNavigate :
- * replaceState n'est pas permis avant la fin du premier chargement.
+ * le changement d'adresse sans navigation n'est pas permis avant la fin du premier chargement.
  */
 export function takeNewParam(): boolean {
 	if (!page.url.searchParams.has(NEW_PARAM)) return false;
@@ -58,6 +58,6 @@ export function takeNewParam(): boolean {
 	url.searchParams.delete(NEW_PARAM);
 	// Même page, seul le paramètre change : resolve() n'a rien à vérifier ici
 	// eslint-disable-next-line svelte/no-navigation-without-resolve
-	replaceState(url, page.state);
+	void goto(url, { state: { ...page.state }, shallow: true, replace: true });
 	return true;
 }

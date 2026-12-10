@@ -71,10 +71,10 @@
 		isFivTest: false,
 		isDeworming: false,
 		description: '',
-		isOkCat: false,
-		isOkDog: false,
-		isOkChild: false,
-		isOutside: false,
+		isOkCat: null,
+		isOkDog: null,
+		isOkChild: null,
+		isOutside: null,
 		isIdentify: false,
 		chipId: ''
 	});
@@ -98,10 +98,10 @@
 			isFivTest: cat.isFivTest,
 			isDeworming: cat.isDeworming,
 			description: cat.description ?? '',
-			isOkCat: cat.isOkCat ?? false,
-			isOkDog: cat.isOkDog ?? false,
-			isOkChild: cat.isOkChild ?? false,
-			isOutside: cat.isOutside ?? false,
+			isOkCat: cat.isOkCat ?? null,
+			isOkDog: cat.isOkDog ?? null,
+			isOkChild: cat.isOkChild ?? null,
+			isOutside: cat.isOutside ?? null,
 			isIdentify: cat.isIdentify ?? false,
 			chipId: cat.chipId ?? ''
 		};

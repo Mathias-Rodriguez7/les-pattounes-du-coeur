@@ -5,6 +5,7 @@
 	import InputField from '#lib/components/fields/InputField.svelte';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
+	import { PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
 	import PasswordField from '#lib/components/fields/PasswordField.svelte';
 	import { PASSWORD_RULES } from '#lib/schemas/password.ts';
 	import ProfileHeader from '#lib/components/profile/ProfileHeader.svelte';
@@ -25,7 +26,7 @@
 	} from '@lucide/svelte';
 	import { DISTRICT_OPTIONS } from '#lib/utils/districts.ts';
 	import type { ActionData, PageData } from './$types';
-	import { fade } from 'svelte/transition';
+	import { fade } from '#lib/utils/motion.ts';
 	import { format } from 'date-fns';
 	import { fr } from 'date-fns/locale';
 	import { VOLUNTEER_STATUS_OPTIONS, VOLUNTEER_ROLE_OPTIONS } from '#lib/constants/volunteer.ts';
@@ -148,7 +149,7 @@
 	<title>Mon profil – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }} class="min-h-full px-4 py-6 sm:px-6 lg:py-10">
+<div in:fade={{ duration: 200 }} class="min-h-full px-4 py-6 sm:px-6 lg:py-10">
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Mon profil</h1>
 	<div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
@@ -213,6 +214,7 @@
 							<!-- Naissance / Téléphone / (Rôle) : 3 colonnes seulement si le Rôle est affiché -->
 							<div class="grid grid-cols-1 gap-4 {isAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}">
 								<DatePicker
+									minValue={yearsAgo(PERSON_MAX_YEARS)}
 									name="birthDate"
 									label="Date de naissance"
 									value={data.volunteer.birthDate ?? undefined}
@@ -260,7 +262,7 @@
 								<InputField
 									id="postalCode"
 									label="Code postal"
-									placeholder="34000"
+									placeholder="ex. : 34000"
 									value={data.volunteer.postalCode}
 									error={errorFor('updateProfile', 'postalCode')}
 									required
@@ -352,7 +354,7 @@
 		<!-- Sous les deux colonnes, sur toute la largeur : arrêter d'être FA, supprimer son compte -->
 		<ProfileLeaveZone departure={data.departure} hostStop={data.hostStop} />
 	</div>
-</main>
+</div>
 
 <!-- ================= FENÊTRE : EMAIL ================= -->
 <Dialog.Root bind:open={emailDialogOpen}>

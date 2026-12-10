@@ -71,7 +71,7 @@
 				name="email"
 				type="email"
 				autocomplete="email"
-				placeholder="vous@exemple.fr"
+				placeholder="ex. : vous@exemple.fr"
 				required
 			/>
 		</InputGroup.Root>
@@ -99,7 +99,6 @@
 				name="password"
 				type={showPassword ? 'text' : 'password'}
 				autocomplete="current-password"
-				placeholder="••••••••"
 				required
 				onkeydown={checkCapsLock}
 				onkeyup={checkCapsLock}

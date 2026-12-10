@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { NewsType } from '@prisma/client';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { getNewsImage } from '#lib/utils/newsImg.ts';
 	import { formatDate } from '#lib/utils/date.ts';
 
@@ -32,6 +32,8 @@
 	</Card.Content>
 
 	<Card.Footer class="flex justify-end">
-		<Button>Lire la suite</Button>
+		<!-- Un texte qui RESSEMBLE à un bouton : toute la carte est déjà cliquable (bouton sur la page
+		     News, lien sur l'accueil). Un vrai bouton dedans cassait la grille (signalement review). -->
+		<span class={buttonVariants()}>Lire la suite</span>
 	</Card.Footer>
 </Card.Root>

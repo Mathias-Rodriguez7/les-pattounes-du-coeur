@@ -22,6 +22,7 @@
 	import { tick, type Component } from 'svelte';
 	import LoginForm from '#lib/components/auth/LoginForm.svelte';
 	import PawPrint from '#lib/components/icons/PawPrint.svelte';
+	import { PUBLIC_PAGES, SHOP } from '#lib/navigation/publicNav.ts';
 
 	// LE CHEMIN : de la rue au foyer. Des empreintes traversent la barre, de la gauche jusqu'à
 	// la maison où dort le chat (la connexion, cachée). Le logo est posé au centre ; en défilant,
@@ -75,8 +76,8 @@
 
 	const adoptionLinks = $derived<NavLink[]>([
 		{
-			href: '/adoptions/chat',
-			label: 'Chats à adopter',
+			href: `/${PUBLIC_PAGES.cats.path}`,
+			label: PUBLIC_PAGES.cats.label,
 			description:
 				adoptableCatsCount > 1
 					? `${adoptableCatsCount} chats attendent une famille`
@@ -86,16 +87,16 @@
 			icon: Cat
 		},
 		{
-			href: '/adoptions/formChat',
-			label: 'Formulaire d’adoption',
+			href: `/${PUBLIC_PAGES.adoptionForm.path}`,
+			label: PUBLIC_PAGES.adoptionForm.label,
 			description: 'Pour un chat précis ou en général',
 			icon: FileText
 		}
 	]);
 	const SUPPORT_LINKS: NavLink[] = [
 		{
-			href: '/don',
-			label: 'Faire un don',
+			href: `/${PUBLIC_PAGES.donate.path}`,
+			label: PUBLIC_PAGES.donate.label,
 			description: 'HelloAsso ou Teaming',
 			icon: HeartHandshake
 		},
@@ -108,24 +109,29 @@
 		}
 	];
 	const ASSOCIATION_LINKS: NavLink[] = [
-		{ href: '/association/info', label: 'Infos', description: 'Qui sommes-nous ?', icon: Info },
 		{
-			href: '/association/news',
-			label: 'News',
+			href: `/${PUBLIC_PAGES.info.path}`,
+			label: PUBLIC_PAGES.info.label,
+			description: 'Qui sommes-nous ?',
+			icon: Info
+		},
+		{
+			href: `/${PUBLIC_PAGES.news.path}`,
+			label: PUBLIC_PAGES.news.label,
 			description: 'Les dernières nouvelles',
 			icon: Newspaper
 		},
 		{
-			href: '/association/conseils',
-			label: 'Conseils',
+			href: `/${PUBLIC_PAGES.advice.path}`,
+			label: PUBLIC_PAGES.advice.label,
 			description: 'Bien vivre avec son chat',
 			icon: BookOpen
 		},
 		{
-			href: 'https://www.creapourtoi.fr/boutique/',
-			label: 'Boutique',
+			href: SHOP.href,
+			label: SHOP.label,
 			// Guillemets français avec espaces insécables : le nom ne se coupe pas en fin de ligne
-			description: 'Boutique « CreaPourToi », au profit de l’asso',
+			description: 'Boutique « CreaPourToi », au profit de l’association',
 			icon: ShoppingBag,
 			external: true
 		}
@@ -308,7 +314,11 @@
 
 		<!-- Trois colonnes : le logo est TOUJOURS au centre exact, entre les deux moitiés du menu -->
 		<div class="grid h-full grid-cols-[1fr_auto_1fr] items-center">
-			<NavigationMenu.Root viewport={false} class="justify-self-end">
+			<NavigationMenu.Root
+				viewport={false}
+				class="justify-self-end"
+				aria-label="Menu : adoptions et dons"
+			>
 				<NavigationMenu.List class="flex items-center gap-2">
 					<NavigationMenu.Item>
 						<NavigationMenu.Trigger
@@ -330,7 +340,7 @@
 						<NavigationMenu.Trigger
 							data-paw
 							data-current={isIn('/don') || undefined}
-							class="h-10 rounded-full bg-primary px-4 text-base font-medium text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground focus:bg-primary/90 focus:text-primary-foreground data-open:bg-primary/90 data-open:hover:bg-primary/90 data-open:focus:bg-primary/90 data-popup-open:bg-primary/90 data-popup-open:hover:bg-primary/90"
+							class="h-10 rounded-full bg-primary px-4 text-base font-medium text-primary-foreground shadow-sm hover:bg-primary-hover hover:text-primary-foreground focus:bg-primary-hover focus:text-primary-foreground data-open:bg-primary-hover data-open:hover:bg-primary-hover data-open:focus:bg-primary-hover data-popup-open:bg-primary-hover data-popup-open:hover:bg-primary-hover"
 						>
 							<Heart class="mr-1.5 size-4" />
 							Nous soutenir
@@ -364,7 +374,11 @@
 				</a>
 			</div>
 
-			<NavigationMenu.Root viewport={false} class="justify-self-start">
+			<NavigationMenu.Root
+				viewport={false}
+				class="justify-self-start"
+				aria-label="Menu : association et agir"
+			>
 				<NavigationMenu.List class="flex items-center gap-2">
 					<NavigationMenu.Item>
 						<NavigationMenu.Trigger

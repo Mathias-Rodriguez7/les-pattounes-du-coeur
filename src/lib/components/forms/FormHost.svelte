@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { setAutofill } from '#lib/forms/autofill.ts';
 	import KnownPersonSummary from './KnownPersonSummary.svelte';
 	import type { KnownPerson } from '#lib/types/form.ts';
 	import { HOUSEHOLD_FIELDS } from '#lib/hosts/household.ts';
-	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { get } from 'svelte/store';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
@@ -21,6 +21,7 @@
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
+	import { PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
 	import { DISTRICT_OPTIONS } from '#lib/utils/districts.ts';
 	import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 
@@ -39,11 +40,15 @@
 		known?: KnownPerson | null;
 	} = $props();
 
+	// Le navigateur peut préremplir les champs (person : contact + adresse postale)
+	setAutofill('person');
+
 	// svelte-ignore state_referenced_locally
 	const firstStep = known ? 2 : 1;
 	let step = $state(firstStep);
-	const totalSteps = 4;
-	const progress = $derived(((step - 1) / (totalSteps - 1)) * 100);
+	// Le nom des étapes : l'en-tête et le bouton « Suivant : … » (FormSteps, FormStepNav)
+	const STEPS = ['Vous', 'Logement', 'Expérience', 'Engagement'];
+	const totalSteps = STEPS.length;
 
 	// superForm ne doit recevoir que les données de DÉPART : il gère ensuite son propre état
 	// svelte-ignore state_referenced_locally
@@ -167,9 +172,14 @@
 		'Présence occasionnelle'
 	].map((label) => ({ value: label, label }));
 	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
+	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
+	import FormSteps from '#lib/components/forms/FormSteps.svelte';
+	import FormStepNav from '#lib/components/forms/FormStepNav.svelte';
 </script>
 
 <form method="POST" action="?/host" use:enhance class="space-y-8">
+	<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
+	<SpamTrap idPrefix="host" />
 	<!-- Le lien personnel (?lien=…) : désactivé une fois la candidature envoyée -->
 	{#if known}<input
 			type="hidden"
@@ -177,6 +187,7 @@
 			value={page.url.searchParams.get('lien') ?? ''}
 		/>{/if}
 	<RequiredLegend />
+	<FormSteps steps={STEPS} current={step} />
 	<!-- STEP 1 -->
 	<div class:hidden={step !== 1} class="space-y-6">
 		<div class="space-y-2">
@@ -192,7 +203,6 @@
 				required
 				size="sm"
 				bind:value={$formData.firstName}
-				placeholder="Jean"
 				error={$errors.firstName?.[0]}
 			/>
 			<InputField
@@ -202,10 +212,10 @@
 				required
 				size="sm"
 				bind:value={$formData.lastName}
-				placeholder="Dupont"
 				error={$errors.lastName?.[0]}
 			/>
 			<DatePicker
+				minValue={yearsAgo(PERSON_MAX_YEARS)}
 				name="birthDate"
 				value={birthDate}
 				onSelect={onBirthDateSelect}
@@ -223,7 +233,7 @@
 				required
 				size="sm"
 				bind:value={$formData.email}
-				placeholder="jean@example.com"
+				placeholder="ex. : jean@exemple.fr"
 				error={$errors.email?.[0]}
 			/>
 			<InputField
@@ -232,7 +242,7 @@
 				label="Téléphone"
 				required
 				size="sm"
-				placeholder="06 12 34 56 78"
+				placeholder="ex. : 06 12 34 56 78"
 				bind:value={$formData.phone}
 				error={$errors.phone?.[0]}
 			/>
@@ -246,7 +256,7 @@
 				required
 				size="sm"
 				bind:value={$formData.address}
-				placeholder="123 rue de la Paix"
+				placeholder="ex. : 12 rue de la Paix"
 				error={$errors.address?.[0]}
 			/>
 			<div class="grid grid-cols-3 gap-4">
@@ -257,7 +267,7 @@
 					required
 					size="sm"
 					bind:value={$formData.city}
-					placeholder="Montpellier"
+					placeholder="ex. : Montpellier"
 					error={$errors.city?.[0]}
 				/>
 				<InputField
@@ -267,7 +277,7 @@
 					required
 					size="sm"
 					bind:value={$formData.postalCode}
-					placeholder="34000"
+					placeholder="ex. : 34000"
 					error={$errors.postalCode?.[0]}
 				/>
 				{#if $formData.city?.toLowerCase() === 'montpellier'}
@@ -298,7 +308,7 @@
 			name="space"
 			label="Surface du logement (m²)"
 			type="number"
-			placeholder="50"
+			placeholder="ex. : 50"
 			bind:value={$formData.space}
 			error={$errors.space?.[0]}
 			required
@@ -406,7 +416,6 @@
 						name={field.key}
 						label={`${field.label} (${field.hint})`}
 						type="number"
-						placeholder="0"
 						bind:value={
 							() => $formData[field.key] ?? '', (v) => ($formData[field.key] = toNullableNumber(v))
 						}
@@ -511,7 +520,6 @@
 					name="catAdult"
 					label="🐱 Chats adultes"
 					type="number"
-					placeholder="0"
 					bind:value={$formData.catAdult}
 					error={$errors.catAdult?.[0]}
 					size="sm"
@@ -521,7 +529,6 @@
 					name="kitten"
 					label="🐾 Chatons"
 					type="number"
-					placeholder="0"
 					bind:value={$formData.kitten}
 					error={$errors.kitten?.[0]}
 					size="sm"
@@ -571,43 +578,13 @@
 		/>
 	</div>
 
-	<!-- NAVIGATION -->
-	<div class="flex justify-between pt-4">
-		{#if step > 1}
-			<button type="button" onclick={prevStep} class="flex items-center gap-2">
-				<ChevronLeft class="h-4 w-4" />
-				Retour
-			</button>
-		{:else}
-			<span></span>
-		{/if}
-
-		{#if step < totalSteps}
-			<button type="button" onclick={nextStep} class="flex items-center gap-2">
-				Suivant
-				<ChevronRight class="h-4 w-4" />
-			</button>
-		{:else}
-			<button
-				type="submit"
-				disabled={$delayed}
-				class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-			>
-				{$delayed ? 'Envoi...' : 'Envoyer la candidature'}
-			</button>
-		{/if}
-	</div>
-
-	<!-- PROGRESS -->
-	<div class="space-y-2 pt-4">
-		<div class="h-2 w-full rounded-full bg-muted">
-			<div
-				class="h-2 rounded-full bg-primary transition-all duration-300"
-				style={`width: ${progress}%`}
-			></div>
-		</div>
-		<p class="text-center text-xs text-muted-foreground">
-			Étape {step} / {totalSteps}
-		</p>
-	</div>
+	<!-- NAVIGATION : la même partout (FormStepNav) -->
+	<FormStepNav
+		{step}
+		steps={STEPS}
+		submitLabel="Envoyer la candidature"
+		submitting={$delayed}
+		onPrev={prevStep}
+		onNext={nextStep}
+	/>
 </form>

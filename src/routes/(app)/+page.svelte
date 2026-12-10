@@ -3,13 +3,14 @@
 	import CatCard from '#lib/components/cats/CatCard.svelte';
 	import AreaChart from '#lib/components/AreaChart.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
-	import { Plus, Search, Heart, Home, ArrowRight, Pause, Play } from '@lucide/svelte';
+	import { Search, Heart, Home, ArrowRight, Pause, Play } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import SupportCat from '#lib/components/support/SupportCat.svelte';
 	import NewsCard from '#lib/components/news/NewsCard.svelte';
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly, reducedMotion } from '#lib/utils/motion.ts';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { cn } from '#lib/utils.js';
 
 	let { data }: { data: PageData } = $props();
@@ -17,16 +18,28 @@
 	// La vidéo d'accueil (1 Mo, 720p) tourne en boucle : on doit pouvoir l'arrêter (WCAG 2.2.2).
 	// Elle n'est chargée que sur un écran large, sans « économie de données » ni « réduire les
 	// animations » : sinon, l'image fixe (40 Ko) suffit. Au chargement, c'est toujours l'image.
+	// Écran large et « réduire les animations » sont suivis en direct (tablette qu'on tourne,
+	// fenêtre redimensionnée) : pas besoin de recharger. Côté serveur : false, donc l'image
 	let videoPaused = $state(false);
-	let showVideo = $state(false);
+	let video = $state<HTMLVideoElement | null>(null);
+
+	// Lecture/pause à la main plutôt qu'avec bind:paused : play() renvoie une promesse que le
+	// navigateur peut rejeter (vidéo mise en pause pour économiser la batterie, page quittée
+	// pendant le démarrage). Ce refus est normal : on l'ignore au lieu d'une erreur en console.
+	function toggleVideo() {
+		if (!video) return;
+		if (video.paused) video.play().catch(() => {});
+		else video.pause();
+	}
+	const wide = new MediaQuery('min-width: 768px', false);
+	// « Économie de données » n'a pas d'évènement : on le lit une fois, au montage (true d'ici là)
+	let saveData = $state(true);
 	onMount(() => {
-		const wide = window.matchMedia('(min-width: 768px)').matches;
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const saveData =
+		saveData =
 			(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
 			true;
-		showVideo = wide && !reduceMotion && !saveData;
 	});
+	const showVideo = $derived(wide.current && !reducedMotion.current && !saveData);
 </script>
 
 <svelte:head>
@@ -37,25 +50,32 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Les Pattounes du Cœur, association de protection des chats à Montpellier</h1>
 	<div in:fly={{ y: 20, duration: 300 }}>
 		<!-- La vidéo passe SOUS le menu flottant (qui la floute) : la section remonte de la hauteur
 		     du menu (4rem mobile, 4.75rem ordinateur) et grandit d'autant, la partie visible ne change pas -->
 		<section
-			class="relative -mt-16 h-[calc(50vh+4rem)] w-full overflow-hidden md:-mt-[4.75rem] md:h-[calc(50vh+4.75rem)]"
+			class="relative -mt-16 h-[calc(50svh+4rem)] w-full overflow-hidden md:-mt-[4.75rem] md:h-[calc(50svh+4.75rem)]"
 		>
-			<!-- L'image fixe : tout de suite affichée, et seule sur téléphone -->
-			<img
-				src="/img/hero-poster.webp"
-				alt=""
-				fetchpriority="high"
-				class="absolute inset-0 h-full w-full object-cover"
-			/>
+			<!-- L'image fixe : tout de suite affichée, et seule sur téléphone.
+			     Sur téléphone, une photo en portrait (le cadre y est presque carré) ;
+			     le navigateur ne télécharge que celle qui correspond à l'écran -->
+			<picture>
+				<source media="(max-width: 767px)" srcset="/img/hero-mobile.webp" />
+				<img
+					src="/img/hero-poster.webp"
+					alt=""
+					fetchpriority="high"
+					class="absolute inset-0 h-full w-full object-cover"
+				/>
+			</picture>
 			{#if showVideo}
 				<video
-					bind:paused={videoPaused}
+					bind:this={video}
+					onplay={() => (videoPaused = false)}
+					onpause={() => (videoPaused = true)}
 					autoplay
 					muted
 					loop
@@ -70,7 +90,7 @@
 			{#if showVideo}
 				<button
 					type="button"
-					onclick={() => (videoPaused = !videoPaused)}
+					onclick={toggleVideo}
 					aria-label={videoPaused ? 'Lire la vidéo' : 'Mettre la vidéo en pause'}
 					title={videoPaused ? 'Lire la vidéo' : 'Mettre la vidéo en pause'}
 					class="absolute bottom-3 left-3 z-20 flex size-10 items-center justify-center rounded-full bg-background/70 text-foreground shadow-md backdrop-blur transition-colors hover:bg-background/90"
@@ -85,10 +105,7 @@
 				<Card.Root
 					class="relative z-10 border border-accent/40 bg-accent/70 shadow-md backdrop-blur-lg"
 				>
-					<Card.Header
-						><Card.Title>Bienvenue sur le site de l'association Les Pattounes du Cœur !</Card.Title
-						></Card.Header
-					>
+					<Card.Header><Card.Title>Bienvenue chez Les Pattounes du Cœur !</Card.Title></Card.Header>
 					<Card.Content
 						><p>
 							Nous intervenons sur Montpellier et ses alentours auprès des chats errants et
@@ -96,7 +113,7 @@
 						</p></Card.Content
 					>
 					<Card.Footer class="flex justify-end"
-						><a href={resolve(`association/info`)}><Button>En savoir plus</Button></a></Card.Footer
+						><Button href={resolve(`association/info`)}>En savoir plus</Button></Card.Footer
 					>
 				</Card.Root>
 			</div>
@@ -137,7 +154,7 @@
 						interviennent sur Montpellier et ses alentours.
 					</p>
 
-					<a href={resolve('agir')}><Button>Signaler un chat</Button></a>
+					<Button href={resolve('agir')}>Signaler un chat</Button>
 				</div>
 
 				<!-- SÉPARATEUR -->
@@ -159,7 +176,7 @@
 						sociabilisation, afin qu'il retrouve confiance en l'humain avant l'adoption.
 					</p>
 
-					<a href={resolve('association/info')}><Button>Notre mission</Button></a>
+					<Button href={resolve('association/info')}>Notre mission</Button>
 				</div>
 
 				<!-- SÉPARATEUR -->
@@ -180,7 +197,7 @@
 						offrez-lui une vie heureuse et aimée !
 					</p>
 
-					<a href={resolve('adoptions/chat')}><Button>Voir les chats</Button></a>
+					<Button href={resolve('adoptions/chat')}>Voir les chats</Button>
 				</div>
 			</div>
 		</section>
@@ -198,9 +215,7 @@
 			</div>
 
 			<div class="mt-4 flex justify-center">
-				<a href={resolve(`adoptions/chat`)}
-					><Button><span class="flex items-center gap-2">Voir <Plus /></span></Button></a
-				>
+				<Button href={resolve(`adoptions/chat`)}>Voir tous les chats</Button>
 			</div>
 		</section>
 
@@ -211,7 +226,7 @@
 			>
 				<div class="flex w-full lg:w-3/4">
 					<div class="h-full w-full">
-						<AreaChart />
+						<AreaChart data={data.activity} />
 					</div>
 				</div>
 				<div class="flex w-full lg:w-1/4">
@@ -229,9 +244,7 @@
 								<p>Chaque contribution finance directement les soins et les besoins essentiels.</p>
 							</Card.Content>
 							<Card.Footer class="mt-auto flex justify-end p-0">
-								<a href={resolve('don')}>
-									<Button>Faire un don</Button>
-								</a>
+								<Button href={resolve('don')}>Faire un don</Button>
 							</Card.Footer>
 						</div>
 					</Card.Root>
@@ -251,13 +264,11 @@
 			</div>
 
 			<div class="mt-4 flex justify-center">
-				<a href={resolve(`association/news`)}
-					><Button><span class="flex items-center gap-2">Voir <Plus /></span></Button></a
-				>
+				<Button href={resolve(`association/news`)}>Toutes les actus</Button>
 			</div>
 		</section>
 	</div>
 
 	<!-- Le chat Leegloo en bas à droite : partenariat SAFTI et don -->
 	<SupportCat />
-</main>
+</div>

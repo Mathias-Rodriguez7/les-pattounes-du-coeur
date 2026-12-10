@@ -23,7 +23,7 @@
 	// Le filtre par défaut : les demandes encore à traiter (en attente OU en cours)
 	const OPEN = 'OPEN';
 	const statusOptions = [{ value: OPEN, label: 'À traiter' }, ...FORM_STATUS_OPTIONS];
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import TableToolbar from '#lib/components/tables/TableToolbar.svelte';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
@@ -278,7 +278,7 @@
 	<title>Formulaires – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Formulaires</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
@@ -293,7 +293,7 @@
 					<Card.Header class="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2">
 						<!-- Les onglets font office de titre (comme les pages Chats et SOS) ; le titre reste
 						     pour les lecteurs d'écran -->
-						<Card.Title class="sr-only" role="heading" aria-level={2}>{scopeTitle}</Card.Title>
+						<Card.Title class="sr-only" as="h2">{scopeTitle}</Card.Title>
 						<div class="min-w-0 overflow-x-auto">
 							<SegmentedTabs
 								label="Formulaires affichés"
@@ -415,4 +415,4 @@
 			{/snippet}
 		</ListDetailLayout>
 	</div>
-</main>
+</div>

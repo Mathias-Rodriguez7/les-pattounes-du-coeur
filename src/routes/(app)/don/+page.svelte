@@ -2,7 +2,7 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { ExternalLink, Mail } from '@lucide/svelte';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { HELLOASSO_URL, TEAMING_URL } from '#lib/constants/donation.ts';
 	import { CONTACT_EMAIL } from '#lib/constants/contact.ts';
 
@@ -37,7 +37,7 @@
 		},
 		{
 			title: 'Les chats y gagnent',
-			text: "Si l'achat ou la vente se fait avec SAFTI, 10 % de leurs honoraires sont reversés à l'asso, avec un minimum de 835 €."
+			text: "Si l'achat ou la vente se fait avec SAFTI, 10 % de leurs honoraires sont reversés à l'association, avec un minimum de 835 €."
 		}
 	];
 
@@ -69,15 +69,13 @@
 </svelte:head>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- HelloAsso, Teaming et mailto : pas des routes -->
-<main in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
+<div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
 	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-5xl flex-col gap-6">
 		<!-- EN-TÊTE -->
 		<Card.Root class="overflow-hidden">
 			<div class="grid gap-6 px-8 lg:grid-cols-[1.3fr_1fr] lg:px-12">
 				<Card.Header class="flex flex-col justify-center p-0">
-					<Card.Title role="heading" aria-level={1} class="text-2xl font-bold lg:text-3xl"
-						>Nous soutenir</Card.Title
-					>
+					<Card.Title as="h1" class="text-2xl font-bold lg:text-3xl">Nous soutenir</Card.Title>
 					<Card.Description class="mt-4 text-base leading-relaxed lg:text-lg">
 						100 % de ce que vous nous donnez va aux chats : opérations, stérilisations, nourriture,
 						matériel.
@@ -141,7 +139,7 @@
 							Vous achetez ou vendez un bien immobilier ?
 						</h2>
 						<p class="text-muted-foreground">
-							Notre partenaire SAFTI reverse une partie de ses honoraires à l'asso.
+							Notre partenaire SAFTI reverse une partie de ses honoraires à l'association.
 						</p>
 					</div>
 				</Card.Header>
@@ -176,5 +174,5 @@
 			</Card.Root>
 		</section>
 	</div>
-</main>
+</div>
 <!-- eslint-enable svelte/no-navigation-without-resolve -->

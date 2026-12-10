@@ -25,7 +25,7 @@
 				>
 					<LogIn class="size-7" />
 				</div>
-				<Card.Title class="text-2xl">Connexion</Card.Title>
+				<Card.Title as="h1" class="text-2xl">Connexion</Card.Title>
 				<Card.Description>Accédez à votre espace bénévole.</Card.Description>
 			</Card.Header>
 

@@ -29,7 +29,8 @@
 		{#each rows as row (row.label)}
 			<div class="flex items-center justify-between">
 				<span class="text-muted-foreground">{row.label}</span>
-				<BooleanIcon value={row.value ?? false} />
+				<!-- null = « Non renseigné » (un chaton d'un mois n'est pas « incompatible » avec tout) -->
+				<BooleanIcon value={row.value} />
 			</div>
 		{/each}
 	</div>

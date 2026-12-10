@@ -1,10 +1,10 @@
 <script lang="ts">
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { ChevronRight, ChevronLeft, LoaderCircle } from '@lucide/svelte';
+	import { ChevronRight } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { get } from 'svelte/store';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
@@ -18,10 +18,10 @@
 	import InputField from '#lib/components/fields/InputField.svelte';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
+	import { ADULT_AGE, PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		ADOPTION_AGE_OPTIONS,
 		ADOPTION_FUR_OPTIONS,
@@ -30,14 +30,23 @@
 	} from '#lib/constants/forms.ts';
 	import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 	import FormThanks from '#lib/components/forms/FormThanks.svelte';
+	import { focusFirstError } from '#lib/forms/formGuard.ts';
+	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { goto } from '$app/navigation';
+	import SpamTrap from '#lib/components/forms/SpamTrap.svelte';
+	import FormSteps from '#lib/components/forms/FormSteps.svelte';
+	import FormStepNav from '#lib/components/forms/FormStepNav.svelte';
 
 	let { data }: { data: { form: SuperValidated<Infer<typeof adoptionFormSchema>> } } = $props();
 
+	// Le navigateur peut préremplir les champs (person : contact + adresse postale)
+	setAutofill('person');
+
 	let sent = $state(false);
 	let step = $state(1);
-	const totalSteps = 3;
-	const progress = $derived(((step - 1) / (totalSteps - 1)) * 100);
+	// Le nom des étapes : l'en-tête et le bouton « Suivant : … » (FormSteps, FormStepNav)
+	const STEPS = ['Vous', 'Le chat', 'Votre foyer'];
+	const totalSteps = STEPS.length;
 
 	// superForm ne doit recevoir que les données de DÉPART : il gère ensuite son propre état
 	// svelte-ignore state_referenced_locally
@@ -83,6 +92,8 @@
 		const flat = zodFieldErrors(result.error) as Record<string, string[]>;
 		errors.update(($e) => ({ ...$e, ...flat }));
 		toast.error('Corrigez les champs signalés en rouge');
+		// Le focus allait rester sur « Suivant » : on va au premier champ en erreur
+		void focusFirstError();
 		return false;
 	}
 
@@ -143,11 +154,11 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="p-8">
 		<Card.Root class="mx-auto w-full max-w-2xl">
 			{#if !sent}<Card.Header class="gap-4 text-center">
-					<Card.Title role="heading" aria-level={1}>Trouvez votre futur compagnon</Card.Title>
+					<Card.Title as="h1">Trouvez votre futur compagnon</Card.Title>
 					<Card.Description class="space-y-3 text-left leading-relaxed">
 						<p>
 							Vous souhaitez adopter un minou, mais vous ne savez plus où donner de la tête avec
@@ -182,6 +193,9 @@
 					/>
 				{:else}
 					<form method="POST" use:enhance class="space-y-6">
+						<!-- Anti-spam : pot de miel + délai de remplissage (vérifiés par le serveur) -->
+						<SpamTrap idPrefix="adoption" />
+						<FormSteps steps={STEPS} current={step} />
 						<!-- 👤 STEP 1 : PROFIL -->
 						<div class:hidden={step !== 1} class="space-y-4">
 							<SectionCard
@@ -197,7 +211,6 @@
 										required
 										size="sm"
 										bind:value={$formData.firstName}
-										placeholder="Jean"
 										error={$errors.firstName?.[0]}
 									/>
 									<InputField
@@ -207,10 +220,12 @@
 										required
 										size="sm"
 										bind:value={$formData.lastName}
-										placeholder="Dupont"
 										error={$errors.lastName?.[0]}
 									/>
+									<!-- Majeur : rien après « il y a 18 ans », et le calendrier s'ouvre sur cette date -->
 									<DatePicker
+										minValue={yearsAgo(PERSON_MAX_YEARS)}
+										maxValue={yearsAgo(ADULT_AGE)}
 										name="birthDate"
 										value={birthDate}
 										onSelect={onBirthDateSelect}
@@ -235,7 +250,7 @@
 										required
 										size="sm"
 										bind:value={$formData.email}
-										placeholder="jean@example.com"
+										placeholder="ex. : jean@exemple.fr"
 										error={$errors.email?.[0]}
 									/>
 									<InputField
@@ -244,7 +259,7 @@
 										label="Téléphone"
 										required
 										size="sm"
-										placeholder="06 12 34 56 78"
+										placeholder="ex. : 06 12 34 56 78"
 										bind:value={$formData.phone}
 										error={$errors.phone?.[0]}
 									/>
@@ -264,7 +279,7 @@
 										required
 										size="sm"
 										bind:value={$formData.address}
-										placeholder="123 rue de la Paix"
+										placeholder="ex. : 12 rue de la Paix"
 										error={$errors.address?.[0]}
 									/>
 									<div class="grid grid-cols-3 gap-4">
@@ -275,7 +290,7 @@
 											required
 											size="sm"
 											bind:value={$formData.city}
-											placeholder="Montpellier"
+											placeholder="ex. : Montpellier"
 											error={$errors.city?.[0]}
 										/>
 										<InputField
@@ -285,7 +300,7 @@
 											required
 											size="sm"
 											bind:value={$formData.postalCode}
-											placeholder="34000"
+											placeholder="ex. : 34000"
 											error={$errors.postalCode?.[0]}
 										/>
 										{#if $formData.city?.toLowerCase() === 'montpellier'}
@@ -486,48 +501,18 @@
 							</p>
 						</div>
 
-						<!-- NAVIGATION -->
-						<div class="flex justify-between pt-4">
-							{#if step > 1}
-								<button type="button" onclick={prevStep} class="flex items-center gap-2">
-									<ChevronLeft class="h-4 w-4" />
-									Retour
-								</button>
-							{:else}
-								<span></span>
-							{/if}
-
-							{#if step < totalSteps}
-								<button type="button" onclick={nextStep} class="flex items-center gap-2">
-									Suivant
-									<ChevronRight class="h-4 w-4" />
-								</button>
-							{:else}
-								<Button type="submit" class="rounded-2xl" disabled={$delayed}>
-									{#if $delayed}
-										<LoaderCircle class="size-4 animate-spin" />
-										Envoi…
-									{:else}
-										Envoyer ma demande
-									{/if}
-								</Button>
-							{/if}
-						</div>
+						<!-- NAVIGATION : la même partout (FormStepNav) -->
+						<FormStepNav
+							{step}
+							steps={STEPS}
+							submitLabel="Envoyer ma demande"
+							submitting={$delayed}
+							onPrev={prevStep}
+							onNext={nextStep}
+						/>
 					</form>
 				{/if}
 			</Card.Content>
-
-			{#if !sent}<Card.Footer class="flex flex-col gap-2">
-					<div class="h-2 w-full rounded-full bg-muted">
-						<div
-							class="h-2 rounded-full bg-primary transition-all duration-300"
-							style={`width: ${progress}%`}
-						></div>
-					</div>
-					<p class="text-center text-xs text-muted-foreground">
-						Étape {step} / {totalSteps}
-					</p>
-				</Card.Footer>{/if}
 		</Card.Root>
 	</div>
-</main>
+</div>
