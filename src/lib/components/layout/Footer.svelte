@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { PUBLIC_PAGES, SHOP } from '#lib/navigation/publicNav.ts';
 	import { HELLOASSO_URL, TEAMING_URL } from '#lib/constants/donation.ts';
 	import SocialIcon from '#lib/components/icons/SocialIcon.svelte';
 	import { Globe } from '@lucide/svelte';
@@ -107,28 +108,22 @@
 
 		<!-- DROITE : NAVS -->
 		<div class="grid grid-cols-3 gap-6">
-			<!-- NAV 1 -->
+			<!-- NAV 1 : les mêmes noms que le menu (lib/navigation/publicNav.ts) -->
 			<nav class="flex flex-col gap-3" aria-labelledby="footer-adoption">
 				<h2 id="footer-adoption" class="text-sm font-semibold tracking-wider uppercase">
 					Adoption
 				</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
-						<a href={resolve('')} class="transition-opacity hover:opacity-100">Accueil</a>
-					</li>
-					<li>
-						<a href={resolve('adoptions/chat')} class="transition-opacity hover:opacity-100"
-							>Nos chats</a
+						<a href={resolve(PUBLIC_PAGES.cats.path)} class="transition-opacity hover:opacity-100"
+							>{PUBLIC_PAGES.cats.label}</a
 						>
 					</li>
 					<li>
-						<a href={resolve('adoptions/formChat')} class="transition-opacity hover:opacity-100"
-							>Adoptions</a
+						<a
+							href={resolve(PUBLIC_PAGES.adoptionForm.path)}
+							class="transition-opacity hover:opacity-100">{PUBLIC_PAGES.adoptionForm.label}</a
 						>
-					</li>
-
-					<li>
-						<a href={resolve('don')} class="transition-opacity hover:opacity-100"> Donation </a>
 					</li>
 				</ul>
 			</nav>
@@ -140,20 +135,32 @@
 				</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
-						<a href={resolve('association/info')} class="transition-opacity hover:opacity-100"
-							>Info</a
+						<a href={resolve(PUBLIC_PAGES.info.path)} class="transition-opacity hover:opacity-100"
+							>{PUBLIC_PAGES.info.label}</a
 						>
 					</li>
 					<li>
-						<a href={resolve('association/news')} class="transition-opacity hover:opacity-100"
-							>News</a
+						<a href={resolve(PUBLIC_PAGES.news.path)} class="transition-opacity hover:opacity-100"
+							>{PUBLIC_PAGES.news.label}</a
 						>
 					</li>
 					<li>
-						<a href={resolve('association/conseils')} class="transition-opacity hover:opacity-100"
-							>Conseils</a
+						<a href={resolve(PUBLIC_PAGES.advice.path)} class="transition-opacity hover:opacity-100"
+							>{PUBLIC_PAGES.advice.label}</a
 						>
 					</li>
+					<!-- La boutique : un site externe, pas une route de l'appli -->
+					<!-- eslint-disable svelte/no-navigation-without-resolve -->
+					<li>
+						<a
+							href={SHOP.href}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="transition-opacity hover:opacity-100"
+							>{SHOP.label}<span class="sr-only"> (nouvel onglet)</span></a
+						>
+					</li>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				</ul>
 			</nav>
 
@@ -168,7 +175,7 @@
 					</li>
 					<li>
 						<a href={resolve('agir')} class="transition-opacity hover:opacity-100"
-							>Famille d'accueil</a
+							>Devenir famille d’accueil</a
 						>
 					</li>
 					<li>
@@ -178,6 +185,11 @@
 					</li>
 					<li>
 						<a href={resolve('agir')} class="transition-opacity hover:opacity-100">Partenariat</a>
+					</li>
+					<li>
+						<a href={resolve(PUBLIC_PAGES.donate.path)} class="transition-opacity hover:opacity-100"
+							>{PUBLIC_PAGES.donate.label}</a
+						>
 					</li>
 				</ul>
 			</nav>

@@ -3,7 +3,7 @@
 	import CatCard from '#lib/components/cats/CatCard.svelte';
 	import AreaChart from '#lib/components/AreaChart.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
-	import { Plus, Search, Heart, Home, ArrowRight, Pause, Play } from '@lucide/svelte';
+	import { Search, Heart, Home, ArrowRight, Pause, Play } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import SupportCat from '#lib/components/support/SupportCat.svelte';
 	import NewsCard from '#lib/components/news/NewsCard.svelte';
@@ -195,9 +195,7 @@
 			</div>
 
 			<div class="mt-4 flex justify-center">
-				<Button href={resolve(`adoptions/chat`)}
-					><span class="flex items-center gap-2">Voir <Plus /></span></Button
-				>
+				<Button href={resolve(`adoptions/chat`)}>Voir tous les chats</Button>
 			</div>
 		</section>
 
@@ -246,9 +244,7 @@
 			</div>
 
 			<div class="mt-4 flex justify-center">
-				<Button href={resolve(`association/news`)}
-					><span class="flex items-center gap-2">Voir <Plus /></span></Button
-				>
+				<Button href={resolve(`association/news`)}>Toutes les actus</Button>
 			</div>
 		</section>
 	</div>

@@ -35,9 +35,9 @@
 							<Card.Title as="h2">Présentation de l’association</Card.Title>
 							<Card.Description>
 								Créée en février 2013, Les Pattounes du Cœur est une association de protection
-								féline basée à Montpellier et ses alentours. Née de l’initiative de passionnées
-								rassemblées autour d'une même cause : venir en aide aux chats abandonnés et sans
-								foyer.
+								féline basée à Montpellier et active dans ses alentours. Née de l’initiative de
+								passionnées rassemblées autour d'une même cause : venir en aide aux chats abandonnés
+								et sans foyer.
 							</Card.Description>
 						</Card.Header>
 
@@ -145,7 +145,7 @@
 							tout en leur apportant plein d’amour.
 						</li>
 						<li>
-							<span class="font-bold">Les bénévoles trappeur-ses</span> s’occupent des soins et stérilisations
+							<span class="font-bold">Les bénévoles trappeur·euses</span> s’occupent des soins et stérilisations
 							des chats errants. À l’aide d’une cage trappe, les chats sauvages peuvent être récupérés,
 							et sont ensuite libérés après les soins.
 						</li>
@@ -159,14 +159,14 @@
 							de récupérer les dons et de fournir le matériel aux familles d’accueil.
 						</li>
 						<li>
-							<span class="font-bold">Les bénévoles administratif</span> gèrent le tri des mails, la gestion
-							des registres et des suivis, les entretiens aux familles d’accueil et bénévoles, la trésorerie,
-							et plein d’autres tâches invisibles mais très utiles !
+							<span class="font-bold">Les bénévoles administratifs</span> gèrent le tri des mails, la
+							gestion des registres et des suivis, les entretiens aux familles d’accueil et bénévoles,
+							la trésorerie, et plein d’autres tâches invisibles mais très utiles !
 						</li>
 						<li>
 							<span class="font-bold">Les bénévoles trajet</span> interviennent ponctuellement pour emmener
-							un chat chez le véto, chez sa nouvelle famille d’accueil, ou encore pour récupérer un minou
-							abandonné.
+							un chat chez le vétérinaire, chez sa nouvelle famille d’accueil, ou encore pour récupérer
+							un minou abandonné.
 						</li>
 						<li>
 							<span class="font-bold">Les bénévoles événementiel</span> organisent les événements ou y

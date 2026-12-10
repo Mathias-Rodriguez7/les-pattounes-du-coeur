@@ -92,7 +92,8 @@
 						<FileText class="h-4 w-4" />
 						Perdu / Trouvé
 					</h2>
-					<Badge variant="secondary">Urgence</Badge>
+					<!-- Rouge : « Urgence » en vert ne collait pas au sens (review frontend) -->
+					<Badge variant="destructive">Urgence</Badge>
 				</div>
 
 				<Accordion.Root type="single">

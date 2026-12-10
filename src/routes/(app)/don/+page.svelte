@@ -37,7 +37,7 @@
 		},
 		{
 			title: 'Les chats y gagnent',
-			text: "Si l'achat ou la vente se fait avec SAFTI, 10 % de leurs honoraires sont reversés à l'asso, avec un minimum de 835 €."
+			text: "Si l'achat ou la vente se fait avec SAFTI, 10 % de leurs honoraires sont reversés à l'association, avec un minimum de 835 €."
 		}
 	];
 
@@ -139,7 +139,7 @@
 							Vous achetez ou vendez un bien immobilier ?
 						</h2>
 						<p class="text-muted-foreground">
-							Notre partenaire SAFTI reverse une partie de ses honoraires à l'asso.
+							Notre partenaire SAFTI reverse une partie de ses honoraires à l'association.
 						</p>
 					</div>
 				</Card.Header>

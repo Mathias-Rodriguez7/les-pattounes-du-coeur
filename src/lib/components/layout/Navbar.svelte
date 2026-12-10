@@ -22,6 +22,7 @@
 	import { tick, type Component } from 'svelte';
 	import LoginForm from '#lib/components/auth/LoginForm.svelte';
 	import PawPrint from '#lib/components/icons/PawPrint.svelte';
+	import { PUBLIC_PAGES, SHOP } from '#lib/navigation/publicNav.ts';
 
 	// LE CHEMIN : de la rue au foyer. Des empreintes traversent la barre, de la gauche jusqu'à
 	// la maison où dort le chat (la connexion, cachée). Le logo est posé au centre ; en défilant,
@@ -75,8 +76,8 @@
 
 	const adoptionLinks = $derived<NavLink[]>([
 		{
-			href: '/adoptions/chat',
-			label: 'Chats à adopter',
+			href: `/${PUBLIC_PAGES.cats.path}`,
+			label: PUBLIC_PAGES.cats.label,
 			description:
 				adoptableCatsCount > 1
 					? `${adoptableCatsCount} chats attendent une famille`
@@ -86,16 +87,16 @@
 			icon: Cat
 		},
 		{
-			href: '/adoptions/formChat',
-			label: 'Formulaire d’adoption',
+			href: `/${PUBLIC_PAGES.adoptionForm.path}`,
+			label: PUBLIC_PAGES.adoptionForm.label,
 			description: 'Pour un chat précis ou en général',
 			icon: FileText
 		}
 	]);
 	const SUPPORT_LINKS: NavLink[] = [
 		{
-			href: '/don',
-			label: 'Faire un don',
+			href: `/${PUBLIC_PAGES.donate.path}`,
+			label: PUBLIC_PAGES.donate.label,
 			description: 'HelloAsso ou Teaming',
 			icon: HeartHandshake
 		},
@@ -108,24 +109,29 @@
 		}
 	];
 	const ASSOCIATION_LINKS: NavLink[] = [
-		{ href: '/association/info', label: 'Infos', description: 'Qui sommes-nous ?', icon: Info },
 		{
-			href: '/association/news',
-			label: 'News',
+			href: `/${PUBLIC_PAGES.info.path}`,
+			label: PUBLIC_PAGES.info.label,
+			description: 'Qui sommes-nous ?',
+			icon: Info
+		},
+		{
+			href: `/${PUBLIC_PAGES.news.path}`,
+			label: PUBLIC_PAGES.news.label,
 			description: 'Les dernières nouvelles',
 			icon: Newspaper
 		},
 		{
-			href: '/association/conseils',
-			label: 'Conseils',
+			href: `/${PUBLIC_PAGES.advice.path}`,
+			label: PUBLIC_PAGES.advice.label,
 			description: 'Bien vivre avec son chat',
 			icon: BookOpen
 		},
 		{
-			href: 'https://www.creapourtoi.fr/boutique/',
-			label: 'Boutique',
+			href: SHOP.href,
+			label: SHOP.label,
 			// Guillemets français avec espaces insécables : le nom ne se coupe pas en fin de ligne
-			description: 'Boutique « CreaPourToi », au profit de l’asso',
+			description: 'Boutique « CreaPourToi », au profit de l’association',
 			icon: ShoppingBag,
 			external: true
 		}

@@ -170,7 +170,7 @@
 			<!-- 🏠 FAMILLE -->
 			<Card.Root class="flex flex-col">
 				<Card.Header>
-					<Card.Title class="text-2xl font-bold lg:text-3xl">Devenir Famille d’Accueil</Card.Title>
+					<Card.Title class="text-2xl font-bold lg:text-3xl">Devenir famille d’accueil</Card.Title>
 				</Card.Header>
 
 				<Card.Content class="flex-1 space-y-4 leading-relaxed">
@@ -212,7 +212,7 @@
 			<!-- 🙌 BÉNÉVOLE -->
 			<Card.Root class="flex flex-col">
 				<Card.Header>
-					<Card.Title class="text-2xl font-bold lg:text-3xl">Devenir Bénévole</Card.Title>
+					<Card.Title class="text-2xl font-bold lg:text-3xl">Devenir bénévole</Card.Title>
 				</Card.Header>
 
 				<Card.Content class="flex-1 space-y-4 leading-relaxed">
