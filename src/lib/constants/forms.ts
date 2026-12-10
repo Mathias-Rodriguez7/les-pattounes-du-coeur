@@ -11,7 +11,7 @@ export const FORM_SECTION_CONFIG = {
 	homeDescription: { icon: 'house', label: 'Description du domicile', color: 'blue' },
 	presence: { icon: 'clock', label: 'Présence à domicile', color: 'indigo' },
 	outsideDescription: { icon: 'trees', label: 'Description du jardin', color: 'green' },
-	additionalInformation: { icon: 'plus', label: 'Infos additionnelles', color: 'gray' },
+	additionalInformation: { icon: 'bookPlus', label: 'Infos additionnelles', color: 'gray' },
 	foyer: { icon: 'house', label: 'Description du foyer', color: 'blue' },
 	notes: { icon: 'note', label: 'Notes de la bénévole', color: 'gray' }
 } as const;

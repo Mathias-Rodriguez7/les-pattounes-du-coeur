@@ -42,7 +42,9 @@ import {
 	CalendarDays,
 	FileText,
 	CalendarCheck2,
-	ClipboardPlus
+	ClipboardPlus,
+	FileUser,
+	BookPlus
 } from '@lucide/svelte';
 import type { Component } from 'svelte';
 
@@ -52,6 +54,8 @@ export const iconMap: Record<string, Component> = {
 	paw: PawPrint,
 	search: Search,
 	plus: Plus,
+	fileUser: FileUser,
+	bookPlus: BookPlus,
 	clipboard: ClipboardList,
 	mail: Mail,
 	user: User,
