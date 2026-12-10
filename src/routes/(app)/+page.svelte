@@ -206,7 +206,7 @@
 			>
 				<div class="flex w-full lg:w-3/4">
 					<div class="h-full w-full">
-						<AreaChart />
+						<AreaChart data={data.activity} />
 					</div>
 				</div>
 				<div class="flex w-full lg:w-1/4">

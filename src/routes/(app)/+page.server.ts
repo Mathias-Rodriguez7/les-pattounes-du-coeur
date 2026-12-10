@@ -2,6 +2,7 @@ import type { PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
 import { catListSelect } from '#lib/types/cat.ts';
 import { newsCardSelect } from '#lib/server/news/queries.ts';
+import { getPublicActivity } from '#lib/server/stats/activity.ts';
 
 export const load: PageServerLoad = async () => {
 	// News avec les cats associés - limité à 4
@@ -21,8 +22,12 @@ export const load: PageServerLoad = async () => {
 		orderBy: { createdAt: 'desc' }
 	});
 
+	// Le graphique « Suivi des chats » : les vrais chiffres des 36 derniers mois
+	const activity = await getPublicActivity();
+
 	return {
 		news,
-		cats
+		cats,
+		activity
 	};
 };
