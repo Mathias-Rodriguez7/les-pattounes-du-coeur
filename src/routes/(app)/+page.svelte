@@ -9,7 +9,8 @@
 	import NewsCard from '#lib/components/news/NewsCard.svelte';
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
-	import { fade, fly } from '#lib/utils/motion.ts';
+	import { fade, fly, reducedMotion } from '#lib/utils/motion.ts';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { cn } from '#lib/utils.js';
 
 	let { data }: { data: PageData } = $props();
@@ -17,16 +18,18 @@
 	// La vidéo d'accueil (1 Mo, 720p) tourne en boucle : on doit pouvoir l'arrêter (WCAG 2.2.2).
 	// Elle n'est chargée que sur un écran large, sans « économie de données » ni « réduire les
 	// animations » : sinon, l'image fixe (40 Ko) suffit. Au chargement, c'est toujours l'image.
+	// Écran large et « réduire les animations » sont suivis en direct (tablette qu'on tourne,
+	// fenêtre redimensionnée) : pas besoin de recharger. Côté serveur : false, donc l'image
 	let videoPaused = $state(false);
-	let showVideo = $state(false);
+	const wide = new MediaQuery('min-width: 768px', false);
+	// « Économie de données » n'a pas d'évènement : on le lit une fois, au montage (true d'ici là)
+	let saveData = $state(true);
 	onMount(() => {
-		const wide = window.matchMedia('(min-width: 768px)').matches;
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const saveData =
+		saveData =
 			(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
 			true;
-		showVideo = wide && !reduceMotion && !saveData;
 	});
+	const showVideo = $derived(wide.current && !reducedMotion.current && !saveData);
 </script>
 
 <svelte:head>
