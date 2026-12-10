@@ -43,6 +43,8 @@
 		...IDENTIFICATION_KIND_OPTIONS
 	];
 	const catNumberRequired = $derived(fields.payer === 'ASSO');
+	// Avec un point GPS, le lieu et la ville deviennent facultatifs (un parking n'a pas d'adresse)
+	const hasGps = $derived(fields.latitude != null && fields.longitude != null);
 </script>
 
 <div class="grid gap-4 lg:grid-cols-2">
@@ -142,8 +144,8 @@
 			bind:city={fields.city}
 			bind:postalCode={fields.postalCode}
 			bind:district={fields.district}
+			required={!hasGps}
 			postalCodeRequired={false}
-			streetRequired={false}
 			title="Lieu de relâchage"
 			streetLabel="Lieu (adresse ou repère, ou le point GPS ci-dessous)"
 			idPrefix="{idPrefix}release-"

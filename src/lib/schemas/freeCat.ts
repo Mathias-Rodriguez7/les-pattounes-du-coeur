@@ -28,9 +28,8 @@ const freeCatShape = {
 	payer: z.enum(SterilizationPayer, 'Choisissez qui paye la stérilisation'),
 	payerOther: optionalText(255),
 
-	// Le lieu de relâchage : la ville est obligatoire, et une adresse OU un point GPS (checkFreeCat)
+	// Le lieu de relâchage : un point GPS suffit ; sinon, le lieu et la ville (checkFreeCat)
 	...placeShape,
-	city: requiredText(100, 'La ville du relâchage est obligatoire'),
 
 	feederName: requiredText(255, 'Le nom du nourrisseur est obligatoire'),
 	feederContact: requiredText(255, 'Un moyen de contact est obligatoire'),
@@ -44,6 +43,7 @@ type FreeCatRules = {
 	identificationKind?: 'CHIP' | 'TATTOO' | null;
 	identificationNumber?: string | null;
 	address?: string | null;
+	city?: string | null;
 	latitude?: number | null;
 	longitude?: number | null;
 };
@@ -66,13 +66,23 @@ function checkFreeCat(data: FreeCatRules, ctx: z.RefinementCtx) {
 	if (!withBothCoordinates(data)) {
 		ctx.addIssue({ code: 'custom', ...coordinatesMessage });
 	}
-	// Un chat relâché sur un parking n'a pas d'adresse : le point GPS suffit (signalement n°7)
-	if (!data.address && data.latitude == null) {
-		ctx.addIssue({
-			code: 'custom',
-			path: ['address'],
-			message: 'Indiquez le lieu, ou collez un point GPS ci-dessous'
-		});
+	// Un chat relâché sur un parking n'a pas d'adresse : le point GPS suffit (signalement n°7).
+	// Sans point GPS, il faut le lieu ET la ville
+	if (data.latitude == null) {
+		if (!data.address) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['address'],
+				message: 'Indiquez le lieu, ou collez un point GPS ci-dessous'
+			});
+		}
+		if (!data.city) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['city'],
+				message: 'La ville du relâchage est obligatoire (sauf avec un point GPS)'
+			});
+		}
 	}
 }
 

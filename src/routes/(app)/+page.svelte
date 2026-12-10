@@ -96,7 +96,7 @@
 						</p></Card.Content
 					>
 					<Card.Footer class="flex justify-end"
-						><a href={resolve(`association/info`)}><Button>En savoir plus</Button></a></Card.Footer
+						><Button href={resolve(`association/info`)}>En savoir plus</Button></Card.Footer
 					>
 				</Card.Root>
 			</div>
@@ -137,7 +137,7 @@
 						interviennent sur Montpellier et ses alentours.
 					</p>
 
-					<a href={resolve('agir')}><Button>Signaler un chat</Button></a>
+					<Button href={resolve('agir')}>Signaler un chat</Button>
 				</div>
 
 				<!-- SÉPARATEUR -->
@@ -159,7 +159,7 @@
 						sociabilisation, afin qu'il retrouve confiance en l'humain avant l'adoption.
 					</p>
 
-					<a href={resolve('association/info')}><Button>Notre mission</Button></a>
+					<Button href={resolve('association/info')}>Notre mission</Button>
 				</div>
 
 				<!-- SÉPARATEUR -->
@@ -180,7 +180,7 @@
 						offrez-lui une vie heureuse et aimée !
 					</p>
 
-					<a href={resolve('adoptions/chat')}><Button>Voir les chats</Button></a>
+					<Button href={resolve('adoptions/chat')}>Voir les chats</Button>
 				</div>
 			</div>
 		</section>
@@ -198,8 +198,8 @@
 			</div>
 
 			<div class="mt-4 flex justify-center">
-				<a href={resolve(`adoptions/chat`)}
-					><Button><span class="flex items-center gap-2">Voir <Plus /></span></Button></a
+				<Button href={resolve(`adoptions/chat`)}
+					><span class="flex items-center gap-2">Voir <Plus /></span></Button
 				>
 			</div>
 		</section>
@@ -229,9 +229,7 @@
 								<p>Chaque contribution finance directement les soins et les besoins essentiels.</p>
 							</Card.Content>
 							<Card.Footer class="mt-auto flex justify-end p-0">
-								<a href={resolve('don')}>
-									<Button>Faire un don</Button>
-								</a>
+								<Button href={resolve('don')}>Faire un don</Button>
 							</Card.Footer>
 						</div>
 					</Card.Root>
@@ -251,8 +249,8 @@
 			</div>
 
 			<div class="mt-4 flex justify-center">
-				<a href={resolve(`association/news`)}
-					><Button><span class="flex items-center gap-2">Voir <Plus /></span></Button></a
+				<Button href={resolve(`association/news`)}
+					><span class="flex items-center gap-2">Voir <Plus /></span></Button
 				>
 			</div>
 		</section>

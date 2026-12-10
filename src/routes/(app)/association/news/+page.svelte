@@ -117,7 +117,7 @@
 		<!-- ===================== -->
 		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 			{#each filteredNews as news (news.id)}
-				<button type="button" class="text-left" onclick={() => openNews(news)}>
+				<button type="button" class="block w-full text-left" onclick={() => openNews(news)}>
 					{#if news.type === 'NEWSCATS'}
 						<NewsCatCard {news} />
 					{:else}

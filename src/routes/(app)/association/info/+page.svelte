@@ -180,9 +180,8 @@
 					</ul>
 
 					<div class="mt-4 flex">
-						<a href={resolve(`association/news`)}
-							><Button><span class="flex items-center gap-2">Nous rejoindre</span></Button></a
-						>
+						<!-- « Nous rejoindre » : la page Agir (devenir bénévole ou famille d'accueil), pas les news -->
+						<Button href={resolve('agir')}>Nous rejoindre</Button>
 					</div>
 				</Card.Content>
 			</Card.Root>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { formatDate } from '#lib/utils/date.ts';
 
 	interface Props {
@@ -31,6 +31,8 @@
 		</p>
 	</Card.Content>
 	<Card.Footer class="flex justify-end">
-		<Button>Lire la suite</Button>
+		<!-- Un texte qui RESSEMBLE à un bouton : toute la carte est déjà cliquable (bouton sur la page
+		     News, lien sur l'accueil). Un vrai bouton dedans cassait la grille (signalement review). -->
+		<span class={buttonVariants()}>Lire la suite</span>
 	</Card.Footer>
 </Card.Root>
