@@ -108,8 +108,10 @@
 		<!-- DROITE : NAVS -->
 		<div class="grid grid-cols-3 gap-6">
 			<!-- NAV 1 -->
-			<nav class="flex flex-col gap-3">
-				<h2 class="text-sm font-semibold tracking-wider uppercase">Adoption</h2>
+			<nav class="flex flex-col gap-3" aria-labelledby="footer-adoption">
+				<h2 id="footer-adoption" class="text-sm font-semibold tracking-wider uppercase">
+					Adoption
+				</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
 						<a href={resolve('')} class="transition-opacity hover:opacity-100">Accueil</a>
@@ -132,8 +134,10 @@
 			</nav>
 
 			<!-- NAV 2 -->
-			<nav class="flex flex-col gap-3">
-				<h2 class="text-sm font-semibold tracking-wider uppercase">Association</h2>
+			<nav class="flex flex-col gap-3" aria-labelledby="footer-association">
+				<h2 id="footer-association" class="text-sm font-semibold tracking-wider uppercase">
+					Association
+				</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
 						<a href={resolve('association/info')} class="transition-opacity hover:opacity-100"
@@ -154,8 +158,8 @@
 			</nav>
 
 			<!-- NAV 3 -->
-			<nav class="flex flex-col gap-3">
-				<h2 class="text-sm font-semibold tracking-wider uppercase">Agir</h2>
+			<nav class="flex flex-col gap-3" aria-labelledby="footer-agir">
+				<h2 id="footer-agir" class="text-sm font-semibold tracking-wider uppercase">Agir</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
 						<a href={resolve('agir')} class="transition-opacity hover:opacity-100"

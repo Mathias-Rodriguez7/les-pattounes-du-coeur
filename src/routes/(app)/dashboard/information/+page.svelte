@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import type { InfoDocumentCategory } from '@prisma/client';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { FileText, FileType, Download, Eye, Info, Search, SearchX } from '@lucide/svelte';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
@@ -133,7 +133,7 @@
 	</span>
 {/snippet}
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<!-- ===== EN-TÊTE ===== -->
 		<PageHeader
@@ -361,4 +361,4 @@
 			</div>
 		{/if}
 	</div>
-</main>
+</div>

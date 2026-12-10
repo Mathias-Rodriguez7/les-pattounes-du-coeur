@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { Network, Route, Search, Pencil, Check, Plus } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import OrgBureauDialog from '#lib/components/organigramme/OrgBureauDialog.svelte';
@@ -77,7 +77,7 @@
 	<title>Organigramme – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<PageHeader
 			title="Organigramme"
@@ -137,7 +137,7 @@
 			<OrgFlow duties={data.org.duties} onPick={pick} {editing} onEdit={editDuty} />
 		{/if}
 	</div>
-</main>
+</div>
 
 <OrgPersonDialog person={picked} bind:open={pickedOpen} />
 

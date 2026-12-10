@@ -308,7 +308,11 @@
 
 		<!-- Trois colonnes : le logo est TOUJOURS au centre exact, entre les deux moitiés du menu -->
 		<div class="grid h-full grid-cols-[1fr_auto_1fr] items-center">
-			<NavigationMenu.Root viewport={false} class="justify-self-end">
+			<NavigationMenu.Root
+				viewport={false}
+				class="justify-self-end"
+				aria-label="Menu : adoptions et dons"
+			>
 				<NavigationMenu.List class="flex items-center gap-2">
 					<NavigationMenu.Item>
 						<NavigationMenu.Trigger
@@ -330,7 +334,7 @@
 						<NavigationMenu.Trigger
 							data-paw
 							data-current={isIn('/don') || undefined}
-							class="h-10 rounded-full bg-primary px-4 text-base font-medium text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground focus:bg-primary/90 focus:text-primary-foreground data-open:bg-primary/90 data-open:hover:bg-primary/90 data-open:focus:bg-primary/90 data-popup-open:bg-primary/90 data-popup-open:hover:bg-primary/90"
+							class="h-10 rounded-full bg-primary px-4 text-base font-medium text-primary-foreground shadow-sm hover:bg-primary-hover hover:text-primary-foreground focus:bg-primary-hover focus:text-primary-foreground data-open:bg-primary-hover data-open:hover:bg-primary-hover data-open:focus:bg-primary-hover data-popup-open:bg-primary-hover data-popup-open:hover:bg-primary-hover"
 						>
 							<Heart class="mr-1.5 size-4" />
 							Nous soutenir
@@ -364,7 +368,11 @@
 				</a>
 			</div>
 
-			<NavigationMenu.Root viewport={false} class="justify-self-start">
+			<NavigationMenu.Root
+				viewport={false}
+				class="justify-self-start"
+				aria-label="Menu : association et agir"
+			>
 				<NavigationMenu.List class="flex items-center gap-2">
 					<NavigationMenu.Item>
 						<NavigationMenu.Trigger

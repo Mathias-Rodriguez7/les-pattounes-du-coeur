@@ -44,7 +44,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main class="flex min-h-[60dvh] items-center justify-center px-4 py-12">
+<div class="flex min-h-[60dvh] items-center justify-center px-4 py-12">
 	<div class="flex max-w-md flex-col items-center gap-5 text-center">
 		<img src="/img/leegloo-chat-soutenir.webp" alt="" width="280" height="282" class="w-36" />
 		<p class="text-sm font-semibold tracking-wider text-primary-text">Erreur {status}</p>
@@ -80,4 +80,4 @@
 			{/if}
 		</div>
 	</div>
-</main>
+</div>

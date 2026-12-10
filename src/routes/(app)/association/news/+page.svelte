@@ -9,7 +9,7 @@
 	import { filterChips } from '#lib/tables/filterChips.ts';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import { NEWS_TYPE_OPTIONS } from '#lib/constants/news.ts';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 
 	type PageData = {
 		news: NewsFull[];
@@ -76,7 +76,7 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }} class="flex justify-center p-4">
+<div in:fade={{ duration: 200 }} class="flex justify-center p-4">
 	<div in:fly={{ y: 20, duration: 300 }} class="flex w-full flex-col gap-6 p-8">
 		<PageHeader title="News" />
 
@@ -148,4 +148,4 @@
 			{/if}
 		</Dialog.Root>
 	</div>
-</main>
+</div>

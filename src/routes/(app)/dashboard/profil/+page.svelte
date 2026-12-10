@@ -26,7 +26,7 @@
 	} from '@lucide/svelte';
 	import { DISTRICT_OPTIONS } from '#lib/utils/districts.ts';
 	import type { ActionData, PageData } from './$types';
-	import { fade } from 'svelte/transition';
+	import { fade } from '#lib/utils/motion.ts';
 	import { format } from 'date-fns';
 	import { fr } from 'date-fns/locale';
 	import { VOLUNTEER_STATUS_OPTIONS, VOLUNTEER_ROLE_OPTIONS } from '#lib/constants/volunteer.ts';
@@ -149,7 +149,7 @@
 	<title>Mon profil – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }} class="min-h-full px-4 py-6 sm:px-6 lg:py-10">
+<div in:fade={{ duration: 200 }} class="min-h-full px-4 py-6 sm:px-6 lg:py-10">
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Mon profil</h1>
 	<div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
@@ -354,7 +354,7 @@
 		<!-- Sous les deux colonnes, sur toute la largeur : arrêter d'être FA, supprimer son compte -->
 		<ProfileLeaveZone departure={data.departure} hostStop={data.hostStop} />
 	</div>
-</main>
+</div>
 
 <!-- ================= FENÊTRE : EMAIL ================= -->
 <Dialog.Root bind:open={emailDialogOpen}>

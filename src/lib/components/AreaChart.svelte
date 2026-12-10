@@ -115,7 +115,7 @@
 			<Card.Description>Activité de l’association sur 1 à 3 ans</Card.Description>
 		</div>
 		<Select.Root type="single" bind:value={timeRange}>
-			<Select.Trigger class="w-40 rounded-lg sm:ms-auto" aria-label="Select a value">
+			<Select.Trigger class="w-40 rounded-lg sm:ms-auto" aria-label="Choisir la période">
 				{selectedLabel}
 			</Select.Trigger>
 			<Select.Content class="rounded-xl">

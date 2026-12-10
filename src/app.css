@@ -18,6 +18,9 @@ DESIGN TOKENS
 	--primary: 350 65% 53% /* hsl(350 65% 53%) = #D53953 */;
 	--primary-foreground: 0 0% 100% /* blanc */;
 	--primary-text: 348 70% 42% /* #B8203F */;
+	/* Le survol des boutons : plus foncé (5,9:1 avec le texte blanc). L'ancienne transparence à 80 %
+	   descendait sous 4,5:1 (review frontend) */
+	--primary-hover: 350 65% 45%;
 	--primary-soft: 350 80% 65% /* hsl(350 80% 65%) = #ED5E76 */;
 
 	/* 🌿 SECONDARY */
@@ -87,6 +90,7 @@ DARK MODE
 	--primary: 350 65% 53%;
 	--primary-foreground: 0 0% 100%;
 	--primary-text: 350 80% 72%;
+	--primary-hover: 350 65% 45%;
 	--primary-soft: 350 70% 60%;
 
 	/* 🌿 SECONDARY */
@@ -153,6 +157,7 @@ TAILWIND THEME BRIDGE
 	--color-primary: hsl(var(--primary));
 	--color-primary-foreground: hsl(var(--primary-foreground));
 	--color-primary-text: hsl(var(--primary-text));
+	--color-primary-hover: hsl(var(--primary-hover));
 	--color-primary-soft: hsl(var(--primary-soft));
 
 	--color-secondary: hsl(var(--secondary));

@@ -11,7 +11,7 @@
 	import CatCard from '#lib/components/cats/CatCard.svelte';
 	import CatDialog from '#lib/components/cats/CatDialog.svelte';
 	import type { CatPublic } from '#lib/types/cat.ts';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -110,7 +110,7 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }} class="flex justify-center p-4">
+<div in:fade={{ duration: 200 }} class="flex justify-center p-4">
 	<div in:fly={{ y: 20, duration: 300 }} class="flex w-full flex-col gap-6 p-8">
 		<PageHeader title="Ils attendent leur famille" />
 
@@ -208,4 +208,4 @@
 			<CatDialog {selectedCat} />
 		</Dialog.Root>
 	</div>
-</main>
+</div>

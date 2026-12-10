@@ -4,7 +4,7 @@
 	import { ChevronRight, ChevronLeft, LoaderCircle } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { get } from 'svelte/store';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
@@ -144,11 +144,11 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="p-8">
 		<Card.Root class="mx-auto w-full max-w-2xl">
 			{#if !sent}<Card.Header class="gap-4 text-center">
-					<Card.Title role="heading" aria-level={1}>Trouvez votre futur compagnon</Card.Title>
+					<Card.Title as="h1">Trouvez votre futur compagnon</Card.Title>
 					<Card.Description class="space-y-3 text-left leading-relaxed">
 						<p>
 							Vous souhaitez adopter un minou, mais vous ne savez plus où donner de la tête avec
@@ -532,4 +532,4 @@
 				</Card.Footer>{/if}
 		</Card.Root>
 	</div>
-</main>
+</div>

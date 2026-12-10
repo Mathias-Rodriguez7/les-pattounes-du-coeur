@@ -6,7 +6,7 @@
 	import StaffNotices from '#lib/components/dashboard/admin/StaffNotices.svelte';
 	import type { PageData } from './$types';
 	import type { TaskBoardKind } from '#lib/constants/tasks.ts';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 
 	let { data }: { data: PageData } = $props();
 
@@ -29,7 +29,7 @@
 	<title>Dashboard – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Dashboard</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-10">
@@ -50,4 +50,4 @@
 			<MyStats stats={data.myStats} view={statsView} />
 		</section>
 	</div>
-</main>
+</div>

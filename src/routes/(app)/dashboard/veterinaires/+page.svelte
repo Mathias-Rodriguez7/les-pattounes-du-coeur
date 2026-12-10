@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { urlFilter, syncFiltersToUrl } from '#lib/navigation/urlFilters.svelte.ts';
 	import { filterChips } from '#lib/tables/filterChips.ts';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import ListDetailLayout from '#lib/components/layout/ListDetailLayout.svelte';
 	import TableToolbar from '#lib/components/tables/TableToolbar.svelte';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
@@ -88,7 +88,7 @@
 	<title>Vétérinaires – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Vétérinaires</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
@@ -201,4 +201,4 @@
 			{/snippet}
 		</ListDetailLayout>
 	</div>
-</main>
+</div>

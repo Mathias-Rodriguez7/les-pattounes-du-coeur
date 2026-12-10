@@ -9,7 +9,7 @@
 	import NewsCard from '#lib/components/news/NewsCard.svelte';
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { cn } from '#lib/utils.js';
 
 	let { data }: { data: PageData } = $props();
@@ -37,7 +37,7 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Les Pattounes du Cœur, association de protection des chats à Montpellier</h1>
 	<div in:fly={{ y: 20, duration: 300 }}>
@@ -258,4 +258,4 @@
 
 	<!-- Le chat Leegloo en bas à droite : partenariat SAFTI et don -->
 	<SupportCat />
-</main>
+</div>

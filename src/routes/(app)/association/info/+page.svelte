@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -24,7 +24,7 @@
 	/>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-4 sm:p-8 lg:p-16">
 		<PageHeader title="L'association" />
 		<section>
@@ -32,7 +32,7 @@
 				<div class="flex-1">
 					<Card.Root>
 						<Card.Header>
-							<Card.Title>Présentation de l’association</Card.Title>
+							<Card.Title as="h2">Présentation de l’association</Card.Title>
 							<Card.Description>
 								Créée en février 2013, Les Pattounes du Cœur est une association de protection
 								féline basée à Montpellier et ses alentours. Née de l’initiative de passionnées
@@ -60,7 +60,7 @@
 				<div class="flex-1">
 					<Card.Root>
 						<Card.Header>
-							<Card.Title>Les actions de l’association</Card.Title>
+							<Card.Title as="h2">Les actions de l’association</Card.Title>
 							<Card.Description>
 								Sur le terrain, l’association intervient auprès des chats errants pour les soigner,
 								les stériliser et les identifier. Cette approche permet de stabiliser les
@@ -128,7 +128,7 @@
 		<section>
 			<Card.Root>
 				<Card.Header>
-					<Card.Title>Présentation des rôles dans l’association</Card.Title>
+					<Card.Title as="h2">Présentation des rôles dans l’association</Card.Title>
 				</Card.Header>
 
 				<Card.Content class="flex flex-col gap-4">
@@ -227,7 +227,7 @@
 		<section>
 			<Card.Root>
 				<Card.Header>
-					<Card.Title>Nos partenaires</Card.Title>
+					<Card.Title as="h2">Nos partenaires</Card.Title>
 					<Card.Description
 						>L’association n’est pas seule dans ses actions ! Nous recevons des financements et
 						collaborons avec de nombreux partenaires, que nous remercions chaleureusement.
@@ -366,4 +366,4 @@
 			</div>
 		</Dialog.Content>
 	</Dialog.Root>
-</main>
+</div>

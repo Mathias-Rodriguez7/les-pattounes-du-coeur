@@ -16,7 +16,7 @@
 	import { resolve } from '$app/paths';
 	import { get } from 'svelte/store';
 	import type { PageData } from './$types';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly } from '#lib/utils/motion.ts';
 	import { DISTRICT_OPTIONS } from '#lib/utils/districts.ts';
 	import InputField from '#lib/components/fields/InputField.svelte';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
@@ -143,11 +143,11 @@
 	<title>Demande d'adoption – Les Pattounes du Cœur</title>
 </svelte:head>
 
-<main in:fade={{ duration: 200 }}>
+<div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="p-8">
 		<Card.Root class="mx-auto w-full max-w-xl">
 			{#if !sent}<Card.Header class="gap-4 text-center">
-					<Card.Title role="heading" aria-level={1}>Trouvez votre futur compagnon</Card.Title>
+					<Card.Title as="h1">Trouvez votre futur compagnon</Card.Title>
 
 					<Card.Description class="space-y-3 text-left leading-relaxed">
 						<p>
@@ -464,4 +464,4 @@
 				</Card.Footer>{/if}
 		</Card.Root>
 	</div>
-</main>
+</div>

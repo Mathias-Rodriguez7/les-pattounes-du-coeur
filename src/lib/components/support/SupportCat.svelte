@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { HeartHandshake, House, X } from '@lucide/svelte';
-	import { fly } from 'svelte/transition';
+	import { fly } from '#lib/utils/motion.ts';
 	import { onMount } from 'svelte';
 
 	// Le chat Leegloo passe la tête en bas à droite de l'accueil. Au clic, une bulle :

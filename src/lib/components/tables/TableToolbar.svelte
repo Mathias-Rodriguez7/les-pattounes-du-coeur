@@ -1,7 +1,7 @@
 <!-- src/lib/components/tables/TableToolbar.svelte -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/utils/motion.ts';
 	import { Search, SlidersHorizontal, X } from '@lucide/svelte';
 	import type { FilterChip } from '#lib/tables/filterChips.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
