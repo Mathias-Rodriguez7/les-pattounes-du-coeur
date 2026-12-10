@@ -308,14 +308,21 @@
 						</div>
 
 						<div>
-							<!-- Un bouton (et plus un lien) : il ouvre le dialogue au lieu de quitter la page -->
+							<!-- Le logo mène au site de SAFTI, comme les autres partenaires ; les photos du
+							     partenariat restent accessibles par le petit lien en dessous -->
+							<a href="https://www.safti.fr/" target="_blank" rel="noopener noreferrer">
+								<img
+									src="/img/partners/safti.png"
+									alt="Safti"
+									class="mx-auto h-20 object-contain"
+								/>
+							</a>
 							<button
 								type="button"
-								class="mx-auto block cursor-pointer rounded-md transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+								class="mx-auto mt-1 block text-xs text-primary-text underline underline-offset-4 transition-opacity hover:opacity-70"
 								onclick={() => (saftiOpen = true)}
-								aria-label="Voir les images du partenariat avec Safti"
 							>
-								<img src="/img/partners/safti.png" alt="Safti" class="h-20 object-contain" />
+								Voir les photos du partenariat
 							</button>
 						</div>
 
