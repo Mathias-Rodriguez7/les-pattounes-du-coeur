@@ -14,7 +14,9 @@ export const load: PageServerLoad = async () => {
 	// Cats visibles - limité à 4
 	const cats = await prisma.cat.findMany({
 		take: 4,
-		where: { isVisible: true },
+		// Même règle que la liste /adoptions/chat : disponibles (réservés compris, avec leur badge).
+		// Avant : tous les chats publiés, adoptés compris (Filou, introuvable ensuite : review frontend)
+		where: { isVisible: true, status: 'AVAILABLE' },
 		select: catListSelect,
 		orderBy: { createdAt: 'desc' }
 	});

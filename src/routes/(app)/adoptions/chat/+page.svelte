@@ -4,6 +4,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { foldText } from '#lib/utils/text.ts';
+	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -115,6 +116,12 @@
 		if (cat) {
 			selectedCat = cat;
 			isOpen = true;
+		} else {
+			// Un lien vers un chat adopté ou retiré (lien partagé, ancien favori) : on le dit,
+			// au lieu d'afficher la liste sans rien expliquer (review frontend)
+			toast.info('Ce chat a trouvé une famille ou n’est plus à l’adoption.', {
+				description: 'Découvrez les autres chats qui attendent une famille !'
+			});
 		}
 	});
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
