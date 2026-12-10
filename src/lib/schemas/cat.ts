@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SexCat, CatStatus, HairLength, Vaccinate } from '@prisma/client';
-import { booleanField } from '#lib/schemas/fields.ts';
+import { booleanField, triStateField } from '#lib/schemas/fields.ts';
 import { CAT_DATE_MESSAGE, isWithinCatYears } from '#lib/utils/dateLimits.ts';
 
 const sexEnum = z
@@ -53,10 +53,11 @@ export const createCatSchema = z.object({
 	origin: z.string().trim().optional().nullable(),
 
 	// Compatibilités
-	isOkDog: stringToBoolean.default(false),
-	isOkCat: stringToBoolean.default(false),
-	isOkChild: stringToBoolean.default(false),
-	isOutside: stringToBoolean.default(false),
+	// Oui / Non / Non renseigné : un chaton d'un mois n'est pas « incompatible » avec tout
+	isOkDog: triStateField(),
+	isOkCat: triStateField(),
+	isOkChild: triStateField(),
+	isOutside: triStateField(),
 
 	// Santé
 	vaccinate: vaccinateEnum,

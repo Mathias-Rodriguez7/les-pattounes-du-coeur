@@ -87,7 +87,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 				prisma.cat.count({
 					where: {
 						...catsWhere,
-						OR: [{ isOkCat: false }, { isOkDog: false }, { isOutside: false }]
+						// Incomplet = compatibilité pas encore renseignée (null), et non plus « Non »
+						OR: [{ isOkCat: null }, { isOkDog: null }, { isOutside: null }]
 					}
 				}),
 

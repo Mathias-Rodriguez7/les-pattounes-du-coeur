@@ -124,13 +124,13 @@
 				>
 					<div class="ml-6 grid grid-cols-2 gap-2 text-sm">
 						<span class="text-muted-foreground">Chien</span>
-						<div class="flex justify-start"><BooleanIcon value={cat.isOkDog ?? false} /></div>
+						<div class="flex justify-start"><BooleanIcon value={cat.isOkDog} /></div>
 						<span class="text-muted-foreground">Chat</span>
-						<div class="flex justify-start"><BooleanIcon value={cat.isOkCat ?? false} /></div>
+						<div class="flex justify-start"><BooleanIcon value={cat.isOkCat} /></div>
 						<span class="text-muted-foreground">Enfant</span>
-						<div class="flex justify-start"><BooleanIcon value={cat.isOkChild ?? false} /></div>
+						<div class="flex justify-start"><BooleanIcon value={cat.isOkChild} /></div>
 						<span class="text-muted-foreground">Jardin</span>
-						<div class="flex justify-start"><BooleanIcon value={cat.isOutside ?? false} /></div>
+						<div class="flex justify-start"><BooleanIcon value={cat.isOutside} /></div>
 					</div>
 				</SectionCard>
 
@@ -144,9 +144,9 @@
 						<div class="grid grid-cols-2 gap-2 text-sm">
 							<span class="text-muted-foreground">Vaccin</span>
 							<span>{getLabel(vaccinateLabel, cat.vaccinate)}</span>
-							<span class="text-muted-foreground">Test FIV</span>
+							<span class="text-muted-foreground">Test FIV fait</span>
 							<div class="flex justify-start"><BooleanIcon value={cat.isFivTest ?? false} /></div>
-							<span class="text-muted-foreground">Vermifuge</span>
+							<span class="text-muted-foreground">Vermifugé·e</span>
 							<div class="flex justify-start">
 								<BooleanIcon value={cat.isDeworming ?? false} />
 							</div>

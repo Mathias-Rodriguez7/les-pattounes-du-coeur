@@ -145,11 +145,11 @@ export type CatEditData = {
 	isIdentify: boolean;
 	chipId: string | null;
 
-	// Compatibilités
-	isOkDog: boolean;
-	isOkCat: boolean;
-	isOkChild: boolean;
-	isOutside: boolean;
+	// Compatibilités : null = « Non renseigné »
+	isOkDog: boolean | null;
+	isOkCat: boolean | null;
+	isOkChild: boolean | null;
+	isOutside: boolean | null;
 
 	// Apparence
 	hairLength: HairLength | '';

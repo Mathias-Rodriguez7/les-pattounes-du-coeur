@@ -3,6 +3,7 @@ import {
 	emailField,
 	phoneField,
 	postalCodeField,
+	triStateField,
 	REQUIRED_EMAIL,
 	REQUIRED_PHONE,
 	REQUIRED_POSTAL_CODE
@@ -54,5 +55,19 @@ describe('messages des champs vides', () => {
 			'Code postal invalide (5 chiffres)'
 		);
 		expect(postalCodeField().parse(' 34000 ')).toBe('34000');
+	});
+});
+
+describe('triStateField (compatibilités : Oui / Non / Non renseigné)', () => {
+	const tri = triStateField();
+	it('lit les choix du formulaire et les booléens', () => {
+		expect(tri.parse('yes')).toBe(true);
+		expect(tri.parse('no')).toBe(false);
+		expect(tri.parse('unknown')).toBeNull();
+		expect(tri.parse(null)).toBeNull();
+		expect(tri.parse(false)).toBe(false);
+	});
+	it('absent : non modifié', () => {
+		expect(tri.parse(undefined)).toBeUndefined();
 	});
 });

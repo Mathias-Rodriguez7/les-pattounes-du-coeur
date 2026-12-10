@@ -11,6 +11,18 @@ export const booleanField = () =>
 		.transform((v) => v === true || v === 'true' || v === 'on')
 		.optional();
 
+/**
+ * Oui / Non / Non renseigné (compatibilités d'un chat) : 'yes' → true, 'no' → false,
+ * 'unknown' ou vide → null. Absent (undefined) : non modifié. Accepte aussi les booléens.
+ */
+export const triStateField = () =>
+	z.preprocess((value) => {
+		if (value === undefined) return undefined;
+		if (value === true || value === 'yes' || value === 'true' || value === 'on') return true;
+		if (value === false || value === 'no' || value === 'false') return false;
+		return null;
+	}, z.boolean().nullable().optional());
+
 /** Les messages d'un champ vide : « obligatoire » passe avant « invalide » */
 export const REQUIRED_EMAIL = 'L’email est obligatoire';
 export const REQUIRED_PHONE = 'Le téléphone est obligatoire';

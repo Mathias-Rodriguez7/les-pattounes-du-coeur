@@ -32,10 +32,10 @@
 	const compatibilities = $derived(
 		selectedCat
 			? [
-					{ key: 'dog', label: 'Chien', value: selectedCat.isOkDog ?? false },
-					{ key: 'cat', label: 'Chat', value: selectedCat.isOkCat ?? false },
-					{ key: 'child', label: 'Enfant', value: selectedCat.isOkChild ?? false },
-					{ key: 'outside', label: 'Accès extérieur', value: selectedCat.isOutside ?? false }
+					{ key: 'dog', label: 'Chien', value: selectedCat.isOkDog },
+					{ key: 'cat', label: 'Chat', value: selectedCat.isOkCat },
+					{ key: 'child', label: 'Enfant', value: selectedCat.isOkChild },
+					{ key: 'outside', label: 'Accès extérieur', value: selectedCat.isOutside }
 				]
 			: []
 	);
@@ -175,12 +175,12 @@
 							/>
 						</div>
 						<div class="flex justify-between">
-							<span class="text-muted-foreground">Test FIV</span><BooleanIcon
+							<span class="text-muted-foreground">Test FIV fait</span><BooleanIcon
 								value={selectedCat.isFivTest ?? false}
 							/>
 						</div>
 						<div class="flex justify-between">
-							<span class="text-muted-foreground">Vermifuge</span><BooleanIcon
+							<span class="text-muted-foreground">Vermifugé·e</span><BooleanIcon
 								value={selectedCat.isDeworming ?? false}
 							/>
 						</div>

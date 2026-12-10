@@ -2,6 +2,8 @@
 	import { getAgeBadge } from '#lib/utils/age.ts';
 	import { CAT_AGE } from '#lib/constants/cat.ts';
 	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { foldText } from '#lib/utils/text.ts';
 	import { resolve } from '$app/paths';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -25,10 +27,13 @@
 	}
 
 	// ===== FILTRES : le même système que les tableaux du dashboard (valeur '' = pas de filtre) =====
-	let search = $state('');
+	// Ils vivent aussi dans l'adresse (?q=…&age=…&sexe=…&ok=chiens,chats) : le retour arrière
+	// et un lien partagé gardent la sélection (review frontend)
+	const initial = page.url.searchParams;
+	let search = $state(initial.get('q') ?? '');
 	// Les valeurs de l'âge sont celles du badge des cartes (getAgeBadge) : filtre et badge disent pareil
-	let ageFilter = $state('');
-	let sexFilter = $state('');
+	let ageFilter = $state(initial.get('age') ?? '');
+	let sexFilter = $state(initial.get('sexe') ?? '');
 	const SEX_OPTIONS = [
 		{ value: 'MALE', label: 'Mâle' },
 		{ value: 'FEMALE', label: 'Femelle' }
@@ -41,11 +46,12 @@
 		{ key: 'garden', label: 'Avec extérieur' }
 	] as const;
 	type CompatKey = (typeof COMPAT)[number]['key'];
+	const initialCompat = (initial.get('ok') ?? '').split(',');
 	let compat = $state<Record<CompatKey, boolean>>({
-		okChild: false,
-		okDog: false,
-		okCat: false,
-		garden: false
+		okChild: initialCompat.includes('okChild'),
+		okDog: initialCompat.includes('okDog'),
+		okCat: initialCompat.includes('okCat'),
+		garden: initialCompat.includes('garden')
 	});
 
 	function resetFilters() {
@@ -56,8 +62,9 @@
 	}
 
 	function matches(cat: CatPublic) {
-		const query = search.trim().toLowerCase();
-		if (query && !(cat.name ?? '').toLowerCase().includes(query)) return false;
+		// Sans accents ni majuscules : « caline » trouve « Câline »
+		const query = foldText(search);
+		if (query && !foldText(cat.name).includes(query)) return false;
 		if (ageFilter && getAgeBadge(cat.birthDate) !== ageFilter) return false;
 		if (sexFilter && cat.sex !== sexFilter) return false;
 		if (compat.okChild && !cat.isOkChild) return false;
@@ -68,6 +75,29 @@
 	}
 
 	const filteredCats = $derived(data.cats.filter(matches));
+
+	// L'adresse suit les filtres et le chat ouvert (replaceState : pas d'entrée d'historique par lettre tapée)
+	function currentQuery(): string {
+		// Construit puis lu tout de suite, dans la fonction : rien de réactif à suivre
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity
+		const params = new URLSearchParams();
+		if (search.trim()) params.set('q', search.trim());
+		if (ageFilter) params.set('age', ageFilter);
+		if (sexFilter) params.set('sexe', sexFilter);
+		const ok = COMPAT.filter((item) => compat[item.key]).map((item) => item.key);
+		if (ok.length) params.set('ok', ok.join(','));
+		if (selectedCat) params.set('cat', selectedCat.id);
+		const query = params.toString();
+		return query ? `?${query}` : '';
+	}
+	$effect(() => {
+		const next = currentQuery();
+		if (next === page.url.search) return;
+		// {} et non page.state : c'est un objet réactif (proxy), que SvelteKit ne peut pas copier
+		// (structuredClone) : la page plantait au premier filtre
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() + la query string
+		replaceState(`${resolve('adoptions/chat')}${next}`, {});
+	});
 
 	// Combien de filtres jouent (la recherche à part) : la pastille du bouton « Filtres »
 	const activeCount = $derived(
@@ -103,7 +133,12 @@
 </script>
 
 <svelte:head>
-	<title>Chats à adopter – Les Pattounes du Cœur</title>
+	<!-- Une fiche ouverte : son nom dans l'onglet (et dans un lien partagé) -->
+	<title
+		>{selectedCat?.name
+			? `${selectedCat.name}, à l'adoption – Les Pattounes du Cœur`
+			: 'Chats à adopter – Les Pattounes du Cœur'}</title
+	>
 	<meta
 		name="description"
 		content="Les chats de l'association Les Pattounes du Cœur qui attendent une famille, à Montpellier et alentours."
@@ -200,8 +235,8 @@
 				isOpen = v;
 
 				if (!v) {
+					// L'adresse perd le chat (l'effet garde les filtres)
 					selectedCat = null;
-					replaceState(resolve('adoptions/chat'), {});
 				}
 			}}
 		>
