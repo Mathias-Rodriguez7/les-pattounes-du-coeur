@@ -44,15 +44,20 @@
 		<!-- La vidéo passe SOUS le menu flottant (qui la floute) : la section remonte de la hauteur
 		     du menu (4rem mobile, 4.75rem ordinateur) et grandit d'autant, la partie visible ne change pas -->
 		<section
-			class="relative -mt-16 h-[calc(50vh+4rem)] w-full overflow-hidden md:-mt-[4.75rem] md:h-[calc(50vh+4.75rem)]"
+			class="relative -mt-16 h-[calc(50svh+4rem)] w-full overflow-hidden md:-mt-[4.75rem] md:h-[calc(50svh+4.75rem)]"
 		>
-			<!-- L'image fixe : tout de suite affichée, et seule sur téléphone -->
-			<img
-				src="/img/hero-poster.webp"
-				alt=""
-				fetchpriority="high"
-				class="absolute inset-0 h-full w-full object-cover"
-			/>
+			<!-- L'image fixe : tout de suite affichée, et seule sur téléphone.
+			     Sur téléphone, une photo en portrait (le cadre y est presque carré) ;
+			     le navigateur ne télécharge que celle qui correspond à l'écran -->
+			<picture>
+				<source media="(max-width: 767px)" srcset="/img/hero-mobile.webp" />
+				<img
+					src="/img/hero-poster.webp"
+					alt=""
+					fetchpriority="high"
+					class="absolute inset-0 h-full w-full object-cover"
+				/>
+			</picture>
 			{#if showVideo}
 				<video
 					bind:paused={videoPaused}
