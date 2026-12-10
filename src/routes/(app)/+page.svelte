@@ -85,10 +85,7 @@
 				<Card.Root
 					class="relative z-10 border border-accent/40 bg-accent/70 shadow-md backdrop-blur-lg"
 				>
-					<Card.Header
-						><Card.Title>Bienvenue sur le site de l'association Les Pattounes du Cœur !</Card.Title
-						></Card.Header
-					>
+					<Card.Header><Card.Title>Bienvenue chez Les Pattounes du Cœur !</Card.Title></Card.Header>
 					<Card.Content
 						><p>
 							Nous intervenons sur Montpellier et ses alentours auprès des chats errants et

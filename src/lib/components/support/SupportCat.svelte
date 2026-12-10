@@ -11,22 +11,37 @@
 	// - puis un « coucou » toutes les 20 s, 3 fois au plus, et plus du tout dès qu'on l'a touché ;
 	// - la bulle s'ouvre toute seule à chaque arrivée sur l'accueil, après un tiers de page.
 	// Réglage « réduire les animations » : il apparaît en fondu, sans rebond ni coucou.
+	// Review frontend (la bulle masquait des cartes et le footer) : l'ouverture automatique reste
+	// (accord SAFTI), mais elle se referme seule après 10 s si on n'y touche pas, un clic ailleurs
+	// la ferme, et le chat se cache quand le footer arrive.
 
 	const AUTO_OPEN_SCROLL = 1 / 3;
 	const ARRIVAL_DELAY_MS = 5000;
 	const WAVE_EVERY_MS = 20000;
 	const WAVE_MAX = 3;
 	const WAVE_DURATION_MS = 900;
+	const AUTO_CLOSE_MS = 10000;
 
 	let open = $state(false);
 	let arrived = $state(false);
 	let waving = $state(false);
+	// Le footer est à l'écran : le chat et sa bulle s'effacent (ils cachaient la colonne « Agir »)
+	let footerVisible = $state(false);
+	let container: HTMLDivElement;
+	// La bulle ouverte toute seule : elle se refermera, sauf si le visiteur s'y intéresse
+	let autoCloseTimer: ReturnType<typeof setTimeout> | undefined;
 	// Dès que le visiteur a cliqué sur le chat ou ouvert la bulle : plus de coucou
 	let interacted = false;
 
 	function toggle() {
 		open = !open;
 		interacted = true;
+		clearTimeout(autoCloseTimer);
+	}
+
+	// Un clic (ou un toucher) hors du chat et de la bulle la ferme
+	function onPointerDown(event: PointerEvent) {
+		if (open && container && !container.contains(event.target as Node)) open = false;
 	}
 
 	onMount(() => {
@@ -60,10 +75,20 @@
 			open = true;
 			interacted = true;
 			window.removeEventListener('scroll', onScroll);
+			autoCloseTimer = setTimeout(() => (open = false), AUTO_CLOSE_MS);
 		}
 		window.addEventListener('scroll', onScroll, { passive: true });
 
+		// Le footer en vue : on s'efface
+		const footer = document.querySelector('footer');
+		const observer = new IntersectionObserver(([entry]) => {
+			footerVisible = entry.isIntersecting;
+		});
+		if (footer) observer.observe(footer);
+
 		return () => {
+			observer.disconnect();
+			clearTimeout(autoCloseTimer);
 			timers.forEach(clearTimeout);
 			clearInterval(waveInterval);
 			window.removeEventListener('scroll', onScroll);
@@ -71,19 +96,28 @@
 	});
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && open && (open = false)} />
+<svelte:window
+	onkeydown={(e) => e.key === 'Escape' && open && (open = false)}
+	onpointerdown={onPointerDown}
+/>
 
 <div
-	class="pointer-events-none fixed right-3 bottom-[4.75rem] z-40 flex flex-col items-end sm:right-6 md:bottom-0"
+	bind:this={container}
+	class="pointer-events-none fixed right-3 bottom-[4.75rem] z-40 flex flex-col items-end transition-opacity duration-300 sm:right-6 md:bottom-0 {footerVisible
+		? 'invisible opacity-0'
+		: ''}"
 >
 	<!-- LA BULLE -->
 	{#if open}
 		<div
 			id="support-cat-bubble"
 			role="dialog"
+			tabindex="-1"
 			aria-label="Nous soutenir"
 			transition:fly={{ y: 12, duration: 200 }}
-			class="pointer-events-auto relative mr-2 mb-2 w-72 rounded-2xl border border-orange-200 bg-card p-4 shadow-lg"
+			onpointerenter={() => clearTimeout(autoCloseTimer)}
+			onfocusin={() => clearTimeout(autoCloseTimer)}
+			class="pointer-events-auto relative mr-2 mb-2 w-64 rounded-2xl border border-orange-200 bg-card p-4 shadow-lg sm:w-72"
 		>
 			<button
 				type="button"
@@ -138,7 +172,7 @@
 			aria-expanded={open}
 			aria-controls="support-cat-bubble"
 			aria-label="Nous soutenir : don et partenariat SAFTI"
-			class="cat-arrive pointer-events-auto block w-20 translate-y-2 transition-transform duration-200 hover:translate-y-0 focus-visible:translate-y-0 motion-reduce:transition-none sm:w-28"
+			class="cat-arrive pointer-events-auto block w-16 translate-y-2 transition-transform duration-200 hover:translate-y-0 focus-visible:translate-y-0 motion-reduce:transition-none sm:w-28"
 		>
 			<img
 				class:cat-wave={waving}
