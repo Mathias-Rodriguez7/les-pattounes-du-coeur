@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { page } from '$app/state';
-import { afterNavigate, replaceState } from '$app/navigation';
+import { afterNavigate, goto } from '$app/navigation';
 
 // Les filtres d'une liste gardés dans l'adresse (?statut=NEW&age=Junior) :
 // - un rechargement (ou une action qui recharge) ne les perd plus ;
@@ -27,7 +27,7 @@ export function syncFiltersToUrl(
 	read: () => Record<string, string>,
 	defaults: Record<string, string> = {}
 ) {
-	// replaceState n'est pas permis avant la fin du premier chargement
+	// Changer l'adresse sans navigation n'est pas permis avant la fin du premier chargement
 	let ready = $state(false);
 	afterNavigate(() => (ready = true));
 
@@ -46,14 +46,13 @@ export function syncFiltersToUrl(
 				else url.searchParams.delete(key);
 			}
 			if (url.href === page.url.href) return;
-			try {
-				// La même page, seuls ses paramètres changent (comme rememberSelection)
-				// eslint-disable-next-line svelte/no-navigation-without-resolve
-				replaceState(url, page.state);
-			} catch (error) {
+			// La même page, seuls ses paramètres changent (comme rememberSelection).
+			// shallow : l'adresse change sans navigation ; replace : pas d'entrée d'historique par filtre
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			goto(url, { state: { ...page.state }, shallow: true, replace: true }).catch((error) => {
 				// Garder les filtres dans l'adresse est un confort : jamais une raison de planter la page
 				console.warn('Filtres non recopiés dans l’adresse', error);
-			}
+			});
 		});
 	});
 }

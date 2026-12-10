@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getAgeBadge } from '#lib/utils/age.ts';
 	import { CAT_AGE } from '#lib/constants/cat.ts';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { foldText } from '#lib/utils/text.ts';
 	import { toast } from 'svelte-sonner';
@@ -77,7 +77,7 @@
 
 	const filteredCats = $derived(data.cats.filter(matches));
 
-	// L'adresse suit les filtres et le chat ouvert (replaceState : pas d'entrée d'historique par lettre tapée)
+	// L'adresse suit les filtres et le chat ouvert (replace : pas d'entrée d'historique par lettre tapée)
 	function currentQuery(): string {
 		// Construit puis lu tout de suite, dans la fonction : rien de réactif à suivre
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
@@ -97,7 +97,7 @@
 		// {} et non page.state : c'est un objet réactif (proxy), que SvelteKit ne peut pas copier
 		// (structuredClone) : la page plantait au premier filtre
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() + la query string
-		replaceState(`${resolve('adoptions/chat')}${next}`, {});
+		void goto(`${resolve('adoptions/chat')}${next}`, { state: {}, shallow: true, replace: true });
 	});
 
 	// Combien de filtres jouent (la recherche à part) : la pastille du bouton « Filtres »

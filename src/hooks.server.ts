@@ -1,5 +1,18 @@
-import type { Handle } from '@sveltejs/kit/hooks';
-import { building } from '$app/env';
+import { sequence, type Handle } from '@sveltejs/kit/hooks';
+import { building, dev } from '$app/env';
+import {
+	S3_BUCKET_PRIVATE,
+	S3_BUCKET_PUBLIC,
+	S3_FORCE_PATH_STYLE,
+	S3_PUBLIC_ENDPOINT
+} from '$app/env/private';
+import { PUBLIC_MEDIA_BASE_URL } from '$app/env/public';
+import {
+	addCspSources,
+	securityHeaders,
+	storageOrigins,
+	STORAGE_DIRECTIVES
+} from '#lib/server/security/headers.ts';
 import prisma from '#lib/server/prisma.ts';
 import type { AppUser } from '#lib/types/user.ts';
 import { activeBlacklists, isAccountDisabled } from '#lib/server/accountStatus.ts';
@@ -27,8 +40,8 @@ function toAppUser(volunteer: {
 	};
 }
 
-// Exécuté à CHAQUE requête, avant le rendu de la page ou l'exécution d'une action
-export const handle: Handle = async ({ event, resolve }) => {
+// Session : exécuté à CHAQUE requête, avant le rendu de la page ou l'exécution d'une action
+const handleSession: Handle = async ({ event, resolve }) => {
 	// 1. Par défaut, aucun utilisateur connecté
 	event.locals.user = null;
 
@@ -65,3 +78,43 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// 6. Passe la main à SvelteKit pour la suite du traitement
 	return resolve(event);
 };
+
+// =====================================================================
+// SÉCURITÉ : en-têtes posés sur TOUTES les réponses (pages, API, erreurs)
+// =====================================================================
+
+// Le stockage des médias change selon l'environnement (RustFS en local, R2 en prod) : ses adresses
+// ne sont connues qu'au démarrage, on les ajoute à la CSP écrite dans vite.config.ts
+const mediaOrigins = storageOrigins({
+	publicBaseUrl: PUBLIC_MEDIA_BASE_URL,
+	signedEndpoint: S3_PUBLIC_ENDPOINT,
+	forcePathStyle: S3_FORCE_PATH_STYLE,
+	buckets: [S3_BUCKET_PUBLIC, S3_BUCKET_PRIVATE]
+});
+
+const headers = securityHeaders({ https: !dev });
+
+const handleSecurity: Handle = async ({ event, resolve }) => {
+	const response = await resolve(event);
+
+	try {
+		for (const [name, value] of Object.entries(headers)) {
+			// Une réponse peut déjà avoir le sien (fichier servi par une route) : on ne l'écrase pas
+			if (!response.headers.has(name)) response.headers.set(name, value);
+		}
+
+		// La CSP n'est posée par SvelteKit que sur les pages : on y ajoute les adresses du stockage
+		for (const name of ['content-security-policy', 'content-security-policy-report-only']) {
+			const policy = response.headers.get(name);
+			if (policy)
+				response.headers.set(name, addCspSources(policy, STORAGE_DIRECTIVES, mediaOrigins));
+		}
+	} catch {
+		// Réponse aux en-têtes figés (un fetch relayé tel quel) : on la laisse passer sans y toucher
+	}
+
+	return response;
+};
+
+// La sécurité d'abord : elle enveloppe tout le reste, y compris les retours anticipés de la session
+export const handle = sequence(handleSecurity, handleSession);

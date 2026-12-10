@@ -21,6 +21,16 @@
 	// Écran large et « réduire les animations » sont suivis en direct (tablette qu'on tourne,
 	// fenêtre redimensionnée) : pas besoin de recharger. Côté serveur : false, donc l'image
 	let videoPaused = $state(false);
+	let video = $state<HTMLVideoElement | null>(null);
+
+	// Lecture/pause à la main plutôt qu'avec bind:paused : play() renvoie une promesse que le
+	// navigateur peut rejeter (vidéo mise en pause pour économiser la batterie, page quittée
+	// pendant le démarrage). Ce refus est normal : on l'ignore au lieu d'une erreur en console.
+	function toggleVideo() {
+		if (!video) return;
+		if (video.paused) video.play().catch(() => {});
+		else video.pause();
+	}
 	const wide = new MediaQuery('min-width: 768px', false);
 	// « Économie de données » n'a pas d'évènement : on le lit une fois, au montage (true d'ici là)
 	let saveData = $state(true);
@@ -63,7 +73,9 @@
 			</picture>
 			{#if showVideo}
 				<video
-					bind:paused={videoPaused}
+					bind:this={video}
+					onplay={() => (videoPaused = false)}
+					onpause={() => (videoPaused = true)}
 					autoplay
 					muted
 					loop
@@ -78,7 +90,7 @@
 			{#if showVideo}
 				<button
 					type="button"
-					onclick={() => (videoPaused = !videoPaused)}
+					onclick={toggleVideo}
 					aria-label={videoPaused ? 'Lire la vidéo' : 'Mettre la vidéo en pause'}
 					title={videoPaused ? 'Lire la vidéo' : 'Mettre la vidéo en pause'}
 					class="absolute bottom-3 left-3 z-20 flex size-10 items-center justify-center rounded-full bg-background/70 text-foreground shadow-md backdrop-blur transition-colors hover:bg-background/90"
