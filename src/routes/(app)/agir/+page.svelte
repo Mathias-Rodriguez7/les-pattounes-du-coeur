@@ -288,7 +288,7 @@
 				<div class="flex items-center justify-center p-6">
 					<img
 						src="/img/logo.webp"
-						alt="Collaboration association"
+						alt="Logo des Pattounes du Cœur"
 						class="h-full max-h-70 w-full object-contain"
 					/>
 				</div>
