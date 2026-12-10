@@ -4,6 +4,8 @@
 
 export const CAT_MAX_YEARS = 40;
 export const PERSON_MAX_YEARS = 110;
+/** L'âge minimum pour adopter (vérifié aussi par le schéma : adultBirthDate) */
+export const ADULT_AGE = 18;
 
 export const CAT_DATE_MESSAGE = `La date ne peut pas remonter à plus de ${CAT_MAX_YEARS} ans`;
 

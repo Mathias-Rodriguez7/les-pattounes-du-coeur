@@ -19,7 +19,7 @@
 	import InputField from '#lib/components/fields/InputField.svelte';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
-	import { PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
+	import { ADULT_AGE, PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
@@ -224,8 +224,10 @@
 										bind:value={$formData.lastName}
 										error={$errors.lastName?.[0]}
 									/>
+									<!-- Majeur : rien après « il y a 18 ans », et le calendrier s'ouvre sur cette date -->
 									<DatePicker
 										minValue={yearsAgo(PERSON_MAX_YEARS)}
+										maxValue={yearsAgo(ADULT_AGE)}
 										name="birthDate"
 										value={birthDate}
 										onSelect={onBirthDateSelect}

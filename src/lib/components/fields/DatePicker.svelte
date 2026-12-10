@@ -54,6 +54,13 @@
 
 	let open = $state(false);
 
+	// Le mois affiché à l'ouverture : la date choisie, sinon la date la plus récente permise.
+	// Une date de naissance d'adulte s'ouvre ainsi sur « il y a 18 ans », pas sur aujourd'hui (grisé)
+	let placeholder = $state<CalendarDateType | undefined>(undefined);
+	$effect(() => {
+		if (open) placeholder = calendarValue ?? calendarMax;
+	});
+
 	// Se recalcule quand `value` change, mais l'utilisateur peut la modifier via le calendrier
 	let calendarValue = $derived<CalendarDateType | undefined>(
 		value ? toCalendarDate(value) : undefined
@@ -112,6 +119,7 @@
 			<Calendar
 				type="single"
 				bind:value={calendarValue}
+				bind:placeholder
 				captionLayout="dropdown"
 				disableDaysOutsideMonth
 				onValueChange={handleValueChange}
