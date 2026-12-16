@@ -7,6 +7,7 @@ import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import { getCatReferentId } from '#lib/server/forms/assignment.ts';
 import { sendConfirmation } from '#lib/server/formConfirmation.ts';
+import { publicFormLimit } from '#lib/server/security/rateLimit.ts';
 import { isSpam, withoutSpamFields } from '#lib/server/forms/spam.ts';
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -29,7 +30,7 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, params }) => {
+	default: async ({ request, params, getClientAddress }) => {
 		const form = await superValidate(request, zod4(QuickAdoptionFormSchema));
 
 		if (!form.valid) {
@@ -37,6 +38,9 @@ export const actions: Actions = {
 		}
 		// Un robot : faux succès, rien d'enregistré (lib/server/forms/spam.ts)
 		if (isSpam(form.data, 'adoption d’un chat')) return { form, success: true };
+		// Trop d'envois depuis cette connexion (robot, ou double clic répété) : message clair
+		const limited = publicFormLimit(getClientAddress(), 'adoption d’un chat');
+		if (limited) return fail(429, { form, message: limited });
 
 		// Le load l'a vérifié à l'affichage, mais le chat a pu être adopté entre-temps
 		const cat = await prisma.cat.findFirst({

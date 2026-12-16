@@ -12,6 +12,7 @@ import { sendConfirmation } from '#lib/server/formConfirmation.ts';
 import { consumeApplicationLink, knownPersonFromLink } from '#lib/server/forms/applicationLink.ts';
 import { lostCatFormSchema } from '#lib/schemas/formShema/lostCatForm.ts';
 import { SOS_ALERT_TYPES } from '#lib/constants/sos.ts';
+import { publicFormLimit } from '#lib/server/security/rateLimit.ts';
 import { isSpam, withoutSpamFields } from '#lib/server/forms/spam.ts';
 
 /** Le message envoyé au visiteur quand l'enregistrement échoue (le détail reste dans les logs) */
@@ -61,7 +62,7 @@ export const actions = {
 	// 🚨 SOS : enregistré dans l'appli (page SOS, « À valider ») ET envoyé par e-mail à l'association,
 	// puis un mail de confirmation à la personne
 	//
-	sos: async ({ request }) => {
+	sos: async ({ request, getClientAddress }) => {
 		const form = await superValidate(request, zod4(sosFormSchema));
 
 		if (!form.valid) {
@@ -71,6 +72,9 @@ export const actions = {
 		// Un robot (pot de miel rempli, ou envoi trop rapide) : on fait comme si tout allait bien,
 		// sans rien envoyer (lui renvoyer une erreur lui apprendrait à contourner la protection)
 		if (isSpam(form.data, 'SOS')) return { sosForm: form };
+		// Trop d'envois depuis cette connexion (robot, ou double clic répété) : message clair
+		const limited = publicFormLimit(getClientAddress(), 'SOS');
+		if (limited) return fail(429, { sosForm: form, message: limited });
 
 		// Les choix obligatoires sont vérifiés par le schéma ; ici, TypeScript le sait aussi
 		const { alertType, catCount, danger, ...rest } = form.data;
@@ -138,10 +142,13 @@ export const actions = {
 	//
 	// 🔎 CHAT PERDU : un message aux Pattounes (rien dans l'outil) + la confirmation à la personne
 	//
-	lostCat: async ({ request }) => {
+	lostCat: async ({ request, getClientAddress }) => {
 		const form = await superValidate(request, zod4(lostCatFormSchema));
 		if (!form.valid) return fail(400, { lostCatForm: form });
 		if (isSpam(form.data, 'chat perdu')) return { lostCatForm: form };
+		// Trop d'envois depuis cette connexion (robot, ou double clic répété) : message clair
+		const limited = publicFormLimit(getClientAddress(), 'chat perdu');
+		if (limited) return fail(429, { lostCatForm: form, message: limited });
 
 		try {
 			await sendLostCatEmail(form.data);
@@ -160,7 +167,7 @@ export const actions = {
 	//
 	// 🏠 HOST
 	//
-	host: async ({ request }) => {
+	host: async ({ request, getClientAddress }) => {
 		const formData = await request.formData();
 		const form = await superValidate(formData, zod4(hostFormSchema));
 
@@ -169,6 +176,9 @@ export const actions = {
 			return fail(400, { hostForm: form });
 		}
 		if (isSpam(form.data, 'famille d’accueil')) return { hostForm: form };
+		// Trop d'envois depuis cette connexion (robot, ou double clic répété) : message clair
+		const limited = publicFormLimit(getClientAddress(), 'famille d’accueil');
+		if (limited) return fail(429, { hostForm: form, message: limited });
 
 		try {
 			await prisma.form.create({
@@ -195,7 +205,7 @@ export const actions = {
 	//
 	// 🤝 VOLUNTEER
 	//
-	volunteer: async ({ request }) => {
+	volunteer: async ({ request, getClientAddress }) => {
 		const formData = await request.formData();
 		const form = await superValidate(formData, zod4(volunteerFormSchema));
 
@@ -203,6 +213,9 @@ export const actions = {
 			return fail(400, { volunteerForm: form });
 		}
 		if (isSpam(form.data, 'bénévole')) return { volunteerForm: form };
+		// Trop d'envois depuis cette connexion (robot, ou double clic répété) : message clair
+		const limited = publicFormLimit(getClientAddress(), 'bénévole');
+		if (limited) return fail(429, { volunteerForm: form, message: limited });
 
 		try {
 			await prisma.form.create({
@@ -228,13 +241,16 @@ export const actions = {
 	//
 	// 🤝 COLAB
 	//
-	colab: async ({ request }) => {
+	colab: async ({ request, getClientAddress }) => {
 		const form = await superValidate(request, zod4(colabPublicForm));
 
 		if (!form.valid) {
 			return fail(400, { colabForm: form });
 		}
 		if (isSpam(form.data, 'partenariat')) return { colabForm: form };
+		// Trop d'envois depuis cette connexion (robot, ou double clic répété) : message clair
+		const limited = publicFormLimit(getClientAddress(), 'partenariat');
+		if (limited) return fail(429, { colabForm: form, message: limited });
 
 		try {
 			await prisma.form.create({

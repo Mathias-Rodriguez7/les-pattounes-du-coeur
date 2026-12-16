@@ -1,11 +1,16 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { verifyPassword } from '#lib/server/hashing.ts';
+import { hashPassword, verifyPassword } from '#lib/server/hashing.ts';
+import { hit, LIMITS, reset, waitLabel } from '#lib/server/security/rateLimit.ts';
 import prisma from '#lib/server/prisma.ts';
 import { activeBlacklists, isAccountDisabled } from '#lib/server/accountStatus.ts';
 import { startSession } from '#lib/server/sessions.ts';
 
+// Un mot de passe haché « factice » : vérifié quand le compte n'existe pas, pour que la réponse
+// prenne le même temps (sinon, la rapidité trahirait qu'un email n'est pas inscrit)
+const dummyHash = hashPassword('pas-un-vrai-mot-de-passe');
+
 export const actions = {
-	default: async ({ request, cookies }) => {
+	default: async ({ request, cookies, getClientAddress }) => {
 		const form = await request.formData();
 
 		const email = form.get('email')?.toString().trim().toLowerCase();
@@ -13,6 +18,20 @@ export const actions = {
 
 		if (!email || !password) {
 			return fail(400, { error: 'Veuillez remplir tous les champs.' });
+		}
+
+		// Trop d'essais (ce compte, ou cette connexion) : on arrête là, sans vérifier le mot de passe
+		const ip = getClientAddress();
+		for (const result of [
+			hit(`login:email:${email}`, LIMITS.loginEmail),
+			hit(`login:ip:${ip}`, LIMITS.loginIp)
+		]) {
+			if (!result.ok) {
+				console.warn(`[limite] connexion bloquée (${email}, ${ip})`);
+				return fail(429, {
+					error: `Trop de tentatives. Réessayez dans ${waitLabel(result.retryAfterSec)}.`
+				});
+			}
 		}
 
 		const volunteer = await prisma.volunteer.findFirst({
@@ -31,6 +50,7 @@ export const actions = {
 		});
 
 		if (!volunteer) {
+			await verifyPassword(await dummyHash, password);
 			return fail(400, { error: 'Email ou mot de passe incorrect.' });
 		}
 
@@ -44,6 +64,8 @@ export const actions = {
 			return fail(403, { error: 'Votre compte est désactivé. Contactez l’association.' });
 		}
 
+		// Connectée : ses erreurs précédentes ne comptent plus
+		reset(`login:email:${email}`);
 		await startSession(cookies, volunteer.id);
 
 		throw redirect(303, '/dashboard');

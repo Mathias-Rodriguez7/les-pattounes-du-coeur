@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PASSWORD_RULES } from '#lib/schemas/password.ts';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -23,19 +24,10 @@
 	let confirmPassword = $state('');
 	let isSubmitting = $state(false);
 
-	// Critères affichés en direct. Seul le premier est obligatoire (même règle que le serveur).
-	const rules = $derived([
-		{ label: 'Au moins 8 caractères', ok: password.length >= 8 },
-		{
-			label: 'Une majuscule et une minuscule',
-			ok: /[a-z]/.test(password) && /[A-Z]/.test(password)
-		},
-		{ label: 'Un chiffre', ok: /\d/.test(password) },
-		{
-			label: 'Un caractère spécial',
-			ok: /[^A-Za-z0-9]/.test(password)
-		}
-	]);
+	// Critères affichés en direct : les mêmes règles que le serveur (schemas/password.ts)
+	const rules = $derived(
+		PASSWORD_RULES.map((rule) => ({ label: rule.label, ok: rule.test(password) }))
+	);
 
 	const score = $derived(rules.filter((r) => r.ok).length);
 
@@ -50,7 +42,7 @@
 	);
 
 	const mismatch = $derived(confirmPassword.length > 0 && password !== confirmPassword);
-	const canSubmit = $derived(password.length >= 8 && password === confirmPassword);
+	const canSubmit = $derived(rules.every((rule) => rule.ok) && password === confirmPassword);
 </script>
 
 <svelte:head>

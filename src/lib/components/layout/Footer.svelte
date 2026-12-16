@@ -13,7 +13,10 @@
 		{ name: 'milla_paul_art', url: 'https://www.instagram.com/milla_paul_art/', kind: 'instagram' }
 	];
 	/** Le site du développeur : à remplir quand il existera (le nom deviendra alors un lien) */
-	const DEVELOPER: { name: string; url: string | null } = { name: 'Mathias Rodriguez', url: null };
+	const DEVELOPER: { name: string; url: string | null } = {
+		name: 'Mathias Rodriguez',
+		url: 'https://mathiasrodriguez.fr/'
+	};
 </script>
 
 <footer class="w-full border-t border-black/10 bg-accent/70 px-6 py-12 backdrop-blur-lg">

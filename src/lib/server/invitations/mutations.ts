@@ -1,3 +1,4 @@
+import { siteOrigin } from '#lib/server/siteUrl.ts';
 import prisma from '#lib/server/prisma.ts';
 import type { InvitationKind, Prisma } from '@prisma/client';
 import { createHostSchema } from '#lib/schemas/host.ts';
@@ -18,7 +19,8 @@ import { hashInvitationToken, invitationExpiry, newInvitationToken } from './tok
 // =====================================================================
 
 /** Le lien de l'email (la page publique de validation) */
-export const invitationUrl = (origin: string, token: string) => `${origin}/inscription/${token}`;
+export const invitationUrl = (origin: string, token: string) =>
+	`${siteOrigin(origin)}/inscription/${token}`;
 
 /**
  * Crée l'invitation et envoie l'email. Rien n'est encore créé : ni FA, ni compte.

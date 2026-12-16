@@ -1,3 +1,4 @@
+import { siteOrigin } from '#lib/server/siteUrl.ts';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
 import prisma from '#lib/server/prisma.ts';
@@ -63,7 +64,7 @@ export async function sendApplicationFormAction({ request, locals, url }: Reques
 			to: profil.email,
 			firstName: profil.firstName,
 			kind,
-			url: `${url.origin}/agir?formulaire=${FORM_PARAM[kind]}&lien=${token}`
+			url: `${siteOrigin(url.origin)}/agir?formulaire=${FORM_PARAM[kind]}&lien=${token}`
 		});
 	} catch (error) {
 		console.error('Erreur envoi du formulaire de candidature :', error);
