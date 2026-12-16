@@ -1,5 +1,8 @@
 <!-- app/association/news/+page.svelte -->
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
+	import { truncate } from '#lib/utils/string.ts';
+	import { getNewsImage } from '#lib/utils/newsImg.ts';
 	import NewsDialog from '#lib/components/news/NewsDialog.svelte';
 	import NewsCard from '#lib/components/news/NewsCard.svelte';
 	import NewsCatCard from '#lib/components/news/NewsCatCard.svelte';
@@ -19,6 +22,10 @@
 	let { data }: { data: PageData } = $props();
 
 	let selectedNews = $state<NewsFull | null>(null);
+
+	// L'actu d'un lien partagé (?news=…), connue dès le rendu serveur (aperçu du lien)
+	const sharedNews = $derived(data.news.find((news) => news.id === data.selectedNewsId) ?? null);
+	const seoNews = $derived(selectedNews ?? sharedNews);
 	let isOpen = $state(false);
 
 	function openNews(news: NewsFull) {
@@ -68,13 +75,15 @@
 	);
 </script>
 
-<svelte:head>
-	<title>News – Les Pattounes du Cœur</title>
-	<meta
-		name="description"
-		content="Les dernières nouvelles de l’association Les Pattounes du Cœur."
-	/>
-</svelte:head>
+<!-- Une actu ouverte (ou un lien partagé ?news=…) : son titre et son texte dans l'aperçu -->
+<Seo
+	title={seoNews ? `${seoNews.title} – Les Pattounes du Cœur` : 'News – Les Pattounes du Cœur'}
+	description={seoNews?.content?.trim()
+		? truncate(seoNews.content.trim(), 160)
+		: 'Les dernières nouvelles de l’association Les Pattounes du Cœur.'}
+	image={seoNews ? getNewsImage(seoNews.type) : undefined}
+	keepParams={['news']}
+/>
 
 <div in:fade={{ duration: 200 }} class="flex justify-center p-4">
 	<div in:fly={{ y: 20, duration: 300 }} class="flex w-full flex-col gap-6 p-8">

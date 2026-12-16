@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import { resolve } from '$app/paths';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import LegalValue from '#lib/components/legal/LegalValue.svelte';
@@ -43,13 +44,10 @@
 	];
 </script>
 
-<svelte:head>
-	<title>Confidentialité – Les Pattounes du Cœur</title>
-	<meta
-		name="description"
-		content="Comment Les Pattounes du Cœur utilisent et protègent vos données personnelles."
-	/>
-</svelte:head>
+<Seo
+	title="Confidentialité – Les Pattounes du Cœur"
+	description="Comment Les Pattounes du Cœur utilisent et protègent vos données personnelles."
+/>
 
 <div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex max-w-3xl flex-col gap-6 p-6 sm:p-10">

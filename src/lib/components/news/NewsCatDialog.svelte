@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { catParam } from '#lib/cats/catParam.ts';
 	import * as Carousel from '#lib/components/ui/carousel/index.ts';
 	import CatCard from '#lib/components/cats/CatCard.svelte';
 	import type { NewsFull } from '#lib/types/news.ts';
@@ -37,7 +38,7 @@
 			<Carousel.Content class="p-6">
 				{#each cats as cat (cat.id)}
 					<Carousel.Item class="sm:basis-1/2 lg:basis-1/3">
-						<a href={resolve(`adoptions/chat?cat=${cat.id}`)} class="block w-full"
+						<a href={resolve(`adoptions/chat?cat=${catParam(cat)}`)} class="block w-full"
 							><CatCard {cat} /></a
 						>
 					</Carousel.Item>

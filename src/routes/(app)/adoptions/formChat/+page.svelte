@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { ChevronRight } from '@lucide/svelte';
@@ -146,13 +147,10 @@
 	]);
 </script>
 
-<svelte:head>
-	<title>Formulaire d’adoption – Les Pattounes du Cœur</title>
-	<meta
-		name="description"
-		content="Remplissez le formulaire d’adoption des Pattounes du Cœur, pour un chat précis ou en général."
-	/>
-</svelte:head>
+<Seo
+	title="Formulaire d’adoption – Les Pattounes du Cœur"
+	description="Remplissez le formulaire d’adoption des Pattounes du Cœur, pour un chat précis ou en général."
+/>
 
 <div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="p-8">

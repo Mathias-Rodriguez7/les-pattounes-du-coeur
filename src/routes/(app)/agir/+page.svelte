@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -73,13 +74,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Agir – Les Pattounes du Cœur</title>
-	<meta
-		name="description"
-		content="Signalez un chat en détresse, devenez famille d’accueil, bénévole ou partenaire des Pattounes du Cœur."
-	/>
-</svelte:head>
+<Seo
+	title="Agir – Les Pattounes du Cœur"
+	description="Signalez un chat en détresse, devenez famille d’accueil, bénévole ou partenaire des Pattounes du Cœur."
+/>
 
 <div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->

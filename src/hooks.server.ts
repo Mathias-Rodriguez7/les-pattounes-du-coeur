@@ -4,7 +4,8 @@ import {
 	S3_BUCKET_PRIVATE,
 	S3_BUCKET_PUBLIC,
 	S3_FORCE_PATH_STYLE,
-	S3_PUBLIC_ENDPOINT
+	S3_PUBLIC_ENDPOINT,
+	SITE_INDEXABLE
 } from '$app/env/private';
 import { PUBLIC_MEDIA_BASE_URL, PUBLIC_UMAMI_URL } from '$app/env/public';
 import {
@@ -97,7 +98,11 @@ const mediaOrigins = storageOrigins({
 const analyticsOrigin = originOf(PUBLIC_UMAMI_URL);
 const ANALYTICS_DIRECTIVES = ['script-src', 'connect-src'];
 
-const headers = securityHeaders({ https: !dev });
+const headers: Record<string, string> = {
+	...securityHeaders({ https: !dev }),
+	// Site de test (et local) : jamais dans Google, même si un lien vers lui traîne quelque part
+	...(SITE_INDEXABLE ? {} : { 'X-Robots-Tag': 'noindex, nofollow' })
+};
 
 const handleSecurity: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Accordion from '#lib/components/ui/accordion/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { FileText, PawPrint, AlertTriangle } from '@lucide/svelte';
@@ -7,13 +8,10 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 </script>
 
-<svelte:head>
-	<title>Conseils – Les Pattounes du Cœur</title>
-	<meta
-		name="description"
-		content="Nos conseils pour bien accueillir et bien vivre avec son chat."
-	/>
-</svelte:head>
+<Seo
+	title="Conseils – Les Pattounes du Cœur"
+	description="Nos conseils pour bien accueillir et bien vivre avec son chat."
+/>
 
 <div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-16">

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { catParam } from '#lib/cats/catParam.ts';
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import CatCard from '#lib/components/cats/CatCard.svelte';
 	import AreaChart from '#lib/components/AreaChart.svelte';
@@ -42,13 +44,10 @@
 	const showVideo = $derived(wide.current && !reducedMotion.current && !saveData);
 </script>
 
-<svelte:head>
-	<title>Les Pattounes du Cœur – Protection des chats à Montpellier</title>
-	<meta
-		name="description"
-		content="Association de Montpellier qui secourt, soigne et fait adopter les chats errants et abandonnés. Adoptez, accueillez, soutenez."
-	/>
-</svelte:head>
+<Seo
+	title="Les Pattounes du Cœur – Protection des chats à Montpellier"
+	description="Association de Montpellier qui secourt, soigne et fait adopter les chats errants et abandonnés. Adoptez, accueillez, soutenez."
+/>
 
 <div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
@@ -208,7 +207,7 @@
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 				{#each data.cats as cat, i (cat.id)}
 					<a
-						href={resolve(`adoptions/chat?cat=${cat.id}`)}
+						href={resolve(`adoptions/chat?cat=${catParam(cat)}`)}
 						class={cn('block w-full', i > 0 && 'hidden sm:block')}><CatCard {cat} /></a
 					>
 				{/each}

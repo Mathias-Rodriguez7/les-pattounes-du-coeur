@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { ExternalLink, Mail } from '@lucide/svelte';
@@ -59,14 +60,10 @@
 	const saftiMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(SAFTI_SUBJECT)}&body=${encodeURIComponent(SAFTI_BODY)}`;
 </script>
 
-<svelte:head>
-	<title>Nous soutenir – Les Pattounes du Cœur</title>
-
-	<meta
-		name="description"
-		content="Soutenez Les Pattounes du Cœur : don sur HelloAsso ou Teaming, ou projet immobilier avec notre partenaire SAFTI."
-	/>
-</svelte:head>
+<Seo
+	title="Nous soutenir – Les Pattounes du Cœur"
+	description="Soutenez Les Pattounes du Cœur : don sur HelloAsso ou Teaming, ou projet immobilier avec notre partenaire SAFTI."
+/>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- HelloAsso, Teaming et mailto : pas des routes -->
 <div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">

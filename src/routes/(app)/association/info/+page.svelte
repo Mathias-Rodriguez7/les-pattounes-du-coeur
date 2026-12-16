@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { fade, fly } from '#lib/utils/motion.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -16,13 +17,10 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 </script>
 
-<svelte:head>
-	<title>L’association – Les Pattounes du Cœur</title>
-	<meta
-		name="description"
-		content="Qui sont Les Pattounes du Cœur : notre histoire, nos missions et nos partenaires à Montpellier."
-	/>
-</svelte:head>
+<Seo
+	title="L’association – Les Pattounes du Cœur"
+	description="Qui sont Les Pattounes du Cœur : notre histoire, nos missions et nos partenaires à Montpellier."
+/>
 
 <div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-4 sm:p-8 lg:p-16">

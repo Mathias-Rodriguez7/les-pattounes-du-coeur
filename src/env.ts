@@ -53,6 +53,9 @@ export const variables = defineEnvVars({
 	SITE_URL: { schema: optional },
 	// La clé que la tâche planifiée envoie : sans elle, l'envoi est refusé
 	CRON_SECRET: { schema: optional },
+	// Référencement : « true » SEULEMENT sur le site final. Vide (local, site de test) : les
+	// moteurs de recherche sont priés de ne rien indexer (robots.txt + en-tête X-Robots-Tag)
+	SITE_INDEXABLE: { schema: (input) => input === 'true' },
 	// Conservation des données (lib/server/retention) : « true » pour anonymiser pour de vrai.
 	// Vide ou autre valeur : la tâche de nuit simule seulement (elle écrit ce qu'elle ferait)
 	RETENTION_APPLY: { schema: (input) => input === 'true' },

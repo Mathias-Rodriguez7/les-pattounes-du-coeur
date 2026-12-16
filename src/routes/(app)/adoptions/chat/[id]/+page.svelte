@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -149,9 +150,11 @@
 	]);
 </script>
 
-<svelte:head>
-	<title>Demande d’adoption – Les Pattounes du Cœur</title>
-</svelte:head>
+<Seo
+	title="Demande d’adoption – Les Pattounes du Cœur"
+	description="Demande d’adoption d’un chat des Pattounes du Cœur."
+	noindex
+/>
 
 <div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="p-8">

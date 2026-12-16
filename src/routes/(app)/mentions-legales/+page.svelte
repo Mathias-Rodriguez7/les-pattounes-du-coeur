@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import { resolve } from '$app/paths';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import LegalValue from '#lib/components/legal/LegalValue.svelte';
@@ -8,10 +9,10 @@
 	const { publisher, host } = LEGAL;
 </script>
 
-<svelte:head>
-	<title>Mentions légales – Les Pattounes du Cœur</title>
-	<meta name="description" content="Mentions légales du site des Pattounes du Cœur." />
-</svelte:head>
+<Seo
+	title="Mentions légales – Les Pattounes du Cœur"
+	description="Mentions légales du site des Pattounes du Cœur."
+/>
 
 <div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex max-w-3xl flex-col gap-6 p-6 sm:p-10">
