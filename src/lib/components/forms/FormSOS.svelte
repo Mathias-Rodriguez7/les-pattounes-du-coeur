@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { keepDraft } from '#lib/forms/draft.ts';
 	import { toast } from 'svelte-sonner';
 	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
@@ -49,6 +50,7 @@
 
 		onResult({ result }) {
 			if (result.type === 'success') {
+				draft.clear();
 				form.reset();
 				clearPosition();
 				seenSince = '';
@@ -69,6 +71,9 @@
 	});
 
 	const { form: formData, enhance, errors, delayed } = form;
+
+	// Brouillon gardé dans l'onglet pendant la saisie (lib/forms/draft.ts)
+	const draft = keepDraft('sos', formData);
 
 	// ===== Les étapes =====
 	const STEPS = ['Le chat', 'Où', 'Vous'];

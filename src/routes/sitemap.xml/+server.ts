@@ -19,7 +19,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		...Object.values(PUBLIC_PAGES).map((page) => ({ path: page.path })),
 		{ path: 'mentions-legales' },
 		{ path: 'confidentialite' },
-		...cats.map((cat) => ({ path: `adoptions/chat?cat=${catParam(cat)}`, lastmod: cat.updatedAt })),
+		...cats.map((cat) => ({ path: `adoptions/chat/${catParam(cat)}`, lastmod: cat.updatedAt })),
 		...news.map((item) => ({ path: `association/news?news=${item.id}`, lastmod: item.updatedAt }))
 	];
 

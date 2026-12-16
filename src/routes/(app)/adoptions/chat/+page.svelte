@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { catParam, isCatParam } from '#lib/cats/catParam.ts';
+	import { catParam, catPath, isCatParam } from '#lib/cats/catParam.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import { publicMediaUrl } from '#lib/media/urls.ts';
 	import { truncate } from '#lib/utils/string.ts';
@@ -153,7 +153,7 @@
 </script>
 
 <!-- Une fiche ouverte (ou un lien partagé ?cat=…) : son nom, sa description et sa photo
-     dans l'onglet et dans l'aperçu du lien -->
+     dans l'onglet et dans l'aperçu du lien ; l'adresse officielle est alors la page du chat -->
 <Seo
 	title={seoCat?.name
 		? `${seoCat.name}, à l’adoption – Les Pattounes du Cœur`
@@ -167,7 +167,7 @@
 		: 'Les chats de l’association Les Pattounes du Cœur qui attendent une famille, à Montpellier et alentours.'}
 	image={seoImage}
 	imageAlt={seoCat?.name ? `Photo de ${seoCat.name}` : undefined}
-	keepParams={['cat']}
+	canonicalPath={seoCat ? catPath(seoCat) : undefined}
 />
 
 <div in:fade={{ duration: 200 }} class="flex justify-center p-4">

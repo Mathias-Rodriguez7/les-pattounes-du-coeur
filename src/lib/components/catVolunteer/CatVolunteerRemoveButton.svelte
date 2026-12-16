@@ -57,6 +57,8 @@
 	class="h-5 w-5"
 	disabled={isRemoving}
 	onclick={handleRemoveClick}
+	aria-label="Retirer ce bénévole du chat"
+	title="Retirer ce bénévole du chat"
 >
 	<Pencil class="h-3 w-3" />
 </Button>

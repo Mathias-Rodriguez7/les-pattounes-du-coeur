@@ -66,8 +66,14 @@
 		{adoptionData.lastName || '—'}
 	</h2>
 
-	<Button variant="ghost" size="icon" onclick={handleCancelClick}>
-		<X class="h-5 w-5" />
+	<Button
+		variant="ghost"
+		size="icon"
+		onclick={handleCancelClick}
+		aria-label="Annuler la modification"
+		title="Annuler la modification"
+	>
+		<X class="h-5 w-5" aria-hidden="true" />
 	</Button>
 </div>
 

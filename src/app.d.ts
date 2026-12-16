@@ -21,6 +21,12 @@ declare global {
 			} | null;
 		}
 
+		interface Error {
+			message: string;
+			/** La page d'un chat qui n'est plus à l'adoption (410) : de quoi afficher « a trouvé une famille » */
+			goneCat?: { name: string | null; adopted: boolean; photo: string | null };
+		}
+
 		interface PageData {
 			user: App.Locals['user'];
 		}

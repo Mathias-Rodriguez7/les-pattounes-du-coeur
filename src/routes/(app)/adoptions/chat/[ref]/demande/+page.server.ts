@@ -3,28 +3,35 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { QuickAdoptionFormSchema } from '#lib/schemas/formShema/quickAdoptionForm.ts';
 import prisma from '#lib/server/prisma.ts';
 import type { Actions, PageServerLoad } from './$types';
-import { error, fail } from '@sveltejs/kit';
-import { z } from 'zod';
+import { error, fail, redirect } from '@sveltejs/kit';
+import { catParam, catRequestPath } from '#lib/cats/catParam.ts';
+import { findCatByRef } from '#lib/server/cats/publicCat.ts';
 import { getCatReferentId } from '#lib/server/forms/assignment.ts';
 import { sendConfirmation } from '#lib/server/formConfirmation.ts';
 import { publicFormLimit } from '#lib/server/security/rateLimit.ts';
 import { isSpam, withoutSpamFields } from '#lib/server/forms/spam.ts';
 
+// Le formulaire de demande pour un chat : /adoptions/chat/C2511004/demande
 export const load: PageServerLoad = async ({ params }) => {
-	// Un id mal formé ferait planter PostgreSQL (colonne uuid) : on répond 404 avant
-	if (!z.string().uuid().safeParse(params.id).success) error(404, 'Chat introuvable');
-
 	// Seulement un chat visible ET encore à l'adoption, et seulement son nom
-	const cat = await prisma.cat.findFirst({
-		where: { id: params.id, isVisible: true, status: 'AVAILABLE' },
+	const cat = await findCatByRef(params.ref, {
+		id: true,
+		catNumber: true,
+		name: true,
+		isVisible: true,
+		status: true,
 		// Réservé : la page le dit, sans formulaire
-		select: { name: true, reservedAt: true }
+		reservedAt: true
 	});
-	if (!cat) error(404, 'Ce chat n’est plus à l’adoption');
+	if (!cat || !cat.isVisible || cat.status !== 'AVAILABLE') {
+		error(404, 'Ce chat n’est plus à l’adoption');
+	}
+	// Minuscules ou identifiant : la bonne adresse, avec le numéro
+	if (params.ref !== catParam(cat)) redirect(301, catRequestPath(cat));
 
 	return {
-		cat,
-		catId: params.id,
+		cat: { name: cat.name, reservedAt: cat.reservedAt, catNumber: cat.catNumber },
+		catId: cat.id,
 		form: await superValidate(zod4(QuickAdoptionFormSchema))
 	};
 };
@@ -43,10 +50,13 @@ export const actions: Actions = {
 		if (limited) return fail(429, { form, message: limited });
 
 		// Le load l'a vérifié à l'affichage, mais le chat a pu être adopté entre-temps
-		const cat = await prisma.cat.findFirst({
-			where: { id: params.id, isVisible: true, status: 'AVAILABLE' },
-			select: { id: true, reservedAt: true }
+		const found = await findCatByRef(params.ref, {
+			id: true,
+			reservedAt: true,
+			isVisible: true,
+			status: true
 		});
+		const cat = found?.isVisible && found.status === 'AVAILABLE' ? found : null;
 		if (cat?.reservedAt) {
 			return fail(400, {
 				form,

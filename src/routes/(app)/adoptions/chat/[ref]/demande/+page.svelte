@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { keepDraft } from '#lib/forms/draft.ts';
+	import { catParam } from '#lib/cats/catParam.ts';
+	import { ArrowLeft } from '@lucide/svelte';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -47,6 +50,7 @@
 		onResult({ result }) {
 			// Envoyée : la page affiche « Et maintenant ? » (et un mail de confirmation part)
 			if (result.type === 'success') {
+				draft.clear();
 				sent = true;
 				window.scrollTo({ top: 0 });
 			}
@@ -63,6 +67,13 @@
 	});
 
 	const { form: formData, enhance, errors } = form;
+
+	// Brouillon gardé dans l'onglet pendant la saisie (lib/forms/draft.ts)
+	// Un brouillon par chat ; data.catId ne change pas tant que la page est ouverte
+	// svelte-ignore state_referenced_locally
+	const draft = keepDraft(`adoption-${data.catId}`, formData, (data) => {
+		if (data.birthDate) birthDate = new Date(String(data.birthDate));
+	});
 
 	// DatePicker manipule un Date, le schéma attend 'YYYY-MM-DD'
 	let birthDate = $state<Date | undefined>(undefined);
@@ -81,6 +92,10 @@
 	// 🆕 $derived : si la page se recharge pour un autre chat, le nom suit.
 	// Un chat peut ne pas avoir de nom (seulement un numéro) : on prévoit un texte de secours.
 	const catName = $derived(data.cat.name ?? 'ce chat');
+	// Retour à la page du chat (/adoptions/chat/C2511004)
+	const catHref = $derived(
+		resolve(`adoptions/chat/${catParam({ id: data.catId, catNumber: data.cat.catNumber })}`)
+	);
 
 	// ✅ VALIDATION STEP
 	// 🆕 On valide seulement les champs de l'étape, ET on affiche leurs erreurs.
@@ -158,6 +173,15 @@
 
 <div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="p-8">
+		{#if !sent}
+			<a
+				href={catHref}
+				class="mx-auto mb-4 flex w-full max-w-xl items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+			>
+				<ArrowLeft class="size-4" aria-hidden="true" />
+				Revoir la fiche de {catName}
+			</a>
+		{/if}
 		<Card.Root class="mx-auto w-full max-w-xl">
 			{#if !sent}<Card.Header class="gap-4 text-center">
 					<Card.Title as="h1">Trouvez votre futur compagnon</Card.Title>

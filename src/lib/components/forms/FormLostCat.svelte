@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { keepDraft } from '#lib/forms/draft.ts';
 	import { toast } from 'svelte-sonner';
 	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { type SuperValidated, type Infer, superForm } from 'sveltekit-superforms';
@@ -31,6 +32,7 @@
 		validators: zod4Client(lostCatFormSchema),
 		onResult({ result }) {
 			if (result.type === 'success') {
+				draft.clear();
 				form.reset();
 				lostAt = undefined;
 				onSuccess?.();
@@ -46,6 +48,11 @@
 	});
 
 	const { form: formData, enhance, errors, delayed } = form;
+
+	// Brouillon gardé dans l'onglet pendant la saisie (lib/forms/draft.ts)
+	const draft = keepDraft('chat-perdu', formData, (data) => {
+		if (data.lostAt) lostAt = new Date(String(data.lostAt));
+	});
 
 	// DatePicker manipule un Date, le schéma attend 'AAAA-MM-JJ' (format : sans décalage de fuseau)
 	let lostAt = $state<Date | undefined>(undefined);
