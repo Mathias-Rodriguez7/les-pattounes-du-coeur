@@ -6,8 +6,12 @@ import { activeBlacklists, isAccountDisabled } from '#lib/server/accountStatus.t
 import { startSession } from '#lib/server/sessions.ts';
 
 // Un mot de passe haché « factice » : vérifié quand le compte n'existe pas, pour que la réponse
-// prenne le même temps (sinon, la rapidité trahirait qu'un email n'est pas inscrit)
-const dummyHash = hashPassword('pas-un-vrai-mot-de-passe');
+// prenne le même temps (sinon, la rapidité trahirait qu'un email n'est pas inscrit).
+// Calculé à la PREMIÈRE connexion, jamais au chargement du fichier : pendant le build, SvelteKit
+// importe ce module pour analyser les routes, et un calcul argon2 (module natif) lancé à ce
+// moment-là fait planter le build (« Napi::Error », SIGABRT)
+let dummyHash: Promise<string> | null = null;
+const getDummyHash = () => (dummyHash ??= hashPassword('pas-un-vrai-mot-de-passe'));
 
 export const actions = {
 	default: async ({ request, cookies, getClientAddress }) => {
@@ -50,7 +54,7 @@ export const actions = {
 		});
 
 		if (!volunteer) {
-			await verifyPassword(await dummyHash, password);
+			await verifyPassword(await getDummyHash(), password);
 			return fail(400, { error: 'Email ou mot de passe incorrect.' });
 		}
 
