@@ -9,16 +9,16 @@ export const LEGAL = {
 		name: 'Les Pattounes du Cœur',
 		form: 'Association loi 1901',
 		/** Numéro RNA (W + 9 chiffres), sur le récépissé de déclaration en préfecture */
-		rna: null as string | null,
+		rna: 'W343015164' as string | null,
 		/** SIRET, seulement si l'association en a un */
-		siret: null as string | null,
+		siret: '791 743 958 00021' as string | null,
 		/** Adresse du siège social (celle des statuts) */
-		address: null as string | null,
+		address: 'Résidence Le Miradou, escalier F, 287 rue d’Alco, 34080 Montpellier' as string | null,
 		email: CONTACT_EMAIL,
 		phone: null as string | null
 	},
 	/** Directeur de la publication : la représentante légale (en général la présidente) */
-	publicationDirector: null as string | null,
+	publicationDirector: 'Léonie Béguet, présidente' as string | null,
 
 	/** L'hébergeur du site : le fournisseur du serveur où tourne Coolify */
 	host: {
