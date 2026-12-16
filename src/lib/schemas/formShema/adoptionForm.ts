@@ -60,7 +60,7 @@ export const step1Schema = z.object({
 	lastName: z.string().trim().min(1, 'Le nom est obligatoire'),
 	phone: phoneField(),
 	email: emailField(),
-	address: z.string().trim().min(1, "L'adresse est obligatoire"),
+	address: z.string().trim().min(1, 'L’adresse est obligatoire'),
 	birthDate: adultBirthDate,
 	city: z.string().trim().min(1, 'La ville est obligatoire'),
 	postalCode: postalCodeField(),
@@ -76,7 +76,7 @@ export const step1Schema = z.object({
 export const step2Schema = z.object({
 	catAge: z
 		.enum(enumKeys(CAT_AGE_PREFERENCES), {
-			message: "Veuillez sélectionner l'âge du chat"
+			message: 'Veuillez sélectionner l’âge du chat'
 		})
 		.default('free'),
 	catSex: z
@@ -107,7 +107,7 @@ export const step3Schema = z.object({
 	numberOfCats: z.coerce.number({ message: 'Nombre invalide' }).int().min(0).default(0),
 	numberOfDogs: z.coerce.number({ message: 'Nombre invalide' }).int().min(0).default(0),
 	otherPets: optionalString(),
-	numberOfChildren: z.coerce.number({ message: "Nombre d'enfants invalide" }).int().min(0)
+	numberOfChildren: z.coerce.number({ message: 'Nombre d’enfants invalide' }).int().min(0)
 });
 
 //
@@ -172,7 +172,7 @@ export const updateAdoptionFormSchema = z
 		lastName: optionalString(1, 'Le nom est obligatoire'),
 		phone: phoneField().optional().nullable(),
 		email: emailField().optional().nullable(),
-		address: optionalString(1, "L'adresse est obligatoire"),
+		address: optionalString(1, 'L’adresse est obligatoire'),
 		birthDate: adultBirthDate.optional(),
 		city: optionalString(1, 'La ville est obligatoire'),
 		postalCode: z

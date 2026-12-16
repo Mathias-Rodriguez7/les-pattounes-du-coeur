@@ -3,7 +3,7 @@
 // ses messages restent prioritaires (prop `error` des champs).
 
 export const REQUIRED_MESSAGE = 'Ce champ est obligatoire';
-export const EMAIL_MESSAGE = 'Adresse email invalide (ex : prenom@exemple.fr)';
+export const EMAIL_MESSAGE = 'Adresse email invalide (ex. : prenom@exemple.fr)';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

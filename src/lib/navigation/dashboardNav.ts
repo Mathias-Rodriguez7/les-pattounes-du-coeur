@@ -43,7 +43,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 	},
 	{ label: 'SOS', icon: Siren, href: 'dashboard/sos', roles: ALL },
 	{
-		label: "Familles d'accueil",
+		label: 'Familles d’accueil',
 		icon: HouseHeart,
 		href: 'dashboard/famille_d_accueil',
 		roles: ['ADMIN'],

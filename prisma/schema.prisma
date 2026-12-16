@@ -81,6 +81,8 @@ model Host {
   isAvailable           Boolean @default(true) @map("is_available")
   // Depuis quand elle n'est plus disponible (tâche F5 : lui redemander au bout de 3 mois)
   unavailableSince      DateTime? @map("unavailable_since")
+  // Le jour où elle a arrêté d'être FA (« Arrêtée ») : d'où part la durée de conservation
+  stoppedAt             DateTime? @map("stopped_at")
   additionalInformation String? @db.Text
   hasAnimalsAtHome      Boolean @map("has_animals_at_home")
   numberOfCatsAtHome    Int? @map("number_of_cats_at_home")
@@ -142,6 +144,9 @@ model Cat {
   // Date du dernier passage de « masqué » à « visible » : sert aux News chats
   publishedAt         DateTime? @map("published_at")
   status              CatStatus
+  // Le jour où il est passé « Décédé » : la fin du suivi, d'où partent les durées de
+  // conservation des données de ses adoptants (lib/server/retention)
+  diedAt              DateTime? @map("died_at") @db.Date
   hairLength          HairLength? @map("hair_length")
   color               String? @db.VarChar(255)
   origin              String? @db.VarChar(255)

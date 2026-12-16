@@ -117,7 +117,7 @@
 			</ul>
 		{:else if nearby.length === 0 && !picking}
 			<p class="text-xs text-muted-foreground">
-				Aucun SOS lié. Liez les SOS du même endroit pour retrouver l'historique du lieu.
+				Aucun SOS lié. Liez les SOS du même endroit pour retrouver l’historique du lieu.
 			</p>
 		{/if}
 

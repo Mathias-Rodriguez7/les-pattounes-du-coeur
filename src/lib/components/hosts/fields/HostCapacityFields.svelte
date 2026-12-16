@@ -42,7 +42,7 @@
 			<SelectField
 				id="type"
 				name="type"
-				label="Type d'accueil"
+				label="Type d’accueil"
 				bind:value={() => data.type ?? '', (value) => (data.type = value)}
 				options={HOST_TYPE_OPTIONS}
 				size="sm"

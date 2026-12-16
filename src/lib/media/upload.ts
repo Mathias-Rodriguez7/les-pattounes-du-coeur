@@ -77,7 +77,7 @@ function putToStorage(
 			if (xhr.status >= 200 && xhr.status < 300) resolve();
 			else reject(new UploadError(`Le stockage a refusé le fichier (code ${xhr.status})`));
 		};
-		xhr.onerror = () => reject(new UploadError("Connexion perdue pendant l'envoi", 'network'));
+		xhr.onerror = () => reject(new UploadError('Connexion perdue pendant l’envoi', 'network'));
 		xhr.onabort = () => reject(new UploadError('Envoi annulé', 'aborted'));
 
 		signal?.addEventListener('abort', () => xhr.abort(), { once: true });

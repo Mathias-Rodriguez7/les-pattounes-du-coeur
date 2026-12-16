@@ -25,7 +25,7 @@ export const createAdoptionSchema = z.object({
 	phone: phoneField(),
 
 	// Adresse
-	address: z.string().min(1, "L'adresse est obligatoire"),
+	address: z.string().min(1, 'L’adresse est obligatoire'),
 	city: z.string().min(1, 'La ville est obligatoire'),
 	postalCode: z.string().min(5, 'Code postal invalide'),
 	district: districtEnum.nullable().optional(),
@@ -36,8 +36,8 @@ export const createAdoptionSchema = z.object({
 	trialMonths: z.coerce
 		.number()
 		.int()
-		.min(ADOPTION_TRIAL_MIN_MONTHS, `Période d'essai : ${ADOPTION_TRIAL_MIN_MONTHS} mois minimum`)
-		.max(ADOPTION_TRIAL_MAX_MONTHS, `Période d'essai : ${ADOPTION_TRIAL_MAX_MONTHS} mois maximum`)
+		.min(ADOPTION_TRIAL_MIN_MONTHS, `Période d’essai : ${ADOPTION_TRIAL_MIN_MONTHS} mois minimum`)
+		.max(ADOPTION_TRIAL_MAX_MONTHS, `Période d’essai : ${ADOPTION_TRIAL_MAX_MONTHS} mois maximum`)
 		.default(ADOPTION_TRIAL_DEFAULT_MONTHS),
 	// Facultatif : une adoption peut se faire sans demande (adoptant rencontré hors du site).
 	// Un champ caché vide arrive comme '' : on le traite comme « pas de demande »
@@ -64,7 +64,7 @@ export const updateAdoptionSchema = createAdoptionSchema.partial().extend({
 export const finalizeAdoptionSchema = z.object({
 	adoptionId: z.uuid('ID invalide'),
 	sterilizationChecked: z.literal('true', 'Confirmez que la stérilisation a été vérifiée'),
-	icadChecked: z.literal('true', "Confirmez que le propriétaire a été changé sur l'I-CAD")
+	icadChecked: z.literal('true', 'Confirmez que le propriétaire a été changé sur l’I-CAD')
 });
 
 // Annuler une adoption (retour du chat) : le chat repasse disponible OU en socialisation.

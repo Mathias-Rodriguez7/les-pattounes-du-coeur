@@ -68,7 +68,7 @@
 	const selectedHostName = $derived(
 		selectedHost
 			? `${selectedHost.profil.firstName} ${selectedHost.profil.lastName}`
-			: (selectedCandidate?.name ?? "Détail de la famille d'accueil")
+			: (selectedCandidate?.name ?? 'Détail de la famille d’accueil')
 	);
 
 	let mobilePanelOpen = $state(false);
@@ -128,7 +128,7 @@
 	/** « aujourd'hui », « hier », « il y a 5 j » */
 	function ago(date: Date | string) {
 		const days = Math.floor((Date.now() - new Date(date).getTime()) / DAY);
-		return days <= 0 ? "aujourd'hui" : days === 1 ? 'hier' : `il y a ${days} j`;
+		return days <= 0 ? 'aujourd’hui' : days === 1 ? 'hier' : `il y a ${days} j`;
 	}
 	const initials = (name: string) =>
 		name
@@ -187,7 +187,7 @@
 			return;
 		}
 		if (!hosts.some((h) => h.id === id)) {
-			toast.error("Cette famille d'accueil n'est plus dans la liste.");
+			toast.error('Cette famille d’accueil n’est plus dans la liste.');
 			return;
 		}
 		// Cachée par un filtre (ex : en pause, alors que la liste montre « Actif ») : on les retire
@@ -210,7 +210,7 @@
 	}
 
 	const statCards = $derived([
-		{ label: "FA dans l'association", value: stats.totalHosts, icon: 'house', theme: 'fa' },
+		{ label: 'FA dans l’association', value: stats.totalHosts, icon: 'house', theme: 'fa' },
 		{ label: 'Profils incomplets', value: stats.incompleteProfiles, icon: 'alert', theme: 'dog' },
 		{ label: 'FA actives', value: stats.activeHosts, icon: 'CirclePlay', theme: 'activ' },
 		{ label: 'FA en pause', value: stats.breakHosts, icon: 'CirclePause', theme: 'break' },
@@ -308,12 +308,12 @@
 </script>
 
 <svelte:head>
-	<title>Familles d'accueil – Les Pattounes du Cœur</title>
+	<title>Familles d’accueil – Les Pattounes du Cœur</title>
 </svelte:head>
 
 <div in:fade={{ duration: 200 }}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
-	<h1 class="sr-only">Familles d'accueil</h1>
+	<h1 class="sr-only">Familles d’accueil</h1>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<!-- ================= STATS ================= -->
 		<StatCards cards={statCards} class="grid-cols-2 sm:grid-cols-3 xl:grid-cols-5" />
@@ -328,7 +328,7 @@
 							class="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2"
 						>
 							<Card.Title class="text-xl font-bold sm:text-2xl">
-								Familles d'accueil
+								Familles d’accueil
 								<span class="text-base font-normal text-muted-foreground">
 									({showCandidates ? filteredCandidates.length : filteredHosts.length})
 								</span>
@@ -344,7 +344,7 @@
 							<TableToolbar
 								bind:search={searchQuery}
 								searchPlaceholder="Rechercher une FA…"
-								searchLabel="Chercher une famille d'accueil"
+								searchLabel="Chercher une famille d’accueil"
 								onReset={clearFilters}
 								{chips}
 							>
@@ -463,7 +463,7 @@
 											{:else}
 												<Table.Row>
 													<Table.Cell colspan={8} class="text-muted-foreground py-10 text-center">
-														Aucune famille d'accueil ne correspond à ces filtres.
+														Aucune famille d’accueil ne correspond à ces filtres.
 													</Table.Cell>
 												</Table.Row>
 											{/each}
@@ -492,7 +492,7 @@
 							{#snippet details()}
 								{#if selectedCandidate.host}
 									<div class="flex items-center gap-2">
-										<span class="text-muted-foreground">Type d'accueil prévu :</span>
+										<span class="text-muted-foreground">Type d’accueil prévu :</span>
 										<Badge variant="outline">
 											{selectedCandidate.host.type
 												? HOST_TYPES[selectedCandidate.host.type].label
@@ -509,7 +509,7 @@
 						<HostPanel host={selectedHost} isAdmin={data.isAdmin} />
 					{:else}
 						<TaskOverview
-							title="À faire sur les familles d'accueil"
+							title="À faire sur les familles d’accueil"
 							items={overviewItems}
 							listTitle="Contrats et disponibilité"
 							sections={[
@@ -531,7 +531,7 @@
 							{#snippet empty()}
 								<p class="text-sm text-muted-foreground">Tout est à jour 🎉</p>
 								<Button variant="outline" class="rounded-full" onclick={() => (newHostOpen = true)}>
-									Ajouter une famille d'accueil
+									Ajouter une famille d’accueil
 								</Button>
 							{/snippet}
 						</TaskOverview>

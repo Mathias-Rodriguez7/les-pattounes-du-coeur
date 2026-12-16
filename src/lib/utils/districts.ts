@@ -1,10 +1,10 @@
 export const DISTRICT_LABELS = {
 	HOPITAUX_FACULTES: 'Hôpitaux-Facultés',
-	CROIX_D_ARGENT: "Croix d'Argent",
+	CROIX_D_ARGENT: 'Croix d’Argent',
 	PORT_MARIANNE: 'Port-Marianne',
 	CENTRE_VILLE: 'Centre-Ville',
 	CEVENNES: 'Cévennes',
-	PRES_D_ARENES: "Près d'Arènes",
+	PRES_D_ARENES: 'Près d’Arènes',
 	MOSSON: 'Mosson'
 } as const;
 

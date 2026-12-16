@@ -37,7 +37,7 @@
 		label,
 		value = $bindable(),
 		options,
-		placeholder = 'Sélectionner...',
+		placeholder = 'Sélectionner…',
 		disabled = false,
 		size = 'sm',
 		required = false,

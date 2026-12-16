@@ -86,7 +86,7 @@
 			<EntityLink
 				kind="host"
 				id={volunteer.profil.host.id}
-				title="Ce bénévole est aussi famille d'accueil : ouvrir sa fiche FA"
+				title="Ce bénévole est aussi famille d’accueil : ouvrir sa fiche FA"
 			>
 				<Icon name="star" iconClass="size-5 text-amber-500 fill-amber-500" />
 			</EntityLink>

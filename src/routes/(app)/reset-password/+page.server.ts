@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
 import { hashPassword, hashToken } from '#lib/server/hashing.ts';
+import { PASSWORD_RULES } from '#lib/schemas/password.ts';
 
 async function findVolunteerByToken(token: string) {
 	return prisma.volunteer.findFirst({
@@ -38,9 +39,9 @@ export const actions: Actions = {
 
 		const errors: Record<string, string> = {};
 
-		if (password.length < 8) {
-			errors.password = 'Le mot de passe doit contenir au moins 8 caractères.';
-		}
+		// Les mêmes règles que l'inscription et le profil (schemas/password.ts)
+		const broken = PASSWORD_RULES.find((rule) => !rule.test(password));
+		if (broken) errors.password = `${broken.message}.`;
 
 		if (password !== confirmPassword) {
 			errors.confirmPassword = 'Les mots de passe ne correspondent pas.';

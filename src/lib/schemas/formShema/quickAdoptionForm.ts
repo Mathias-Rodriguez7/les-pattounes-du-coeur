@@ -40,7 +40,7 @@ export const step1Schema = z.object({
 	lastName: z.string().trim().min(1, 'Le nom est obligatoire'),
 	phone: phoneField(),
 	email: emailField(),
-	address: z.string().trim().min(1, "L'adresse est obligatoire"),
+	address: z.string().trim().min(1, 'L’adresse est obligatoire'),
 	birthDate: adultBirthDate,
 	city: z.string().trim().min(1, 'La ville est obligatoire'),
 	postalCode: postalCodeField(),
@@ -62,7 +62,7 @@ export const step2Schema = z.object({
 	numberOfCats: z.coerce.number({ message: 'Nombre invalide' }).int().min(0).default(0),
 	numberOfDogs: z.coerce.number({ message: 'Nombre invalide' }).int().min(0).default(0),
 	otherPets: optionalString(),
-	numberOfChildren: z.coerce.number({ message: "Nombre d'enfants invalide" }).int().min(0)
+	numberOfChildren: z.coerce.number({ message: 'Nombre d’enfants invalide' }).int().min(0)
 });
 
 // 🔗 FINAL (comme ton ancien form → clean extend)

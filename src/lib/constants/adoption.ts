@@ -17,7 +17,7 @@ export const ADOPTION_TRIAL_OPTIONS = Array.from(
 );
 
 export const ADOPTION_STATUS = {
-	TRIAL: { label: "Période d'essai", color: 'bg-amber-100 text-amber-800' },
+	TRIAL: { label: 'Période d’essai', color: 'bg-amber-100 text-amber-800' },
 	FINAL: { label: 'Adoption définitive', color: 'bg-green-100 text-green-800' },
 	CANCELLED: { label: 'Annulée', color: 'bg-gray-100 text-gray-700' }
 } satisfies Record<AdoptionStatus, { label: string; color: string }>;
@@ -25,7 +25,7 @@ export const ADOPTION_STATUS = {
 /** Couleur du nom dans la liste des chats, selon l'état de l'adoption */
 export const ADOPTION_TONE = {
 	DUE: { label: 'Adoption à finaliser', textClass: 'font-semibold text-red-600' },
-	TRIAL: { label: "Adoption en période d'essai", textClass: 'text-amber-700' },
+	TRIAL: { label: 'Adoption en période d’essai', textClass: 'text-amber-700' },
 	FINAL: { label: 'Adoption définitive', textClass: 'text-green-700' }
 } satisfies Record<AdoptionTone, { label: string; textClass: string }>;
 

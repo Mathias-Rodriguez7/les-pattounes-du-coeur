@@ -5,14 +5,24 @@ import { sendResetPasswordEmail } from '#lib/server/mailer.ts';
 import { randomBytes } from 'node:crypto';
 import { dev } from '$app/env';
 import { hashToken } from '#lib/server/hashing.ts';
+import { hit, LIMITS, waitLabel } from '#lib/server/security/rateLimit.ts';
+import { siteOrigin } from '#lib/server/siteUrl.ts';
 
 export const actions: Actions = {
-	default: async ({ request, url }) => {
+	default: async ({ request, url, getClientAddress }) => {
 		const data = await request.formData();
 		const email = data.get('email')?.toString().trim().toLowerCase();
 
 		if (!email) {
 			return fail(400, { error: 'Veuillez saisir votre adresse email.' });
+		}
+
+		// Trop de demandes depuis cette connexion : on le dit (pas de rafale de mails)
+		const byIp = hit(`forgot:ip:${getClientAddress()}`, LIMITS.forgotIp);
+		if (!byIp.ok) {
+			return fail(429, {
+				error: `Trop de demandes. Réessayez dans ${waitLabel(byIp.retryAfterSec)}.`
+			});
 		}
 
 		const profil = await prisma.profil.findUnique({
@@ -26,7 +36,9 @@ export const actions: Actions = {
 			message: 'Si un compte existe avec cette adresse, un email de réinitialisation a été envoyé.'
 		};
 
-		if (!profil?.volunteer) {
+		// Pas de compte, ou déjà 3 mails cette heure-ci pour cette adresse : même réponse que si
+		// le mail partait (ne pas révéler quels emails ont un compte)
+		if (!profil?.volunteer || !hit(`forgot:email:${email}`, LIMITS.forgotEmail).ok) {
 			return successMessage;
 		}
 
@@ -41,7 +53,7 @@ export const actions: Actions = {
 			}
 		});
 
-		const resetUrl = `${url.origin}/reset-password?token=${token}`;
+		const resetUrl = `${siteOrigin(url.origin)}/reset-password?token=${token}`;
 
 		// En développement uniquement : affiche le lien dans le terminal (pas encore de SMTP)
 		if (dev) console.log('🔗 Lien de réinitialisation :', resetUrl);

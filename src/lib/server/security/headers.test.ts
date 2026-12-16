@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCspSources, securityHeaders, storageOrigins } from './headers.ts';
+import { addCspSources, originOf, securityHeaders, storageOrigins } from './headers.ts';
 
 describe('securityHeaders', () => {
 	it('pose HSTS seulement en HTTPS', () => {
@@ -65,5 +65,16 @@ describe('storageOrigins', () => {
 		expect(
 			storageOrigins({ publicBaseUrl: 'pas une url', forcePathStyle: true, buckets: [] })
 		).toEqual([]);
+	});
+});
+
+describe('originOf', () => {
+	it('garde seulement l’origine', () => {
+		expect(originOf('https://stats.exemple.fr/script.js')).toBe('https://stats.exemple.fr');
+	});
+
+	it('vide ou invalide : null', () => {
+		expect(originOf('')).toBeNull();
+		expect(originOf('pas une url')).toBeNull();
 	});
 });

@@ -143,7 +143,7 @@ export const actions: Actions = {
 			if (!news) {
 				return fail(400, {
 					success: false,
-					error: "Aucun des chats choisis n'est encore à l'adoption",
+					error: 'Aucun des chats choisis n’est encore à l’adoption',
 					action: 'generateCats'
 				});
 			}

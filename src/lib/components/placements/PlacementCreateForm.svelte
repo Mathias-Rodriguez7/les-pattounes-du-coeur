@@ -49,7 +49,7 @@
 
 	const handleEnhance: SubmitFunction = ({ cancel }) => {
 		if (selectedHostIds.length === 0) {
-			toast.error("Choisissez au moins une famille d'accueil");
+			toast.error('Choisissez au moins une famille d’accueil');
 			cancel(); // ANNULE réellement l'envoi
 			return;
 		}
@@ -88,7 +88,7 @@
 		<!-- ===================== ÉTAPE 1 : choisir les FA ===================== -->
 		<Dialog.Content size="xxl" class="max-h-[90dvh] overflow-y-auto">
 			<Dialog.Header>
-				<Dialog.Title>Proposer {cat.name ?? 'ce chat'} à des familles d'accueil</Dialog.Title>
+				<Dialog.Title>Proposer {cat.name ?? 'ce chat'} à des familles d’accueil</Dialog.Title>
 				<Dialog.Description>
 					Vérifiez le profil du chat, puis sélectionnez une ou plusieurs familles.
 				</Dialog.Description>
@@ -208,7 +208,7 @@
 
 			<!-- Choix des FA -->
 			<section class="min-w-0 space-y-2">
-				<h3 class="text-sm font-semibold">Choisir une ou plusieurs familles d'accueil</h3>
+				<h3 class="text-sm font-semibold">Choisir une ou plusieurs familles d’accueil</h3>
 				<!-- Le tableau défile horizontalement s'il est trop large, sans élargir la fenêtre -->
 				<div class="overflow-x-auto">
 					<HostDataTable {hosts} {selectedHostIds} onSelectionChange={handleSelectionChange} />
@@ -241,7 +241,7 @@
 
 				<div class="space-y-2 text-sm">
 					<p class="font-medium">
-						{count} famille{count > 1 ? 's' : ''} d'accueil sélectionnée{count > 1 ? 's' : ''} :
+						{count} famille{count > 1 ? 's' : ''} d’accueil sélectionnée{count > 1 ? 's' : ''} :
 					</p>
 					<ul class="list-inside list-disc">
 						{#each selectedHosts as host (host.id)}

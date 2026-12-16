@@ -31,7 +31,7 @@
 			title={isBlocked ? 'Blacklist : décision réservée à l’admin' : undefined}
 			onclick={onCreate}
 		>
-			Créer l'adoption
+			Créer l’adoption
 		</Button>
 	{:else if form.type === 'ADOPTION_FLEXIBLE'}
 		<Button type="button" onclick={onPickCat}>Choisir un chat</Button>

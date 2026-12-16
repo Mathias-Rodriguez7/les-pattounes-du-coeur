@@ -128,7 +128,7 @@
 					disabled={!mayPublish}
 					description={mayPublish
 						? undefined
-						: "Proposez le chat à l'adoption depuis sa fiche : la communication valide"}
+						: 'Proposez le chat à l’adoption depuis sa fiche : la communication valide'}
 				/>
 			</div>
 		</SectionCard>
@@ -197,7 +197,7 @@
 					name="origin"
 					label="Origine"
 					bind:value={editData.origin}
-					placeholder="Trouvé rue..."
+					placeholder="Trouvé rue…"
 					size="sm"
 				/>
 			</div>
@@ -293,7 +293,7 @@
 							name="chipId"
 							label="Numéro de puce"
 							bind:value={editData.chipId}
-							placeholder="250269..."
+							placeholder="250269…"
 							error={fieldError('chipId')}
 							size="sm"
 						/>
@@ -312,7 +312,7 @@
 			id="description"
 			name="description"
 			bind:value={editData.description}
-			placeholder="Décrivez le caractère du chat..."
+			placeholder="Décrivez le caractère du chat…"
 		/>
 	</SectionCard>
 
@@ -334,7 +334,7 @@
 					showDelete={true}
 					actionName="?/deleteCat"
 					fieldName="catId"
-					deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer ce chat ? Toutes ses données (maladies, placements, médias...) seront perdues."
+					deleteConfirmMessage="Êtes-vous sûr de vouloir supprimer ce chat ? Toutes ses données (maladies, placements, médias…) seront perdues."
 					onSuccess={handleDeleted}
 				/>
 			{/if}

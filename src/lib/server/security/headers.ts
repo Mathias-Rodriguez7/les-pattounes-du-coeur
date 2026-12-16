@@ -40,6 +40,16 @@ export function addCspSources(policy: string, directives: string[], sources: str
 		.join('; ');
 }
 
+/** L'origine d'une adresse (« https://stats.exemple.fr »), ou null si elle est vide ou invalide */
+export function originOf(url?: string): string | null {
+	if (!url) return null;
+	try {
+		return new URL(url).origin;
+	} catch {
+		return null;
+	}
+}
+
 /** Les directives qui chargent des fichiers du stockage : photos, vidéos, PDF, envois signés */
 export const STORAGE_DIRECTIVES = [
 	'img-src',

@@ -143,7 +143,7 @@
 				toast.success('Cadrage enregistré');
 				open = false;
 			} else if (result.type === 'failure') {
-				toast.error((result.data?.error as string) ?? "Impossible d'enregistrer le cadrage");
+				toast.error((result.data?.error as string) ?? 'Impossible d’enregistrer le cadrage');
 			}
 			await update();
 		};
@@ -169,7 +169,7 @@
 
 		{#if media}
 			<!-- Choix du format à vérifier -->
-			<div class="flex flex-wrap gap-2" role="group" aria-label="Format d'affichage">
+			<div class="flex flex-wrap gap-2" role="group" aria-label="Format d’affichage">
 				{#each FORMATS as format (format.label)}
 					<Button
 						type="button"

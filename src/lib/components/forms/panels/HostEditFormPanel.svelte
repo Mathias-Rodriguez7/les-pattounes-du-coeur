@@ -53,7 +53,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success("Formulaire d'accueil mis à jour");
+				toast.success('Formulaire d’accueil mis à jour');
 				if (onSuccess) {
 					onSuccess();
 				}
@@ -185,7 +185,7 @@
 				name="notes"
 				label="Notes"
 				bind:value={editData.notes}
-				placeholder="Remarques, points importants..."
+				placeholder="Remarques, points importants…"
 			/>
 		</SectionCard>
 

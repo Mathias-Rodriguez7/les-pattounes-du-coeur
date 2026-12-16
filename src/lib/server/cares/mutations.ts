@@ -78,7 +78,7 @@ export async function createCare({
 
 	// 3. Droits : admin, ou bénévole associée au chat
 	if (!(await canManageCat(locals.user, catId))) {
-		return { success: false, error: "Vous n'avez pas le droit d'ajouter un soin à ce chat" };
+		return { success: false, error: 'Vous n’avez pas le droit d’ajouter un soin à ce chat' };
 	}
 
 	// 4. Le chat (son état de vaccination sert à healthUpdateFor)
@@ -108,7 +108,7 @@ export async function createCare({
 		if (!isListed) {
 			return {
 				success: false,
-				error: "Ce vétérinaire n'est plus dans la liste",
+				error: 'Ce vétérinaire n’est plus dans la liste',
 				errors: { veterinarianId: ['Vétérinaire invalide'] }
 			};
 		}
@@ -171,7 +171,7 @@ export async function createCare({
 	} catch (error) {
 		console.error('Erreur création soin:', error);
 		await discardUploads('careDocument', keys, catId);
-		return { success: false, error: "Erreur lors de l'enregistrement du soin" };
+		return { success: false, error: 'Erreur lors de l’enregistrement du soin' };
 	}
 
 	return { success: true, message: 'Soin ajouté' };
@@ -205,7 +205,7 @@ export async function deleteCare({
 
 	// 4. Droits sur le chat du soin, lu EN BASE
 	if (!(await canManageCat(locals.user, care.catId))) {
-		return { success: false, error: "Vous n'avez pas le droit de supprimer ce soin" };
+		return { success: false, error: 'Vous n’avez pas le droit de supprimer ce soin' };
 	}
 
 	// 5. Le soin (ses CareDocument suivent en cascade)

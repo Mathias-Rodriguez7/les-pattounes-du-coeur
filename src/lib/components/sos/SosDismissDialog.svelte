@@ -88,7 +88,7 @@
 				id="sos-dismiss-note"
 				name="dismissNote"
 				label="Note (facultative)"
-				placeholder="Ce qui s'est passé…"
+				placeholder="Ce qui s’est passé…"
 				bind:value={note}
 			/>
 			<div class="flex justify-end gap-2">

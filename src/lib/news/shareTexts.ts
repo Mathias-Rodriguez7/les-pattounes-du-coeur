@@ -1,3 +1,4 @@
+import { catParam } from '#lib/cats/catParam.ts';
 import type { NewsFull } from '#lib/types/news.ts';
 import { formatAge } from '#lib/utils/age.ts';
 
@@ -146,8 +147,8 @@ function body(news: NewsFull): string {
 }
 
 /** L'adresse de la fiche d'un chat sur le site (la page Adoptions l'ouvre directement) */
-export function catUrl(origin: string, catId: string): string {
-	return `${origin.replace(/\/+$/, '')}/adoptions/chat?cat=${encodeURIComponent(catId)}`;
+export function catUrl(origin: string, cat: { id: string; catNumber: string | null }): string {
+	return `${origin.replace(/\/+$/, '')}/adoptions/chat?cat=${encodeURIComponent(catParam(cat))}`;
 }
 
 const SEX_LABEL: Record<string, string> = { MALE: 'Mâle', FEMALE: 'Femelle' };
@@ -163,7 +164,7 @@ export function catListingText(cat: NewsFull['cats'][number], origin: string): s
 		(cat.description ?? '').trim(),
 		'',
 		'Association Les Pattounes du Cœur, Montpellier et alentours.',
-		`Sa fiche et la demande d'adoption : ${catUrl(origin, cat.id)}`
+		`Sa fiche et la demande d’adoption : ${catUrl(origin, cat)}`
 	];
 	return lines
 		.join('\n')
@@ -175,7 +176,7 @@ export function catListingText(cat: NewsFull['cats'][number], origin: string): s
 export function shareText(news: NewsFull, network: SocialNetwork, origin: string): string {
 	// Site d'annonces, hors News chats : la news, sobre (ni émoji ni hashtag), avec son lien
 	if (isListingSite(network)) {
-		return [news.title, '', excerpt(news.content), '', `Plus d'infos : ${newsUrl(origin, news.id)}`]
+		return [news.title, '', excerpt(news.content), '', `Plus d’infos : ${newsUrl(origin, news.id)}`]
 			.join('\n')
 			.replace(/\n{3,}/g, '\n\n')
 			.trim();

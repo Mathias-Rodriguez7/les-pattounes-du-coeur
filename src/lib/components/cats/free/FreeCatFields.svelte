@@ -189,7 +189,7 @@
 				/>
 			</div>
 			<p class="text-xs text-muted-foreground">
-				Visible seulement par l'admin et la bénévole du chat.
+				Visible seulement par l’admin et la bénévole du chat.
 			</p>
 			<TextareaField
 				id="{idPrefix}notes"

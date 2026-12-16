@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { ExternalLink, Mail } from '@lucide/svelte';
@@ -33,11 +34,11 @@
 		},
 		{
 			title: 'SAFTI vous recontacte',
-			text: "Nous transmettons vos informations à l'agence SAFTI, qui vous rappelle."
+			text: 'Nous transmettons vos informations à l’agence SAFTI, qui vous rappelle.'
 		},
 		{
 			title: 'Les chats y gagnent',
-			text: "Si l'achat ou la vente se fait avec SAFTI, 10 % de leurs honoraires sont reversés à l'association, avec un minimum de 835 €."
+			text: 'Si l’achat ou la vente se fait avec SAFTI, 10 % de leurs honoraires sont reversés à l’association, avec un minimum de 835 €.'
 		}
 	];
 
@@ -46,7 +47,7 @@
 	const SAFTI_BODY = [
 		'Bonjour,',
 		'',
-		"J'ai un projet immobilier et je souhaite passer par le partenariat SAFTI des Pattounes du Cœur.",
+		'J’ai un projet immobilier et je souhaite passer par le partenariat SAFTI des Pattounes du Cœur.',
 		'',
 		'Nom et prénom :',
 		'Téléphone :',
@@ -59,14 +60,10 @@
 	const saftiMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(SAFTI_SUBJECT)}&body=${encodeURIComponent(SAFTI_BODY)}`;
 </script>
 
-<svelte:head>
-	<title>Nous soutenir – Les Pattounes du Cœur</title>
-
-	<meta
-		name="description"
-		content="Soutenez Les Pattounes du Cœur : don sur HelloAsso ou Teaming, ou projet immobilier avec notre partenaire SAFTI."
-	/>
-</svelte:head>
+<Seo
+	title="Nous soutenir – Les Pattounes du Cœur"
+	description="Soutenez Les Pattounes du Cœur : don sur HelloAsso ou Teaming, ou projet immobilier avec notre partenaire SAFTI."
+/>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- HelloAsso, Teaming et mailto : pas des routes -->
 <div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
@@ -83,7 +80,7 @@
 				</Card.Header>
 				<img
 					src="/img/cat$.webp"
-					alt="Chats de l'association"
+					alt="Chats de l’association"
 					class="h-56 w-full rounded-2xl object-cover lg:h-64"
 				/>
 			</div>
@@ -139,7 +136,7 @@
 							Vous achetez ou vendez un bien immobilier ?
 						</h2>
 						<p class="text-muted-foreground">
-							Notre partenaire SAFTI reverse une partie de ses honoraires à l'association.
+							Notre partenaire SAFTI reverse une partie de ses honoraires à l’association.
 						</p>
 					</div>
 				</Card.Header>

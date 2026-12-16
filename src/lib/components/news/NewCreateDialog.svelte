@@ -55,7 +55,7 @@
 			} catch (e) {
 				submitting = false;
 				progress = {};
-				toast.error(e instanceof UploadError ? e.message : "Échec de l'envoi du document");
+				toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi du document');
 				cancel();
 				return;
 			}
@@ -119,7 +119,7 @@
 				name="content"
 				label="Description"
 				bind:value={content}
-				placeholder="Description..."
+				placeholder="Description…"
 			/>
 
 			<MediaUpload

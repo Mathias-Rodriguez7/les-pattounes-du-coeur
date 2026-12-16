@@ -39,7 +39,7 @@
 				toast.error(
 					result.status === 400
 						? 'Corrigez les champs signalés en rouge'
-						: ((result.data?.message as string) ?? "Une erreur s'est produite")
+						: ((result.data?.message as string) ?? 'Une erreur s’est produite')
 				);
 			}
 		}
@@ -103,7 +103,7 @@
 
 	<section class="grid gap-4 border-t border-border pt-4" aria-labelledby="lost-part-where">
 		<h3 id="lost-part-where" class="text-sm font-semibold text-muted-foreground">
-			Où l'avez-vous perdu ?
+			Où l’avez-vous perdu ?
 		</h3>
 		<div class="grid grid-cols-2 gap-4">
 			<InputField

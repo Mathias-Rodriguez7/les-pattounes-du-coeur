@@ -17,7 +17,7 @@ import { building } from '$app/env';
 const required = (input: string | undefined) => {
 	if (input) return input;
 	if (building) return '';
-	throw new Error("Variable d'environnement obligatoire manquante (voir .env.example)");
+	throw new Error('Variable d’environnement obligatoire manquante (voir .env.example)');
 };
 
 /** Variable facultative : chaîne vide si absente */
@@ -53,7 +53,17 @@ export const variables = defineEnvVars({
 	SITE_URL: { schema: optional },
 	// La clé que la tâche planifiée envoie : sans elle, l'envoi est refusé
 	CRON_SECRET: { schema: optional },
+	// Référencement : « true » SEULEMENT sur le site final. Vide (local, site de test) : les
+	// moteurs de recherche sont priés de ne rien indexer (robots.txt + en-tête X-Robots-Tag)
+	SITE_INDEXABLE: { schema: (input) => input === 'true' },
+	// Conservation des données (lib/server/retention) : « true » pour anonymiser pour de vrai.
+	// Vide ou autre valeur : la tâche de nuit simule seulement (elle écrit ce qu'elle ferait)
+	RETENTION_APPLY: { schema: (input) => input === 'true' },
 
 	// --- Public (lisible par le navigateur) ---
-	PUBLIC_MEDIA_BASE_URL: { public: true, schema: required }
+	PUBLIC_MEDIA_BASE_URL: { public: true, schema: required },
+	// Mesure d'audience Umami (sans cookie), installée dans Coolify. Vides : rien n'est mesuré
+	// (en local et sur le site de test, on les laisse vides)
+	PUBLIC_UMAMI_URL: { public: true, schema: optional },
+	PUBLIC_UMAMI_WEBSITE_ID: { public: true, schema: optional }
 });

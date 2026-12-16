@@ -106,7 +106,7 @@
 			<Dialog.Title>Nouveau SOS</Dialog.Title>
 			<Dialog.Description>
 				Un signalement reçu par téléphone ou par mail, ou un ancien SOS. Comme ceux envoyés depuis
-				le site (qui arrivent tout seuls), il attend la validation d'une admin avant d'être proposé
+				le site (qui arrivent tout seuls), il attend la validation d’une admin avant d’être proposé
 				aux bénévoles.
 			</Dialog.Description>
 		</Dialog.Header>

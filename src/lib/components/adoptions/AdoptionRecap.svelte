@@ -22,7 +22,7 @@
 	aria-labelledby="adoption-recap-title"
 >
 	<div>
-		<h2 id="adoption-recap-title" class="text-base font-semibold">Vérifiez avant d'envoyer</h2>
+		<h2 id="adoption-recap-title" class="text-base font-semibold">Vérifiez avant d’envoyer</h2>
 		<p class="text-sm text-muted-foreground">
 			Un numéro ou une adresse mal tapé, et nous ne pourrions pas vous recontacter.
 		</p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -10,7 +11,8 @@
 	import FormVolunteer from '#lib/components/forms/FormVolunteer.svelte';
 	import FormColab from '#lib/components/forms/FormColab.svelte';
 	import CountUp from '#lib/components/CountUp.svelte';
-	import { Mail } from '@lucide/svelte';
+	import { Clock, Mail } from '@lucide/svelte';
+	import { CONTACT_EMAIL, SOS_RESPONSE_DELAY } from '#lib/constants/contact.ts';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -19,7 +21,6 @@
 	let { data }: { data: PageData } = $props();
 
 	// 🆕 Une seule adresse, utilisée pour le lien ET pour le texte affiché
-	const CONTACT_EMAIL = 'lespattounesducoeur@gmail.com';
 
 	// Les formulaires sont longs : la fenêtre défile au lieu de dépasser de l'écran
 	const dialogClass = 'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-125';
@@ -73,13 +74,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Agir – Les Pattounes du Cœur</title>
-	<meta
-		name="description"
-		content="Signalez un chat en détresse, devenez famille d'accueil, bénévole ou partenaire des Pattounes du Cœur."
-	/>
-</svelte:head>
+<Seo
+	title="Agir – Les Pattounes du Cœur"
+	description="Signalez un chat en détresse, devenez famille d’accueil, bénévole ou partenaire des Pattounes du Cœur."
+/>
 
 <div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
@@ -123,6 +121,11 @@
 						<div class="pt-2 text-sm text-muted-foreground">
 							<CountUp target={data.savedThisYear} /> chats sauvés cette année 🐱
 						</div>
+
+						<p class="flex items-center gap-2 text-muted-foreground">
+							<Clock class="h-4 w-4" aria-hidden="true" />
+							Nous vous répondons sous {SOS_RESPONSE_DELAY}
+						</p>
 
 						<!-- 🆕 Le lien écrivait à contact@association.fr, alors que le texte affichait une autre adresse -->
 						<!-- eslint-disable svelte/no-navigation-without-resolve -- lien mailto, pas une route -->

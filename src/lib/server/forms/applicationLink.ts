@@ -1,3 +1,4 @@
+import { siteOrigin } from '#lib/server/siteUrl.ts';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
 import prisma from '#lib/server/prisma.ts';
@@ -44,7 +45,7 @@ export async function sendApplicationFormAction({ request, locals, url }: Reques
 	});
 	if (!profil) return fail(404, { success: false, error: 'Personne introuvable' });
 	if (kind === 'HOST' && profil.host) {
-		return fail(409, { success: false, error: "Elle est déjà famille d'accueil" });
+		return fail(409, { success: false, error: 'Elle est déjà famille d’accueil' });
 	}
 	if (kind === 'VOLUNTEER' && profil.volunteer) {
 		return fail(409, { success: false, error: 'Elle est déjà bénévole' });
@@ -63,11 +64,11 @@ export async function sendApplicationFormAction({ request, locals, url }: Reques
 			to: profil.email,
 			firstName: profil.firstName,
 			kind,
-			url: `${url.origin}/agir?formulaire=${FORM_PARAM[kind]}&lien=${token}`
+			url: `${siteOrigin(url.origin)}/agir?formulaire=${FORM_PARAM[kind]}&lien=${token}`
 		});
 	} catch (error) {
 		console.error('Erreur envoi du formulaire de candidature :', error);
-		return fail(500, { success: false, error: "L'e-mail n'a pas pu partir. Réessayez." });
+		return fail(500, { success: false, error: 'L’e-mail n’a pas pu partir. Réessayez.' });
 	}
 	return {
 		success: true,

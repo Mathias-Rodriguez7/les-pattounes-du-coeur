@@ -40,7 +40,7 @@
 			if (result.type === 'success') {
 				open = false;
 				const until = result.data?.until as Date | undefined;
-				toast.success(`Mise de côté jusqu'au ${until ? format(new Date(until), 'dd/MM') : '…'}`, {
+				toast.success(`Mise de côté jusqu’au ${until ? format(new Date(until), 'dd/MM') : '…'}`, {
 					action: { label: 'Annuler', onClick: () => resumeTask(task.id) }
 				});
 				note = '';

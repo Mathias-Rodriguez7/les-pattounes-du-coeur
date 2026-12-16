@@ -36,7 +36,7 @@ describe('buildBoard', () => {
 		]);
 	});
 
-	it("le tableau d'une bénévole : SOS, ses chats, ses adoptions", () => {
+	it('le tableau d’une bénévole : SOS, ses chats, ses adoptions', () => {
 		const board = buildBoard([], 'VOLUNTEER', { role: 'MANAGER' });
 		expect(cards(board)).toEqual(['sos', 'cats', 'health', 'adoptions', 'applications']);
 		expect(rows(board, 'cats')).toEqual(['cat-profile', 'cat-ready']);
@@ -71,7 +71,7 @@ describe('buildBoard', () => {
 });
 
 describe('sortTasks, countByUrgency, tasksByVolunteer', () => {
-	it("urgent d'abord, puis la plus ancienne", () => {
+	it('urgent d’abord, puis la plus ancienne', () => {
 		const sorted = sortTasks([
 			task({ id: 'new', urgency: 'URGENT', since: new Date('2026-11-15') }),
 			task({ id: 'watch', urgency: 'WATCH', since: new Date('2026-01-01') }),

@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { catParam, isCatParam } from '#lib/cats/catParam.ts';
+	import Seo from '#lib/components/seo/Seo.svelte';
+	import { publicMediaUrl } from '#lib/media/urls.ts';
+	import { truncate } from '#lib/utils/string.ts';
 	import { getAgeBadge } from '#lib/utils/age.ts';
 	import { CAT_AGE } from '#lib/constants/cat.ts';
 	import { goto } from '$app/navigation';
@@ -20,6 +24,15 @@
 	let { data }: { data: PageData } = $props();
 
 	let selectedCat = $state<CatPublic | null>(null);
+
+	// Le chat d'un lien partagé (?cat=…), connu dès le rendu serveur : c'est lui que lisent
+	// Facebook et WhatsApp pour l'aperçu (ils n'exécutent pas le JavaScript)
+	const sharedCat = $derived(data.cats.find((cat) => isCatParam(cat, data.selectedCatId)) ?? null);
+	const seoCat = $derived(selectedCat ?? sharedCat);
+	const seoImage = $derived.by(() => {
+		const photo = seoCat?.media.find((media) => media.file.type === 'IMAGE');
+		return photo ? publicMediaUrl(photo.file.storageKey) : undefined;
+	});
 	let isOpen = $state(false);
 
 	function openCat(cat: CatPublic) {
@@ -41,9 +54,9 @@
 	];
 	// Les compatibilités : des boutons à activer (on ne cherche que les chats compatibles)
 	const COMPAT = [
-		{ key: 'okChild', label: 'Ok enfants' },
-		{ key: 'okDog', label: 'Ok chiens' },
-		{ key: 'okCat', label: 'Ok chats' },
+		{ key: 'okChild', label: 'OK enfants' },
+		{ key: 'okDog', label: 'OK chiens' },
+		{ key: 'okCat', label: 'OK chats' },
 		{ key: 'garden', label: 'Avec extérieur' }
 	] as const;
 	type CompatKey = (typeof COMPAT)[number]['key'];
@@ -87,7 +100,7 @@
 		if (sexFilter) params.set('sexe', sexFilter);
 		const ok = COMPAT.filter((item) => compat[item.key]).map((item) => item.key);
 		if (ok.length) params.set('ok', ok.join(','));
-		if (selectedCat) params.set('cat', selectedCat.id);
+		if (selectedCat) params.set('cat', catParam(selectedCat));
 		const query = params.toString();
 		return query ? `?${query}` : '';
 	}
@@ -111,7 +124,7 @@
 	$effect(() => {
 		if (!data.selectedCatId) return;
 
-		const cat = data.cats.find((c) => c.id === data.selectedCatId);
+		const cat = data.cats.find((c) => isCatParam(c, data.selectedCatId));
 
 		if (cat) {
 			selectedCat = cat;
@@ -139,18 +152,23 @@
 	]);
 </script>
 
-<svelte:head>
-	<!-- Une fiche ouverte : son nom dans l'onglet (et dans un lien partagé) -->
-	<title
-		>{selectedCat?.name
-			? `${selectedCat.name}, à l'adoption – Les Pattounes du Cœur`
-			: 'Chats à adopter – Les Pattounes du Cœur'}</title
-	>
-	<meta
-		name="description"
-		content="Les chats de l'association Les Pattounes du Cœur qui attendent une famille, à Montpellier et alentours."
-	/>
-</svelte:head>
+<!-- Une fiche ouverte (ou un lien partagé ?cat=…) : son nom, sa description et sa photo
+     dans l'onglet et dans l'aperçu du lien -->
+<Seo
+	title={seoCat?.name
+		? `${seoCat.name}, à l’adoption – Les Pattounes du Cœur`
+		: 'Chats à adopter – Les Pattounes du Cœur'}
+	description={seoCat
+		? truncate(
+				seoCat.description?.trim() ||
+					`${seoCat.name ?? 'Ce chat'} attend une famille à Montpellier et alentours.`,
+				160
+			)
+		: 'Les chats de l’association Les Pattounes du Cœur qui attendent une famille, à Montpellier et alentours.'}
+	image={seoImage}
+	imageAlt={seoCat?.name ? `Photo de ${seoCat.name}` : undefined}
+	keepParams={['cat']}
+/>
 
 <div in:fade={{ duration: 200 }} class="flex justify-center p-4">
 	<div in:fly={{ y: 20, duration: 300 }} class="flex w-full flex-col gap-6 p-8">

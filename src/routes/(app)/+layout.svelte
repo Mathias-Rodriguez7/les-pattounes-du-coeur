@@ -6,7 +6,13 @@
 	import NavigationProgress from '#lib/components/feedback/NavigationProgress.svelte';
 	import { Toaster } from 'svelte-sonner';
 	import { desktop } from '#lib/utils/media.svelte.ts';
-	import { beforeNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
+	import {
+		analyticsEnabled,
+		onUmamiLoaded,
+		trackPageview,
+		umamiScript
+	} from '#lib/analytics/umami.ts';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import {
@@ -32,6 +38,20 @@
 	// route.id : le chemin du fichier de la route ('/(app)/dashboard/chat'), sans les paramètres
 	const inDashboard = $derived(page.route.id?.startsWith('/(app)/dashboard') ?? false);
 
+	// Pages privées (outil, connexion, liens personnels) : hors des moteurs de recherche
+	const PRIVATE_ROUTES = [
+		'/(app)/login',
+		'/(app)/forgot-password',
+		'/(app)/reset-password',
+		'/(app)/inscription/[token]'
+	];
+	const privatePage = $derived(inDashboard || PRIVATE_ROUTES.includes(page.route.id ?? ''));
+
+	// Mesure d'audience : seulement le site public, et pas les bénévoles connectées
+	afterNavigate(() => {
+		if (!inDashboard && !data.user) trackPageview();
+	});
+
 	// Tous les formulaires : alerte avant de quitter une saisie non enregistrée,
 	// et défilement jusqu'au premier champ en erreur après un envoi (lib/forms/formGuard.ts)
 	onMount(startFormGuard);
@@ -42,6 +62,21 @@
 		else navigation.cancel();
 	});
 </script>
+
+<svelte:head>
+	{#if privatePage}<meta name="robots" content="noindex" />{/if}
+	{#if analyticsEnabled}
+		<!-- Umami : sans cookie ; l'adresse sans ses paramètres (?id=…) -->
+		<script
+			defer
+			src={umamiScript.src}
+			data-website-id={umamiScript.websiteId}
+			data-auto-track="false"
+			data-exclude-search="true"
+			onload={onUmamiLoaded}
+		></script>
+	{/if}
+</svelte:head>
 
 <!-- Une fine barre en haut pendant le chargement d'une page -->
 <NavigationProgress />

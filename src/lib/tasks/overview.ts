@@ -104,12 +104,12 @@ export const TASK_FAMILY_ORDER = Object.keys(TASK_FAMILIES) as TaskFamily[];
 
 /** Ce qu'est chaque tâche : son libellé court et sa famille */
 const KINDS: Partial<Record<TaskRule, { label: string; family: TaskFamily }>> = {
-	C1: { label: "Trouver une famille d'accueil", family: 'HOME' },
+	C1: { label: 'Trouver une famille d’accueil', family: 'HOME' },
 	C2: { label: 'Relancer les FA contactées', family: 'HOME' },
 	C3: { label: 'Associer une bénévole', family: 'FOLLOW' },
-	A1: { label: "Finaliser l'adoption", family: 'FOLLOW' },
-	A2: { label: "Préparer la fin d'essai", family: 'FOLLOW' },
-	C5: { label: "Proposer à l'adoption", family: 'PUBLICATION' },
+	A1: { label: 'Finaliser l’adoption', family: 'FOLLOW' },
+	A2: { label: 'Préparer la fin d’essai', family: 'FOLLOW' },
+	C5: { label: 'Proposer à l’adoption', family: 'PUBLICATION' },
 	C7: { label: 'Relire et publier', family: 'PUBLICATION' },
 	V1: { label: 'Rappel de vaccin', family: 'CARE' },
 	V2: { label: 'Stérilisation', family: 'CARE' },
@@ -119,9 +119,9 @@ const KINDS: Partial<Record<TaskRule, { label: string; family: TaskFamily }>> = 
 	F4: { label: 'À confier à une bénévole', family: 'TO_ASSIGN' },
 	F1: { label: 'Candidature FA à étudier', family: 'TO_STUDY' },
 	B1: { label: 'Candidature bénévole à étudier', family: 'TO_STUDY' },
-	A3: { label: "Demande d'adoption à traiter", family: 'ADOPTION' },
+	A3: { label: 'Demande d’adoption à traiter', family: 'ADOPTION' },
 	F2: { label: 'Relancer la signature du contrat', family: 'INVITATION' },
-	B2: { label: "Relancer l'invitation", family: 'INVITATION' },
+	B2: { label: 'Relancer l’invitation', family: 'INVITATION' },
 	F5: { label: 'Toujours indisponible ?', family: 'AVAILABILITY' },
 	B3: { label: 'Répartir ses tâches', family: 'OVERLOAD' },
 	S0: { label: 'SOS à valider', family: 'TO_STUDY' },

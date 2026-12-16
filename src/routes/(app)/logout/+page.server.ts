@@ -1,4 +1,5 @@
 import prisma from '#lib/server/prisma.ts';
+import { hashToken } from '#lib/server/hashing.ts';
 import { redirect } from '@sveltejs/kit';
 
 export const actions = {
@@ -7,9 +8,7 @@ export const actions = {
 
 		if (token) {
 			await prisma.session.deleteMany({
-				where: {
-					token
-				}
+				where: { token: hashToken(token) }
 			});
 		}
 

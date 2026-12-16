@@ -56,7 +56,7 @@
 		} catch (e) {
 			uploading = false;
 			progress = {};
-			toast.error(e instanceof UploadError ? e.message : "Échec de l'envoi d'un fichier");
+			toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi d’un fichier');
 			cancel();
 			return;
 		}
@@ -68,7 +68,7 @@
 				toast.success((result.data?.message as string) ?? 'Fichiers ajoutés');
 				files = [];
 			} else if (result.type === 'failure') {
-				toast.error((result.data?.error as string) ?? "Erreur lors de l'ajout");
+				toast.error((result.data?.error as string) ?? 'Erreur lors de l’ajout');
 			}
 			await update();
 		};

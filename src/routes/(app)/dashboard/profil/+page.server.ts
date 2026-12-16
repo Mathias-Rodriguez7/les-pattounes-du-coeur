@@ -3,7 +3,7 @@ import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { requireUser } from '#lib/server/permissions/roles.ts';
 import prisma from '#lib/server/prisma.ts';
-import { hashPassword, verifyPassword } from '#lib/server/hashing.ts';
+import { hashToken, hashPassword, verifyPassword } from '#lib/server/hashing.ts';
 import { z } from 'zod';
 import { updateVolunteer } from '#lib/server/volunteers/mutations.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
@@ -282,7 +282,8 @@ export const actions: Actions = {
 				prisma.session.deleteMany({
 					where: {
 						volunteerId: locals.user.id,
-						token: { not: currentToken }
+						// En base : le haché du jeton (sessions.ts)
+						token: { not: currentToken ? hashToken(currentToken) : undefined }
 					}
 				})
 			]);

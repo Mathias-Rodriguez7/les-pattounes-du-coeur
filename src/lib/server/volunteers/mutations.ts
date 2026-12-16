@@ -285,7 +285,7 @@ export async function updateVolunteer({
 			) {
 				return {
 					success: false,
-					error: "Utilisez le formulaire dédié pour modifier l'email",
+					error: 'Utilisez le formulaire dédié pour modifier l’email',
 					errors: {}
 				};
 			}

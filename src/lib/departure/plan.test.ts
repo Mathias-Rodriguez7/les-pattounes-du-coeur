@@ -23,7 +23,7 @@ describe('Départ d’une bénévole', () => {
 		});
 		if (!plan.ok) throw new Error('bloqué');
 		expect(plan.items.map((item) => `${item.label} : ${item.note}`)).toEqual([
-			"Pixel : adoption à l'essai, sans bénévole",
+			'Pixel : adoption à l’essai, sans bénévole',
 			'Mistigri : sans bénévole',
 			'Caramel : toujours suivi par Anne P. et Léa G.'
 		]);

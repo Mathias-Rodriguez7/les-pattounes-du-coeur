@@ -11,7 +11,7 @@ describe('addToBlacklistSchema', () => {
 		expect(result.success).toBe(true);
 	});
 
-	it("normalise l'email : espaces retirés et minuscules", () => {
+	it('normalise l’email : espaces retirés et minuscules', () => {
 		// C'est ce qui permet de comparer « Jean@… » et « jean@… » partout dans l'app
 		const result = addToBlacklistSchema.safeParse({
 			email: '  Jean.Dupont@Exemple.FR ',

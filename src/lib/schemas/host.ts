@@ -48,7 +48,7 @@ export const createHostSchema = z.object({
 	phone: phoneField(),
 
 	// Adresse
-	address: z.string().min(1, "L'adresse est obligatoire"),
+	address: z.string().min(1, 'L’adresse est obligatoire'),
 	city: z.string().min(1, 'La ville est obligatoire'),
 	postalCode: z.string().min(5, 'Code postal invalide'),
 	district: districtEnum.nullable().optional(),
@@ -58,7 +58,7 @@ export const createHostSchema = z.object({
 		.number()
 		.int()
 		.min(10)
-		.positive("L'espace doit être un nombre positif d'au moins 10 m²"),
+		.positive('L’espace doit être un nombre positif d’au moins 10 m²'),
 	outside: stringToBoolean.default(false),
 	isStockFeed: stringToBoolean.default(false),
 	car: stringToBoolean.default(false),

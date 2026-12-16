@@ -25,7 +25,7 @@
 				name="catExperienceDescription"
 				label="Décrivez votre expérience"
 				bind:value={data.catExperienceDescription}
-				placeholder="Nombre de chats, durée, type de soins..."
+				placeholder="Nombre de chats, durée, type de soins…"
 			/>
 		{/if}
 	</div>
@@ -37,7 +37,7 @@
 				name="associationExperienceDescription"
 				label="Décrivez votre expérience"
 				bind:value={data.associationExperienceDescription}
-				placeholder="Nom de l'association, rôle, durée..."
+				placeholder="Nom de l’association, rôle, durée…"
 			/>
 		{/if}
 	</div>
@@ -49,7 +49,7 @@
 				name="medicalCareDescription"
 				label="Décrivez votre expérience"
 				bind:value={data.medicalCareDescription}
-				placeholder="Type de soins, formation..."
+				placeholder="Type de soins, formation…"
 			/>
 		{/if}
 	</div>

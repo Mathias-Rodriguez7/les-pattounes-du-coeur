@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { fade, fly } from '#lib/utils/motion.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -16,17 +17,14 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 </script>
 
-<svelte:head>
-	<title>L'association – Les Pattounes du Cœur</title>
-	<meta
-		name="description"
-		content="Qui sont Les Pattounes du Cœur : notre histoire, nos missions et nos partenaires à Montpellier."
-	/>
-</svelte:head>
+<Seo
+	title="L’association – Les Pattounes du Cœur"
+	description="Qui sont Les Pattounes du Cœur : notre histoire, nos missions et nos partenaires à Montpellier."
+/>
 
 <div in:fade={{ duration: 200 }}>
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-4 sm:p-8 lg:p-16">
-		<PageHeader title="L'association" />
+		<PageHeader title="L’association" />
 		<section>
 			<div class="flex flex-col gap-6 lg:flex-row">
 				<div class="flex-1">
@@ -36,7 +34,7 @@
 							<Card.Description>
 								Créée en février 2013, Les Pattounes du Cœur est une association de protection
 								féline basée à Montpellier et active dans ses alentours. Née de l’initiative de
-								passionnées rassemblées autour d'une même cause : venir en aide aux chats abandonnés
+								passionnées rassemblées autour d’une même cause : venir en aide aux chats abandonnés
 								et sans foyer.
 							</Card.Description>
 						</Card.Header>
@@ -45,12 +43,12 @@
 							<p class="leading-relaxed text-muted-foreground">
 								Au fil des années, l’association s’est développée autour d’une mission simple : agir
 								concrètement pour améliorer la vie des chats tout en sensibilisant à leur
-								protection. L'association fonctionne en grande partie grâce aux dons et au soutien
+								protection. L’association fonctionne en grande partie grâce aux dons et au soutien
 								de sa communauté.
 							</p>
 							<p class="leading-relaxed text-muted-foreground">
 								Chaque sauvetage représente un engagement important et des coûts significatifs :
-								soins vétérinaires (stérilisation, identification, consultations...), alimentation
+								soins vétérinaires (stérilisation, identification, consultations…), alimentation
 								pour les chats libres, ainsi que tout le nécessaire pour les chats en famille
 								d’accueil (nourriture, litière, antiparasitaires…).
 							</p>
@@ -193,7 +191,7 @@
 					<img
 						src="/img/association/asso.2.webp"
 						loading="lazy"
-						alt="Repas entre bénévoles de l'association"
+						alt="Repas entre bénévoles de l’association"
 						class="h-full w-full object-cover"
 					/>
 				</div>
@@ -201,7 +199,7 @@
 					<img
 						src="/img/association/asso.6.webp"
 						loading="lazy"
-						alt="Présentation de l'association dans un amphithéâtre"
+						alt="Présentation de l’association dans un amphithéâtre"
 						class="h-full w-full object-cover"
 					/>
 				</div>
@@ -209,7 +207,7 @@
 					<img
 						src="/img/association/asso.7.webp"
 						loading="lazy"
-						alt="Bénévoles réunies autour d'une table"
+						alt="Bénévoles réunies autour d’une table"
 						class="h-full w-full object-cover object-[center_82%]"
 					/>
 				</div>

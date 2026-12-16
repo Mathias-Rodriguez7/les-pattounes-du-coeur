@@ -46,7 +46,7 @@ export const FORM_TYPE_LABELS: Record<FormType, string> = {
 	ADOPTION_FLEXIBLE: 'Adoptions flexibles',
 	ADOPTION_SPECIFIC: 'Adoptions spécifiques',
 	VOLUNTEER: 'Bénévoles',
-	HOST: "Familles d'accueil",
+	HOST: 'Familles d’accueil',
 	COLAB: 'Collaborations',
 	OTHER: 'Autres'
 };

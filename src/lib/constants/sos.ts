@@ -117,7 +117,7 @@ export const SOS_DANGER_SHORT = {
 } satisfies Record<SosDanger, string>;
 
 export const SOS_SEEN_SINCE = {
-	TODAY: "Aujourd'hui",
+	TODAY: 'Aujourd’hui',
 	FEW_DAYS: 'Quelques jours',
 	WEEKS: 'Plusieurs semaines',
 	LONGER: 'Plus longtemps'

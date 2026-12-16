@@ -67,7 +67,7 @@
 		<TextareaField
 			id="outsideDescription"
 			name="outsideDescription"
-			label="Description de l'extérieur"
+			label="Description de l’extérieur"
 			bind:value={() => data.outsideDescription ?? '', (value) => (data.outsideDescription = value)}
 			placeholder="Jardin, balcon, terrasse…"
 			error={errors.outsideDescription}

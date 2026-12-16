@@ -2,6 +2,8 @@
 // confirmation qu'elle reçoit : les MÊMES textes (l'écran « Et maintenant ? » et le mail disent
 // la même chose). Un seul endroit à modifier si le circuit change.
 
+import { SOS_RESPONSE_DELAY } from './contact.ts';
+
 export type ConfirmationKind =
 	'SOS' | 'LOST_CAT' | 'HOST' | 'VOLUNTEER' | 'COLAB' | 'ADOPTION_SPECIFIC' | 'ADOPTION_FLEXIBLE';
 
@@ -27,8 +29,8 @@ export const CONFIRMATIONS = {
 		title: 'Merci, votre signalement est bien reçu',
 		subject: 'Votre signalement est bien reçu',
 		steps: [
-			"Une bénévole de l'association vérifie votre signalement.",
-			'Une bénévole vous recontacte par téléphone ou par email.'
+			'Une bénévole de l’association vérifie votre signalement.',
+			`Une bénévole vous recontacte par téléphone ou par email, sous ${SOS_RESPONSE_DELAY}.`
 		],
 		tip: 'Si le chat est en danger immédiat et que vous le pouvez, mettez-le à l’abri en attendant.'
 	},

@@ -31,7 +31,7 @@ async function parse<T extends z.ZodType>(request: Request, schema: T) {
 
 export async function addToBlacklistAction({ request, locals }: ActionEvent) {
 	if (!adminName(locals)) {
-		return fail(403, { error: "Seule l'administratrice peut blacklister" });
+		return fail(403, { error: 'Seule l’administratrice peut blacklister' });
 	}
 
 	const parsed = await parse(request, addToBlacklistSchema);
@@ -64,7 +64,7 @@ export async function addToBlacklistAction({ request, locals }: ActionEvent) {
 export async function liftBlacklistAction({ request, locals }: ActionEvent) {
 	const liftedBy = adminName(locals);
 	if (!liftedBy) {
-		return fail(403, { error: "Seule l'administratrice peut lever une blacklist" });
+		return fail(403, { error: 'Seule l’administratrice peut lever une blacklist' });
 	}
 
 	const parsed = await parse(request, liftBlacklistSchema);

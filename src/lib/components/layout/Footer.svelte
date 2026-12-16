@@ -13,7 +13,10 @@
 		{ name: 'milla_paul_art', url: 'https://www.instagram.com/milla_paul_art/', kind: 'instagram' }
 	];
 	/** Le site du développeur : à remplir quand il existera (le nom deviendra alors un lien) */
-	const DEVELOPER: { name: string; url: string | null } = { name: 'Mathias Rodriguez', url: null };
+	const DEVELOPER: { name: string; url: string | null } = {
+		name: 'Mathias Rodriguez',
+		url: 'https://mathiasrodriguez.fr/'
+	};
 </script>
 
 <footer class="w-full border-t border-black/10 bg-accent/70 px-6 py-12 backdrop-blur-lg">
@@ -201,6 +204,16 @@
 		class="mx-auto mt-10 flex max-w-6xl flex-col items-center gap-1.5 border-t border-black/10 pt-4 text-center text-xs"
 	>
 		<p class="opacity-60">© 2026 Les Pattounes du Cœur — Tous droits réservés</p>
+		<!-- Pages obligatoires (LCEN, RGPD) : accessibles depuis toutes les pages -->
+		<p class="flex flex-wrap items-center justify-center gap-x-3 opacity-70">
+			<a href={resolve('mentions-legales')} class="underline-offset-2 hover:underline"
+				>Mentions légales</a
+			>
+			<span aria-hidden="true">·</span>
+			<a href={resolve('confidentialite')} class="underline-offset-2 hover:underline"
+				>Confidentialité</a
+			>
+		</p>
 		<!-- Les crédits : les illustratrices des dessins de chats, le développeur du site -->
 		<p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 opacity-70">
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- sites externes, pas des routes -->

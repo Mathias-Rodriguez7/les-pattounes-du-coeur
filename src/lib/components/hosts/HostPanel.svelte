@@ -84,7 +84,7 @@
 	<Card.Root class="flex h-full min-h-60 items-center justify-center">
 		<Card.Content class="text-center text-muted-foreground">
 			<Icon name="house" class="mx-auto mb-2 h-8 w-8 opacity-50" />
-			<p class="text-sm">Sélectionnez une famille d'accueil</p>
+			<p class="text-sm">Sélectionnez une famille d’accueil</p>
 		</Card.Content>
 	</Card.Root>
 {/if}

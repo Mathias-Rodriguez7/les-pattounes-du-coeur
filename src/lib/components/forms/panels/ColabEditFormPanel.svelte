@@ -152,7 +152,7 @@
 						name="companyName"
 						label="Entreprise"
 						bind:value={editData.data.companyName}
-						placeholder="Nom de l'entreprise ou de l'activité"
+						placeholder="Nom de l’entreprise ou de l’activité"
 						error={formErrors.companyName}
 						size="sm"
 					/>
@@ -203,9 +203,9 @@
 			<TextareaField
 				id="presentation"
 				name="presentation"
-				label="Présentation de l'activité"
+				label="Présentation de l’activité"
 				bind:value={editData.data.presentation}
-				placeholder="Présentez votre activité ou votre projet..."
+				placeholder="Présentez votre activité ou votre projet…"
 				error={formErrors.presentation}
 				required
 			/>
@@ -221,7 +221,7 @@
 				name="partnershipProposal"
 				label="Proposition de partenariat"
 				bind:value={editData.data.partnershipProposal}
-				placeholder="Décrivez votre proposition de partenariat..."
+				placeholder="Décrivez votre proposition de partenariat…"
 				error={formErrors.partnershipProposal}
 				required
 			/>
@@ -239,7 +239,7 @@
 				id="notes"
 				name="notes"
 				bind:value={editData.notes}
-				placeholder="Remarques, points importants..."
+				placeholder="Remarques, points importants…"
 			/>
 		</SectionCard>
 

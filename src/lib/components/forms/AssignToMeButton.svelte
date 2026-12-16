@@ -37,7 +37,7 @@
 					return;
 				}
 			} else if (result.type === 'failure') {
-				toast.error((result.data?.error as string) ?? "Erreur lors de l'attribution");
+				toast.error((result.data?.error as string) ?? 'Erreur lors de l’attribution');
 			}
 			await update({ reset: false });
 		};
@@ -53,6 +53,6 @@
 		{:else}
 			<UserCheck class="size-4" />
 		{/if}
-		Me l'attribuer
+		Me l’attribuer
 	</Button>
 </form>

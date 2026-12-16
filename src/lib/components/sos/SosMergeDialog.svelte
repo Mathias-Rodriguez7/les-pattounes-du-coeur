@@ -51,14 +51,14 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Trigger class={buttonVariants({ variant: 'outline', size: 'sm' })}>
-		<Copy class="size-4" /> C'est le même SOS…
+		<Copy class="size-4" /> C’est le même SOS…
 	</Dialog.Trigger>
 	<Dialog.Content class="sm:max-w-lg">
 		<Dialog.Header>
-			<Dialog.Title>C'est le même SOS</Dialog.Title>
+			<Dialog.Title>C’est le même SOS</Dialog.Title>
 			<Dialog.Description>
-				Ce signalement s'ajoute au SOS choisi : la personne qui signale le rejoint, et sa
-				description s'ajoute à la sienne. Ce SOS-ci disparaît.
+				Ce signalement s’ajoute au SOS choisi : la personne qui signale le rejoint, et sa
+				description s’ajoute à la sienne. Ce SOS-ci disparaît.
 			</Dialog.Description>
 		</Dialog.Header>
 		<form method="POST" action="?/mergeSos" use:enhance={handleEnhance} class="grid gap-4">

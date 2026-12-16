@@ -35,7 +35,7 @@ export async function createCatDocument({
 
 	// 1. Droits : admin, ou bénévole associée au chat
 	if (!(await canManageCat(locals.user, catId))) {
-		return { success: false, error: "Vous n'avez pas le droit d'ajouter un document à ce chat" };
+		return { success: false, error: 'Vous n’avez pas le droit d’ajouter un document à ce chat' };
 	}
 
 	// 2. L'adoption, si elle est indiquée, doit concerner CE chat
@@ -76,7 +76,7 @@ export async function createCatDocument({
 	} catch (error) {
 		console.error('Erreur création document:', error);
 		await discardUploads('catDocument', [mediaStorageKey], catId);
-		return { success: false, error: "Erreur lors de l'enregistrement du document" };
+		return { success: false, error: 'Erreur lors de l’enregistrement du document' };
 	}
 
 	return { success: true, message: 'Document ajouté' };
@@ -103,7 +103,7 @@ export async function deleteCatDocument({
 
 	// Les droits se vérifient sur le chat du document, PAS sur un catId envoyé par le navigateur
 	if (!(await canManageCat(locals.user, document.catId))) {
-		return { success: false, error: "Vous n'avez pas le droit de supprimer ce document" };
+		return { success: false, error: 'Vous n’avez pas le droit de supprimer ce document' };
 	}
 
 	await prisma.catDocument.delete({ where: { id: document.id } });

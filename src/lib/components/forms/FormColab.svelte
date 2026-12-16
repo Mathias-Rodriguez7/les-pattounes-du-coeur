@@ -47,7 +47,7 @@
 				toast.error(
 					result.status === 400
 						? 'Corrigez les champs signalés en rouge'
-						: ((result.data?.message as string) ?? "Une erreur s'est produite")
+						: ((result.data?.message as string) ?? 'Une erreur s’est produite')
 				);
 			}
 		}
@@ -167,7 +167,7 @@
 			id="presentation"
 			name="presentation"
 			label="Présentation"
-			placeholder="Présentez votre activité, votre entreprise ou votre projet..."
+			placeholder="Présentez votre activité, votre entreprise ou votre projet…"
 			bind:value={$formData.presentation}
 			error={$errors.presentation?.[0]}
 			required
@@ -177,7 +177,7 @@
 			id="partnershipProposal"
 			name="partnershipProposal"
 			label="Proposition de partenariat"
-			placeholder="Expliquez comment vous souhaitez collaborer avec l'association..."
+			placeholder="Expliquez comment vous souhaitez collaborer avec l’association…"
 			bind:value={$formData.partnershipProposal}
 			error={$errors.partnershipProposal?.[0]}
 			required

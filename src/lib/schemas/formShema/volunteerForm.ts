@@ -23,7 +23,7 @@ export const volunteerStep1Schema = z.object({
 	lastName: z.string().min(1, 'Le nom est obligatoire'),
 	phone: phoneField(),
 	email: emailField(),
-	address: z.string().min(1, "L'adresse est obligatoire"),
+	address: z.string().min(1, 'L’adresse est obligatoire'),
 	birthDate: stringToDate,
 	city: z.string().min(1, 'La ville est obligatoire'),
 	postalCode: postalCodeField(),

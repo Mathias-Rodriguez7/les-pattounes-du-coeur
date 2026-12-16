@@ -22,7 +22,7 @@
 		id="skills"
 		name="skills"
 		bind:value={data.skills}
-		placeholder="Compétences, savoir-faire..."
+		placeholder="Compétences, savoir-faire…"
 	/>
 </SectionCard>
 
@@ -48,6 +48,6 @@
 		id="additionalInformation"
 		name="additionalInformation"
 		bind:value={data.additionalInformation}
-		placeholder="Autres informations utiles..."
+		placeholder="Autres informations utiles…"
 	/>
 </SectionCard>

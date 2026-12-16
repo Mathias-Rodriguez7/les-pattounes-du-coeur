@@ -190,7 +190,7 @@
 	function openFromLink(id: string) {
 		const form = forms.find((f) => f.id === id);
 		if (!form) {
-			toast.error("Cette demande n'est plus dans la liste.");
+			toast.error('Cette demande n’est plus dans la liste.');
 			return;
 		}
 		// Cachée par un filtre (type, statut, recherche) : on les règle sur elle

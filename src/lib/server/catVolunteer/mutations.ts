@@ -88,7 +88,7 @@ export async function createCatVolunteer({
 		console.error('❌ ERREUR CREATE CatVolunteer:', error);
 		return {
 			success: false,
-			error: "Erreur lors de l'association du bénévole",
+			error: 'Erreur lors de l’association du bénévole',
 			errors: {}
 		};
 	}

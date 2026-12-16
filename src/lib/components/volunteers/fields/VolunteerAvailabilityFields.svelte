@@ -51,7 +51,7 @@
 		<CheckboxField
 			id="canHelpEmergencies"
 			name="canHelpEmergencies"
-			label="Peut aider en cas d'urgence"
+			label="Peut aider en cas d’urgence"
 			checked={data.canHelpEmergencies}
 			onChange={(value) => (data.canHelpEmergencies = value)}
 		/>
@@ -67,7 +67,7 @@
 		<SelectField
 			id="availability"
 			name="availability"
-			label="Implication dans l'association"
+			label="Implication dans l’association"
 			bind:value={data.availability}
 			options={VOLUNTEER_AVAILABILITY_OPTIONS}
 			size="sm"

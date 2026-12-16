@@ -20,7 +20,7 @@
 	let { adoptionId, catId, catName, isFinal }: Props = $props();
 
 	const STATUS_OPTIONS = [
-		{ value: 'AVAILABLE', label: "Disponible à l'adoption" },
+		{ value: 'AVAILABLE', label: 'Disponible à l’adoption' },
 		{ value: 'SOCIALIZE', label: 'En socialisation' }
 	];
 
@@ -58,7 +58,7 @@
 			} catch (e) {
 				submitting = false;
 				progress = {};
-				toast.error(e instanceof UploadError ? e.message : "Échec de l'envoi du document");
+				toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi du document');
 				cancel();
 				return;
 			}
@@ -71,7 +71,7 @@
 				open = false;
 				await update();
 			} else if (result.type === 'failure') {
-				toast.error((result.data?.error as string) ?? "Erreur lors de l'annulation");
+				toast.error((result.data?.error as string) ?? 'Erreur lors de l’annulation');
 				progress = {};
 				await update({ reset: false });
 			} else {
@@ -94,15 +94,15 @@
 		<Undo2 class="size-4" />
 		<!-- Court sur le bouton (il partage la ligne du titre), complet pour les lecteurs d'écran -->
 		<span aria-hidden="true">Annuler</span>
-		<span class="sr-only">Annuler l'adoption</span>
+		<span class="sr-only">Annuler l’adoption</span>
 	</Dialog.Trigger>
 
 	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
 		<Dialog.Header>
-			<Dialog.Title>Annuler l'adoption de {catName}</Dialog.Title>
+			<Dialog.Title>Annuler l’adoption de {catName}</Dialog.Title>
 			<Dialog.Description>
-				{isFinal ? 'Cette adoption était définitive. ' : ''}{catName} revient à l'association : il faudra
-				lui trouver une famille d'accueil.
+				{isFinal ? 'Cette adoption était définitive. ' : ''}{catName} revient à l’association : il faudra
+				lui trouver une famille d’accueil.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -125,7 +125,7 @@
 				name="reason"
 				label="Pourquoi ? (facultatif)"
 				bind:value={reason}
-				placeholder="Ex : allergie dans la famille, le chat ne s'entend pas avec le chien"
+				placeholder="Ex. : allergie dans la famille, le chat ne s’entend pas avec le chien"
 				disabled={submitting}
 			/>
 
@@ -147,7 +147,7 @@
 					{#if submitting}
 						<LoaderCircle class="size-4 animate-spin" />
 					{/if}
-					Confirmer l'annulation
+					Confirmer l’annulation
 				</Button>
 			</div>
 		</form>

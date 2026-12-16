@@ -16,7 +16,7 @@ export async function setOwnBreak(
 	if (volunteer.actif === 'STOP') {
 		return {
 			success: false as const,
-			error: "Votre activité est arrêtée : contactez l'association"
+			error: 'Votre activité est arrêtée : contactez l’association'
 		};
 	}
 

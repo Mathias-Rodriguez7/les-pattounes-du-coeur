@@ -122,7 +122,7 @@
 				{/snippet}
 				{#snippet primary()}
 					<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
-						Créer une famille d'accueil
+						Créer une famille d’accueil
 					</Button>
 				{/snippet}
 			</PanelHeader>

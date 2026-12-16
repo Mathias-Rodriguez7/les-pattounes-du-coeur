@@ -18,7 +18,7 @@
 	aria-label="Vos coordonnées, déjà connues"
 >
 	<div class="mb-2 flex items-center justify-between gap-2">
-		<p class="font-semibold">Vos coordonnées, déjà connues de l'association</p>
+		<p class="font-semibold">Vos coordonnées, déjà connues de l’association</p>
 		<button
 			type="button"
 			onclick={onEdit}

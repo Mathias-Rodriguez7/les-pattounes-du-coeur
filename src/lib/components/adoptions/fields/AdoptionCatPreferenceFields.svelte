@@ -71,7 +71,7 @@
 			name="temperament"
 			label="Caractère recherché"
 			bind:value={data.temperament}
-			placeholder="Décrivez le caractère recherché..."
+			placeholder="Décrivez le caractère recherché…"
 		/>
 	</div>
 </SectionCard>

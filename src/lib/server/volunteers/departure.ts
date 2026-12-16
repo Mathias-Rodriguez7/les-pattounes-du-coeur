@@ -13,8 +13,8 @@ import { sendVolunteerLeftEmail } from '#lib/server/mailer.ts';
 
 /** Comment s'appelle une demande dans l'avis : « Candidature FA · Marie D. » */
 const FORM_LABEL = {
-	ADOPTION_SPECIFIC: "Demande d'adoption",
-	ADOPTION_FLEXIBLE: "Demande d'adoption",
+	ADOPTION_SPECIFIC: 'Demande d’adoption',
+	ADOPTION_FLEXIBLE: 'Demande d’adoption',
 	VOLUNTEER: 'Candidature bénévole',
 	HOST: 'Candidature FA',
 	COLAB: 'Collaboration',

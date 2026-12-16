@@ -10,13 +10,13 @@ describe('fitWithin', () => {
 		expect(fitWithin(3024, 4032, PHOTO_MAX_SIDE)).toEqual({ width: 1200, height: 1600 });
 	});
 
-	it("n'agrandit jamais une petite image", () => {
+	it('n’agrandit jamais une petite image', () => {
 		expect(fitWithin(800, 600, PHOTO_MAX_SIDE)).toEqual({ width: 800, height: 600 });
 	});
 });
 
 describe('renameForType', () => {
-	it("remplace l'extension selon le format produit", () => {
+	it('remplace l’extension selon le format produit', () => {
 		expect(renameForType('IMG_1234.JPG', 'image/webp')).toBe('IMG_1234.webp');
 		expect(renameForType('chat.png', 'image/jpeg')).toBe('chat.jpg');
 	});

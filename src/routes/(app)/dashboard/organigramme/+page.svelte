@@ -81,7 +81,7 @@
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<PageHeader
 			title="Organigramme"
-			subtitle="Qui fait quoi dans l'association, et comment un chat est pris en charge"
+			subtitle="Qui fait quoi dans l’association, et comment un chat est pris en charge"
 		>
 			{#snippet actions()}
 				{#if data.isAdmin}
@@ -116,7 +116,7 @@
 						type="search"
 						bind:value={query}
 						placeholder="Rechercher une bénévole"
-						aria-label="Rechercher une bénévole dans l'organigramme"
+						aria-label="Rechercher une bénévole dans l’organigramme"
 						class="pl-9"
 					/>
 				</div>

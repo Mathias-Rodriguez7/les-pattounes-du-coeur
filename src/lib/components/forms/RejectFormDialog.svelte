@@ -84,7 +84,7 @@
 		<Dialog.Header>
 			<Dialog.Title>Refuser la demande de {requesterName}</Dialog.Title>
 			<Dialog.Description>
-				Le message part par email à l'adoptant, signé de votre nom : s'il répond, la réponse arrive
+				Le message part par email à l’adoptant, signé de votre nom : s’il répond, la réponse arrive
 				sur votre adresse. La raison reste interne, dans les notes de la demande.
 			</Dialog.Description>
 		</Dialog.Header>
@@ -98,7 +98,7 @@
 				name="reason"
 				label="Raison du refus (interne)"
 				bind:value={reason}
-				placeholder="Ex : logement pas adapté à un chat d'extérieur"
+				placeholder="Ex. : logement pas adapté à un chat d’extérieur"
 				{error}
 				required
 				rows={2}
@@ -108,7 +108,7 @@
 			<TextareaField
 				id="reject-message"
 				name="message"
-				label="Message envoyé à l'adoptant"
+				label="Message envoyé à l’adoptant"
 				bind:value={message}
 				error={messageError}
 				required

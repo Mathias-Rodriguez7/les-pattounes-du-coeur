@@ -72,7 +72,7 @@
 		<Dialog.Header>
 			<Dialog.Title>{pole ? `Modifier ${pole.name}` : 'Nouveau pôle'}</Dialog.Title>
 			<Dialog.Description>
-				Les membres apparaissent dans l'organigramme, regroupés par fonction.
+				Les membres apparaissent dans l’organigramme, regroupés par fonction.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -121,7 +121,7 @@
 										value={member.fonction ?? ''}
 										oninput={(e) =>
 											update(member.volunteerId, { fonction: e.currentTarget.value || null })}
-										placeholder="Fonction (ex : Trappage)"
+										placeholder="Fonction (ex. : Trappage)"
 										aria-label="Fonction de {nameOf(member.volunteerId)}"
 										class="h-8 w-full text-sm sm:w-52"
 									/>
@@ -141,7 +141,7 @@
 					</ul>
 				{:else}
 					<p class="text-sm text-muted-foreground">
-						Personne dans ce pôle. Un pôle sans membre n'apparaît pas dans l'organigramme (il peut
+						Personne dans ce pôle. Un pôle sans membre n’apparaît pas dans l’organigramme (il peut
 						servir aux bandes du parcours).
 					</p>
 				{/if}

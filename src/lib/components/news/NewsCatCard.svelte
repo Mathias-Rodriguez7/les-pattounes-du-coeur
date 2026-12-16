@@ -13,7 +13,7 @@
 	const content = $derived.by(() => {
 		const n = news.cats.length;
 		const s = n > 1 ? 's' : '';
-		return `${n} chat${s} disponible${s} à l'adoption`;
+		return `${n} chat${s} disponible${s} à l’adoption`;
 	});
 </script>
 

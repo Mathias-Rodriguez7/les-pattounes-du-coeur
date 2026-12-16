@@ -28,7 +28,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	// 3. A-t-il le droit ?
 	if (!(await config.canUpload(locals.user, target))) {
-		error(403, "Vous n'avez pas le droit d'envoyer ce fichier");
+		error(403, 'Vous n’avez pas le droit d’envoyer ce fichier');
 	}
 
 	// 4. Le fichier annoncé respecte-t-il les règles ?

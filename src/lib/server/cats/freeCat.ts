@@ -192,14 +192,14 @@ export async function updateFreeCatAction({ request, locals }: RequestEvent) {
 	const { catId, ...data } = parsed.data;
 
 	if (!(await canManageCat(user, catId))) {
-		return fail(403, { success: false, error: "Vous n'avez pas le droit de modifier ce chat" });
+		return fail(403, { success: false, error: 'Vous n’avez pas le droit de modifier ce chat' });
 	}
 	const cat = await prisma.cat.findUnique({
 		where: { id: catId },
 		select: { status: true, catNumber: true, freeInfo: { select: { catId: true } } }
 	});
 	if (!cat?.freeInfo)
-		return fail(404, { success: false, error: "Ce chat n'est pas un chat libre" });
+		return fail(404, { success: false, error: 'Ce chat n’est pas un chat libre' });
 
 	// Un chat passé en asso garde son N° Pattounes : on ne peut plus l'enlever
 	if (cat.status !== 'FREE' && !data.catNumber) {
@@ -232,14 +232,14 @@ export async function convertFreeCatAction({ request, locals }: RequestEvent) {
 	const { catId, status, catNumber } = parsed.data;
 
 	if (!(await canManageCat(user, catId))) {
-		return fail(403, { success: false, error: "Vous n'avez pas le droit de modifier ce chat" });
+		return fail(403, { success: false, error: 'Vous n’avez pas le droit de modifier ce chat' });
 	}
 	const cat = await prisma.cat.findUnique({
 		where: { id: catId },
 		select: { status: true, catNumber: true }
 	});
 	if (!cat || cat.status !== 'FREE') {
-		return fail(409, { success: false, error: "Ce chat n'est plus un chat libre" });
+		return fail(409, { success: false, error: 'Ce chat n’est plus un chat libre' });
 	}
 
 	// Un chat asso a toujours un N° Pattounes : celui du chat libre, ou celui saisi ici
@@ -262,7 +262,7 @@ export async function convertFreeCatAction({ request, locals }: RequestEvent) {
 		})
 	]);
 	if (updated.count === 0) {
-		return fail(409, { success: false, error: "Ce chat n'est plus un chat libre" });
+		return fail(409, { success: false, error: 'Ce chat n’est plus un chat libre' });
 	}
 	return { success: true, message: 'Le chat fait maintenant partie des chats asso' };
 }

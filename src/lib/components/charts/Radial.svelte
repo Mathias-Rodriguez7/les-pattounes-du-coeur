@@ -29,7 +29,7 @@
 			color: volunteerColor
 		},
 		other: {
-			label: "Total dans l'asso",
+			label: 'Total dans l’asso',
 			color: otherColor
 		}
 	});

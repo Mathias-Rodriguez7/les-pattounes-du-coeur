@@ -162,7 +162,7 @@ export async function verifyUpload(params: {
 	} catch (error) {
 		const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
 		if (status === 404) {
-			return { ok: false, error: "Fichier introuvable : l'envoi n'a pas abouti" };
+			return { ok: false, error: 'Fichier introuvable : l’envoi n’a pas abouti' };
 		}
 		throw error;
 	}

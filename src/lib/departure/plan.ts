@@ -59,7 +59,7 @@ export function planDeparture(source: DepartureSource): DeparturePlan {
 			kind: 'cat',
 			id: cat.id,
 			label: cat.label,
-			note: cat.inTrial ? `adoption à l'essai, ${follow}` : follow,
+			note: cat.inTrial ? `adoption à l’essai, ${follow}` : follow,
 			priority: cat.inTrial && alone
 		});
 	}

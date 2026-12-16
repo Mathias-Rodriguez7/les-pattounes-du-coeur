@@ -163,7 +163,7 @@ export const actions: Actions = {
 			}
 			return result;
 		} catch (error) {
-			console.error("Erreur création famille d'accueil:", error);
+			console.error('Erreur création famille d’accueil:', error);
 			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},

@@ -23,9 +23,10 @@ export const PASSWORD_RULES = [
 		test: (password: string) => /[0-9]/.test(password)
 	},
 	{
-		label: 'Un caractère spécial (!@#$%^&*)',
+		label: 'Un caractère spécial (!, ?, @, #, -…)',
 		message: 'Le mot de passe doit contenir au moins un caractère spécial',
-		test: (password: string) => /[!@#$%^&*]/.test(password)
+		// Tout ce qui n'est ni une lettre sans accent ni un chiffre : « - », « _ », « é »… comptent aussi
+		test: (password: string) => /[^A-Za-z0-9]/.test(password)
 	}
 ] as const;
 

@@ -146,6 +146,8 @@ export async function createCat({ request, locals }: { request: Request; locals:
 			sex: validatedData.sex,
 			birthDate: validatedData.birthDate,
 			status: validatedData.status,
+			// Créé directement « Décédé » (saisie d'un ancien chat) : la date d'aujourd'hui
+			diedAt: validatedData.status === 'DEAD' ? new Date() : null,
 			color: validatedData.color,
 			hairLength: validatedData.hairLength,
 			origin: validatedData.origin,
@@ -223,7 +225,7 @@ export async function updateCat({ request, locals }: { request: Request; locals:
 
 		// Le droit se vérifie sur CE chat (avant : il suffisait d'avoir un rôle)
 		if (!(await canManageCat(locals.user, catId))) {
-			return { success: false, error: "Vous n'avez pas le droit de modifier ce chat", errors: {} };
+			return { success: false, error: 'Vous n’avez pas le droit de modifier ce chat', errors: {} };
 		}
 
 		const existingCat = await prisma.cat.findUnique({ where: { id: catId } });
@@ -290,6 +292,14 @@ export async function updateCat({ request, locals }: { request: Request; locals:
 		const becomesVisible = !existingCat.isVisible && validatedData.isVisible === true;
 		if (becomesVisible) {
 			catData.publishedAt = new Date();
+		}
+
+		// Passage à « Décédé » : la date du décès (fin du suivi, durées de conservation) ;
+		// une erreur corrigée (il ne l'est plus) l'efface
+		if (validatedData.status === 'DEAD' && existingCat.status !== 'DEAD') {
+			catData.diedAt = new Date();
+		} else if (validatedData.status && validatedData.status !== 'DEAD') {
+			catData.diedAt = null;
 		}
 
 		const updatedCat = await prisma.cat.update({

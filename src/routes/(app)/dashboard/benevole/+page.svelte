@@ -188,7 +188,7 @@
 			return;
 		}
 		if (!volunteers.some((v) => v.id === id)) {
-			toast.error("Ce bénévole n'est plus dans la liste.");
+			toast.error('Ce bénévole n’est plus dans la liste.');
 			return;
 		}
 		// Cachée par un filtre (ex : en pause, alors que la liste montre « Actif ») : on les retire
@@ -212,7 +212,7 @@
 
 	const statCards = $derived([
 		{
-			label: "Bénévoles dans l'association",
+			label: 'Bénévoles dans l’association',
 			value: stats.totalVolunteers,
 			icon: 'users',
 			theme: 'cats'

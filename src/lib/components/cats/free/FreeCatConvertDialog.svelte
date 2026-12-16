@@ -60,7 +60,7 @@
 		<Dialog.Header>
 			<Dialog.Title>Passer en chat asso</Dialog.Title>
 			<Dialog.Description>
-				Le chat entre dans le parcours de l'asso (FA, adoption…). Ses infos de chat libre restent
+				Le chat entre dans le parcours de l’asso (FA, adoption…). Ses infos de chat libre restent
 				visibles sur sa fiche.
 			</Dialog.Description>
 		</Dialog.Header>

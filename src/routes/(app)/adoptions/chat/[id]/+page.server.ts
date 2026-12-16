@@ -7,6 +7,7 @@ import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import { getCatReferentId } from '#lib/server/forms/assignment.ts';
 import { sendConfirmation } from '#lib/server/formConfirmation.ts';
+import { publicFormLimit } from '#lib/server/security/rateLimit.ts';
 import { isSpam, withoutSpamFields } from '#lib/server/forms/spam.ts';
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -19,7 +20,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		// Réservé : la page le dit, sans formulaire
 		select: { name: true, reservedAt: true }
 	});
-	if (!cat) error(404, "Ce chat n'est plus à l'adoption");
+	if (!cat) error(404, 'Ce chat n’est plus à l’adoption');
 
 	return {
 		cat,
@@ -29,7 +30,7 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, params }) => {
+	default: async ({ request, params, getClientAddress }) => {
 		const form = await superValidate(request, zod4(QuickAdoptionFormSchema));
 
 		if (!form.valid) {
@@ -37,6 +38,9 @@ export const actions: Actions = {
 		}
 		// Un robot : faux succès, rien d'enregistré (lib/server/forms/spam.ts)
 		if (isSpam(form.data, 'adoption d’un chat')) return { form, success: true };
+		// Trop d'envois depuis cette connexion (robot, ou double clic répété) : message clair
+		const limited = publicFormLimit(getClientAddress(), 'adoption d’un chat');
+		if (limited) return fail(429, { form, message: limited });
 
 		// Le load l'a vérifié à l'affichage, mais le chat a pu être adopté entre-temps
 		const cat = await prisma.cat.findFirst({
@@ -54,7 +58,7 @@ export const actions: Actions = {
 			return fail(400, {
 				form,
 				message:
-					"Ce chat n'est plus à l'adoption. Découvrez les autres chats qui attendent une famille !"
+					'Ce chat n’est plus à l’adoption. Découvrez les autres chats qui attendent une famille !'
 			});
 		}
 
@@ -76,10 +80,10 @@ export const actions: Actions = {
 			return { form, success: true };
 		} catch (e) {
 			// Le détail reste dans le terminal du serveur, le visiteur reçoit un message simple
-			console.error("Erreur enregistrement demande d'adoption :", e);
+			console.error('Erreur enregistrement demande d’adoption :', e);
 			return fail(500, {
 				form,
-				message: "Votre demande n'a pas pu être envoyée. Réessayez dans quelques minutes."
+				message: 'Votre demande n’a pas pu être envoyée. Réessayez dans quelques minutes.'
 			});
 		}
 	}

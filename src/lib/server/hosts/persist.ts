@@ -14,12 +14,12 @@ export async function persistHost(tx: Prisma.TransactionClient, data: CreateHost
 		include: { host: true }
 	});
 	if (existingProfil?.host) {
-		throw new SignupError("Vous êtes déjà famille d'accueil : rien à faire de plus !");
+		throw new SignupError('Vous êtes déjà famille d’accueil : rien à faire de plus !');
 	}
 
 	const phoneOwner = await tx.profil.findUnique({ where: { phone: data.phone } });
 	if (phoneOwner && phoneOwner.id !== existingProfil?.id) {
-		throw new SignupError("Ce numéro de téléphone est déjà utilisé : contactez l'association.");
+		throw new SignupError('Ce numéro de téléphone est déjà utilisé : contactez l’association.');
 	}
 
 	return tx.host.create({

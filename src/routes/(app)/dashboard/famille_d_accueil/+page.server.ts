@@ -139,7 +139,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			}
 		};
 	} catch (error) {
-		console.error("Erreur lors du chargement des familles d'accueil:", error);
+		console.error('Erreur lors du chargement des familles d’accueil:', error);
 		throw error;
 	}
 };
@@ -153,7 +153,7 @@ export const actions: Actions = {
 			}
 			return result;
 		} catch (error) {
-			console.error("Erreur création famille d'accueil:", error);
+			console.error('Erreur création famille d’accueil:', error);
 			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},
@@ -169,7 +169,7 @@ export const actions: Actions = {
 			}
 			return result;
 		} catch (error) {
-			console.error("Erreur mise à jour famille d'accueil:", error);
+			console.error('Erreur mise à jour famille d’accueil:', error);
 			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
 		}
 	},

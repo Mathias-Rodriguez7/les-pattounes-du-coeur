@@ -97,7 +97,7 @@
 			} catch (e) {
 				isSaving = false;
 				progress = {};
-				toast.error(e instanceof UploadError ? e.message : "Échec de l'envoi du document");
+				toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi du document');
 				cancel();
 				return;
 			}
@@ -271,7 +271,7 @@
 					<div
 						class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed p-3 text-sm"
 					>
-						<span class="text-muted-foreground">Le document sera retiré à l'enregistrement.</span>
+						<span class="text-muted-foreground">Le document sera retiré à l’enregistrement.</span>
 
 						<Button type="button" variant="ghost" size="sm" onclick={() => (removeCurrent = false)}
 							><Undo2 class="size-4" /> Annuler</Button

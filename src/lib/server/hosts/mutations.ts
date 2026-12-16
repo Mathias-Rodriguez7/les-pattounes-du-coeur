@@ -144,8 +144,8 @@ export async function createHost({ request, locals }: { request: Request; locals
 		if (existingProfil?.host) {
 			return {
 				success: false,
-				error: "Cette personne est déjà famille d'accueil",
-				errors: { email: ["Email déjà utilisé par une famille d'accueil"] }
+				error: 'Cette personne est déjà famille d’accueil',
+				errors: { email: ['Email déjà utilisé par une famille d’accueil'] }
 			};
 		}
 
@@ -198,7 +198,7 @@ export async function updateHost({ request, locals }: { request: Request; locals
 		if (!hostId) {
 			return {
 				success: false,
-				error: "ID de la famille d'accueil manquant",
+				error: 'ID de la famille d’accueil manquant',
 				errors: {}
 			};
 		}
@@ -223,7 +223,7 @@ export async function updateHost({ request, locals }: { request: Request; locals
 		if (!existingHost) {
 			return {
 				success: false,
-				error: "Famille d'accueil non trouvée",
+				error: 'Famille d’accueil non trouvée',
 				errors: {}
 			};
 		}
@@ -270,6 +270,12 @@ export async function updateHost({ request, locals }: { request: Request; locals
 				? {}
 				: { unavailableSince: validatedData.isAvailable ? null : new Date() };
 
+		// Passage à « Arrêtée » : le jour de l'arrêt (durée de conservation) ; reprise : effacé
+		const stopChange =
+			validatedData.actif === undefined || validatedData.actif === existingHost.actif
+				? {}
+				: { stoppedAt: validatedData.actif === 'STOP' ? new Date() : null };
+
 		// Plus en pause : ses dates de pause n'ont plus de sens, on les efface
 		const breakReset =
 			validatedData.actif && validatedData.actif !== 'BREAK'
@@ -281,6 +287,7 @@ export async function updateHost({ request, locals }: { request: Request; locals
 			data: {
 				...hostData,
 				...availabilityChange,
+				...stopChange,
 				...breakReset,
 				...(Object.keys(profilData).length > 0 && {
 					profil: { update: profilData }
@@ -291,14 +298,14 @@ export async function updateHost({ request, locals }: { request: Request; locals
 
 		return {
 			success: true,
-			message: "Famille d'accueil mise à jour",
+			message: 'Famille d’accueil mise à jour',
 			data: updatedHost
 		};
 	} catch (error) {
 		console.error('❌ ERREUR UPDATE:', error);
 		return {
 			success: false,
-			error: "Erreur lors de la mise à jour de la famille d'accueil",
+			error: 'Erreur lors de la mise à jour de la famille d’accueil',
 			errors: {}
 		};
 	}

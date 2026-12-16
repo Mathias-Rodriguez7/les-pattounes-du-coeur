@@ -104,7 +104,7 @@
 				<SelectField
 					id="actif"
 					name="actif"
-					label="Statut d'activité"
+					label="Statut d’activité"
 					bind:value={editData.actif}
 					options={VOLUNTEER_STATUS_OPTIONS}
 					class="w-full"
@@ -189,7 +189,7 @@
 				{isSaving}
 				showDelete={true}
 				deleteLabel="Supprimer le compte bénévole"
-				deleteConfirmMessage="Ce qu'elle suit (chats, SOS, demandes) sera rendu à l'association et les admins seront prévenues. Si elle est aussi famille d'accueil, sa fiche FA reste."
+				deleteConfirmMessage="Ce qu’elle suit (chats, SOS, demandes) sera rendu à l’association et les admins seront prévenues. Si elle est aussi famille d’accueil, sa fiche FA reste."
 				onSuccess={handleDeleted}
 			/>
 		</div>

@@ -18,7 +18,7 @@ export const VETERINARIAN_CATEGORY = {
 	SPECIALIST: {
 		label: 'Spécialistes',
 		one: 'Spécialiste',
-		hint: "Uniquement sur orientation d'un autre vétérinaire.",
+		hint: 'Uniquement sur orientation d’un autre vétérinaire.',
 		color: 'bg-violet-100 text-violet-800'
 	}
 } satisfies Record<

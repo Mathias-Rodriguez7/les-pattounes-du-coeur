@@ -105,8 +105,8 @@
 				>{sosId ? 'Créer un chat libre depuis ce SOS' : 'Nouveau chat libre'}</Dialog.Title
 			>
 			<Dialog.Description>
-				Un chat attrapé, stérilisé puis relâché sur son lieu de vie. Seuls l'identification, le N°
-				Pattounes (sauf si l'asso paye) et les infos supplémentaires sont facultatifs.
+				Un chat attrapé, stérilisé puis relâché sur son lieu de vie. Seuls l’identification, le N°
+				Pattounes (sauf si l’asso paye) et les infos supplémentaires sont facultatifs.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />

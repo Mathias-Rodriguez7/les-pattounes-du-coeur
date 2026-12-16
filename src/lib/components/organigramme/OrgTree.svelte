@@ -93,7 +93,7 @@
 					{/each}
 				</ul>
 			{:else}
-				<p class="text-center text-sm text-muted-foreground">Personne n'est encore au bureau.</p>
+				<p class="text-center text-sm text-muted-foreground">Personne n’est encore au bureau.</p>
 			{/if}
 		</section>
 

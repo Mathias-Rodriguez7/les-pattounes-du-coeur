@@ -47,7 +47,7 @@ export async function createAdoptionAction({ request, locals }: Args) {
 	try {
 		// 1. Le chat proposé est bien sous sa responsabilité
 		if (!(await canManageCat(user, catId))) {
-			return fail(403, { error: "Ce chat n'est pas sous votre responsabilité" });
+			return fail(403, { error: 'Ce chat n’est pas sous votre responsabilité' });
 		}
 
 		// 2. Une demande liée ? Elle doit exister, être traitable, et concerner ce chat
@@ -63,7 +63,7 @@ export async function createAdoptionAction({ request, locals }: Args) {
 				return fail(400, { error: 'Cette demande a déjà été traitée' });
 			}
 			if (!(await canManageForm(user, adoptionRequest))) {
-				return fail(403, { error: "Vous n'êtes pas autorisée à traiter cette demande" });
+				return fail(403, { error: 'Vous n’êtes pas autorisée à traiter cette demande' });
 			}
 
 			// Une demande précise ne peut aboutir qu'à l'adoption de SON chat
@@ -136,7 +136,7 @@ export async function createAdoptionAction({ request, locals }: Args) {
 			return {
 				success: true,
 				adoptionId: adoption.id,
-				message: `Adoption créée (période d'essai de ${parsed.data.trialMonths} mois).${rejectedMessage}`
+				message: `Adoption créée (période d’essai de ${parsed.data.trialMonths} mois).${rejectedMessage}`
 			};
 		} catch (err) {
 			// Blacklist : on renvoie la raison, pour que le dialogue l'affiche
@@ -145,7 +145,7 @@ export async function createAdoptionAction({ request, locals }: Args) {
 				const entry = (await findActiveBlacklists([parsed.data.email])).values().next().value;
 				return fail(409, {
 					error: hasAdminRole(user)
-						? "Adoptant blacklisté : cochez la case pour autoriser l'adoption"
+						? 'Adoptant blacklisté : cochez la case pour autoriser l’adoption'
 						: 'Adoptant blacklisté : seule une administratrice peut autoriser cette adoption',
 					blacklist: entry ?? null,
 					canOverride: hasAdminRole(user)

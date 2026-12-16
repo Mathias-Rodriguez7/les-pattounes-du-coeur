@@ -47,7 +47,7 @@ export async function createAdoption(
 
 		if (!cat) throw new Error('Chat introuvable');
 		if (!ADOPTABLE_STATUSES.includes(cat.status)) {
-			throw new Error(`Le chat ${cat.name} n'est plus disponible`);
+			throw new Error(`Le chat ${cat.name} n’est plus disponible`);
 		}
 		if (cat._count.documents === 0) {
 			throw new Error('Ajoutez d’abord le certificat vétérinaire dans les documents du chat');
@@ -200,11 +200,11 @@ export async function finalizeAdoption(adoptionId: string) {
 
 		if (!adoption) throw new Error('Adoption introuvable');
 		if (adoption.status !== 'TRIAL') {
-			throw new Error("Cette adoption n'est pas en période d'essai");
+			throw new Error('Cette adoption n’est pas en période d’essai');
 		}
 		if (adoption.trialEndsAt > today) {
 			throw new Error(
-				`La période d'essai se termine le ${formatDateNum(adoption.trialEndsAt)} : finalisation impossible avant`
+				`La période d’essai se termine le ${formatDateNum(adoption.trialEndsAt)} : finalisation impossible avant`
 			);
 		}
 

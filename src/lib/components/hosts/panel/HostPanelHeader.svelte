@@ -58,7 +58,7 @@
 <PanelHeader
 	title={fullName}
 	onEdit={isAdmin ? onEdit : undefined}
-	editLabel="Modifier la famille d'accueil"
+	editLabel="Modifier la famille d’accueil"
 	hasActions={canBecomeVolunteer}
 	actionsInline
 >

@@ -45,7 +45,7 @@ export async function resendInvitationAction({ request, locals, url }: RequestEv
 		emailSent: result.emailSent,
 		message: result.emailSent
 			? `Invitation renvoyée à ${invitation.email}`
-			: "Nouveau lien créé, mais l'email n'a pas pu partir"
+			: 'Nouveau lien créé, mais l’email n’a pas pu partir'
 	};
 }
 

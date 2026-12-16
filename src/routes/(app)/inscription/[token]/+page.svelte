@@ -81,7 +81,7 @@
 					Merci {form.firstName} !
 				</Card.Title>
 				<Card.Description class="text-base">
-					Votre inscription comme famille d'accueil est validée. Votre bénévole référente vous
+					Votre inscription comme famille d’accueil est validée. Votre bénévole référente vous
 					contactera très vite. Bienvenue chez les Pattounes !
 				</Card.Description>
 			</Card.Header>
@@ -91,9 +91,9 @@
 		<Card.Root class="gap-0 overflow-hidden py-0">
 			{@render banner()}
 			<Card.Header class="p-6">
-				<Card.Title class="text-xl">Ce lien n'est plus valable</Card.Title>
+				<Card.Title class="text-xl">Ce lien n’est plus valable</Card.Title>
 				<Card.Description>
-					Il a peut-être expiré (14 jours) ou déjà servi. Demandez à l'association de vous renvoyer
+					Il a peut-être expiré (14 jours) ou déjà servi. Demandez à l’association de vous renvoyer
 					une invitation.
 				</Card.Description>
 			</Card.Header>
@@ -108,7 +108,7 @@
 					<p class="text-muted-foreground">
 						{isVolunteer
 							? 'Encore une petite étape avant de créer votre compte bénévole.'
-							: "Encore une petite étape avant de finaliser votre inscription comme famille d'accueil."}
+							: 'Encore une petite étape avant de finaliser votre inscription comme famille d’accueil.'}
 					</p>
 				</div>
 				<ol class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
@@ -175,8 +175,8 @@
 								id="accepted"
 								name="accepted"
 								label={isVolunteer
-									? "J'ai lu le Manuel de la gestionnaire et je m'engage à le respecter"
-									: "J'ai lu la Convention famille d'accueil et j'accepte ses engagements"}
+									? 'J’ai lu le Manuel de la gestionnaire et je m’engage à le respecter'
+									: 'J’ai lu la Convention famille d’accueil et j’accepte ses engagements'}
 								checked={accepted}
 								disabled={!hasReadToEnd}
 								onChange={(value) => (accepted = value)}
@@ -184,7 +184,7 @@
 						</div>
 						{#if !hasReadToEnd}
 							<p class="text-sm text-muted-foreground">
-								Lisez le document jusqu'à la fin pour pouvoir cocher la case.
+								Lisez le document jusqu’à la fin pour pouvoir cocher la case.
 							</p>
 						{/if}
 						{#if fieldError('accepted')}

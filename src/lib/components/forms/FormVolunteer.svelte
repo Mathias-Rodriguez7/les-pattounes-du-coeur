@@ -65,7 +65,7 @@
 				toast.error(
 					result.status === 400
 						? 'Corrigez les champs signalés en rouge'
-						: ((result.data?.message as string) ?? "Une erreur s'est produite")
+						: ((result.data?.message as string) ?? 'Une erreur s’est produite')
 				);
 			}
 		}
@@ -294,7 +294,7 @@
 				id="catExperienceDescription"
 				name="catExperienceDescription"
 				label="Décrivez votre expérience avec les chats"
-				placeholder="Ex : j'ai eu plusieurs chats, famille d'accueil, etc..."
+				placeholder="Ex. : j’ai eu plusieurs chats, famille d’accueil, etc."
 				bind:value={$formData.catExperienceDescription}
 				error={$errors.catExperienceDescription?.[0]}
 				required
@@ -314,7 +314,7 @@
 				id="associationExperienceDescription"
 				name="associationExperienceDescription"
 				label="Décrivez votre expérience associative"
-				placeholder="Ex : bénévolat, refuge, organisation..."
+				placeholder="Ex. : bénévolat, refuge, organisation…"
 				bind:value={$formData.associationExperienceDescription}
 				error={$errors.associationExperienceDescription?.[0]}
 				required
@@ -334,7 +334,7 @@
 				id="medicalCareDescription"
 				name="medicalCareDescription"
 				label="Détail des soins"
-				placeholder="Ex : médicaments, blessures, injections..."
+				placeholder="Ex. : médicaments, blessures, injections…"
 				bind:value={$formData.medicalCareDescription}
 				error={$errors.medicalCareDescription?.[0]}
 				required
@@ -344,7 +344,7 @@
 		<CheckboxField
 			id="hasTransportExperience"
 			name="hasTransportExperience"
-			label="Transport d'animaux"
+			label="Transport d’animaux"
 			checked={$formData.hasTransportExperience}
 			onChange={(value) => ($formData.hasTransportExperience = value)}
 		/>
@@ -355,7 +355,7 @@
 		<div class="space-y-2">
 			<h2 class="text-2xl font-semibold">Disponibilité</h2>
 			<p class="text-sm text-muted-foreground">
-				Dites-nous quand vous êtes disponible pour aider l'association.
+				Dites-nous quand vous êtes disponible pour aider l’association.
 			</p>
 		</div>
 
@@ -376,7 +376,7 @@
 		<SelectField
 			id="availabilityDuration"
 			name="availabilityDuration"
-			label="Durée d'engagement"
+			label="Durée d’engagement"
 			placeholder="Choisir"
 			options={availabilityDurationOptions}
 			bind:value={$formData.availabilityDuration}
@@ -427,7 +427,7 @@
 		<div class="space-y-2">
 			<h2 class="text-2xl font-semibold">Motivation</h2>
 			<p class="text-sm text-muted-foreground">
-				Dites-nous pourquoi vous souhaitez rejoindre l'association.
+				Dites-nous pourquoi vous souhaitez rejoindre l’association.
 			</p>
 		</div>
 
@@ -435,7 +435,7 @@
 			id="motivation"
 			name="motivation"
 			label="Votre motivation"
-			placeholder="Expliquez pourquoi vous voulez devenir bénévole..."
+			placeholder="Expliquez pourquoi vous voulez devenir bénévole…"
 			bind:value={$formData.motivation}
 			error={$errors.motivation?.[0]}
 			required
@@ -445,7 +445,7 @@
 			id="skills"
 			name="skills"
 			label="Compétences"
-			placeholder="Ex: expérience animale, association, organisation..."
+			placeholder="Ex. : expérience animale, association, organisation…"
 			bind:value={$formData.skills}
 			error={$errors.skills?.[0]}
 		/>
@@ -454,7 +454,7 @@
 			id="additionalInformation"
 			name="additionalInformation"
 			label="Informations complémentaires"
-			placeholder="Autres informations utiles..."
+			placeholder="Autres informations utiles…"
 			bind:value={$formData.additionalInformation}
 			error={$errors.additionalInformation?.[0]}
 		/>

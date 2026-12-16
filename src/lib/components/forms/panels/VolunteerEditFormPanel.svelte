@@ -158,7 +158,7 @@
 				id="notes"
 				name="notes"
 				bind:value={editData.notes}
-				placeholder="Remarques, points importants..."
+				placeholder="Remarques, points importants…"
 			/>
 		</SectionCard>
 

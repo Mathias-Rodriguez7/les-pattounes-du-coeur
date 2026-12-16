@@ -145,7 +145,7 @@
 				{:else if sos.status === 'PENDING'}
 					<PanelMetaItem icon={CircleQuestionMark}>En attente de validation</PanelMetaItem>
 				{:else if sos.status !== 'DISMISSED'}
-					<PanelMetaItem icon={UserRoundX} alert>Personne ne s'en occupe</PanelMetaItem>
+					<PanelMetaItem icon={UserRoundX} alert>Personne ne s’en occupe</PanelMetaItem>
 				{/if}
 			{/snippet}
 			{#snippet actions()}
@@ -250,7 +250,7 @@
 							/>
 						</div>
 						<p class="text-xs text-muted-foreground">
-							Rouvert, il repasse « En cours » s'il avait une bénévole, sinon « À valider ».
+							Rouvert, il repasse « En cours » s’il avait une bénévole, sinon « À valider ».
 						</p>
 					{/if}
 				</div>

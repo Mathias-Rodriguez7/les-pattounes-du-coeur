@@ -65,7 +65,7 @@
 		<Dialog.Header>
 			<Dialog.Title>Lever la blacklist de {name}</Dialog.Title>
 			<Dialog.Description>
-				Rien n'est effacé : la raison de la levée est ajoutée à l'historique.
+				Rien n’est effacé : la raison de la levée est ajoutée à l’historique.
 				{#if hasAccount}
 					<strong>Son compte sera réactivé</strong> : la personne pourra de nouveau se connecter.
 				{/if}
@@ -81,7 +81,7 @@
 				name="reason"
 				label="Pourquoi lever la blacklist ?"
 				bind:value={reason}
-				placeholder="Ex : situation régularisée après échange avec la personne"
+				placeholder="Ex. : situation régularisée après échange avec la personne"
 				{error}
 				required
 				disabled={submitting}

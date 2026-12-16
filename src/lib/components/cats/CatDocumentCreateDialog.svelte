@@ -85,7 +85,7 @@
 		} catch (e) {
 			submitting = false;
 			progress = {};
-			toast.error(e instanceof UploadError ? e.message : "Échec de l'envoi du document");
+			toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi du document');
 			cancel();
 			return;
 		}
@@ -101,7 +101,7 @@
 				open = false;
 				await update();
 			} else if (result.type === 'failure') {
-				toast.error((result.data?.error as string) ?? "Erreur lors de l'ajout");
+				toast.error((result.data?.error as string) ?? 'Erreur lors de l’ajout');
 				progress = {};
 				await update({ reset: false });
 			} else {
@@ -123,7 +123,7 @@
 		<Dialog.Header>
 			<Dialog.Title>Ajouter un document</Dialog.Title>
 			<Dialog.Description>
-				Document privé : seules les bénévoles connectées pourront l'ouvrir.
+				Document privé : seules les bénévoles connectées pourront l’ouvrir.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -146,7 +146,7 @@
 					required
 				/>
 
-				<DatePicker name="date" label="Date de l'acte" value={date} onSelect={(d) => (date = d)} />
+				<DatePicker name="date" label="Date de l’acte" value={date} onSelect={(d) => (date = d)} />
 			</div>
 
 			{#if needsAdoption && adoptions.length > 0}

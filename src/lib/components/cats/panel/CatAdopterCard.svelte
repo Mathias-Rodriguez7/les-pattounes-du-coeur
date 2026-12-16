@@ -134,7 +134,7 @@
 			{#if adoption.icadTransferredAt}
 				<div class="flex min-w-0 items-center gap-2 text-muted-foreground">
 					<BadgeCheck class="size-4 shrink-0 text-green-600" />
-					<span>Propriétaire changé sur l'I-CAD le {formatDateNum(adoption.icadTransferredAt)}</span
+					<span>Propriétaire changé sur l’I-CAD le {formatDateNum(adoption.icadTransferredAt)}</span
 					>
 				</div>
 			{/if}

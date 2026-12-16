@@ -27,7 +27,7 @@
 				);
 			} else {
 				checked = !checked;
-				toast.error("Impossible d'enregistrer ce choix");
+				toast.error('Impossible d’enregistrer ce choix');
 			}
 			await update({ reset: false });
 		};
@@ -62,7 +62,7 @@
 			<Label for="weekly-digest" class="grid cursor-pointer gap-1 font-normal">
 				<span class="text-sm font-medium">Récapitulatif du lundi</span>
 				<span class="text-xs text-muted-foreground">
-					Chaque lundi matin, un email avec vos tâches de la semaine. Rien à faire : pas d'email.
+					Chaque lundi matin, un email avec vos tâches de la semaine. Rien à faire : pas d’email.
 				</span>
 			</Label>
 		</form>

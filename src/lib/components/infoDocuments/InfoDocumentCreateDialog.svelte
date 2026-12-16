@@ -55,7 +55,7 @@
 		} catch (e) {
 			submitting = false;
 			progress = {};
-			toast.error(e instanceof UploadError ? e.message : "Échec de l'envoi du document");
+			toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi du document');
 			cancel();
 			return;
 		}
@@ -70,7 +70,7 @@
 			} else if (result.type === 'failure') {
 				// 🆕 Les erreurs par champ (titre vide…) s'affichent sous le champ concerné
 				errors = (result.data?.errors as typeof errors) ?? {};
-				toast.error((result.data?.error as string) ?? "Erreur lors de l'ajout");
+				toast.error((result.data?.error as string) ?? 'Erreur lors de l’ajout');
 				progress = {};
 				await update({ reset: false });
 			} else {

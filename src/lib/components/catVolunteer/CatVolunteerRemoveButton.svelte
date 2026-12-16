@@ -87,7 +87,7 @@
 
 				<Button type="submit" variant="destructive" class="flex-1" disabled={isRemoving}>
 					{#if isRemoving}
-						Retrait...
+						Retrait…
 					{:else}
 						Retirer
 					{/if}

@@ -159,7 +159,7 @@ describe('Chats', () => {
 		expect(rules({ ...empty(), cats: [cat()] })).toEqual([]);
 	});
 
-	it("C1 sans FA, C3 sans bénévole : pour l'admin", () => {
+	it('C1 sans FA, C3 sans bénévole : pour l’admin', () => {
 		const tasks = buildTasks(
 			{ ...empty(), cats: [cat({ hasHome: false, volunteerIds: [] })] },
 			NOW
@@ -228,7 +228,7 @@ describe('Publication', () => {
 		expect(rules({ ...empty(), cats: [ready({ createdAt: ago(10 * DAY) })] })).toEqual([]);
 	});
 
-	it("C5 : un chaton d'au moins 8 semaines", () => {
+	it('C5 : un chaton d’au moins 8 semaines', () => {
 		expect(rules({ ...empty(), cats: [ready({ birthDate: ago(40 * DAY) })] })).not.toContain(
 			'C5:WATCH'
 		);
@@ -237,7 +237,7 @@ describe('Publication', () => {
 		);
 	});
 
-	it("C7 : proposé → à valider par l'admin et la communication (plus de C5)", () => {
+	it('C7 : proposé → à valider par l’admin et la communication (plus de C5)', () => {
 		const tasks = buildTasks(
 			{ ...empty(), cats: [ready({ publicationRequestedAt: ago(2 * DAY) })] },
 			NOW
@@ -281,7 +281,7 @@ describe('Rappels et FA indisponibles', () => {
 		expect(rules({ ...empty(), cats: [cat({ vaccineDueAt: ago(-30 * DAY) })] })).toEqual([]);
 	});
 
-	it("F5 : une FA indisponible depuis 3 mois, pour l'admin", () => {
+	it('F5 : une FA indisponible depuis 3 mois, pour l’admin', () => {
 		const hosts = [
 			{ id: 'h1', name: 'Ana P.', unavailableSince: ago(100 * DAY) },
 			{ id: 'h2', name: 'Eva R.', unavailableSince: ago(30 * DAY) }
@@ -305,7 +305,7 @@ describe('Candidatures', () => {
 	const hostForm = (assignedToId: string | null) =>
 		form({ id: 'h', type: 'HOST', assignedToId, personName: 'Ana P.', catName: null });
 
-	it("F4 : personne n'en est chargée → l'admin la confie", () => {
+	it('F4 : personne n’en est chargée → l’admin la confie', () => {
 		const [task] = buildTasks({ ...empty(), forms: [hostForm(null)] }, NOW);
 		expect(task.rule).toBe('F4');
 		expect(task.audience.kind).toBe('ADMIN');
@@ -325,7 +325,7 @@ describe('Candidatures', () => {
 		expect(adminTasks([task], 'admin-3')).toHaveLength(0);
 	});
 
-	it("B1 : la candidature bénévole est pour l'admin", () => {
+	it('B1 : la candidature bénévole est pour l’admin', () => {
 		const [task] = buildTasks({ ...empty(), forms: [form({ type: 'VOLUNTEER' })] }, NOW);
 		expect(task.rule).toBe('B1');
 		expect(task.audience.kind).toBe('ADMIN');
@@ -366,7 +366,7 @@ describe('qui voit quoi', () => {
 	const tasks = buildTasks(sources, NOW);
 	const ids = (list: { rule: string }[]) => list.map((t) => t.rule).sort();
 
-	it("une bénévole : ses tâches et celles de l'asso", () => {
+	it('une bénévole : ses tâches et celles de l’asso', () => {
 		expect(ids(volunteerTasks(tasks, { id: 'julie', role: 'MANAGER' }))).toEqual(['A1', 'S1']);
 		expect(ids(volunteerTasks(tasks, { id: 'paul', role: 'MANAGER' }))).toEqual(['S1']);
 	});
@@ -375,11 +375,11 @@ describe('qui voit quoi', () => {
 		expect(ids(volunteerTasks(tasks, { id: 'paul', role: 'COMMUNICATION' }))).toEqual(['C6', 'S1']);
 	});
 
-	it("les actions d'administration : tout ce qui n'est pas à une bénévole", () => {
+	it('les actions d’administration : tout ce qui n’est pas à une bénévole', () => {
 		expect(ids(adminTasks(tasks))).toEqual(['C1', 'C6', 'S1']);
 	});
 
-	it("les tâches d'une bénévole, et seulement les siennes", () => {
+	it('les tâches d’une bénévole, et seulement les siennes', () => {
 		expect(ids(tasksOf(tasks, 'julie'))).toEqual(['A1']);
 		expect(tasksOf(tasks, 'paul')).toEqual([]);
 	});

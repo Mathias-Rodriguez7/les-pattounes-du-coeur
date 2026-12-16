@@ -15,7 +15,7 @@ function defaultTitle(now: Date) {
 		year: 'numeric',
 		timeZone: 'Europe/Paris'
 	});
-	return `Les chats à l'adoption – semaine du ${date}`;
+	return `Les chats à l’adoption – semaine du ${date}`;
 }
 
 /**
