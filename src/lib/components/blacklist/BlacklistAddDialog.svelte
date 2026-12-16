@@ -132,8 +132,9 @@
 				id="blacklist-reason"
 				name="reason"
 				label="Raison"
+				hint="Décrivez des faits datés (ce qui a été constaté, quand, par qui), sans qualifier la personne : pas de « maltraitante » ni d’accusation."
 				bind:value={reason}
-				placeholder="Ex : chat rendu en mauvais état, refus de tout contact"
+				placeholder="Ex : le 12/03/2026, chat rendu blessé et dénutri (constaté par le vétérinaire)"
 				error={errors.reason}
 				required
 				disabled={submitting}

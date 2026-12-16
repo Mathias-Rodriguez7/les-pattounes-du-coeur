@@ -7,7 +7,7 @@
 	import FormThanks from './FormThanks.svelte';
 	import type { sosFormSchema } from '#lib/schemas/formShema/sosForm.ts';
 	import type { lostCatFormSchema } from '#lib/schemas/formShema/lostCatForm.ts';
-	import { CONTACT_EMAIL } from '#lib/constants/contact.ts';
+	import { CONTACT_EMAIL, SOS_RESPONSE_DELAY } from '#lib/constants/contact.ts';
 
 	// La fenêtre « Faire un signalement » : d'abord aiguiller (un chat a besoin d'aide / j'ai perdu
 	// mon chat / une question), puis le bon formulaire, puis « Et maintenant ? »
@@ -53,7 +53,8 @@
 	<Dialog.Title class="text-xl">{TITLES[step]}</Dialog.Title>
 	{#if step === 'choose'}
 		<Dialog.Description>
-			Les Pattounes du Cœur interviennent à Montpellier et alentours.
+			Les Pattounes du Cœur interviennent à Montpellier et alentours. Nous vous répondons sous
+			{SOS_RESPONSE_DELAY}.
 		</Dialog.Description>
 	{/if}
 </Dialog.Header>

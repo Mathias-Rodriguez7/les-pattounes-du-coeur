@@ -55,5 +55,9 @@ export const variables = defineEnvVars({
 	CRON_SECRET: { schema: optional },
 
 	// --- Public (lisible par le navigateur) ---
-	PUBLIC_MEDIA_BASE_URL: { public: true, schema: required }
+	PUBLIC_MEDIA_BASE_URL: { public: true, schema: required },
+	// Mesure d'audience Umami (sans cookie), installée dans Coolify. Vides : rien n'est mesuré
+	// (en local et sur le site de test, on les laisse vides)
+	PUBLIC_UMAMI_URL: { public: true, schema: optional },
+	PUBLIC_UMAMI_WEBSITE_ID: { public: true, schema: optional }
 });

@@ -6,9 +6,10 @@ import {
 	S3_FORCE_PATH_STYLE,
 	S3_PUBLIC_ENDPOINT
 } from '$app/env/private';
-import { PUBLIC_MEDIA_BASE_URL } from '$app/env/public';
+import { PUBLIC_MEDIA_BASE_URL, PUBLIC_UMAMI_URL } from '$app/env/public';
 import {
 	addCspSources,
+	originOf,
 	securityHeaders,
 	storageOrigins,
 	STORAGE_DIRECTIVES
@@ -92,6 +93,10 @@ const mediaOrigins = storageOrigins({
 	buckets: [S3_BUCKET_PUBLIC, S3_BUCKET_PRIVATE]
 });
 
+// Umami (mesure d'audience) : son script et l'envoi des visites, s'il est configuré
+const analyticsOrigin = originOf(PUBLIC_UMAMI_URL);
+const ANALYTICS_DIRECTIVES = ['script-src', 'connect-src'];
+
 const headers = securityHeaders({ https: !dev });
 
 const handleSecurity: Handle = async ({ event, resolve }) => {
@@ -106,8 +111,10 @@ const handleSecurity: Handle = async ({ event, resolve }) => {
 		// La CSP n'est posée par SvelteKit que sur les pages : on y ajoute les adresses du stockage
 		for (const name of ['content-security-policy', 'content-security-policy-report-only']) {
 			const policy = response.headers.get(name);
-			if (policy)
-				response.headers.set(name, addCspSources(policy, STORAGE_DIRECTIVES, mediaOrigins));
+			if (!policy) continue;
+			let full = addCspSources(policy, STORAGE_DIRECTIVES, mediaOrigins);
+			if (analyticsOrigin) full = addCspSources(full, ANALYTICS_DIRECTIVES, [analyticsOrigin]);
+			response.headers.set(name, full);
 		}
 	} catch {
 		// Réponse aux en-têtes figés (un fetch relayé tel quel) : on la laisse passer sans y toucher

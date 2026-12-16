@@ -10,7 +10,8 @@
 	import FormVolunteer from '#lib/components/forms/FormVolunteer.svelte';
 	import FormColab from '#lib/components/forms/FormColab.svelte';
 	import CountUp from '#lib/components/CountUp.svelte';
-	import { Mail } from '@lucide/svelte';
+	import { Clock, Mail } from '@lucide/svelte';
+	import { CONTACT_EMAIL, SOS_RESPONSE_DELAY } from '#lib/constants/contact.ts';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -19,7 +20,6 @@
 	let { data }: { data: PageData } = $props();
 
 	// 🆕 Une seule adresse, utilisée pour le lien ET pour le texte affiché
-	const CONTACT_EMAIL = 'lespattounesducoeur@gmail.com';
 
 	// Les formulaires sont longs : la fenêtre défile au lieu de dépasser de l'écran
 	const dialogClass = 'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-125';
@@ -123,6 +123,11 @@
 						<div class="pt-2 text-sm text-muted-foreground">
 							<CountUp target={data.savedThisYear} /> chats sauvés cette année 🐱
 						</div>
+
+						<p class="flex items-center gap-2 text-muted-foreground">
+							<Clock class="h-4 w-4" aria-hidden="true" />
+							Nous vous répondons sous {SOS_RESPONSE_DELAY}
+						</p>
 
 						<!-- 🆕 Le lien écrivait à contact@association.fr, alors que le texte affichait une autre adresse -->
 						<!-- eslint-disable svelte/no-navigation-without-resolve -- lien mailto, pas une route -->
