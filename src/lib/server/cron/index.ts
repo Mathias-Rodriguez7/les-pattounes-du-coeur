@@ -2,6 +2,8 @@
 import cron from 'node-cron';
 import { endFinishedBreaks, startScheduledBreaks } from './updateHostVolunteerStatus';
 import { generateCatsNews } from '#lib/server/news/catsNews.ts';
+import { applyRetention, describeReport } from '#lib/server/retention/run.ts';
+import { RETENTION_APPLY } from '$app/env/private';
 
 const TIMEZONE = 'Europe/Paris';
 
@@ -39,6 +41,18 @@ export function startCrons() {
 				console.log(
 					news ? `📰 ${news.title} (${news._count.cats} chats)` : '📰 Aucun chat à annoncer'
 				);
+			}),
+		{ timezone: TIMEZONE }
+	);
+
+	// Tous les jours à 4 h : conservation des données (RGPD). Simulation tant que
+	// RETENTION_APPLY n'est pas « true » : relire ses lignes « [conservation] » avant de l'activer
+	cron.schedule(
+		'0 4 * * *',
+		() =>
+			run('Conservation des données', async () => {
+				const report = await applyRetention({ apply: RETENTION_APPLY });
+				console.log(`🗂️ [conservation] ${describeReport(report)}`);
 			}),
 		{ timezone: TIMEZONE }
 	);

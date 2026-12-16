@@ -129,7 +129,7 @@ export async function deleteHost(hostId: string): Promise<Result> {
 		await prisma.$transaction([
 			prisma.host.update({
 				where: { id: hostId },
-				data: { actif: 'STOP', isAvailable: false, stopRequestedAt: null }
+				data: { actif: 'STOP', isAvailable: false, stopRequestedAt: null, stoppedAt: new Date() }
 			}),
 			closeHostNotices(hostId)
 		]);

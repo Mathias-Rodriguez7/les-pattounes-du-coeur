@@ -53,6 +53,9 @@ export const variables = defineEnvVars({
 	SITE_URL: { schema: optional },
 	// La clé que la tâche planifiée envoie : sans elle, l'envoi est refusé
 	CRON_SECRET: { schema: optional },
+	// Conservation des données (lib/server/retention) : « true » pour anonymiser pour de vrai.
+	// Vide ou autre valeur : la tâche de nuit simule seulement (elle écrit ce qu'elle ferait)
+	RETENTION_APPLY: { schema: (input) => input === 'true' },
 
 	// --- Public (lisible par le navigateur) ---
 	PUBLIC_MEDIA_BASE_URL: { public: true, schema: required },

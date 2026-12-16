@@ -270,6 +270,12 @@ export async function updateHost({ request, locals }: { request: Request; locals
 				? {}
 				: { unavailableSince: validatedData.isAvailable ? null : new Date() };
 
+		// Passage à « Arrêtée » : le jour de l'arrêt (durée de conservation) ; reprise : effacé
+		const stopChange =
+			validatedData.actif === undefined || validatedData.actif === existingHost.actif
+				? {}
+				: { stoppedAt: validatedData.actif === 'STOP' ? new Date() : null };
+
 		// Plus en pause : ses dates de pause n'ont plus de sens, on les efface
 		const breakReset =
 			validatedData.actif && validatedData.actif !== 'BREAK'
@@ -281,6 +287,7 @@ export async function updateHost({ request, locals }: { request: Request; locals
 			data: {
 				...hostData,
 				...availabilityChange,
+				...stopChange,
 				...breakReset,
 				...(Object.keys(profilData).length > 0 && {
 					profil: { update: profilData }
