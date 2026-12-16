@@ -66,7 +66,7 @@
 		<Megaphone class="size-5 shrink-0 text-muted-foreground" />
 		<div class="min-w-0 flex-1">
 			{#if requested}
-				<p class="font-medium">Proposé à l'adoption, en attente de validation</p>
+				<p class="font-medium">Proposé à l’adoption, en attente de validation</p>
 				<p class="text-xs text-muted-foreground">
 					{requestedBy ? `Par ${requestedBy}, ` : ''}le {formatDateNum(cat.publicationRequestedAt)}
 					{mayPublish ? '· vérifiez la fiche, modifiez-la si besoin, puis publiez' : ''}
@@ -79,7 +79,7 @@
 			{:else}
 				<p class="font-medium">Pas encore sur le site</p>
 				<p class="text-xs text-muted-foreground">
-					Fiche prête ? Proposez-le : l'équipe communication valide la publication.
+					Fiche prête ? Proposez-le : l’équipe communication valide la publication.
 				</p>
 			{/if}
 		</div>
@@ -96,7 +96,7 @@
 			<form method="POST" action="?/requestPublication" use:enhance={withToast}>
 				<input type="hidden" name="catId" value={cat.id} />
 				<Button type="submit" size="sm" variant={cat.publicationRefusedAt ? 'outline' : 'default'}>
-					{cat.publicationRefusedAt ? 'Reproposer' : "Proposer à l'adoption"}
+					{cat.publicationRefusedAt ? 'Reproposer' : 'Proposer à l’adoption'}
 				</Button>
 			</form>
 		{/if}

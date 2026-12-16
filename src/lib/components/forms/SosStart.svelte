@@ -69,7 +69,7 @@
 		>
 			<TriangleAlert class="mt-0.5 size-5 shrink-0 text-primary-text" aria-hidden="true" />
 			<span class="flex-1">
-				<span class="block font-semibold">Un chat a besoin d'aide</span>
+				<span class="block font-semibold">Un chat a besoin d’aide</span>
 				<span class="block text-sm text-muted-foreground">
 					Chat blessé, en danger, abandonné, chatons trouvés, chats errants…
 				</span>
@@ -83,7 +83,7 @@
 		>
 			<Search class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
 			<span class="flex-1">
-				<span class="block font-semibold">J'ai perdu mon chat</span>
+				<span class="block font-semibold">J’ai perdu mon chat</span>
 				<span class="block text-sm text-muted-foreground">
 					Prévenez-nous : nous vous dirons aussi comment diffuser un avis de recherche.
 				</span>
@@ -97,7 +97,7 @@
 		>
 			<Mail class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
 			<span class="flex-1">
-				<span class="block font-semibold">J'ai une question</span>
+				<span class="block font-semibold">J’ai une question</span>
 				<span class="block text-sm text-muted-foreground">
 					Soins, stérilisation, conseils… écrivez-nous :
 					<span class="break-all text-primary-text">{CONTACT_EMAIL}</span>

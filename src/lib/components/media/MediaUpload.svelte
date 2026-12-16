@@ -314,7 +314,7 @@
 			aria-label="Aperçu de {embeddedPdf.file.name}"
 		>
 			<p class="p-4 text-sm text-muted-foreground">
-				Votre navigateur ne peut pas afficher l'aperçu. Utilisez le bouton « Aperçu ».
+				Votre navigateur ne peut pas afficher l’aperçu. Utilisez le bouton « Aperçu ».
 			</p>
 		</object>
 	{/if}

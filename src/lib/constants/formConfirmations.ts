@@ -29,7 +29,7 @@ export const CONFIRMATIONS = {
 		title: 'Merci, votre signalement est bien reçu',
 		subject: 'Votre signalement est bien reçu',
 		steps: [
-			"Une bénévole de l'association vérifie votre signalement.",
+			'Une bénévole de l’association vérifie votre signalement.',
 			`Une bénévole vous recontacte par téléphone ou par email, sous ${SOS_RESPONSE_DELAY}.`
 		],
 		tip: 'Si le chat est en danger immédiat et que vous le pouvez, mettez-le à l’abri en attendant.'

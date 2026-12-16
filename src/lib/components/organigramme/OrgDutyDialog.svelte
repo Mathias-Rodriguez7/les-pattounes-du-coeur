@@ -34,7 +34,7 @@
 			noteLabel: 'Rediriger vers',
 			notePlaceholder: 'Formulaire SOS du site'
 		},
-		STEP: { noun: "l'étape", noteLabel: 'Qui, en texte libre', notePlaceholder: 'Mairie, ICAD…' },
+		STEP: { noun: 'l’étape', noteLabel: 'Qui, en texte libre', notePlaceholder: 'Mairie, ICAD…' },
 		SUPPORT: {
 			noun: 'la tuile',
 			noteLabel: 'Sous-titre',
@@ -142,7 +142,7 @@
 					id="duty-items"
 					name="items"
 					label={section === 'STEP'
-						? "À faire dans l'outil (une action par ligne)"
+						? 'À faire dans l’outil (une action par ligne)'
 						: 'Les noms, un par ligne (Instagram, Facebook… ont leur logo)'}
 					rows={4}
 					bind:value={f.items}
@@ -160,7 +160,7 @@
 				<InputField
 					id="duty-link"
 					name="link"
-					label="Lien (page de l'outil ou site)"
+					label="Lien (page de l’outil ou site)"
 					placeholder="/dashboard/sos"
 					bind:value={f.link}
 				/>
@@ -170,7 +170,7 @@
 				<SelectField
 					id="duty-target"
 					name="targetStepId"
-					label="Arrive à l'étape"
+					label="Arrive à l’étape"
 					options={stepOptions}
 					bind:value={f.targetStepId}
 					wrapperClass="space-y-2"

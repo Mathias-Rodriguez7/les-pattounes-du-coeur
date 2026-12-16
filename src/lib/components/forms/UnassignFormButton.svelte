@@ -19,7 +19,7 @@
 		return async ({ result, update }) => {
 			busy = false;
 			if (result.type === 'success' && result.data?.success) {
-				toast.success(`${name} n'est plus assignée à cette demande`);
+				toast.success(`${name} n’est plus assignée à cette demande`);
 			} else {
 				const error = result.type === 'failure' ? result.data?.error : null;
 				toast.error(typeof error === 'string' ? error : 'Une erreur est survenue. Réessayez.');
@@ -33,8 +33,8 @@
 	<button
 		type="submit"
 		disabled={busy}
-		aria-label="Retirer l'assignation de {name}"
-		title="Retirer l'assignation"
+		aria-label="Retirer l’assignation de {name}"
+		title="Retirer l’assignation"
 		class="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
 	>
 		<X class="size-3.5" />

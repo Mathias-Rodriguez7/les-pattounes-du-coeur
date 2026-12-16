@@ -216,7 +216,7 @@
 									<button
 										type="button"
 										onclick={() => (selected = index)}
-										aria-label="Voir l'image {index + 1}"
+										aria-label="Voir l’image {index + 1}"
 										aria-pressed={selected === index}
 										class="overflow-hidden rounded-lg ring-offset-2 ring-offset-background transition {selected ===
 										index
@@ -232,7 +232,7 @@
 							<Download class="size-4" />
 							{visuals.length > 1
 								? `Télécharger les ${visuals.length} images`
-								: "Télécharger l'image"}
+								: 'Télécharger l’image'}
 						</Button>
 					{/if}
 				</section>
@@ -248,10 +248,10 @@
 							onChange={(key) => (network = key)}
 						/>
 						<p class="mt-1 text-xs font-medium text-muted-foreground">
-							Sites d'annonces · une annonce par chat
+							Sites d’annonces · une annonce par chat
 						</p>
 						<SegmentedTabs
-							label="Site d'annonces"
+							label="Site d’annonces"
 							value={network}
 							tabs={LISTING_TABS}
 							onChange={(key) => (network = key)}

@@ -61,7 +61,7 @@
 				open = false;
 			} else if (result.type === 'failure') {
 				console.error('❌ Erreur assignCatVolunteer:', result.data);
-				toast.error((result.data?.error as string) || "Erreur lors de l'association");
+				toast.error((result.data?.error as string) || 'Erreur lors de l’association');
 			}
 
 			await update({ reset: false });
@@ -109,7 +109,7 @@
 				</Popover.Trigger>
 				<Popover.Content class="w-[--bits-popover-anchor-width] p-0">
 					<Command.Root>
-						<Command.Input placeholder="Rechercher un bénévole..." />
+						<Command.Input placeholder="Rechercher un bénévole…" />
 						<Command.List>
 							<Command.Empty>Aucun bénévole trouvé.</Command.Empty>
 							<Command.Group>
@@ -149,7 +149,7 @@
 					Annuler
 				</Button>
 				<Button type="submit" disabled={isSubmitting || !selectedVolunteerId}>
-					{isSubmitting ? 'Association...' : 'Associer'}
+					{isSubmitting ? 'Association…' : 'Associer'}
 				</Button>
 			</DialogFooter>
 		</form>

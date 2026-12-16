@@ -100,7 +100,7 @@
 			>
 				<Trash2 class="mr-2 h-4 w-4" />
 				{#if isDeleting}
-					Suppression en cours...
+					Suppression en cours…
 				{:else}
 					{deleteLabel}
 				{/if}
@@ -134,7 +134,7 @@
 
 				<Button type="submit" variant="destructive" class="flex-1" disabled={isDeleting}>
 					{#if isDeleting}
-						Suppression...
+						Suppression…
 					{:else}
 						Supprimer
 					{/if}

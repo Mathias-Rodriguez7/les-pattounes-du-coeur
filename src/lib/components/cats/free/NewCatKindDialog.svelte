@@ -16,7 +16,7 @@
 			kind: 'ASSO',
 			icon: HouseHeart,
 			title: 'Chat asso',
-			text: "Pris en charge par l'asso : famille d'accueil, soins, adoption."
+			text: 'Pris en charge par l’asso : famille d’accueil, soins, adoption.'
 		},
 		{
 			kind: 'FREE',

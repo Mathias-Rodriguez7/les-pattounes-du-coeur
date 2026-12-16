@@ -192,7 +192,7 @@ export async function applyRetention({
 export function describeReport(report: RetentionReport): string {
 	const parts = [
 		`${report.profiles} personne(s) anonymisée(s)`,
-		`${report.adoptionDocuments} document(s) d'adoption supprimé(s)`,
+		`${report.adoptionDocuments} document(s) d’adoption supprimé(s)`,
 		`${report.applications} demande(s) vidée(s)`,
 		`${report.sosReporters} signalant(s) SOS anonymisé(s)`,
 		`${report.sosHandlerNames} nom(s) de bénévole retiré(s) des SOS`,

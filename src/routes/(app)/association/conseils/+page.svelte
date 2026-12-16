@@ -58,7 +58,7 @@
 
 						<Accordion.Content class="space-y-2 pt-2 text-sm">
 							<p class="text-muted-foreground">
-								Il n'existe pas de protocole spécial chien : celui entre deux chats s'applique
+								Il n’existe pas de protocole spécial chien : celui entre deux chats s’applique
 								aussi, avec quelques précautions en plus :
 							</p>
 							<ul class="list-disc space-y-1 pl-5 text-muted-foreground">

@@ -46,7 +46,7 @@ export async function inviteToJoin({
 	if (!(await currentCharter(kind))) {
 		return {
 			success: false as const,
-			error: `Déposez d'abord ${CHARTER_NAME[kind]} dans la page Documents : elle doit être acceptée avant toute inscription.`
+			error: `Déposez d’abord ${CHARTER_NAME[kind]} dans la page Documents : elle doit être acceptée avant toute inscription.`
 		};
 	}
 
@@ -78,12 +78,12 @@ export async function inviteToJoin({
 			expiresAt
 		});
 	} catch (error) {
-		console.error("❌ Email d'invitation non envoyé :", error);
+		console.error('❌ Email d’invitation non envoyé :', error);
 		return {
 			success: true as const,
 			invitationId: invitation.id,
 			emailSent: false,
-			message: "Invitation créée, mais l'email n'a pas pu partir : utilisez « Renvoyer »"
+			message: 'Invitation créée, mais l’email n’a pas pu partir : utilisez « Renvoyer »'
 		};
 	}
 
@@ -93,8 +93,8 @@ export async function inviteToJoin({
 		emailSent: true,
 		message:
 			kind === 'HOST'
-				? `Invitation envoyée à ${email} : la FA sera créée dès qu'elle aura accepté la Convention`
-				: `Invitation envoyée à ${email} : le compte sera créé dès qu'elle aura accepté le Manuel`
+				? `Invitation envoyée à ${email} : la FA sera créée dès qu’elle aura accepté la Convention`
+				: `Invitation envoyée à ${email} : le compte sera créé dès qu’elle aura accepté le Manuel`
 	};
 }
 
@@ -126,7 +126,7 @@ export async function acceptInvitation(
 		});
 		if (!invitation || invitation.expiresAt < new Date()) {
 			throw new SignupError(
-				"Ce lien n'est plus valable. Demandez à l'association de vous renvoyer une invitation."
+				'Ce lien n’est plus valable. Demandez à l’association de vous renvoyer une invitation.'
 			);
 		}
 
@@ -139,7 +139,7 @@ export async function acceptInvitation(
 		}
 
 		if (await isEmailBlacklisted(invitation.email, tx)) {
-			throw new SignupError("Inscription impossible : contactez l'association.");
+			throw new SignupError('Inscription impossible : contactez l’association.');
 		}
 
 		// Les données de l'admin, revalidées : c'est le schéma qui décide de ce qui est enregistré
@@ -148,14 +148,14 @@ export async function acceptInvitation(
 		if (invitation.kind === 'HOST') {
 			const parsed = createHostSchema.safeParse(invitation.data);
 			if (!parsed.success) {
-				throw new SignupError("Votre fiche est incomplète : contactez l'association.");
+				throw new SignupError('Votre fiche est incomplète : contactez l’association.');
 			}
 			profilId = (await persistHost(tx, parsed.data)).profilId;
 		} else {
 			if (!hashedPassword) throw new SignupError('Choisissez un mot de passe.');
 			const parsed = createVolunteerSchema.safeParse(invitation.data);
 			if (!parsed.success) {
-				throw new SignupError("Votre fiche est incomplète : contactez l'association.");
+				throw new SignupError('Votre fiche est incomplète : contactez l’association.');
 			}
 			const volunteer = await persistVolunteer(tx, parsed.data, hashedPassword);
 			profilId = volunteer.profilId;

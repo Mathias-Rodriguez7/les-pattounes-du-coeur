@@ -20,7 +20,7 @@ export function makeValidHostForm(override: FormOverride<HostInput> = {}): HostI
 		// STEP 2
 		space: 40,
 		outside: true,
-		outsideDescription: "J'ai un accès à un jardin sécurisé",
+		outsideDescription: 'J’ai un accès à un jardin sécurisé',
 		hasAnimalsAtHome: true,
 		numberOfCatsAtHome: 1,
 		numberOfDogsAtHome: 0,
@@ -39,7 +39,7 @@ export function makeValidHostForm(override: FormOverride<HostInput> = {}): HostI
 		kittyAndKitten: false,
 		kitten: 0,
 		presence: 'HOME_HALF_DAY',
-		motivation: "J'aime beaucoup aider les animaux et participer à leur bien-être",
+		motivation: 'J’aime beaucoup aider les animaux et participer à leur bien-être',
 		additionalMessage: '',
 
 		...override

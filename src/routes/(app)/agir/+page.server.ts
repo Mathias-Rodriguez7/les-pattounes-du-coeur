@@ -15,7 +15,7 @@ import { SOS_ALERT_TYPES } from '#lib/constants/sos.ts';
 import { isSpam, withoutSpamFields } from '#lib/server/forms/spam.ts';
 
 /** Le message envoyé au visiteur quand l'enregistrement échoue (le détail reste dans les logs) */
-const SAVE_ERROR = "Votre demande n'a pas pu être envoyée. Réessayez dans quelques minutes.";
+const SAVE_ERROR = 'Votre demande n’a pas pu être envoyée. Réessayez dans quelques minutes.';
 
 //
 // 🧠 LOAD (initialisation des forms)
@@ -125,7 +125,7 @@ export const actions = {
 				return fail(500, {
 					sosForm: form,
 					message:
-						"Votre signalement n'a pas pu être envoyé. Réessayez dans quelques minutes, ou écrivez-nous par email."
+						'Votre signalement n’a pas pu être envoyé. Réessayez dans quelques minutes, ou écrivez-nous par email.'
 				});
 			}
 		}
@@ -150,7 +150,7 @@ export const actions = {
 			return fail(500, {
 				lostCatForm: form,
 				message:
-					"Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes, ou écrivez-nous par email."
+					'Votre message n’a pas pu être envoyé. Réessayez dans quelques minutes, ou écrivez-nous par email.'
 			});
 		}
 		await sendConfirmation('LOST_CAT', form.data.email, form.data.firstName);

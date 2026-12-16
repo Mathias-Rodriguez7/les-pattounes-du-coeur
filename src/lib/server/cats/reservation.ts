@@ -22,7 +22,7 @@ export async function reserveCatAction({ request, locals }: RequestEvent) {
 	const reserved = parsed.data.reserved === 'true';
 
 	if (!(await canManageCat(user, catId))) {
-		return fail(403, { success: false, error: "Vous n'avez pas le droit de réserver ce chat" });
+		return fail(403, { success: false, error: 'Vous n’avez pas le droit de réserver ce chat' });
 	}
 
 	// Réserver : seulement un chat adoptable ; retirer : toujours possible
@@ -33,7 +33,7 @@ export async function reserveCatAction({ request, locals }: RequestEvent) {
 			: { reservedAt: null, reservedById: null }
 	});
 	if (updated.count === 0) {
-		return fail(409, { success: false, error: "Ce chat n'est plus adoptable" });
+		return fail(409, { success: false, error: 'Ce chat n’est plus adoptable' });
 	}
 	return {
 		success: true,

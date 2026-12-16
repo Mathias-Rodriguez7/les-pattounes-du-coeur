@@ -36,7 +36,7 @@ describe('createFreeCatSchema', () => {
 		expect(result.data?.identificationKind).toBeNull();
 	});
 
-	it("exige le N° Pattounes quand l'asso paye", () => {
+	it('exige le N° Pattounes quand l’asso paye', () => {
 		expect(issuePaths({ ...valid, payer: 'ASSO' })).toContain('catNumber');
 		expect(issuePaths({ ...valid, payer: 'ASSO', catNumber: 'C2511004' })).toEqual([]);
 	});

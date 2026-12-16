@@ -32,7 +32,7 @@ export const createVolunteerSchema = z.object({
 	phone: phoneField(),
 
 	// Adresse
-	address: z.string().min(1, "L'adresse est obligatoire"),
+	address: z.string().min(1, 'L’adresse est obligatoire'),
 	city: z.string().min(1, 'La ville est obligatoire'),
 	postalCode: z.string().min(5, 'Code postal invalide'),
 	district: districtEnum.nullable().optional()

@@ -172,8 +172,8 @@
 					<h3 class="text-xl font-semibold">Soigner</h3>
 					<p class="text-sm text-muted-foreground">
 						Nos bénévoles prennent en charge le chat : vétérinaire, stérilisation, vaccins. Il est
-						ensuite accueilli dans une famille d'accueil pour sa convalescence et sa
-						sociabilisation, afin qu'il retrouve confiance en l'humain avant l'adoption.
+						ensuite accueilli dans une famille d’accueil pour sa convalescence et sa
+						sociabilisation, afin qu’il retrouve confiance en l’humain avant l’adoption.
 					</p>
 
 					<Button href={resolve('association/info')}>Notre mission</Button>
@@ -193,7 +193,7 @@
 					</div>
 					<h3 class="text-xl font-semibold">Adopter</h3>
 					<p class="text-sm text-muted-foreground">
-						Une fois rétabli, le chat est proposé à l'adoption. Trouvez votre compagnon et
+						Une fois rétabli, le chat est proposé à l’adoption. Trouvez votre compagnon et
 						offrez-lui une vie heureuse et aimée !
 					</p>
 

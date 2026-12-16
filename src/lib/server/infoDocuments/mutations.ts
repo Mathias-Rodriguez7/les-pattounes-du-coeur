@@ -55,7 +55,7 @@ export async function createInfoDocument({ request, locals }: Args): Promise<Res
 	} catch (error) {
 		console.error('Erreur création document info:', error);
 		await discardUploads('infoDocument', [mediaStorageKey]);
-		return { success: false, error: "Erreur lors de l'enregistrement du document" };
+		return { success: false, error: 'Erreur lors de l’enregistrement du document' };
 	}
 
 	return { success: true, message: 'Document ajouté' };

@@ -77,7 +77,7 @@
 	<title>Agir – Les Pattounes du Cœur</title>
 	<meta
 		name="description"
-		content="Signalez un chat en détresse, devenez famille d'accueil, bénévole ou partenaire des Pattounes du Cœur."
+		content="Signalez un chat en détresse, devenez famille d’accueil, bénévole ou partenaire des Pattounes du Cœur."
 	/>
 </svelte:head>
 

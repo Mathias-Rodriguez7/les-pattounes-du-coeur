@@ -29,7 +29,7 @@
 			toast.success(next ? 'Récapitulatif du lundi activé' : 'Récapitulatif du lundi désactivé');
 		} catch {
 			checked = !next;
-			toast.error("Impossible d'enregistrer ce choix");
+			toast.error('Impossible d’enregistrer ce choix');
 		} finally {
 			saving = false;
 		}

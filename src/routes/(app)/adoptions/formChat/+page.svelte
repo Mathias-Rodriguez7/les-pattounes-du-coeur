@@ -68,7 +68,7 @@
 					message ??
 						(result.status === 400
 							? 'Corrigez les champs signalés en rouge'
-							: "Une erreur s'est produite")
+							: 'Une erreur s’est produite')
 				);
 			}
 		}
@@ -147,10 +147,10 @@
 </script>
 
 <svelte:head>
-	<title>Formulaire d'adoption – Les Pattounes du Cœur</title>
+	<title>Formulaire d’adoption – Les Pattounes du Cœur</title>
 	<meta
 		name="description"
-		content="Remplissez le formulaire d'adoption des Pattounes du Cœur, pour un chat précis ou en général."
+		content="Remplissez le formulaire d’adoption des Pattounes du Cœur, pour un chat précis ou en général."
 	/>
 </svelte:head>
 
@@ -162,7 +162,7 @@
 					<Card.Description class="space-y-3 text-left leading-relaxed">
 						<p>
 							Vous souhaitez adopter un minou, mais vous ne savez plus où donner de la tête avec
-							tous ces chats à l'adoption ?
+							tous ces chats à l’adoption ?
 						</p>
 						<p>
 							Nous pouvons vous aider à trouver un compagnon qui correspond à votre profil et vos
@@ -188,7 +188,7 @@
 				{#if sent}
 					<FormThanks
 						kind="ADOPTION_FLEXIBLE"
-						closeLabel="Voir les chats à l'adoption"
+						closeLabel="Voir les chats à l’adoption"
 						onClose={() => goto(resolve('adoptions/chat'))}
 					/>
 				{:else}
@@ -377,7 +377,7 @@
 										id="temperament"
 										name="temperament"
 										label="Caractère"
-										placeholder="Ex: calme, câlin, joueur, pas craintif..."
+										placeholder="Ex. : calme, câlin, joueur, pas craintif…"
 										bind:value={$formData.temperament}
 										error={$errors.temperament?.[0]}
 									/>
@@ -412,7 +412,7 @@
 									<CheckboxField
 										id="hasGarden"
 										name="hasGarden"
-										label="J'ai un jardin"
+										label="J’ai un jardin"
 										checked={$formData.hasGarden}
 										onChange={(v) => ($formData.hasGarden = v)}
 									/>
@@ -440,7 +440,7 @@
 									<CheckboxField
 										id="hasPets"
 										name="hasPets"
-										label="J'ai des animaux"
+										label="J’ai des animaux"
 										checked={$formData.hasPets}
 										onChange={(v) => ($formData.hasPets = v)}
 									/>
@@ -471,7 +471,7 @@
 											id="otherPets"
 											name="otherPets"
 											label="Autres animaux"
-											placeholder="Ex: lapin, hamster, perroquet..."
+											placeholder="Ex. : lapin, hamster, perroquet…"
 											bind:value={$formData.otherPets}
 											error={$errors.otherPets?.[0]}
 										/>

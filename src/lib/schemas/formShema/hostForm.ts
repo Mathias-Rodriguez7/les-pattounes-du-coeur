@@ -36,7 +36,7 @@ export const hostStep1Schema = z.object({
 	lastName: z.string().min(1, 'Le nom est obligatoire'),
 	phone: phoneField(),
 	email: emailField(),
-	address: z.string().min(1, "L'adresse est obligatoire"),
+	address: z.string().min(1, 'L’adresse est obligatoire'),
 	birthDate: stringToDate,
 	city: z.string().min(1, 'La ville est obligatoire'),
 	postalCode: postalCodeField(),
@@ -52,7 +52,7 @@ export const hostStep2Schema = z.object({
 		.number()
 		.int()
 		.min(10)
-		.positive("L'espace doit être un nombre positif d'au moins 10 m²"),
+		.positive('L’espace doit être un nombre positif d’au moins 10 m²'),
 	outside: stringToBoolean.default(false),
 	outsideDescription: z.string().optional().nullable(),
 	hasAnimalsAtHome: stringToBoolean.default(false),
@@ -90,7 +90,7 @@ export const hostStep4Schema = z.object({
 	presence: z.string().default(''),
 
 	// 💬 motivation
-	motivation: z.string().min(10, "Merci d'expliquer votre motivation"),
+	motivation: z.string().min(10, 'Merci d’expliquer votre motivation'),
 
 	// 💬 message libre
 	additionalMessage: z.string().optional()
@@ -111,7 +111,7 @@ const hostFormRefinements = (
 		ctx.addIssue({
 			code: 'custom',
 			path: ['outsideDescription'],
-			message: "Veuillez décrire l'accès extérieur"
+			message: 'Veuillez décrire l’accès extérieur'
 		});
 	}
 

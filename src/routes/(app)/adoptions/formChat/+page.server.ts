@@ -41,11 +41,11 @@ export const actions: Actions = {
 			};
 		} catch (error) {
 			// Le détail reste dans le terminal du serveur, le visiteur reçoit un message simple
-			console.error("Erreur enregistrement demande d'adoption (formulaire libre) :", error);
+			console.error('Erreur enregistrement demande d’adoption (formulaire libre) :', error);
 
 			return fail(500, {
 				form,
-				message: "Votre demande n'a pas pu être envoyée. Réessayez dans quelques minutes."
+				message: 'Votre demande n’a pas pu être envoyée. Réessayez dans quelques minutes.'
 			});
 		}
 	}

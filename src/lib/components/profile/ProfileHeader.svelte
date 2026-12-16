@@ -71,7 +71,7 @@
 				<span class="text-muted-foreground">Membre depuis {memberSince}</span>
 			</div>
 			{#if breakEndLabel}
-				<p class="mt-2 text-xs text-muted-foreground">En pause jusqu'au {breakEndLabel} inclus</p>
+				<p class="mt-2 text-xs text-muted-foreground">En pause jusqu’au {breakEndLabel} inclus</p>
 			{/if}
 		</div>
 

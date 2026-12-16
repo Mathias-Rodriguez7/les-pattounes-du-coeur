@@ -40,7 +40,7 @@ export const actions: Actions = {
 
 		const invitation = await findValidInvitation(params.token);
 		if (!invitation) {
-			return fail(400, { error: "Ce lien n'est plus valable." });
+			return fail(400, { error: 'Ce lien n’est plus valable.' });
 		}
 
 		// La case, et pour une bénévole le mot de passe (mêmes règles que le Profil)

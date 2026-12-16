@@ -60,7 +60,7 @@
 			return;
 		}
 		if (!icadChecked) {
-			toast.error("Confirmez que le propriétaire a été changé sur l'I-CAD");
+			toast.error('Confirmez que le propriétaire a été changé sur l’I-CAD');
 			cancel();
 			return;
 		}
@@ -92,9 +92,9 @@
 
 	<Dialog.Content class="sm:max-w-lg">
 		<Dialog.Header>
-			<Dialog.Title>Finaliser l'adoption de {catName}</Dialog.Title>
+			<Dialog.Title>Finaliser l’adoption de {catName}</Dialog.Title>
 			<Dialog.Description>
-				La période d'essai est terminée : l'adoption devient définitive.
+				La période d’essai est terminée : l’adoption devient définitive.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -121,8 +121,8 @@
 			<CheckboxField
 				id="finalize-icad"
 				name="icadChecked"
-				label="Propriétaire changé sur l'I-CAD"
-				description="L'adoptant est maintenant enregistré comme propriétaire du chat. La date sera notée sur l'adoption."
+				label="Propriétaire changé sur l’I-CAD"
+				description="L’adoptant est maintenant enregistré comme propriétaire du chat. La date sera notée sur l’adoption."
 				checked={icadChecked}
 				onChange={(value) => (icadChecked = value)}
 				disabled={submitting}

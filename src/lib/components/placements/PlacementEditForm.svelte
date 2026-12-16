@@ -77,7 +77,7 @@
 				await update();
 				onSuccess?.();
 			} else if (result.type === 'failure') {
-				toast.error((result.data?.error as string) ?? "Erreur lors de l'enregistrement");
+				toast.error((result.data?.error as string) ?? 'Erreur lors de l’enregistrement');
 				// On garde ce qui a été saisi
 				await update({ reset: false });
 			} else {

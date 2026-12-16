@@ -173,7 +173,7 @@
 				<Card.Header class="px-4 py-4 sm:px-6">
 					<Card.Title class="text-lg">Informations personnelles</Card.Title>
 					<Card.Description>
-						Ces informations permettent à l'association de vous contacter.
+						Ces informations permettent à l’association de vous contacter.
 					</Card.Description>
 				</Card.Header>
 
@@ -360,9 +360,9 @@
 <Dialog.Root bind:open={emailDialogOpen}>
 	<Dialog.Content class="sm:max-w-md">
 		<Dialog.Header>
-			<Dialog.Title>Modifier l'adresse email</Dialog.Title>
+			<Dialog.Title>Modifier l’adresse email</Dialog.Title>
 			<Dialog.Description>
-				Votre email sert d'identifiant de connexion. Email actuel :
+				Votre email sert d’identifiant de connexion. Email actuel :
 				<strong class="text-foreground">{data.volunteer.email}</strong>
 			</Dialog.Description>
 		</Dialog.Header>

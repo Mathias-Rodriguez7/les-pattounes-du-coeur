@@ -72,7 +72,7 @@
 	<title>News – Les Pattounes du Cœur</title>
 	<meta
 		name="description"
-		content="Les dernières nouvelles de l'association Les Pattounes du Cœur."
+		content="Les dernières nouvelles de l’association Les Pattounes du Cœur."
 	/>
 </svelte:head>
 

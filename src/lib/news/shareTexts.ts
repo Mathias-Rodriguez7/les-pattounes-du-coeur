@@ -163,7 +163,7 @@ export function catListingText(cat: NewsFull['cats'][number], origin: string): s
 		(cat.description ?? '').trim(),
 		'',
 		'Association Les Pattounes du Cœur, Montpellier et alentours.',
-		`Sa fiche et la demande d'adoption : ${catUrl(origin, cat.id)}`
+		`Sa fiche et la demande d’adoption : ${catUrl(origin, cat.id)}`
 	];
 	return lines
 		.join('\n')
@@ -175,7 +175,7 @@ export function catListingText(cat: NewsFull['cats'][number], origin: string): s
 export function shareText(news: NewsFull, network: SocialNetwork, origin: string): string {
 	// Site d'annonces, hors News chats : la news, sobre (ni émoji ni hashtag), avec son lien
 	if (isListingSite(network)) {
-		return [news.title, '', excerpt(news.content), '', `Plus d'infos : ${newsUrl(origin, news.id)}`]
+		return [news.title, '', excerpt(news.content), '', `Plus d’infos : ${newsUrl(origin, news.id)}`]
 			.join('\n')
 			.replace(/\n{3,}/g, '\n\n')
 			.trim();

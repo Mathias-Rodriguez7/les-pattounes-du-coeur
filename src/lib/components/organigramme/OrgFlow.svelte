@@ -127,7 +127,7 @@
 			</a>
 		{:else}
 			<a {href} class={buttonVariants({ variant: 'outline', size: 'sm' })}>
-				Dans l'outil <ArrowRight class="size-3.5" />
+				Dans l’outil <ArrowRight class="size-3.5" />
 			</a>
 		{/if}
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -158,7 +158,7 @@
 		{#if step.detail}<p class="text-sm">{step.detail}</p>{/if}
 		{#if step.items.length}
 			<div>
-				<p class="mb-1.5 text-sm font-medium">À faire dans l'outil</p>
+				<p class="mb-1.5 text-sm font-medium">À faire dans l’outil</p>
 				<ul class="flex flex-col gap-1.5">
 					{#each step.items as item (item)}
 						<li class="flex items-start gap-2 text-sm">

@@ -32,7 +32,7 @@ function submit(user: AppUser | null, fields: Record<string, string>) {
 beforeEach(() => vi.clearAllMocks());
 
 describe('addToBlacklistAction', () => {
-	it("refuse une personne qui n'est pas admin", async () => {
+	it('refuse une personne qui n’est pas admin', async () => {
 		const result = await addToBlacklistAction(
 			submit(manager, { email: 'jean@exemple.fr', reason: 'Raison valable' })
 		);
@@ -40,7 +40,7 @@ describe('addToBlacklistAction', () => {
 		expect(addToBlacklist).not.toHaveBeenCalled();
 	});
 
-	it("refuse que l'admin se blackliste elle-même, même avec une autre casse", async () => {
+	it('refuse que l’admin se blackliste elle-même, même avec une autre casse', async () => {
 		const result = await addToBlacklistAction(
 			submit(admin, { email: ' admin@PATTOUNES.fr ', reason: 'Fausse manipulation' })
 		);
@@ -56,7 +56,7 @@ describe('addToBlacklistAction', () => {
 		expect(addToBlacklist).not.toHaveBeenCalled();
 	});
 
-	it("blackliste avec l'email normalisé", async () => {
+	it('blackliste avec l’email normalisé', async () => {
 		const result = await addToBlacklistAction(
 			submit(admin, { email: 'Jean@Exemple.fr', reason: 'Chat rendu en mauvais état' })
 		);
@@ -69,7 +69,7 @@ describe('addToBlacklistAction', () => {
 });
 
 describe('liftBlacklistAction', () => {
-	it("refuse une personne qui n'est pas admin", async () => {
+	it('refuse une personne qui n’est pas admin', async () => {
 		const result = await liftBlacklistAction(
 			submit(manager, { email: 'jean@exemple.fr', reason: 'Situation régularisée' })
 		);
@@ -77,7 +77,7 @@ describe('liftBlacklistAction', () => {
 		expect(liftBlacklist).not.toHaveBeenCalled();
 	});
 
-	it("note le nom de l'admin qui lève la blacklist", async () => {
+	it('note le nom de l’admin qui lève la blacklist', async () => {
 		await liftBlacklistAction(
 			submit(admin, { email: 'jean@exemple.fr', reason: 'Situation régularisée' })
 		);

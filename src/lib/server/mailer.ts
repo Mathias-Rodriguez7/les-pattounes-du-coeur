@@ -104,11 +104,11 @@ export async function sendResetPasswordEmail(to: string, resetUrl: string) {
 	await send({
 		to,
 		subject: 'Réinitialisation de votre mot de passe',
-		text: `Bonjour,\n\nPour réinitialiser votre mot de passe, cliquez sur le lien suivant (valable 1 heure) :\n${resetUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.`,
+		text: `Bonjour,\n\nPour réinitialiser votre mot de passe, cliquez sur le lien suivant (valable 1 heure) :\n${resetUrl}\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez ce message.`,
 		html: `<p>Bonjour,</p>
 <p>Pour réinitialiser votre mot de passe, cliquez sur le lien suivant (valable 1 heure) :</p>
 <p><a href="${escapeHtml(resetUrl)}">Réinitialiser mon mot de passe</a></p>
-<p>Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>`
+<p>Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.</p>`
 	});
 }
 
@@ -186,7 +186,7 @@ export async function sendSosAlertEmail(alert: SosAlert) {
 		to,
 		replyTo: alert.email,
 		subject: `${inDanger ? '🚨 DANGER · ' : '🚨 '}[Site] SOS : ${type} (${place})`,
-		text: `${banner.text}Nouveau signalement SOS (à valider dans l'outil)
+		text: `${banner.text}Nouveau signalement SOS (à valider dans l’outil)
 
 Type : ${type}
 ${answers.join('\n')}
@@ -197,11 +197,11 @@ Téléphone : ${alert.phone}
 E-mail : ${alert.email}
 
 Description :
-${alert.description}${pendingUrl ? `\n\nLe valider dans l'outil : ${pendingUrl}` : ''}`,
+${alert.description}${pendingUrl ? `\n\nLe valider dans l’outil : ${pendingUrl}` : ''}`,
 		html: `
 			${banner.html}
 			<h2>🚨 Nouveau signalement SOS</h2>
-			<p style="color:#666">À valider dans l'outil${
+			<p style="color:#666">À valider dans l’outil${
 				pendingUrl
 					? ` : <a href="${escapeHtml(pendingUrl)}" style="color:#b8203f">ouvrir les SOS à valider</a>`
 					: ''
@@ -239,7 +239,7 @@ export async function sendLostCatEmail(message: LostCatMessage) {
 	const to = ASSOCIATION_EMAIL;
 	if (!to) throw new Error('ASSOCIATION_EMAIL manquant dans la configuration');
 
-	const banner = websiteBanner("J'ai perdu mon chat");
+	const banner = websiteBanner('J’ai perdu mon chat');
 	const name = `${message.firstName} ${message.lastName}`;
 	const place = `${message.postalCode} ${message.city}`;
 	const lostAt = new Date(message.lostAt).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
@@ -255,7 +255,7 @@ export async function sendLostCatEmail(message: LostCatMessage) {
 		to,
 		replyTo: message.email,
 		subject: `🔎 [Site] Chat perdu : ${message.catName ?? 'chat'} (${place})`,
-		text: `${banner.text}Un chat perdu nous est signalé (le message n'est pas dans l'outil)
+		text: `${banner.text}Un chat perdu nous est signalé (le message n’est pas dans l’outil)
 
 ${lines.join('\n')}
 
@@ -268,7 +268,7 @@ E-mail : ${message.email}`,
 		html: `
 			${banner.html}
 			<h2>🔎 Un chat perdu nous est signalé</h2>
-			<p style="color:#666">Ce message n'est pas enregistré dans l'outil.</p>
+			<p style="color:#666">Ce message n’est pas enregistré dans l’outil.</p>
 			<p>${lines.map((line) => escapeHtml(line)).join('<br>')}</p>
 			<p><strong>Description :</strong></p>
 			<p style="white-space: pre-line">${escapeHtml(message.description)}</p>
@@ -309,7 +309,7 @@ Et maintenant ?
 ${steps.join('\n')}
 ${tip ? `\n${tip}\n` : ''}${links.map((link) => `\n${link.label} : ${link.url}`).join('')}
 
-L'équipe des Pattounes du Cœur`,
+L’équipe des Pattounes du Cœur`,
 		html: `<p>Bonjour ${escapeHtml(firstName)},</p>
 			<p><strong>${escapeHtml(texts.title)}.</strong></p>
 			<p style="margin-bottom:4px"><strong>Et maintenant ?</strong></p>
@@ -321,7 +321,7 @@ L'équipe des Pattounes du Cœur`,
 						`<p><a href="${escapeHtml(link.url)}" style="color:#b8203f">${escapeHtml(link.label)}</a></p>`
 				)
 				.join('')}
-			<p>L'équipe des Pattounes du Cœur</p>`
+			<p>L’équipe des Pattounes du Cœur</p>`
 	});
 }
 
@@ -411,7 +411,7 @@ const INVITATION_TEXTS = {
 	HOST: {
 		subject: 'Bienvenue chez les Pattounes : une dernière étape',
 		intro:
-			"Merci de rejoindre nos familles d'accueil ! Avant de finaliser votre inscription, merci de lire notre Convention famille d'accueil et de l'accepter.",
+			'Merci de rejoindre nos familles d’accueil ! Avant de finaliser votre inscription, merci de lire notre Convention famille d’accueil et de l’accepter.',
 		button: 'Lire et valider'
 	},
 	VOLUNTEER: {
@@ -448,28 +448,28 @@ ${texts.intro}
 
 ${texts.button} : ${url}
 
-Ce lien est valable jusqu'au ${until}.
+Ce lien est valable jusqu’au ${until}.
 
-L'équipe des Pattounes du Cœur`,
+L’équipe des Pattounes du Cœur`,
 		html: `<p>Bonjour ${escapeHtml(firstName)},</p>
 			<p>${escapeHtml(texts.intro)}</p>
 			<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 18px;background:#dd6476;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">${escapeHtml(texts.button)}</a></p>
-			<p style="color:#666;font-size:13px">Ce lien est valable jusqu'au ${until}.</p>
-			<p>L'équipe des Pattounes du Cœur</p>`
+			<p style="color:#666;font-size:13px">Ce lien est valable jusqu’au ${until}.</p>
+			<p>L’équipe des Pattounes du Cœur</p>`
 	});
 }
 
 const APPLICATION_TEXTS = {
 	HOST: {
-		subject: "Devenir famille d'accueil des Pattounes du Cœur",
+		subject: 'Devenir famille d’accueil des Pattounes du Cœur',
 		intro:
-			"L'association vous propose de devenir famille d'accueil. Pour cela, remplissez le formulaire de candidature : l'équipe l'étudiera, puis vous recontactera.",
+			'L’association vous propose de devenir famille d’accueil. Pour cela, remplissez le formulaire de candidature : l’équipe l’étudiera, puis vous recontactera.',
 		button: 'Remplir le formulaire FA'
 	},
 	VOLUNTEER: {
 		subject: 'Devenir bénévole des Pattounes du Cœur',
 		intro:
-			"L'association vous propose de devenir bénévole. Pour cela, remplissez le formulaire de candidature : l'équipe l'étudiera, puis vous recontactera.",
+			'L’association vous propose de devenir bénévole. Pour cela, remplissez le formulaire de candidature : l’équipe l’étudiera, puis vous recontactera.',
 		button: 'Remplir le formulaire bénévole'
 	}
 } as const;
@@ -502,12 +502,12 @@ ${texts.button} : ${url}
 
 ${APPLICATION_LINK_NOTE}
 
-L'équipe des Pattounes du Cœur`,
+L’équipe des Pattounes du Cœur`,
 		html: `<p>Bonjour ${escapeHtml(firstName)},</p>
 			<p>${escapeHtml(texts.intro)}</p>
 			<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 18px;background:#d53953;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">${escapeHtml(texts.button)}</a></p>
 			<p style="color:#666;font-size:13px">${escapeHtml(APPLICATION_LINK_NOTE)}</p>
-			<p>L'équipe des Pattounes du Cœur</p>`
+			<p>L’équipe des Pattounes du Cœur</p>`
 	});
 }
 
@@ -645,7 +645,7 @@ export async function sendVolunteerLeftEmail({
 
 	await send({
 		to,
-		subject: `👋 ${personName} a quitté l'association`,
+		subject: `👋 ${personName} a quitté l’association`,
 		text: `Bonjour ${adminFirstName},
 
 ${intro} ${items.length ? 'Ce qu’elle suivait a été rendu à l’association :' : 'Elle ne suivait rien en ce moment.'}
@@ -656,14 +656,14 @@ ${priority.length ? `\n⚠️ En priorité\n${priority.map((item) => `• ${line
 			.join(
 				''
 			)}${hostLine ? `\n${hostLine}\n` : ''}${dashboard ? `\nOuvrir le dashboard : ${dashboard}\n` : ''}
-L'équipe des Pattounes du Cœur`,
+L’équipe des Pattounes du Cœur`,
 		html: `<p>Bonjour ${escapeHtml(adminFirstName)},</p>
 			<p>${escapeHtml(intro)} ${items.length ? 'Ce qu’elle suivait a été rendu à l’association :' : 'Elle ne suivait rien en ce moment.'}</p>
 			${priority.length ? `<p style="margin-bottom:4px"><strong>⚠️ En priorité</strong></p><ul style="margin-top:0">${priority.map(htmlLine).join('')}</ul>` : ''}
 			${groups.map((group) => `<p style="margin-bottom:4px"><strong>${group.title}</strong></p><ul style="margin-top:0">${group.list.map(htmlLine).join('')}</ul>`).join('')}
 			${dashboard ? `<p><a href="${escapeHtml(dashboard)}" style="display:inline-block;padding:10px 18px;background:#dd6476;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir le dashboard</a></p>` : ''}
 			${hostLine ? `<p style="color:#666;font-size:13px">${escapeHtml(hostLine)}</p>` : ''}
-			<p>L'équipe des Pattounes du Cœur</p>`
+			<p>L’équipe des Pattounes du Cœur</p>`
 	});
 }
 
@@ -683,23 +683,23 @@ export async function sendHostStopRequestEmail({
 }) {
 	const hostUrl = toolUrl(`/${ENTITY_PAGES.host}?${ENTITY_PARAM}=${encodeURIComponent(hostId)}`);
 	const catsText = cats.length
-		? `${cats.length} chat${cats.length > 1 ? 's sont' : ' est'} chez elle : ${cats.join(', ')}. Placez-${cats.length > 1 ? 'les' : 'le'} dans une autre famille d'accueil, puis supprimez son profil FA.`
-		: "Aucun chat n'est chez elle : vous pouvez supprimer son profil FA.";
+		? `${cats.length} chat${cats.length > 1 ? 's sont' : ' est'} chez elle : ${cats.join(', ')}. Placez-${cats.length > 1 ? 'les' : 'le'} dans une autre famille d’accueil, puis supprimez son profil FA.`
+		: 'Aucun chat n’est chez elle : vous pouvez supprimer son profil FA.';
 
 	await send({
 		to,
-		subject: `🏠 ${personName} demande à ne plus être famille d'accueil`,
+		subject: `🏠 ${personName} demande à ne plus être famille d’accueil`,
 		text: `Bonjour ${adminFirstName},
 
-${personName} demande à ne plus être famille d'accueil. Son compte bénévole, lui, reste.
+${personName} demande à ne plus être famille d’accueil. Son compte bénévole, lui, reste.
 
 ${catsText}
 ${hostUrl ? `\nOuvrir sa fiche FA : ${hostUrl}\n` : ''}
-L'équipe des Pattounes du Cœur`,
+L’équipe des Pattounes du Cœur`,
 		html: `<p>Bonjour ${escapeHtml(adminFirstName)},</p>
-			<p><strong>${escapeHtml(personName)}</strong> demande à ne plus être famille d'accueil. Son compte bénévole, lui, reste.</p>
+			<p><strong>${escapeHtml(personName)}</strong> demande à ne plus être famille d’accueil. Son compte bénévole, lui, reste.</p>
 			<p>${escapeHtml(catsText)}</p>
 			${hostUrl ? `<p><a href="${escapeHtml(hostUrl)}" style="display:inline-block;padding:10px 18px;background:#dd6476;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir sa fiche FA</a></p>` : ''}
-			<p>L'équipe des Pattounes du Cœur</p>`
+			<p>L’équipe des Pattounes du Cœur</p>`
 	});
 }

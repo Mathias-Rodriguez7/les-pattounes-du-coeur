@@ -43,7 +43,7 @@ export const sosFormSchema = z.object({
 
 	// Où : la rue (ou un lieu-dit), la ville et le code postal (pour repérer le hors secteur),
 	// et la position du téléphone si la personne l'a partagée
-	address: z.string().trim().min(5, "L'adresse est requise").max(500),
+	address: z.string().trim().min(5, 'L’adresse est requise').max(500),
 	city: z.string().trim().min(2, 'La ville est requise').max(100),
 	postalCode: z
 		.string()
@@ -56,7 +56,7 @@ export const sosFormSchema = z.object({
 	lastName: z.string().trim().min(2, 'Le nom doit contenir au moins 2 caractères'),
 	firstName: z.string().trim().min(2, 'Le prénom doit contenir au moins 2 caractères'),
 	phone: phoneField(),
-	email: emailField("L'email n'est pas valide"),
+	email: emailField('L’email n’est pas valide'),
 
 	// Anti-spam : pot de miel et délai (composant SpamTrap, lib/server/forms/spam.ts)
 	...spamShape

@@ -25,7 +25,7 @@
 {#if requests.length > 0}
 	<SectionCard
 		icon={CAT_SECTION_CONFIG.adoptions.icon}
-		title="Demandes d'adoption ({requests.length})"
+		title="Demandes d’adoption ({requests.length})"
 		color="amber"
 	>
 		<!-- Une ligne par demande : juste de quoi appeler l'adoptant (détail dans « Traiter ») -->

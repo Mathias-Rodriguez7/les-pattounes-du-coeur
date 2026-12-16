@@ -30,7 +30,7 @@ export async function requestPublicationAction({ request, locals }: RequestEvent
 	const { catId } = parsed.data;
 
 	if (!(await canManageCat(user, catId))) {
-		return fail(403, { success: false, error: "Vous n'avez pas le droit de proposer ce chat" });
+		return fail(403, { success: false, error: 'Vous n’avez pas le droit de proposer ce chat' });
 	}
 	// Seulement s'il n'est pas déjà visible ni déjà proposé (deux clics : un seul passe)
 	const updated = await prisma.cat.updateMany({
@@ -50,7 +50,7 @@ export async function requestPublicationAction({ request, locals }: RequestEvent
 	if (updated.count === 0) {
 		return fail(409, { success: false, error: 'Ce chat est déjà visible ou déjà proposé' });
 	}
-	return { success: true, message: "Proposé à l'adoption : l'équipe communication va valider" };
+	return { success: true, message: 'Proposé à l’adoption : l’équipe communication va valider' };
 }
 
 /** Valider : le chat devient visible sur le site, et disponible */

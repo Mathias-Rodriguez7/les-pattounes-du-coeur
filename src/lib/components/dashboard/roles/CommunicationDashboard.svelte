@@ -43,7 +43,7 @@
 
 		<!-- COLONNE DROITE - STATS -->
 		<aside class="sticky top-8 flex flex-col gap-4 self-start">
-			<SectionHeader title="Vue d'ensemble" />
+			<SectionHeader title="Vue d’ensemble" />
 			<StatsOverview {data} />
 		</aside>
 	</div>

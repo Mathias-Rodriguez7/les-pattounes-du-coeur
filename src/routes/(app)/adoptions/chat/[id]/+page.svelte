@@ -55,7 +55,7 @@
 				toast.error(
 					result.status === 400
 						? 'Corrigez les champs signalés en rouge'
-						: ((result.data?.message as string) ?? "Une erreur s'est produite")
+						: ((result.data?.message as string) ?? 'Une erreur s’est produite')
 				);
 			}
 		}
@@ -150,7 +150,7 @@
 </script>
 
 <svelte:head>
-	<title>Demande d'adoption – Les Pattounes du Cœur</title>
+	<title>Demande d’adoption – Les Pattounes du Cœur</title>
 </svelte:head>
 
 <div in:fade={{ duration: 200 }}>
@@ -351,7 +351,7 @@
 									<CheckboxField
 										id="hasGarden"
 										name="hasGarden"
-										label="J'ai un jardin"
+										label="J’ai un jardin"
 										checked={$formData.hasGarden}
 										onChange={(v) => ($formData.hasGarden = v)}
 									/>
@@ -379,7 +379,7 @@
 									<CheckboxField
 										id="hasPets"
 										name="hasPets"
-										label="J'ai des animaux"
+										label="J’ai des animaux"
 										checked={$formData.hasPets}
 										onChange={(v) => ($formData.hasPets = v)}
 									/>
@@ -410,7 +410,7 @@
 											id="otherPets"
 											name="otherPets"
 											label="Autres animaux"
-											placeholder="Ex: lapin, hamster, perroquet..."
+											placeholder="Ex. : lapin, hamster, perroquet…"
 											bind:value={$formData.otherPets}
 											error={$errors.otherPets?.[0]}
 										/>

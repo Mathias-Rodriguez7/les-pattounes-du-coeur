@@ -347,7 +347,7 @@ export async function linkCatSosAction({ request, locals }: RequestEvent) {
 
 	const { catId, sosId } = parsed.data;
 	if (!(await canManageCat(user, catId))) {
-		return fail(403, { success: false, error: "Vous n'avez pas le droit de modifier ce chat" });
+		return fail(403, { success: false, error: 'Vous n’avez pas le droit de modifier ce chat' });
 	}
 
 	if (!sosId) {

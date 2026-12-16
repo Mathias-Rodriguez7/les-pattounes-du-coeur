@@ -44,7 +44,7 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="text-sm text-muted-foreground">Personne pour l'instant.</p>
+		<p class="text-sm text-muted-foreground">Personne pour l’instant.</p>
 	{/if}
 	<div class="flex gap-2">
 		<div class="min-w-0 flex-1">

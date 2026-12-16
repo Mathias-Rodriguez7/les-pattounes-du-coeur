@@ -3,7 +3,7 @@ import { PERSON_SECTION_CONFIG } from '#lib/constants/person.ts';
 
 export const FORM_SECTION_CONFIG = {
 	...PERSON_SECTION_CONFIG,
-	home: { icon: 'house', label: "Zone d'accueil", color: 'blue' },
+	home: { icon: 'house', label: 'Zone d’accueil', color: 'blue' },
 	animals: { icon: 'paw', label: 'Animaux', color: 'orange' },
 	capacity: { icon: 'biceps', label: 'Capacités', color: 'indigo' },
 	catSpecific: { icon: 'cat', label: 'Profil du chat ', color: 'fuchsia' },
@@ -18,7 +18,7 @@ export const FORM_SECTION_CONFIG = {
 
 export const ADOPTION_SECTION_CONFIG = {
 	...PERSON_SECTION_CONFIG,
-	home: { icon: 'house', label: "Zone d'accueil", color: 'blue' },
+	home: { icon: 'house', label: 'Zone d’accueil', color: 'blue' },
 	animals: { icon: 'paw', label: 'Animaux', color: 'orange' },
 	catSpecific: { icon: 'cat', label: 'Profil du chat ', color: 'fuchsia' },
 	cat: { icon: 'cat', label: 'Type de chats', color: 'fuchsia' },

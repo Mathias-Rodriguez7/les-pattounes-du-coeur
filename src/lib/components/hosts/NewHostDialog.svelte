@@ -143,12 +143,12 @@
 		<Dialog.Header>
 			<Dialog.Title>
 				{fromProfile
-					? `${form.firstName} ${form.lastName} devient famille d'accueil`
-					: "Créer une nouvelle famille d'accueil"}
+					? `${form.firstName} ${form.lastName} devient famille d’accueil`
+					: 'Créer une nouvelle famille d’accueil'}
 			</Dialog.Title>
 			<Dialog.Description>
 				Remplissez les champs obligatoires (*). Elle recevra un email pour lire et accepter la
-				Convention FA : la famille d'accueil sera créée à ce moment-là.
+				Convention FA : la famille d’accueil sera créée à ce moment-là.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -166,7 +166,7 @@
 						<SelectField
 							id="type"
 							name="type"
-							label="Type d'accueil"
+							label="Type d’accueil"
 							bind:value={form.type}
 							options={HOST_TYPE_OPTIONS}
 							size="sm"
@@ -259,7 +259,7 @@
 						name="additionalInformation"
 						label="Informations additionnelles"
 						bind:value={form.additionalInformation}
-						placeholder="Informations additionnelles..."
+						placeholder="Informations additionnelles…"
 						error={getFieldError(fieldErrors, 'additionalInformation')}
 						disabled={isSubmitting}
 					/>

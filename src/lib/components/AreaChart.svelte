@@ -93,7 +93,7 @@
 		<ChartContainer
 			config={chartConfig}
 			class="-ml-3 aspect-video max-h-100 w-full"
-			aria-label="Graphique de l'activité de l'association sur {selectedLabel} : les chiffres sont résumés sous le graphique"
+			aria-label="Graphique de l’activité de l’association sur {selectedLabel} : les chiffres sont résumés sous le graphique"
 		>
 			<AreaChart
 				legend

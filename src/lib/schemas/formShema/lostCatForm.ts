@@ -29,7 +29,7 @@ export const lostCatFormSchema = z.object({
 	firstName: z.string().trim().min(2, 'Le prénom doit contenir au moins 2 caractères'),
 	lastName: z.string().trim().min(2, 'Le nom doit contenir au moins 2 caractères'),
 	phone: phoneField(),
-	email: emailField("L'email n'est pas valide"),
+	email: emailField('L’email n’est pas valide'),
 
 	// Anti-spam : pot de miel et délai (composant SpamTrap, lib/server/forms/spam.ts)
 	...spamShape

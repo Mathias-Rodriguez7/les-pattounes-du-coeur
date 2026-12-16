@@ -64,7 +64,7 @@
 				open = false;
 			} else if (result.type === 'failure') {
 				console.error('❌ Erreur assignVolunteer:', result.data);
-				toast.error((result.data?.error as string) || "Erreur lors de l'assignation");
+				toast.error((result.data?.error as string) || 'Erreur lors de l’assignation');
 			}
 
 			await update({ reset: false });
@@ -110,7 +110,7 @@
 				</Popover.Trigger>
 				<Popover.Content class="w-[--bits-popover-anchor-width] p-0">
 					<Command.Root>
-						<Command.Input placeholder="Rechercher un bénévole..." />
+						<Command.Input placeholder="Rechercher un bénévole…" />
 						<Command.List>
 							<Command.Empty>Aucun bénévole trouvé.</Command.Empty>
 							<Command.Group>
@@ -167,7 +167,7 @@
 					Annuler
 				</Button>
 				<Button type="submit" disabled={isSubmitting}>
-					{isSubmitting ? 'Enregistrement...' : 'Valider'}
+					{isSubmitting ? 'Enregistrement…' : 'Valider'}
 				</Button>
 			</DialogFooter>
 		</form>

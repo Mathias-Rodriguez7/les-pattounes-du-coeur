@@ -99,7 +99,7 @@
 		<Dialog.Header>
 			<Dialog.Title>{isEdit ? `Modifier ${vet?.name}` : 'Ajouter un vétérinaire'}</Dialog.Title>
 			<Dialog.Description>
-				Seul le nom de la clinique est obligatoire. La catégorie dit quand l'utiliser.
+				Seul le nom de la clinique est obligatoire. La catégorie dit quand l’utiliser.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -210,7 +210,7 @@
 				id="vet-notes"
 				name="notes"
 				label="À savoir"
-				placeholder="Uniquement sur orientation d'un autre vétérinaire…"
+				placeholder="Uniquement sur orientation d’un autre vétérinaire…"
 				bind:value={fields.notes}
 				error={error('notes')}
 				disabled={submitting}

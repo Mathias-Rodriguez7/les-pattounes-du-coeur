@@ -71,8 +71,8 @@
 					<div class="space-y-2">
 						<h2 class="text-xl font-semibold">Lien invalide ou expiré</h2>
 						<p class="text-sm text-muted-foreground">
-							Pour des raisons de sécurité, un lien n'est valable qu'une heure et ne peut servir
-							qu'une seule fois.
+							Pour des raisons de sécurité, un lien n’est valable qu’une heure et ne peut servir
+							qu’une seule fois.
 						</p>
 					</div>
 				</Card.Content>
@@ -93,7 +93,7 @@
 					</div>
 					<Card.Title class="text-2xl">Nouveau mot de passe</Card.Title>
 					<Card.Description
-						>Choisissez un mot de passe que vous n'utilisez pas ailleurs.</Card.Description
+						>Choisissez un mot de passe que vous n’utilisez pas ailleurs.</Card.Description
 					>
 				</Card.Header>
 

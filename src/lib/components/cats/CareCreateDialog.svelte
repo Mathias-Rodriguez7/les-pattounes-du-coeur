@@ -87,7 +87,7 @@
 		} catch (e) {
 			submitting = false;
 			progress = {};
-			toast.error(e instanceof UploadError ? e.message : "Échec de l'envoi d'un document");
+			toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi d’un document');
 			cancel();
 			return;
 		}
@@ -100,7 +100,7 @@
 				open = false;
 				await update();
 			} else if (result.type === 'failure') {
-				toast.error((result.data?.error as string) ?? "Erreur lors de l'ajout du soin");
+				toast.error((result.data?.error as string) ?? 'Erreur lors de l’ajout du soin');
 				progress = {};
 				await update({ reset: false });
 			} else {
@@ -181,7 +181,7 @@
 				name="reason"
 				label="Motif de la visite"
 				bind:value={reason}
-				placeholder="Ex : rappel de vaccin, contrôle post-opératoire…"
+				placeholder="Ex. : rappel de vaccin, contrôle post-opératoire…"
 				rows={2}
 				required
 			/>
@@ -212,7 +212,7 @@
 				name="description"
 				label="Compte-rendu (facultatif)"
 				bind:value={description}
-				placeholder="Ce qu'a dit ou fait le véto…"
+				placeholder="Ce qu’a dit ou fait le véto…"
 				rows={3}
 			/>
 

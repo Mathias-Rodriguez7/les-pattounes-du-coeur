@@ -37,7 +37,7 @@
 			? [
 					{
 						id: 'followed',
-						label: plural(volunteer.catsFollowed, "Chat que j'ai géré", "Chats que j'ai gérés"),
+						label: plural(volunteer.catsFollowed, 'Chat que j’ai géré', 'Chats que j’ai gérés'),
 						value: volunteer.catsFollowed,
 						icon: Cat,
 						tone: 'bg-blue-100 text-blue-700'
@@ -46,8 +46,8 @@
 						id: 'adopted',
 						label: plural(
 							volunteer.adoptions.year,
-							"Chat que j'ai fait adopter",
-							"Chats que j'ai fait adopter"
+							'Chat que j’ai fait adopter',
+							'Chats que j’ai fait adopter'
 						),
 						value: volunteer.adoptions.year,
 						icon: HeartHandshake,
@@ -107,7 +107,7 @@
 					},
 					{
 						id: 'cats-in',
-						label: plural(admin.catsIn, "Chat entré dans l'asso", "Chats entrés dans l'asso"),
+						label: plural(admin.catsIn, 'Chat entré dans l’asso', 'Chats entrés dans l’asso'),
 						value: admin.catsIn,
 						icon: Cat,
 						tone: 'bg-blue-100 text-blue-700'

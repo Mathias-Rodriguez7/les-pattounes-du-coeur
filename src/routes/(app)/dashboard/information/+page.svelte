@@ -101,7 +101,7 @@
 </script>
 
 <svelte:head>
-	<title>Documents d'information</title>
+	<title>Documents d’information</title>
 </svelte:head>
 
 <!-- ===== UNE LIGNE DE LA LISTE (partagée entre PC et mobile) ===== -->
@@ -137,7 +137,7 @@
 	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-10">
 		<!-- ===== EN-TÊTE ===== -->
 		<PageHeader
-			title="Documents d'information"
+			title="Documents d’information"
 			count={data.documents.length}
 			subtitle="Guides, procédures et modèles utiles dans vos missions."
 		>
@@ -330,7 +330,7 @@
 								<div>
 									<p class="font-medium">Aperçu indisponible</p>
 									<p class="mt-1 text-sm text-muted-foreground">
-										Un document Word ne peut pas s'afficher dans le navigateur.
+										Un document Word ne peut pas s’afficher dans le navigateur.
 									</p>
 								</div>
 							</div>

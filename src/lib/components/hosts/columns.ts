@@ -233,7 +233,7 @@ export const columns: ColumnDef[] = [
 		id: 'type',
 		center: true,
 		header: 'Type',
-		title: "Type d'accueil",
+		title: 'Type d’accueil',
 		group: 'Pratique',
 		accessor: (row) => row.type ?? '—',
 		filter: { type: 'select', options: HOST_TYPE_OPTIONS }

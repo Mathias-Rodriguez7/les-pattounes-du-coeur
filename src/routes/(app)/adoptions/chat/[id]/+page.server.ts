@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		// Réservé : la page le dit, sans formulaire
 		select: { name: true, reservedAt: true }
 	});
-	if (!cat) error(404, "Ce chat n'est plus à l'adoption");
+	if (!cat) error(404, 'Ce chat n’est plus à l’adoption');
 
 	return {
 		cat,
@@ -54,7 +54,7 @@ export const actions: Actions = {
 			return fail(400, {
 				form,
 				message:
-					"Ce chat n'est plus à l'adoption. Découvrez les autres chats qui attendent une famille !"
+					'Ce chat n’est plus à l’adoption. Découvrez les autres chats qui attendent une famille !'
 			});
 		}
 
@@ -76,10 +76,10 @@ export const actions: Actions = {
 			return { form, success: true };
 		} catch (e) {
 			// Le détail reste dans le terminal du serveur, le visiteur reçoit un message simple
-			console.error("Erreur enregistrement demande d'adoption :", e);
+			console.error('Erreur enregistrement demande d’adoption :', e);
 			return fail(500, {
 				form,
-				message: "Votre demande n'a pas pu être envoyée. Réessayez dans quelques minutes."
+				message: 'Votre demande n’a pas pu être envoyée. Réessayez dans quelques minutes.'
 			});
 		}
 	}

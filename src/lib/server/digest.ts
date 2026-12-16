@@ -59,7 +59,7 @@ export async function sendWeeklyDigests(now = new Date()) {
 		});
 
 		const sections = [
-			...(isAdmin ? [toSection("Vos tâches d'admin", adminTasks(tasks, volunteer.id))] : []),
+			...(isAdmin ? [toSection('Vos tâches d’admin', adminTasks(tasks, volunteer.id))] : []),
 			toSection(isAdmin ? 'Vos tâches de bénévole' : 'Vos tâches', volunteerTasks(tasks, volunteer))
 		].filter((section) => section.tasks.length > 0);
 

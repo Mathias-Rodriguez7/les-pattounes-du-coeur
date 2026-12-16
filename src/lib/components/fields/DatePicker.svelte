@@ -39,7 +39,7 @@
 		name = 'birthDate',
 		onSelect,
 		error,
-		label = "Date d'anniversaire",
+		label = 'Date d’anniversaire',
 		required = false,
 		minValue = yearsAgo(CAT_MAX_YEARS),
 		maxValue

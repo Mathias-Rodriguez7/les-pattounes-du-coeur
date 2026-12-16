@@ -211,7 +211,7 @@
 		// Une bénévole ne charge que SES chats : un autre chat n'est pas dans sa liste
 		if (!cat) {
 			toast.error(
-				data.isAdmin ? "Ce chat n'existe plus." : 'Ce chat ne fait pas partie de vos chats.'
+				data.isAdmin ? 'Ce chat n’existe plus.' : 'Ce chat ne fait pas partie de vos chats.'
 			);
 			return;
 		}

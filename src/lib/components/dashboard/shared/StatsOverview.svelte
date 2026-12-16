@@ -28,7 +28,7 @@
 		},
 		{
 			id: 'cats-in',
-			label: "Chats entrés à l'asso",
+			label: 'Chats entrés à l’asso',
 			icon: 'cat',
 			iconTheme: 'cats',
 			data: stats.catsIn,

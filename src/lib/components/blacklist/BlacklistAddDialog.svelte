@@ -42,7 +42,7 @@
 
 	const handleEnhance: SubmitFunction = ({ cancel }) => {
 		errors = {};
-		if (!email.trim()) errors.email = "Indiquez l'email";
+		if (!email.trim()) errors.email = 'Indiquez l’email';
 		if (reason.trim().length < 3) errors.reason = 'Indiquez la raison (3 caractères minimum)';
 		if (errors.email || errors.reason) {
 			cancel();
@@ -101,7 +101,7 @@
 			<Dialog.Title>{title}</Dialog.Title>
 			<Dialog.Description>
 				Ses prochaines demandes afficheront le badge « Blacklisté ». Si cet email correspond à un
-				compte bénévole ou famille d'accueil, ce compte est désactivé jusqu'à la levée.
+				compte bénévole ou famille d’accueil, ce compte est désactivé jusqu’à la levée.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -134,7 +134,7 @@
 				label="Raison"
 				hint="Décrivez des faits datés (ce qui a été constaté, quand, par qui), sans qualifier la personne : pas de « maltraitante » ni d’accusation."
 				bind:value={reason}
-				placeholder="Ex : le 12/03/2026, chat rendu blessé et dénutri (constaté par le vétérinaire)"
+				placeholder="Ex. : le 12/03/2026, chat rendu blessé et dénutri (constaté par le vétérinaire)"
 				error={errors.reason}
 				required
 				disabled={submitting}

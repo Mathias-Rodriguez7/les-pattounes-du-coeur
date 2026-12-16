@@ -226,7 +226,7 @@
 	function openFromLink(id: string) {
 		const sos = sosList.find((s) => s.id === id);
 		if (!sos) {
-			toast.error("Ce SOS n'existe plus.");
+			toast.error('Ce SOS n’existe plus.');
 			return;
 		}
 		// Pas dans l'onglet affiché ou caché par un filtre : le bon onglet, sans filtres

@@ -144,6 +144,6 @@ export const ORG_DUTY_SECTION: Record<OrgDutySection, { label: string; hint: str
 		label: 'Une demande arrive',
 		hint: 'Si on te contacte en direct (SMS, mail, téléphone perso), où envoyer la personne'
 	},
-	STEP: { label: "Le parcours d'un chat", hint: 'Du SOS à l’adoption, qui fait quoi' },
+	STEP: { label: 'Le parcours d’un chat', hint: 'Du SOS à l’adoption, qui fait quoi' },
 	SUPPORT: { label: 'En soutien', hint: 'Les activités qui font tourner l’association' }
 };

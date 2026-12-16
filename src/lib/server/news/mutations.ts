@@ -184,7 +184,7 @@ export async function updateNews({ request, locals }: { request: Request; locals
 		if (validatedData.type && (validatedData.type === 'NEWSCATS') !== wasCatsNews) {
 			return {
 				success: false,
-				error: "Le type d'une News chats ne peut pas être changé",
+				error: 'Le type d’une News chats ne peut pas être changé',
 				errors: { type: ['Changement de type impossible'] }
 			};
 		}

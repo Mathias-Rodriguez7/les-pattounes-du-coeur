@@ -61,7 +61,7 @@
 			<InputField
 				id="gardenSize"
 				name="gardenSize"
-				label="Taille de l'exterieur (m²)"
+				label="Taille de l’exterieur (m²)"
 				type="number"
 				bind:value={data.gardenSize}
 				placeholder="100"
@@ -90,7 +90,7 @@
 			<InputField
 				id="numberOfChildren"
 				name="numberOfChildren"
-				label="Nombre d'enfants"
+				label="Nombre d’enfants"
 				type="number"
 				bind:value={data.numberOfChildren}
 				placeholder="0"
@@ -126,7 +126,7 @@
 				name="otherPets"
 				label="Autres animaux"
 				bind:value={data.otherPets}
-				placeholder="Autres animaux..."
+				placeholder="Autres animaux…"
 			/>
 		{/if}
 	</div>

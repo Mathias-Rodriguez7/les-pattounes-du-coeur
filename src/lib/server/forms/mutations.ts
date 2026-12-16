@@ -263,7 +263,7 @@ export async function assignVolunteer({
 
 	// Admin : tout. Demande libre : celle qui l'a la passe ; à personne, chacune la prend pour elle
 	if (!canAssignForm(locals.user, form, volunteerId)) {
-		return { success: false, error: "Vous n'êtes pas autorisée à assigner cette demande" };
+		return { success: false, error: 'Vous n’êtes pas autorisée à assigner cette demande' };
 	}
 
 	// Vérifier que le bénévole cible existe si on en assigne un
@@ -335,7 +335,7 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 		return { success: false, error: 'Demande introuvable' };
 	}
 	if (!(await canManageForm(locals.user, form))) {
-		return { success: false, error: "Vous n'êtes pas autorisée à traiter cette demande" };
+		return { success: false, error: 'Vous n’êtes pas autorisée à traiter cette demande' };
 	}
 	// Une demande acceptée l'a été par une adoption : on ne la refuse pas après coup
 	if (!OPEN_FORM_STATUSES.includes(form.status)) {
@@ -407,11 +407,11 @@ export async function markFormInProgress({
 	});
 	if (!form) return { success: false, error: 'Demande introuvable' };
 	if (!(await canManageForm(locals.user, form))) {
-		return { success: false, error: "Vous n'êtes pas autorisée à traiter cette demande" };
+		return { success: false, error: 'Vous n’êtes pas autorisée à traiter cette demande' };
 	}
 	// Règle : on ne commence qu'une demande qui a une référente (ou des admins qui la suivent)
 	if (!form.assignedToId && form._count.assignees === 0) {
-		return { success: false, error: "Assignez d'abord cette demande à quelqu'un" };
+		return { success: false, error: 'Assignez d’abord cette demande à quelqu’un' };
 	}
 
 	// Seulement depuis « En attente » (deux clics en même temps : un seul passe)
@@ -419,7 +419,7 @@ export async function markFormInProgress({
 		where: { id: formId, status: 'PENDING' },
 		data: { status: 'IN_PROGRESS' }
 	});
-	if (updated.count === 0) return { success: false, error: "Cette demande n'est plus en attente" };
+	if (updated.count === 0) return { success: false, error: 'Cette demande n’est plus en attente' };
 	return { success: true, message: 'Demande passée « en cours de traitement »' };
 }
 

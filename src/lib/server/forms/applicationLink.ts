@@ -44,7 +44,7 @@ export async function sendApplicationFormAction({ request, locals, url }: Reques
 	});
 	if (!profil) return fail(404, { success: false, error: 'Personne introuvable' });
 	if (kind === 'HOST' && profil.host) {
-		return fail(409, { success: false, error: "Elle est déjà famille d'accueil" });
+		return fail(409, { success: false, error: 'Elle est déjà famille d’accueil' });
 	}
 	if (kind === 'VOLUNTEER' && profil.volunteer) {
 		return fail(409, { success: false, error: 'Elle est déjà bénévole' });
@@ -67,7 +67,7 @@ export async function sendApplicationFormAction({ request, locals, url }: Reques
 		});
 	} catch (error) {
 		console.error('Erreur envoi du formulaire de candidature :', error);
-		return fail(500, { success: false, error: "L'e-mail n'a pas pu partir. Réessayez." });
+		return fail(500, { success: false, error: 'L’e-mail n’a pas pu partir. Réessayez.' });
 	}
 	return {
 		success: true,

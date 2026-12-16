@@ -43,7 +43,7 @@ export async function addCatMedia({ request, locals }: Args): Promise<Result> {
 	const catId = parsedCatId.data;
 
 	if (!(await canManageCat(locals.user, catId))) {
-		return { success: false, error: "Vous n'avez pas le droit de modifier la galerie de ce chat" };
+		return { success: false, error: 'Vous n’avez pas le droit de modifier la galerie de ce chat' };
 	}
 
 	// Plusieurs fichiers : même méthode que pour les soins
@@ -90,7 +90,7 @@ export async function addCatMedia({ request, locals }: Args): Promise<Result> {
 	} catch (error) {
 		console.error('Erreur ajout galerie:', error);
 		await cleanUp();
-		return { success: false, error: "Erreur lors de l'enregistrement des fichiers" };
+		return { success: false, error: 'Erreur lors de l’enregistrement des fichiers' };
 	}
 
 	return {

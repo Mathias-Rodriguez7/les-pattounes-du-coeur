@@ -9,7 +9,7 @@
 	const { news, cats = [] }: { news: NewsFull; cats?: CatListItem[] } = $props();
 
 	const content = $derived(
-		`${cats.length} chat${cats.length > 1 ? 's' : ''} disponible${cats.length > 1 ? 's' : ''} à l'adoption`
+		`${cats.length} chat${cats.length > 1 ? 's' : ''} disponible${cats.length > 1 ? 's' : ''} à l’adoption`
 	);
 </script>
 

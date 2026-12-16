@@ -47,7 +47,7 @@
 				<div class="min-w-0 flex-1">
 					{#if notice.kind === 'VOLUNTEER_LEFT'}
 						<p class="font-semibold">
-							{notice.personName} a quitté l'association
+							{notice.personName} a quitté l’association
 							<span class="font-normal text-muted-foreground">
 								· {formatDateNum(new Date(notice.createdAt))}</span
 							>
@@ -55,7 +55,7 @@
 						<p class="mt-0.5 text-sm">
 							{#if notice.items.length > 0}
 								{countsText(countsOf(notice.items))}
-								{notice.items.length > 1 ? 'ont été rendus' : 'a été rendu'} à l'association.
+								{notice.items.length > 1 ? 'ont été rendus' : 'a été rendu'} à l’association.
 							{:else}
 								Elle ne suivait rien en ce moment.
 							{/if}
@@ -81,7 +81,7 @@
 						{/if}
 					{:else}
 						<p class="font-semibold">
-							{notice.personName} demande à ne plus être famille d'accueil
+							{notice.personName} demande à ne plus être famille d’accueil
 							<span class="font-normal text-muted-foreground">
 								· {formatDateNum(new Date(notice.createdAt))}</span
 							>
@@ -125,7 +125,7 @@
 				</div>
 				<form method="POST" action="?/dismissNotice" use:enhance>
 					<input type="hidden" name="noticeId" value={notice.id} />
-					<Button type="submit" variant="outline" size="sm">J'ai vu</Button>
+					<Button type="submit" variant="outline" size="sm">J’ai vu</Button>
 				</form>
 			</article>
 		{/each}

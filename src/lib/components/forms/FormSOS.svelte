@@ -62,7 +62,7 @@
 				toast.error(
 					result.status === 400
 						? 'Corrigez les champs signalés en rouge'
-						: ((result.data?.message as string) ?? "Une erreur s'est produite")
+						: ((result.data?.message as string) ?? 'Une erreur s’est produite')
 				);
 			}
 		}
@@ -237,7 +237,7 @@
 			id="description"
 			name="description"
 			label="Décrivez la situation"
-			hint="Son état, où il se cache, s'il est blessé…"
+			hint="Son état, où il se cache, s’il est blessé…"
 			emphasis
 			placeholder="ex. : il boite et se cache sous une voiture"
 			bind:value={$formData.description}
@@ -261,7 +261,7 @@
 					id="sos-approachable"
 					variant="segmented"
 					name="approachable"
-					label="Pouvez-vous l'approcher ?"
+					label="Pouvez-vous l’approcher ?"
 					options={APPROACH_OPTIONS}
 					bind:value={$formData.approachable}
 				/>
@@ -309,7 +309,7 @@
 					<p class="text-xs text-amber-700" role="alert">{positionError}</p>
 				{:else}
 					<p class="flex items-center gap-3 text-xs text-muted-foreground">
-						<span class="h-px flex-1 bg-border"></span>ou écrivez l'adresse<span
+						<span class="h-px flex-1 bg-border"></span>ou écrivez l’adresse<span
 							class="h-px flex-1 bg-border"
 						></span>
 					</p>
@@ -397,7 +397,7 @@
 		<p class="flex items-start gap-2 text-xs text-muted-foreground">
 			<Lock class="mt-px size-3.5 shrink-0" aria-hidden="true" />
 			Vos coordonnées servent seulement à vous recontacter pour ce signalement. Elles ne sont vues que
-			par les bénévoles qui s'en occupent.
+			par les bénévoles qui s’en occupent.
 		</p>
 	</div>
 

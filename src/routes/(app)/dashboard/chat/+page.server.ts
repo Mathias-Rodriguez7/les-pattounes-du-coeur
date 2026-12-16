@@ -253,7 +253,7 @@ export const actions: Actions = {
 			}
 
 			if (!(await canManageCat(locals.user, catId))) {
-				return fail(403, { success: false, error: "Vous n'avez pas le droit de placer ce chat" });
+				return fail(403, { success: false, error: 'Vous n’avez pas le droit de placer ce chat' });
 			}
 
 			const result = await createPlacements({ catId, hostIds, type, status });
@@ -286,7 +286,7 @@ export const actions: Actions = {
 			if (!(await canManagePlacement(locals.user, placementId))) {
 				return fail(403, {
 					success: false,
-					error: "Vous n'avez pas le droit de modifier ce placement"
+					error: 'Vous n’avez pas le droit de modifier ce placement'
 				});
 			}
 
@@ -328,7 +328,7 @@ export const actions: Actions = {
 			if (!(await canManagePlacement(locals.user, placementId))) {
 				return fail(403, {
 					success: false,
-					error: "Vous n'avez pas le droit de supprimer ce placement"
+					error: 'Vous n’avez pas le droit de supprimer ce placement'
 				});
 			}
 
@@ -469,7 +469,7 @@ export const actions: Actions = {
 		if (!adoption || !(await canManageCat(user, adoption.catId))) {
 			return fail(403, {
 				success: false,
-				error: "Vous n'avez pas le droit d'annuler cette adoption"
+				error: 'Vous n’avez pas le droit d’annuler cette adoption'
 			});
 		}
 
@@ -499,7 +499,7 @@ export const actions: Actions = {
 				documentAttached = true;
 				return {
 					success: true,
-					message: "Adoption annulée. Pensez à trouver une famille d'accueil au chat."
+					message: 'Adoption annulée. Pensez à trouver une famille d’accueil au chat.'
 				};
 			} catch (error) {
 				// Les messages de cancelAdoption sont écrits pour l'utilisatrice
@@ -648,7 +648,7 @@ export const actions: Actions = {
 		if (!adoption || !(await canManageCat(locals.user, adoption.catId))) {
 			return fail(403, {
 				success: false,
-				error: "Vous n'avez pas le droit de finaliser cette adoption"
+				error: 'Vous n’avez pas le droit de finaliser cette adoption'
 			});
 		}
 

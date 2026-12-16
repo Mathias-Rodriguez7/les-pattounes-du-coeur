@@ -106,7 +106,7 @@
 					error={error('title')}
 					size="sm"
 				/>
-				<p class="text-xs text-muted-foreground">Laissez vide : le titre suit l'adresse.</p>
+				<p class="text-xs text-muted-foreground">Laissez vide : le titre suit l’adresse.</p>
 			</div>
 			<DatePicker
 				name="reportedAt"

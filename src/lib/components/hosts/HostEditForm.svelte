@@ -51,7 +51,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success("Famille d'accueil mise à jour");
+				toast.success('Famille d’accueil mise à jour');
 				await update();
 				onSuccess?.();
 			} else if (result.type === 'failure') {
@@ -123,7 +123,7 @@
 				<SelectField
 					id="type"
 					name="type"
-					label="Type d'accueil"
+					label="Type d’accueil"
 					bind:value={editData.type}
 					options={HOST_TYPE_OPTIONS}
 					size="sm"
@@ -213,7 +213,7 @@
 					id="stopActivity"
 					name="stopActivity"
 					bind:value={editData.stopActivity}
-					placeholder="Raison de l'arrêt..."
+					placeholder="Raison de l’arrêt…"
 				/>
 			</SectionCard>
 
@@ -229,7 +229,7 @@
 				id="additionalInformation"
 				name="additionalInformation"
 				bind:value={editData.additionalInformation}
-				placeholder="Informations additionnelles..."
+				placeholder="Informations additionnelles…"
 			/>
 		</SectionCard>
 	</section>

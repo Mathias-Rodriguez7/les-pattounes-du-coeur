@@ -14,7 +14,7 @@
 		<p class="whitespace-pre-line">{blacklist.reason}</p>
 		<p class="text-xs text-red-700">
 			{isAdmin
-				? "Vous pouvez autoriser l'adoption malgré tout, à la création."
+				? 'Vous pouvez autoriser l’adoption malgré tout, à la création.'
 				: 'Seule une administratrice peut autoriser cette adoption.'}
 		</p>
 	</div>

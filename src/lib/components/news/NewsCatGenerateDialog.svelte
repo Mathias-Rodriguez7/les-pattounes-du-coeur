@@ -120,7 +120,7 @@
 				name="title"
 				label="Titre (facultatif)"
 				bind:value={title}
-				placeholder="Les chats à l'adoption – semaine du …"
+				placeholder="Les chats à l’adoption – semaine du …"
 			/>
 
 			<!-- ===== LES CHATS DE LA NEWS ===== -->
@@ -177,7 +177,7 @@
 				</div>
 
 				{#if search.trim() && results.length === 0}
-					<p class="text-sm text-muted-foreground">Aucun chat à l'adoption ne correspond.</p>
+					<p class="text-sm text-muted-foreground">Aucun chat à l’adoption ne correspond.</p>
 				{/if}
 
 				<ul class="flex flex-col gap-1">

@@ -167,7 +167,7 @@
 			return;
 		}
 		if (activeBlacklist && !blacklistOverride) {
-			toast.error("Cochez la case pour autoriser l'adoption malgré la blacklist");
+			toast.error('Cochez la case pour autoriser l’adoption malgré la blacklist');
 			cancel();
 			return;
 		}
@@ -194,7 +194,7 @@
 		} catch (e) {
 			isSubmitting = false;
 			progress = {};
-			toast.error(e instanceof UploadError ? e.message : "Échec de l'envoi du contrat");
+			toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi du contrat');
 			cancel();
 			return;
 		}
@@ -215,7 +215,7 @@
 				if (result.data?.blacklist) {
 					serverBlacklist = result.data.blacklist as BlacklistInfo;
 				}
-				toast.error((result.data?.error as string) ?? "Erreur lors de la création de l'adoption");
+				toast.error((result.data?.error as string) ?? 'Erreur lors de la création de l’adoption');
 				progress = {};
 				await update({ reset: false });
 			} else {
@@ -235,9 +235,9 @@
 <Dialog.Root bind:open>
 	<Dialog.Content size="lg" class="max-h-[90dvh] overflow-y-auto">
 		<Dialog.Header>
-			<Dialog.Title>Valider l'adoption</Dialog.Title>
+			<Dialog.Title>Valider l’adoption</Dialog.Title>
 			<Dialog.Description>
-				Vérifiez les coordonnées de l'adoptant, choisissez la durée de la période d'essai, puis
+				Vérifiez les coordonnées de l’adoptant, choisissez la durée de la période d’essai, puis
 				joignez le contrat signé.
 			</Dialog.Description>
 		</Dialog.Header>
@@ -299,7 +299,7 @@
 						<CheckboxField
 							id="adoption-blacklist-override"
 							name="blacklistOverride"
-							label="J'ai pris connaissance de la blacklist et j'autorise cette adoption"
+							label="J’ai pris connaissance de la blacklist et j’autorise cette adoption"
 							checked={blacklistOverride}
 							onChange={(value) => (blacklistOverride = value)}
 							disabled={isSubmitting}
@@ -315,12 +315,12 @@
 				<SelectField
 					id="adoption-trial-months"
 					name="trialMonths"
-					label="Période d'essai"
+					label="Période d’essai"
 					options={ADOPTION_TRIAL_OPTIONS}
 					bind:value={trialMonths}
 					disabled={isSubmitting}
 				/>
-				<p class="text-xs text-muted-foreground">Jusqu'au {trialEnd}</p>
+				<p class="text-xs text-muted-foreground">Jusqu’au {trialEnd}</p>
 			</div>
 
 			<!-- 📄 Le contrat signé (obligatoire) -->
@@ -329,7 +329,7 @@
 				accept={['DOCUMENT']}
 				bind:files
 				{progress}
-				label="Contrat d'adoption signé (PDF) *"
+				label="Contrat d’adoption signé (PDF) *"
 				disabled={isSubmitting}
 				error={getFieldError(fieldErrors, 'media') ?? getFieldError(fieldErrors, 'mediaStorageKey')}
 			/>

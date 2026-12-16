@@ -54,7 +54,7 @@ function checkFreeCat(data: FreeCatRules, ctx: z.RefinementCtx) {
 		ctx.addIssue({
 			code: 'custom',
 			path: ['catNumber'],
-			message: "Obligatoire quand l'asso paye la stérilisation"
+			message: 'Obligatoire quand l’asso paye la stérilisation'
 		});
 	}
 	if (data.payer === 'OTHER' && !data.payerOther) {

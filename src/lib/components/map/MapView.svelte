@@ -175,5 +175,5 @@
 	bind:this={container}
 	class="relative isolate z-0 h-full min-h-80 w-full overflow-hidden rounded-2xl border border-border"
 	role="region"
-	aria-label="Carte des bénévoles, familles d'accueil et SOS"
+	aria-label="Carte des bénévoles, familles d’accueil et SOS"
 ></div>

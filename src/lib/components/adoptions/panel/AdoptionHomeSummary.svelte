@@ -34,7 +34,7 @@
 		</div>
 
 		<div class="flex items-center justify-between">
-			<span class="flex items-center gap-1 text-sm">Nombre d'enfants</span>
+			<span class="flex items-center gap-1 text-sm">Nombre d’enfants</span>
 			<Badge class="bg-blue-100 text-xs text-blue-800">{data.numberOfChildren ?? '—'}</Badge>
 		</div>
 	</div>

@@ -41,7 +41,7 @@ export const actions = {
 		}
 
 		if (isAccountDisabled(volunteer)) {
-			return fail(403, { error: "Votre compte est désactivé. Contactez l'association." });
+			return fail(403, { error: 'Votre compte est désactivé. Contactez l’association.' });
 		}
 
 		await startSession(cookies, volunteer.id);

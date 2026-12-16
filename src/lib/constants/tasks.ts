@@ -176,7 +176,7 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			key: 'cats',
 			title: 'Placements',
 			rows: [
-				{ key: 'cat-home', label: "Sans famille d'accueil", rules: ['C1'] },
+				{ key: 'cat-home', label: 'Sans famille d’accueil', rules: ['C1'] },
 				{ key: 'cat-proposal', label: 'Propositions sans réponse', rules: ['C2'] },
 				{ key: 'cat-volunteer', label: 'Sans bénévole', rules: ['C3'] },
 				{ key: 'cat-promote', label: 'À mettre en avant', rules: ['C6'] },
@@ -210,7 +210,7 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			title: 'Chats',
 			rows: [
 				{ key: 'cat-profile', label: 'Fiches incomplètes', rules: ['C4'] },
-				{ key: 'cat-ready', label: "À proposer à l'adoption", rules: ['C5'] },
+				{ key: 'cat-ready', label: 'À proposer à l’adoption', rules: ['C5'] },
 				{
 					key: 'cat-publish',
 					label: 'Publications à valider',
@@ -235,7 +235,7 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			rows: [
 				{ key: 'adoption-requests', label: 'Demandes à traiter', rules: ['A3'] },
 				{ key: 'adoption-due', label: 'À finaliser', rules: ['A1'] },
-				{ key: 'adoption-soon', label: "Fin d'essai proche", rules: ['A2'] }
+				{ key: 'adoption-soon', label: 'Fin d’essai proche', rules: ['A2'] }
 			]
 		},
 		{

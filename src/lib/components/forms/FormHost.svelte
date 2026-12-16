@@ -68,7 +68,7 @@
 				toast.error(
 					result.status === 400
 						? 'Corrigez les champs signalés en rouge'
-						: ((result.data?.message as string) ?? "Une erreur s'est produite")
+						: ((result.data?.message as string) ?? 'Une erreur s’est produite')
 				);
 			}
 		}
@@ -138,7 +138,7 @@
 	// OPTIONS (constantes : elles ne changent jamais)
 
 	const hostTypes = [
-		{ value: 'CLASSIC', label: "Famille d'accueil classique" },
+		{ value: 'CLASSIC', label: 'Famille d’accueil classique' },
 		{ value: 'RELAY', label: 'Famille relais' }
 	];
 
@@ -319,7 +319,7 @@
 			id="homeDescription"
 			name="homeDescription"
 			label="Description du foyer"
-			placeholder="Décrivez votre logement..."
+			placeholder="Décrivez votre logement…"
 			bind:value={$formData.homeDescription}
 			error={$errors.homeDescription?.[0]}
 			required
@@ -341,7 +341,7 @@
 				id="outsideDescription"
 				name="outsideDescription"
 				label="Description extérieur"
-				placeholder="Jardin, balcon sécurisé..."
+				placeholder="Jardin, balcon sécurisé…"
 				bind:value={
 					() => $formData.outsideDescription ?? '',
 					(v) => ($formData.outsideDescription = v || null)
@@ -398,7 +398,7 @@
 				id="otherAnimalsAtHome"
 				name="otherAnimalsAtHome"
 				label="Autres animaux"
-				placeholder="Lapins, oiseaux, etc..."
+				placeholder="Lapins, oiseaux, etc."
 				bind:value={
 					() => $formData.otherAnimalsAtHome ?? '',
 					(v) => ($formData.otherAnimalsAtHome = v || null)
@@ -434,7 +434,7 @@
 		<SelectField
 			id="type"
 			name="type"
-			label="Type d'accueil"
+			label="Type d’accueil"
 			placeholder="Choisir un type"
 			options={hostTypes}
 			bind:value={
@@ -562,7 +562,7 @@
 			id="motivation"
 			name="motivation"
 			label="Motivation"
-			placeholder="Pourquoi souhaitez-vous devenir famille d'accueil ?"
+			placeholder="Pourquoi souhaitez-vous devenir famille d’accueil ?"
 			bind:value={$formData.motivation}
 			error={$errors.motivation?.[0]}
 			required
@@ -572,7 +572,7 @@
 			id="additionalMessage"
 			name="additionalMessage"
 			label="Informations complémentaires"
-			placeholder="Vous pouvez ajouter toute information utile (durée d'engagement prévue…)"
+			placeholder="Vous pouvez ajouter toute information utile (durée d’engagement prévue…)"
 			bind:value={$formData.additionalMessage}
 			error={$errors.additionalMessage?.[0]}
 		/>

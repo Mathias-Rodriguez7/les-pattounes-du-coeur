@@ -105,7 +105,7 @@
 		<Card.Header class="px-6 py-4">
 			<Card.Title class="flex items-center gap-2 text-base">
 				<DoorOpen class="size-4 text-primary" aria-hidden="true" />
-				Quitter l'association
+				Quitter l’association
 			</Card.Title>
 		</Card.Header>
 		<Separator />
@@ -135,9 +135,9 @@
 					{:else}
 						<HouseHeart class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
 						<div class="min-w-0 flex-1">
-							<p class="font-medium">Arrêter d'être famille d'accueil</p>
+							<p class="font-medium">Arrêter d’être famille d’accueil</p>
 							<p class="text-xs text-muted-foreground">
-								Les admins placent d'abord vos chats. Votre compte bénévole reste.
+								Les admins placent d’abord vos chats. Votre compte bénévole reste.
 							</p>
 						</div>
 						<Button variant="outline" size="sm" onclick={() => (hostStopOpen = true)}>
@@ -160,10 +160,10 @@
 						{#if departure.blocked}
 							{departure.blocked}
 						{:else if departure.isHost}
-							Ce que vous suivez est rendu à l'association. Votre fiche FA et les chats chez vous ne
+							Ce que vous suivez est rendu à l’association. Votre fiche FA et les chats chez vous ne
 							changent pas.
 						{:else}
-							Ce que vous suivez est rendu à l'association. Votre nom reste dans l'historique.
+							Ce que vous suivez est rendu à l’association. Votre nom reste dans l’historique.
 						{/if}
 					</p>
 				</div>
@@ -190,8 +190,8 @@
 				<Dialog.Title>Supprimer votre compte bénévole ?</Dialog.Title>
 				<Dialog.Description>
 					{departure.items.length > 0
-						? "Ce que vous suivez sera rendu à l'association :"
-						: "Vous ne suivez rien en ce moment : rien n'est à rendre."}
+						? 'Ce que vous suivez sera rendu à l’association :'
+						: 'Vous ne suivez rien en ce moment : rien n’est à rendre.'}
 				</Dialog.Description>
 			</Dialog.Header>
 
@@ -217,7 +217,7 @@
 			{#if priority.length > 0}
 				<p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
 					{priority.map((item) => item.label).join(', ')}
-					{priority.length > 1 ? 'sont' : 'est'} en adoption à l'essai : les admins en seront prévenues
+					{priority.length > 1 ? 'sont' : 'est'} en adoption à l’essai : les admins en seront prévenues
 					en priorité.
 				</p>
 			{/if}
@@ -232,7 +232,7 @@
 					required
 				/>
 				<p class="text-xs text-muted-foreground">
-					Les admins seront prévenues de votre départ. C'est définitif.
+					Les admins seront prévenues de votre départ. C’est définitif.
 				</p>
 				<Dialog.Footer class="gap-2">
 					<Button type="button" variant="outline" onclick={() => (leaveOpen = false)}>
@@ -252,10 +252,10 @@
 		<Dialog.Root bind:open={hostStopOpen}>
 			<Dialog.Content class="sm:max-w-md">
 				<Dialog.Header>
-					<Dialog.Title>Arrêter d'être famille d'accueil ?</Dialog.Title>
+					<Dialog.Title>Arrêter d’être famille d’accueil ?</Dialog.Title>
 					<Dialog.Description>
 						{hostStop.cats.length > 0
-							? `Les admins placeront d'abord ${hostStop.cats.length > 1 ? `les ${hostStop.cats.length} chats` : 'le chat'} chez vous (${catNames}) dans une autre famille, puis supprimeront votre profil FA.`
+							? `Les admins placeront d’abord ${hostStop.cats.length > 1 ? `les ${hostStop.cats.length} chats` : 'le chat'} chez vous (${catNames}) dans une autre famille, puis supprimeront votre profil FA.`
 							: 'Aucun chat n’est chez vous : une admin supprimera votre profil FA.'}
 						Votre compte bénévole reste.
 					</Dialog.Description>

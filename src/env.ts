@@ -17,7 +17,7 @@ import { building } from '$app/env';
 const required = (input: string | undefined) => {
 	if (input) return input;
 	if (building) return '';
-	throw new Error("Variable d'environnement obligatoire manquante (voir .env.example)");
+	throw new Error('Variable d’environnement obligatoire manquante (voir .env.example)');
 };
 
 /** Variable facultative : chaîne vide si absente */

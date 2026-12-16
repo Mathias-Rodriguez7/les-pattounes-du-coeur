@@ -73,7 +73,7 @@
 				<p class="mt-1 text-sm {candidate.expired ? 'text-red-700' : 'text-muted-foreground'}">
 					{candidate.expired
 						? `Le lien a expiré le ${formatDateNum(candidate.expiresAt)} : renvoyez-en un nouveau.`
-						: `Lien valable jusqu'au ${formatDateNum(candidate.expiresAt)}.`}
+						: `Lien valable jusqu’au ${formatDateNum(candidate.expiresAt)}.`}
 				</p>
 			</div>
 
@@ -100,7 +100,7 @@
 							size="sm"
 							class="text-destructive"
 							disabled={busy}
-							aria-label="Annuler l'invitation de {candidate.name}"
+							aria-label="Annuler l’invitation de {candidate.name}"
 						>
 							<X class="size-4" />
 							Annuler
@@ -112,7 +112,7 @@
 
 		<p class="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
 			{candidate.name} a reçu un email pour lire et accepter {documentName} : sa fiche sera créée à ce
-			moment-là. Une erreur dans ses infos ? Annulez l'invitation et recréez-la.
+			moment-là. Une erreur dans ses infos ? Annulez l’invitation et recréez-la.
 		</p>
 	</Card.Header>
 

@@ -129,7 +129,7 @@
 			</div>
 
 			<div class="flex items-center justify-between">
-				<span class="items-centern flex gap-1 text-sm">Nombre d'enfants</span>
+				<span class="items-centern flex gap-1 text-sm">Nombre d’enfants</span>
 				<Badge class="bg-blue-100 text-xs text-blue-800">
 					{adoptionData.numberOfChildren}
 				</Badge>
@@ -181,9 +181,9 @@
 <div class="flex flex-1 flex-col space-y-4">
 	{#if cats.length === 0}
 		<div class="py-6 text-center">
-			<p class="font-medium">Vous n'avez aucun chat à l'adoption en ce moment.</p>
+			<p class="font-medium">Vous n’avez aucun chat à l’adoption en ce moment.</p>
 			<p class="mt-1 text-sm text-muted-foreground">
-				Contactez la répartitrice pour qu'elle confie cette demande à une autre bénévole.
+				Contactez la répartitrice pour qu’elle confie cette demande à une autre bénévole.
 			</p>
 		</div>
 	{:else}
@@ -193,7 +193,7 @@
 					name="search"
 					class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
 				/>
-				<Input type="text" placeholder="Chercher un chat..." bind:value={search} class="pl-9" />
+				<Input type="text" placeholder="Chercher un chat…" bind:value={search} class="pl-9" />
 			</div>
 			<p class="text-xs text-muted-foreground">{filteredCats.length} chat(s)</p>
 		</div>

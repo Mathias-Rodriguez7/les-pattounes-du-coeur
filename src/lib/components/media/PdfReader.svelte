@@ -148,7 +148,7 @@
 			</div>
 		{:else if status === 'error'}
 			<p class="p-4 text-sm text-muted-foreground">
-				Le document ne peut pas s'afficher ici. Téléchargez-le pour le lire, puis revenez sur cette
+				Le document ne peut pas s’afficher ici. Téléchargez-le pour le lire, puis revenez sur cette
 				page pour le valider.
 			</p>
 		{/if}
@@ -176,7 +176,7 @@
 				</span>
 			{:else}
 				<span class="text-muted-foreground"
-					>Faites défiler jusqu'à la fin pour pouvoir accepter</span
+					>Faites défiler jusqu’à la fin pour pouvoir accepter</span
 				>
 			{/if}
 		</div>

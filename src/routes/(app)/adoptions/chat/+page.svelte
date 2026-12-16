@@ -41,9 +41,9 @@
 	];
 	// Les compatibilités : des boutons à activer (on ne cherche que les chats compatibles)
 	const COMPAT = [
-		{ key: 'okChild', label: 'Ok enfants' },
-		{ key: 'okDog', label: 'Ok chiens' },
-		{ key: 'okCat', label: 'Ok chats' },
+		{ key: 'okChild', label: 'OK enfants' },
+		{ key: 'okDog', label: 'OK chiens' },
+		{ key: 'okCat', label: 'OK chats' },
 		{ key: 'garden', label: 'Avec extérieur' }
 	] as const;
 	type CompatKey = (typeof COMPAT)[number]['key'];
@@ -143,12 +143,12 @@
 	<!-- Une fiche ouverte : son nom dans l'onglet (et dans un lien partagé) -->
 	<title
 		>{selectedCat?.name
-			? `${selectedCat.name}, à l'adoption – Les Pattounes du Cœur`
+			? `${selectedCat.name}, à l’adoption – Les Pattounes du Cœur`
 			: 'Chats à adopter – Les Pattounes du Cœur'}</title
 	>
 	<meta
 		name="description"
-		content="Les chats de l'association Les Pattounes du Cœur qui attendent une famille, à Montpellier et alentours."
+		content="Les chats de l’association Les Pattounes du Cœur qui attendent une famille, à Montpellier et alentours."
 	/>
 </svelte:head>
 

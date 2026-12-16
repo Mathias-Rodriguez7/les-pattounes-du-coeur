@@ -11,7 +11,7 @@ const vol = (id: string, first: string, extra: Partial<OrgVolunteerRow> = {}): O
 });
 
 const poles = [
-	{ id: 'fa', name: "Familles d'accueil", color: 'coral', order: 1, icon: 'home' },
+	{ id: 'fa', name: 'Familles d’accueil', color: 'coral', order: 1, icon: 'home' },
 	{ id: 'sos', name: 'Pôle SOS', color: 'amber', order: 0, icon: null }
 ];
 
@@ -117,7 +117,7 @@ describe('buildOrganigramme', () => {
 		expect(mathilde.titles).toEqual([
 			'Vice-présidente',
 			'Responsable · Pôle SOS',
-			"Gestionnaires FA · Familles d'accueil",
+			'Gestionnaires FA · Familles d’accueil',
 			'Décisionnaire'
 		]);
 		expect(mathilde.color).toBe('amber');

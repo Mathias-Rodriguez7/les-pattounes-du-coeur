@@ -225,7 +225,7 @@ export async function updateCat({ request, locals }: { request: Request; locals:
 
 		// Le droit se vérifie sur CE chat (avant : il suffisait d'avoir un rôle)
 		if (!(await canManageCat(locals.user, catId))) {
-			return { success: false, error: "Vous n'avez pas le droit de modifier ce chat", errors: {} };
+			return { success: false, error: 'Vous n’avez pas le droit de modifier ce chat', errors: {} };
 		}
 
 		const existingCat = await prisma.cat.findUnique({ where: { id: catId } });

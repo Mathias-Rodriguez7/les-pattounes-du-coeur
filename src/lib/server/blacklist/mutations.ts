@@ -55,7 +55,7 @@ export async function liftBlacklist({ email, reason }: LiftBlacklistInput, lifte
 		select: { id: true, description: true }
 	});
 	if (active.length === 0) {
-		throw new BlacklistError("Cet email n'est pas blacklisté");
+		throw new BlacklistError('Cet email n’est pas blacklisté');
 	}
 
 	const note = `Levée le ${todayInParis()} par ${liftedBy} : ${reason}`;

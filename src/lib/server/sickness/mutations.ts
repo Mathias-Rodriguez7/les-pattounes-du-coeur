@@ -41,7 +41,7 @@ async function canManageSicknessForCat(
 	if (locals.user.role === 'MANAGER' || locals.user.role === 'COMMUNICATION') {
 		const isAssigned = await isVolunteerAssignedToCat(locals.user.id, catId);
 		if (!isAssigned) {
-			return { authorized: false, error: "Vous n'êtes pas associé à ce chat" };
+			return { authorized: false, error: 'Vous n’êtes pas associé à ce chat' };
 		}
 		return { authorized: true };
 	}

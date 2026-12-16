@@ -142,7 +142,7 @@
 				name="description"
 				label="Description"
 				bind:value={description}
-				placeholder="Détails sur la maladie..."
+				placeholder="Détails sur la maladie…"
 			/>
 
 			<TextareaField
@@ -150,7 +150,7 @@
 				name="treatment"
 				label="Traitement"
 				bind:value={treatment}
-				placeholder="Traitement en cours..."
+				placeholder="Traitement en cours…"
 			/>
 
 			<div class="grid grid-cols-2 gap-4">

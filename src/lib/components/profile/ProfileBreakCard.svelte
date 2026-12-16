@@ -26,7 +26,7 @@
 	const isOnBreak = $derived(actif === 'BREAK');
 	// Une pause en cours, ou prévue (le cron la commencera le jour venu)
 	const breakSummary = $derived.by(() => {
-		if (isOnBreak && breakEnd) return `En pause jusqu'au ${formatDay(breakEnd)} inclus.`;
+		if (isOnBreak && breakEnd) return `En pause jusqu’au ${formatDay(breakEnd)} inclus.`;
 		if (breakStart && breakEnd) {
 			return `Pause prévue du ${formatDay(breakStart)} au ${formatDay(breakEnd)}.`;
 		}

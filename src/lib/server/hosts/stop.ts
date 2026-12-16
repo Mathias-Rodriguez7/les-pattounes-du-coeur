@@ -38,7 +38,7 @@ export async function requestHostStop(volunteerId: string): Promise<Result> {
 		}
 	});
 	const host = volunteer?.profil.host;
-	if (!volunteer || !host) return { ok: false, error: "Vous n'êtes pas famille d'accueil" };
+	if (!volunteer || !host) return { ok: false, error: 'Vous n’êtes pas famille d’accueil' };
 	if (host.stopRequestedAt) return { ok: true, message: 'Votre demande est déjà envoyée' };
 
 	const name = `${volunteer.profil.firstName} ${volunteer.profil.lastName}`.trim();
@@ -78,7 +78,7 @@ export async function cancelHostStop(volunteerId: string): Promise<Result> {
 		where: { profil: { volunteer: { id: volunteerId } } },
 		select: { id: true }
 	});
-	if (!host) return { ok: false, error: "Vous n'êtes pas famille d'accueil" };
+	if (!host) return { ok: false, error: 'Vous n’êtes pas famille d’accueil' };
 	await prisma.$transaction([
 		prisma.host.update({ where: { id: host.id }, data: { stopRequestedAt: null } }),
 		closeHostNotices(host.id)
@@ -120,7 +120,7 @@ export async function deleteHost(hostId: string): Promise<Result> {
 		const list = cats.map((cat) => cat.label).join(', ');
 		return {
 			ok: false,
-			error: `${cats.length > 1 ? `${cats.length} chats sont` : '1 chat est'} encore chez elle (${list}) : placez-${cats.length > 1 ? 'les' : 'le'} d'abord dans une autre FA.`
+			error: `${cats.length > 1 ? `${cats.length} chats sont` : '1 chat est'} encore chez elle (${list}) : placez-${cats.length > 1 ? 'les' : 'le'} d’abord dans une autre FA.`
 		};
 	}
 

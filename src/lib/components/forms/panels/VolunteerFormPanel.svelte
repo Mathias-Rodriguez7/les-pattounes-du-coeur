@@ -229,7 +229,7 @@
 								<BooleanIcon value={VolunteerData.canHelpWeekends} />
 							</div>
 							<div class="flex items-center justify-between">
-								<span class="font-medium text-muted-foreground">Peut aider en cas d'urgence</span>
+								<span class="font-medium text-muted-foreground">Peut aider en cas d’urgence</span>
 								<BooleanIcon value={VolunteerData.canHelpEmergencies} />
 							</div>
 						</div>
@@ -242,7 +242,7 @@
 					>
 						<div class="space-y-3">
 							<div class="flex items-center justify-between">
-								<span class="items-centern flex gap-1 text-sm">Implication dans l'associations</span
+								<span class="items-centern flex gap-1 text-sm">Implication dans l’associations</span
 								>
 								<Badge class="h-fit bg-indigo-100 text-xs text-indigo-800">
 									{VOLUNTEER_AVAILABILITY_LABELS[VolunteerData.availability]}

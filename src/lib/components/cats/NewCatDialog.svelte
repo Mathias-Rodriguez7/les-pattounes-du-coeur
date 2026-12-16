@@ -312,7 +312,7 @@
 							name="origin"
 							label="Origine"
 							bind:value={origin}
-							placeholder="Association, particulier..."
+							placeholder="Association, particulier…"
 							size="sm"
 							disabled={isSubmitting}
 						/>
@@ -447,7 +447,7 @@
 					name="description"
 					label="Description"
 					bind:value={description}
-					placeholder="Caractère, histoire, particularités..."
+					placeholder="Caractère, histoire, particularités…"
 					disabled={isSubmitting}
 				/>
 			</SectionCard>

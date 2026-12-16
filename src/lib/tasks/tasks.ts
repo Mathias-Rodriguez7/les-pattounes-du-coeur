@@ -211,7 +211,7 @@ function sosTasks(list: TaskSos[], now: Date): Task[] {
 				id: `S1:${sos.id}`,
 				rule: 'S1',
 				title: `Prendre en charge le SOS du ${formatDay(sos.reportedAt)}`,
-				detail: `Personne ne l'a pris depuis ${formatDuration(waited)}${where}`,
+				detail: `Personne ne l’a pris depuis ${formatDuration(waited)}${where}`,
 				short: `${sos.city ?? 'Lieu inconnu'} · ${formatDay(sos.reportedAt)}`,
 				badge: formatShort(waited),
 				urgency: inDanger || waited >= TASK_DELAYS.sosUntakenUrgent ? 'URGENT' : 'WEEK',
@@ -259,7 +259,7 @@ function adoptionTasks(list: TaskAdoption[], now: Date): Task[] {
 			tasks.push({
 				id: `A1:${adoption.catId}`,
 				rule: 'A1',
-				title: `Finaliser l'adoption de ${adoption.catName}`,
+				title: `Finaliser l’adoption de ${adoption.catName}`,
 				detail: `Essai terminé depuis ${formatDuration(-left)}`,
 				short: adoption.catName,
 				badge: formatShort(-left),
@@ -274,8 +274,8 @@ function adoptionTasks(list: TaskAdoption[], now: Date): Task[] {
 			tasks.push({
 				id: `A2:${adoption.catId}`,
 				rule: 'A2',
-				title: `Préparer la fin d'essai de ${adoption.catName}`,
-				detail: `Fin de l'essai le ${formatDay(adoption.trialEndsAt)}`,
+				title: `Préparer la fin d’essai de ${adoption.catName}`,
+				detail: `Fin de l’essai le ${formatDay(adoption.trialEndsAt)}`,
 				short: adoption.catName,
 				badge: formatDay(adoption.trialEndsAt),
 				urgency: 'WATCH',
@@ -307,7 +307,7 @@ function formTasks(list: TaskForm[], now: Date): Task[] {
 			tasks.push({
 				id: `A3:${form.id}`,
 				rule: 'A3',
-				title: `Répondre à la demande d'adoption de ${form.personName}`,
+				title: `Répondre à la demande d’adoption de ${form.personName}`,
 				detail: form.catName ? `Pour ${form.catName} · ${received}` : `Demande libre · ${received}`,
 				short: form.catName ? `${form.personName} · ${form.catName}` : form.personName,
 				badge: formatShort(waited),
@@ -324,7 +324,7 @@ function formTasks(list: TaskForm[], now: Date): Task[] {
 				id: `F4:${form.id}`,
 				rule: 'F4',
 				title: `Confier la candidature FA de ${form.personName} à une bénévole`,
-				detail: `Candidature ${received}, personne n'en est chargée`,
+				detail: `Candidature ${received}, personne n’en est chargée`,
 				short: form.personName,
 				badge: formatShort(waited),
 				urgency: 'WEEK',
@@ -399,7 +399,7 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 			tasks.push({
 				id: `C1:${cat.id}`,
 				rule: 'C1',
-				title: `Trouver une famille d'accueil pour ${cat.name}`,
+				title: `Trouver une famille d’accueil pour ${cat.name}`,
 				detail:
 					cat.openProposals.length > 0
 						? `Sans FA · ${cat.openProposals.length} proposition${cat.openProposals.length > 1 ? 's' : ''} en cours`
@@ -487,7 +487,7 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 			tasks.push({
 				id: `C5:${cat.id}`,
 				rule: 'C5',
-				title: `Proposer ${cat.name} à l'adoption ?`,
+				title: `Proposer ${cat.name} à l’adoption ?`,
 				detail: cat.publicationRefusalNote
 					? `Refusée : ${cat.publicationRefusalNote}`
 					: 'Soins à jour, pas encore sur le site',
@@ -531,7 +531,7 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 				id: `C6:${cat.id}`,
 				rule: 'C6',
 				title: `Mettre en avant ${cat.name}`,
-				detail: `Visible depuis ${formatDuration(visibleFor)}, aucune demande d'adoption`,
+				detail: `Visible depuis ${formatDuration(visibleFor)}, aucune demande d’adoption`,
 				short: cat.name,
 				badge: formatShort(visibleFor),
 				urgency: 'WATCH',
@@ -628,7 +628,7 @@ function invitationTasks(list: TaskInvitation[], now: Date): Task[] {
 				rule: isHost ? 'F2' : 'B2',
 				title: isHost
 					? `Relancer la signature du contrat de ${invitation.name}`
-					: `Relancer l'invitation de ${invitation.name}`,
+					: `Relancer l’invitation de ${invitation.name}`,
 				detail: expired
 					? `Lien expiré le ${formatDay(invitation.expiresAt)}, inscription jamais faite`
 					: `Le lien expire le ${formatDay(invitation.expiresAt)}, contrat pas encore signé`,
