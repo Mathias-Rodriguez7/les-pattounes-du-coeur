@@ -216,3 +216,77 @@ export async function deleteCare({
 
 	return { success: true, message: 'Soin supprimé' };
 }
+
+// ==========================================
+// ADD DOCUMENTS - Joindre des PDF à un soin existant
+// (le PDF de la stérilisation, envoyé juste après la création d'un chat libre : avant, le chat
+// n'existait pas encore, et ses documents sont rangés dans son dossier)
+// ==========================================
+const addDocumentsSchema = z.object({ careId: z.uuid('Soin invalide') });
+
+export async function addCareDocumentsAction({
+	request,
+	locals
+}: {
+	request: Request;
+	locals: App.Locals;
+}) {
+	const user = locals.user;
+	if (!user) return { success: false, error: 'Non connecté' } satisfies Result;
+
+	const formData = await request.formData();
+	const parsed = addDocumentsSchema.safeParse({ careId: formData.get('careId') });
+	if (!parsed.success) return { success: false, error: 'Soin invalide' } satisfies Result;
+
+	const care = await prisma.care.findUnique({
+		where: { id: parsed.data.careId },
+		select: { id: true, catId: true, _count: { select: { documents: true } } }
+	});
+	if (!care) return { success: false, error: 'Soin introuvable' } satisfies Result;
+
+	const keys = formData.getAll('mediaStorageKey').map(String);
+	const names = formData.getAll('mediaOriginalName').map(String);
+
+	if (!(await canManageCat(user, care.catId))) {
+		await discardUploads('careDocument', keys, care.catId);
+		return { success: false, error: 'Vous ne pouvez pas modifier ce chat' } satisfies Result;
+	}
+	if (keys.length === 0) return { success: true, message: 'Aucun document' } satisfies Result;
+	if (care._count.documents + keys.length > MAX_DOCUMENTS) {
+		await discardUploads('careDocument', keys, care.catId);
+		return {
+			success: false,
+			error: `${MAX_DOCUMENTS} documents maximum par soin`
+		} satisfies Result;
+	}
+
+	const prepared = await Promise.all(
+		keys.map((storageKey, i) =>
+			prepareMedia('careDocument', { storageKey, originalName: names[i] }, care.catId)
+		)
+	);
+	const failed = prepared.find((p) => !p.ok);
+	if (failed && !failed.ok) {
+		await discardUploads('careDocument', keys, care.catId);
+		return { success: false, error: failed.error } satisfies Result;
+	}
+
+	try {
+		await prisma.care.update({
+			where: { id: care.id },
+			data: {
+				documents: {
+					create: prepared.flatMap((p) => (p.ok ? [{ media: { create: p.data } }] : []))
+				}
+			}
+		});
+	} catch (error) {
+		console.error('Erreur ajout des documents du soin:', error);
+		await discardUploads('careDocument', keys, care.catId);
+		return {
+			success: false,
+			error: 'Les documents n’ont pas pu être enregistrés'
+		} satisfies Result;
+	}
+	return { success: true, message: 'Document ajouté' } satisfies Result;
+}

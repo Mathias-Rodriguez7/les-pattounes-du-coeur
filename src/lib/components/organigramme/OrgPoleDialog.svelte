@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -160,7 +161,8 @@
 			<input type="hidden" name="members" value={JSON.stringify(members)} />
 		</form>
 
-		<div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4">
+		<Separator />
+		<div class="flex flex-wrap items-center justify-between gap-2">
 			{#if pole}
 				<OrgDeleteForm
 					action="?/deletePole"

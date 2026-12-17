@@ -67,7 +67,8 @@
 			</div>
 
 			<!-- En bas : la cocher ou la décocher pour la proposition, sans revenir au tableau -->
-			<div class="sticky bottom-0 flex justify-end gap-2 border-t bg-card/95 p-4 backdrop-blur">
+			<div class="sticky bottom-0 flex justify-end gap-2 bg-card/95 p-4 backdrop-blur">
+				<Separator class="absolute inset-x-0 top-0" />
 				<Button variant="outline" onclick={onClose}>Fermer</Button>
 				<Button
 					variant={selected ? 'outline' : 'default'}

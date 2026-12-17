@@ -1,3 +1,4 @@
+import { addCareDocumentsAction } from '#lib/server/cares/mutations.ts';
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
@@ -189,6 +190,11 @@ export const actions: Actions = {
 
 	// Chats libres : créer, modifier, passer en chat asso
 	createFreeCat: createFreeCatAction,
+	// Le PDF de la stérilisation, joint juste après la création du chat libre
+	addCareDocuments: async (event) => {
+		const result = await addCareDocumentsAction(event);
+		return result.success ? result : fail(400, result);
+	},
 	updateFreeCat: updateFreeCatAction,
 	convertFreeCat: convertFreeCatAction,
 

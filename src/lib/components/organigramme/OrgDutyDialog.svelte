@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { LoaderCircle } from '@lucide/svelte';
@@ -180,7 +181,8 @@
 			<OrgPeopleEditor bind:value={f.people} {choices} label="Personnes à contacter" />
 		</form>
 
-		<div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4">
+		<Separator />
+		<div class="flex flex-wrap items-center justify-between gap-2">
 			{#if duty}
 				<OrgDeleteForm
 					action="?/deleteDuty"

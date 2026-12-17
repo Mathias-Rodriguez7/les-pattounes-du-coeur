@@ -196,10 +196,16 @@ export async function createFreeCatAction({ request, locals }: RequestEvent) {
 					},
 					volunteers: { create: managers.map((id) => ({ volunteerId: id })) }
 				},
-				select: { id: true }
+				// Le soin de stérilisation : la page y joint ensuite son PDF (addCareDocuments)
+				select: { id: true, cares: { select: { id: true } } }
 			});
 		});
-		return { success: true, message: 'Chat libre enregistré', catId: cat.id };
+		return {
+			success: true,
+			message: 'Chat libre enregistré',
+			catId: cat.id,
+			careId: cat.cares[0]?.id ?? null
+		};
 	} catch (error) {
 		console.error('Erreur création chat libre:', error);
 		return fail(500, { success: false, error: 'Erreur lors de la création' });

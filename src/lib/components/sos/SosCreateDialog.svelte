@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import { LoaderCircle, Plus } from '@lucide/svelte';
@@ -217,8 +218,10 @@
 
 			<!-- Collé en bas : toujours visible, même en faisant défiler -->
 			<div
-				class="sticky -bottom-6 z-10 -mx-6 -mb-6 flex justify-end gap-2 border-t border-border bg-popover/95 px-6 py-4 backdrop-blur"
+				class="sticky -bottom-6 z-10 -mx-6 -mb-6 flex justify-end gap-2 bg-popover/95 px-6 py-4 backdrop-blur"
 			>
+				<!-- Le trait du haut : le Separator de shadcn (posé sur le bord de la barre collée) -->
+				<Separator class="absolute inset-x-0 top-0" />
 				<Button
 					type="button"
 					variant="outline"

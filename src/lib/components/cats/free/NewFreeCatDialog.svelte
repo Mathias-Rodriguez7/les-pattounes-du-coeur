@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { LoaderCircle } from '@lucide/svelte';
@@ -8,7 +9,9 @@
 	import FreeCatFields from './FreeCatFields.svelte';
 	import { emptyFreeCatFields } from './freeCatForm.ts';
 	import type { VeterinarianOption } from '#lib/server/veterinarians/queries.ts';
-	import { enhance, type SubmitFunction } from '$app/forms';
+	import { deserialize, enhance, type SubmitFunction } from '$app/forms';
+	import MediaUpload from '#lib/components/media/MediaUpload.svelte';
+	import { uploadFile, fileKey, UploadError } from '#lib/media/upload.ts';
 	import { toast } from 'svelte-sonner';
 	import { format } from 'date-fns';
 
@@ -51,6 +54,10 @@
 	let vetChoice = $state('');
 	let vetOther = $state('');
 	let submitting = $state(false);
+	// Le PDF de la stérilisation (facultatif) : envoyé APRÈS la création du chat, car il est
+	// rangé dans le dossier du chat et joint à son soin de stérilisation
+	let files = $state<File[]>([]);
+	let progress = $state<Record<string, number>>({});
 	let errors = $state<Record<string, string[] | undefined>>({});
 	const error = (key: string) => errors[key]?.[0];
 
@@ -74,7 +81,37 @@
 		vetChoice = '';
 		vetOther = '';
 		errors = {};
+		files = [];
+		progress = {};
 	});
+
+	/** Joint les PDF au soin de stérilisation du chat créé. Renvoie un message d'erreur, ou null */
+	async function attachDocuments(catId: string, careId: string): Promise<string | null> {
+		try {
+			const body = new FormData();
+			body.set('careId', careId);
+			for (const file of files) {
+				const uploaded = await uploadFile(file, {
+					purpose: 'careDocument',
+					targetId: catId,
+					onProgress: (percent) => (progress = { ...progress, [fileKey(file)]: percent })
+				});
+				body.append('mediaStorageKey', uploaded.storageKey);
+				body.append('mediaOriginalName', uploaded.originalName);
+			}
+			const response = await fetch('?/addCareDocuments', {
+				method: 'POST',
+				body,
+				headers: { 'x-sveltekit-action': 'true' }
+			});
+			const result = deserialize(await response.text());
+			if (result.type === 'success') return null;
+			if (result.type === 'failure') return (result.data?.error as string) ?? 'Erreur';
+			return 'Une erreur est survenue';
+		} catch (e) {
+			return e instanceof UploadError ? e.message : 'L’envoi du document a échoué';
+		}
+	}
 
 	const handleEnhance: SubmitFunction = ({ formData }) => {
 		// format() : la date locale, sans décalage de fuseau horaire
@@ -83,10 +120,26 @@
 		return async ({ result, update }) => {
 			submitting = false;
 			if (result.type === 'success') {
-				toast.success(result.data?.message as string);
+				const catId = result.data?.catId;
+				const careId = result.data?.careId;
+				// Le chat est créé : on joint maintenant le PDF de la stérilisation, s'il y en a un
+				if (files.length > 0 && typeof catId === 'string' && typeof careId === 'string') {
+					submitting = true;
+					const problem = await attachDocuments(catId, careId);
+					submitting = false;
+					if (problem) {
+						toast.warning('Chat libre enregistré, mais le document n’a pas été joint', {
+							description: `${problem}. Ajoutez-le depuis sa fiche, rubrique Soins.`
+						});
+					} else {
+						toast.success('Chat libre enregistré, avec son document');
+					}
+				} else {
+					toast.success(result.data?.message as string);
+				}
 				open = false;
 				await update();
-				if (typeof result.data?.catId === 'string') onCreated?.(result.data.catId);
+				if (typeof catId === 'string') onCreated?.(catId);
 			} else if (result.type === 'failure') {
 				errors = (result.data?.errors as Record<string, string[] | undefined>) ?? {};
 				toast.error((result.data?.error as string) ?? 'Erreur');
@@ -105,8 +158,8 @@
 				>{sosId ? 'Créer un chat libre depuis ce SOS' : 'Nouveau chat libre'}</Dialog.Title
 			>
 			<Dialog.Description>
-				Un chat attrapé, stérilisé puis relâché sur son lieu de vie. Seuls l’identification, le N°
-				Pattounes (sauf si l’asso paye) et les infos supplémentaires sont facultatifs.
+				Un chat attrapé, stérilisé puis relâché sur son lieu de vie. Seuls l’identification, le
+				document de la stérilisation et les infos supplémentaires sont facultatifs.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -152,13 +205,26 @@
 							disabled={submitting}
 						/>
 					</div>
+					<!-- Facture ou compte-rendu du véto : joint au soin de stérilisation -->
+					<MediaUpload
+						id="free-new-sterilization-files"
+						accept={['DOCUMENT']}
+						bind:files
+						{progress}
+						multiple
+						maxFiles={5}
+						label="Document de la stérilisation (PDF, facultatif)"
+						disabled={submitting}
+					/>
 				{/snippet}
 			</FreeCatFields>
 
 			<!-- Collé en bas : toujours visible, même en faisant défiler -->
 			<div
-				class="sticky -bottom-6 z-10 -mx-6 -mb-6 flex justify-end gap-2 border-t bg-popover/95 px-6 py-4 backdrop-blur"
+				class="sticky -bottom-6 z-10 -mx-6 -mb-6 flex justify-end gap-2 bg-popover/95 px-6 py-4 backdrop-blur"
 			>
+				<!-- Le trait du haut : le Separator de shadcn (posé sur le bord de la barre collée) -->
+				<Separator class="absolute inset-x-0 top-0" />
 				<Button
 					type="button"
 					variant="outline"

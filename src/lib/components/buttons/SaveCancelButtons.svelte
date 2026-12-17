@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Save, X } from '@lucide/svelte';
 
@@ -27,9 +28,13 @@
 
 <div
 	class="flex justify-end gap-3 {sticky
-		? 'sticky -bottom-6 z-10 -mx-6 -mb-6 border-t bg-popover/95 px-6 py-4 backdrop-blur'
+		? 'sticky -bottom-6 z-10 -mx-6 -mb-6 bg-popover/95 px-6 py-4 backdrop-blur'
 		: ''}"
 >
+	{#if sticky}
+		<!-- Le trait du haut : le Separator de shadcn (posé sur le bord de la barre collée) -->
+		<Separator class="absolute inset-x-0 top-0" />
+	{/if}
 	<Button type="button" variant="outline" onclick={handleCancel} disabled={isSaving}>
 		<X class="mr-2 h-4 w-4" />
 		Annuler
