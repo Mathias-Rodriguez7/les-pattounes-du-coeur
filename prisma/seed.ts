@@ -761,11 +761,11 @@ function flexiblePreferences() {
 const rejectedNote = (date: Date, reason: string) =>
 	`Refusée le ${date.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })} : ${reason}`;
 
-/** Format CAAMMnnn : C + année + mois d'ARRIVÉE + numéro d'ordre */
-function catNumber(arrivedAt: Date, sequence: number) {
+/** Format CAAMMnnn (LAAMMnnn pour un chat libre) : C + année + mois d'ARRIVÉE + numéro d'ordre */
+function catNumber(arrivedAt: Date, sequence: number, prefix: 'C' | 'L' = 'C') {
 	const year = String(arrivedAt.getFullYear() % 100).padStart(2, '0');
 	const month = String(arrivedAt.getMonth() + 1).padStart(2, '0');
-	return `C${year}${month}${String(sequence).padStart(3, '0')}`;
+	return `${prefix}${year}${month}${String(sequence).padStart(3, '0')}`;
 }
 
 /** L'âge (en mois) selon le statut : beaucoup de chatons à sociabiliser, des adultes libres… */
@@ -1423,7 +1423,7 @@ async function main() {
 		const cat = await prisma.cat.create({
 			data: {
 				name: pick(CAT_NAMES),
-				catNumber: catNumber(arrivedAt, i + 1),
+				catNumber: catNumber(arrivedAt, i + 1, status === 'FREE' ? 'L' : 'C'),
 				// Un jeune chaton pas encore vu par le véto : sexe pas toujours certain
 				sex: !sterilizedAt && ageMonths < 4 && randomBool(0.4) ? 'UNKNOWN' : sex,
 				birthDate,
@@ -1449,6 +1449,18 @@ async function main() {
 				isIdentify,
 				// Numéro de puce français : 250 + 12 chiffres
 				chipId: isIdentify ? `250269${faker.string.numeric(9)}` : null,
+				// Chat libre : ses infos (qui paye, lieu de relâchage, nourrisseur), comme dans l'app.
+				// Son numéro de suivi est un numéro L (ci-dessus)
+				...(status === 'FREE' && {
+					freeInfo: {
+						create: {
+							payer: pick(['ASSO', 'MONTPELLIER', 'JUVIGNAC', 'LATTES'] as const),
+							...fakeAddress(),
+							feederName: `${faker.person.firstName()} ${faker.person.lastName()} (démo)`,
+							feederContact: frenchMobile()
+						}
+					}
+				}),
 				createdAt: arrivedAt
 			}
 		});

@@ -144,7 +144,7 @@
 						<div class="grid grid-cols-2 gap-2 text-sm">
 							<span class="text-muted-foreground">Vaccin</span>
 							<span>{getLabel(vaccinateLabel, cat.vaccinate)}</span>
-							<span class="text-muted-foreground">Test FIV fait</span>
+							<span class="text-muted-foreground">Test FIV/FeLV fait</span>
 							<div class="flex justify-start"><BooleanIcon value={cat.isFivTest ?? false} /></div>
 							<span class="text-muted-foreground">Vermifugé·e</span>
 							<div class="flex justify-start">

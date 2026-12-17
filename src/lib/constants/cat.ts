@@ -73,7 +73,7 @@ export const CAT_CARE_TYPES = {
 	CONTROL: { label: 'Contrôle', color: 'bg-yellow-100 text-yellow-800' },
 	STERILIZE: { label: 'Stérilisation', color: 'bg-purple-100 text-purple-800' },
 	DEWORMING: { label: 'Déparasitage', color: 'bg-yellow-100 text-yellow-800' },
-	FIV_TEST: { label: 'Test FIV', color: 'bg-pink-100 text-pink-800' },
+	FIV_TEST: { label: 'Test FIV/FeLV', color: 'bg-pink-100 text-pink-800' },
 	IDENTIFICATION: { label: 'Identification', color: 'bg-indigo-100 text-indigo-800' },
 	OTHER: { label: 'Autre soin', color: 'bg-gray-100 text-gray-800' }
 } satisfies Record<CareType, { label: string; color: string }>;

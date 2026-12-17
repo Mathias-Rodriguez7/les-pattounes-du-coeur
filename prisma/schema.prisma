@@ -229,6 +229,9 @@ model FreeCatInfo {
 
   // Passé en chat asso (les infos restent : la carte « Origine : chat libre »)
   convertedAt DateTime? @map("converted_at")
+  // Son ancien numéro de chat libre (L + AA + MM + NNN), gardé quand il passe chat asso et
+  // reçoit un numéro C. Tant qu'il est libre, son numéro L est dans Cat.catNumber
+  freeNumber  String?   @unique @map("free_number") @db.VarChar(8)
 
   createdAt  DateTime @default(now()) @map("createdAt")
   updatedAt  DateTime @default(now()) @updatedAt @map("updatedAt")

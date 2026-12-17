@@ -4,6 +4,7 @@ import prisma from '#lib/server/prisma.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
 import { canCreateCat, canManageCat } from '#lib/server/permissions/cat.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
+import { catNumberRegex } from '#lib/schemas/cat.ts';
 import { z } from 'zod';
 import { sosForNewCat } from '#lib/server/sos/actions.ts';
 import { FREE_CAT_STERILIZATION_REASON } from '#lib/constants/freeCat.ts';
@@ -41,9 +42,17 @@ function identificationOf(
 	};
 }
 
-/** Le N° Pattounes, la puce et le tatouage sont uniques : le message dit lequel est pris */
+/**
+ * Les numéros (C d'un chat asso, L d'un chat libre), la puce et le tatouage sont uniques : le
+ * message dit lequel est pris. Un numéro L peut aussi être celui d'un ancien chat libre
+ */
 async function findTakenIdentifier(
-	ids: { catNumber?: string | null; chipId: string | null; tattooId: string | null },
+	ids: {
+		catNumber?: string | null;
+		freeNumber?: string | null;
+		chipId: string | null;
+		tattooId: string | null;
+	},
 	excludeCatId?: string
 ) {
 	const checks = [
@@ -51,6 +60,18 @@ async function findTakenIdentifier(
 			where: { catNumber: ids.catNumber },
 			field: 'catNumber',
 			message: 'Ce N° Pattounes est déjà utilisé'
+		},
+		{
+			where: { catNumber: ids.freeNumber },
+			field: 'freeNumber',
+			message: 'Ce numéro de chat libre est déjà utilisé'
+		},
+		{
+			// Relation 1-1 facultative : le filtre passe par « is »
+			where: { freeInfo: { is: { freeNumber: ids.freeNumber } } },
+			value: ids.freeNumber,
+			field: 'freeNumber',
+			message: 'Ce numéro de chat libre est déjà utilisé'
 		},
 		{
 			where: { chipId: ids.chipId },
@@ -64,7 +85,9 @@ async function findTakenIdentifier(
 		}
 	];
 	for (const check of checks) {
-		if (!Object.values(check.where)[0]) continue;
+		// Rien à chercher : champ vide
+		const value = 'value' in check ? check.value : Object.values(check.where)[0];
+		if (!value) continue;
 		const existing = await prisma.cat.findFirst({
 			where: { ...check.where, ...(excludeCatId ? { id: { not: excludeCatId } } : {}) },
 			select: { id: true }
@@ -137,7 +160,7 @@ export async function createFreeCatAction({ request, locals }: RequestEvent) {
 	}
 
 	const identification = identificationOf(data);
-	const taken = await findTakenIdentifier({ catNumber: data.catNumber, ...identification });
+	const taken = await findTakenIdentifier({ freeNumber: data.freeNumber, ...identification });
 	if (taken) return fieldError(taken.field, taken.message);
 
 	try {
@@ -157,7 +180,8 @@ export async function createFreeCatAction({ request, locals }: RequestEvent) {
 					// Jamais affiché sur le site public
 					isVisible: false,
 					sex: data.sex,
-					catNumber: data.catNumber ?? null,
+					// Son numéro de chat libre (L…) : son numéro de suivi tant qu'il est libre
+					catNumber: data.freeNumber,
 					...identification,
 					isSterilize: true,
 					freeInfo: { create: freeInfoData(data) },
@@ -196,27 +220,30 @@ export async function updateFreeCatAction({ request, locals }: RequestEvent) {
 	}
 	const cat = await prisma.cat.findUnique({
 		where: { id: catId },
-		select: { status: true, catNumber: true, freeInfo: { select: { catId: true } } }
+		select: { status: true, freeInfo: { select: { catId: true } } }
 	});
 	if (!cat?.freeInfo)
 		return fail(404, { success: false, error: 'Ce chat n’est pas un chat libre' });
 
-	// Un chat passé en asso garde son N° Pattounes : on ne peut plus l'enlever
-	if (cat.status !== 'FREE' && !data.catNumber) {
-		return fieldError('catNumber', 'Un chat asso a toujours un N° Pattounes');
-	}
-
 	const identification = identificationOf(data);
-	const taken = await findTakenIdentifier({ catNumber: data.catNumber, ...identification }, catId);
+	const taken = await findTakenIdentifier(
+		{ freeNumber: data.freeNumber, ...identification },
+		catId
+	);
 	if (taken) return fieldError(taken.field, taken.message);
 
+	// Encore libre : le numéro L est son numéro de suivi. Passé en asso : c'est son ancien
+	// numéro, gardé dans ses infos de chat libre (son numéro C ne change pas ici)
+	const isFree = cat.status === 'FREE';
 	await prisma.cat.update({
 		where: { id: catId },
 		data: {
 			sex: data.sex,
-			catNumber: data.catNumber ?? null,
+			...(isFree && { catNumber: data.freeNumber }),
 			...identification,
-			freeInfo: { update: freeInfoData(data) }
+			freeInfo: {
+				update: { ...freeInfoData(data), ...(!isFree && { freeNumber: data.freeNumber }) }
+			}
 		}
 	});
 	return { success: true, message: 'Chat libre modifié' };
@@ -242,13 +269,16 @@ export async function convertFreeCatAction({ request, locals }: RequestEvent) {
 		return fail(409, { success: false, error: 'Ce chat n’est plus un chat libre' });
 	}
 
-	// Un chat asso a toujours un N° Pattounes : celui du chat libre, ou celui saisi ici
-	const number = cat.catNumber ?? catNumber ?? null;
+	// Un chat asso a un numéro C. Son numéro L (chat libre) est gardé dans ses infos de chat
+	// libre. Un ancien chat libre qui avait déjà un numéro C (avant les numéros L) le garde
+	const hasAssoNumber = !!cat.catNumber && catNumberRegex.test(cat.catNumber);
+	const number = hasAssoNumber ? cat.catNumber : (catNumber ?? null);
 	if (!number) return fieldError('catNumber', 'Le N° Pattounes est obligatoire pour un chat asso');
-	if (!cat.catNumber) {
+	if (!hasAssoNumber) {
 		const taken = await findTakenIdentifier({ catNumber: number, chipId: null, tattooId: null });
 		if (taken) return fieldError(taken.field, taken.message);
 	}
+	const freeNumber = hasAssoNumber ? null : cat.catNumber;
 
 	// Seulement s'il est encore libre (deux clics en même temps : un seul passe)
 	const [updated] = await prisma.$transaction([
@@ -258,7 +288,7 @@ export async function convertFreeCatAction({ request, locals }: RequestEvent) {
 		}),
 		prisma.freeCatInfo.updateMany({
 			where: { catId, convertedAt: null },
-			data: { convertedAt: new Date() }
+			data: { convertedAt: new Date(), ...(freeNumber && { freeNumber }) }
 		})
 	]);
 	if (updated.count === 0) {

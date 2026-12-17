@@ -167,23 +167,25 @@ export async function createCat({ request, locals }: { request: Request; locals:
 			description: validatedData.description
 		};
 
-		// Depuis un SOS : le chat garde le lien, le SOS passe « clôturé », et les bénévoles qui
-		// le traitent deviennent ses référentes. Tout ou rien (une transaction)
+		// Ses gestionnaires : la bénévole qui le crée (retour des testeuses : elle doit pouvoir
+		// le gérer ensuite ; l'admin, qui gère déjà tous les chats, n'est pas ajoutée), et les
+		// bénévoles du SOS s'il vient d'un SOS
+		const managers = [
+			...new Set([...(hasAdminRole(locals.user) ? [] : [locals.user.id]), ...sosVolunteerIds])
+		];
+		const volunteers = { create: managers.map((volunteerId) => ({ volunteerId })) };
+
+		// Depuis un SOS : le chat garde le lien, le SOS passe « clôturé ». Tout ou rien (une transaction)
 		const newCat = sosId
 			? await prisma.$transaction(async (tx) => {
-					const cat = await tx.cat.create({ data: { ...catData, sosId } });
+					const cat = await tx.cat.create({ data: { ...catData, sosId, volunteers } });
 					await tx.sos.update({
 						where: { id: sosId },
 						data: { status: 'CLOSED', closedAt: new Date() }
 					});
-					if (sosVolunteerIds.length > 0) {
-						await tx.catVolunteer.createMany({
-							data: sosVolunteerIds.map((volunteerId) => ({ catId: cat.id, volunteerId }))
-						});
-					}
 					return cat;
 				})
-			: await prisma.cat.create({ data: catData });
+			: await prisma.cat.create({ data: { ...catData, volunteers } });
 
 		return {
 			success: true,

@@ -6,7 +6,7 @@ const valid = {
 	sex: 'FEMALE',
 	identificationKind: '',
 	identificationNumber: '',
-	catNumber: '',
+	freeNumber: 'L2601001',
 	payer: 'MONTPELLIER',
 	payerOther: '',
 	sterilizedAt: '2026-11-12',
@@ -29,16 +29,18 @@ const issuePaths = (data: Record<string, unknown>) => {
 };
 
 describe('createFreeCatSchema', () => {
-	it('accepte un chat libre complet, sans identification ni N° Pattounes', () => {
+	it('accepte un chat libre complet, sans identification', () => {
 		const result = createFreeCatSchema.safeParse(valid);
 		expect(result.success).toBe(true);
-		expect(result.data?.catNumber).toBeNull();
+		expect(result.data?.freeNumber).toBe('L2601001');
 		expect(result.data?.identificationKind).toBeNull();
 	});
 
-	it('exige le N° Pattounes quand l’asso paye', () => {
-		expect(issuePaths({ ...valid, payer: 'ASSO' })).toContain('catNumber');
-		expect(issuePaths({ ...valid, payer: 'ASSO', catNumber: 'C2511004' })).toEqual([]);
+	it('exige le numéro de chat libre, au format L + AA + MM + NNN', () => {
+		expect(issuePaths({ ...valid, freeNumber: '' })).toContain('freeNumber');
+		expect(issuePaths({ ...valid, freeNumber: 'C2601001' })).toContain('freeNumber');
+		expect(issuePaths({ ...valid, freeNumber: 'L2613001' })).toContain('freeNumber');
+		expect(issuePaths({ ...valid, payer: 'ASSO' })).toEqual([]);
 	});
 
 	it('exige le nom du payeur pour « Autre »', () => {

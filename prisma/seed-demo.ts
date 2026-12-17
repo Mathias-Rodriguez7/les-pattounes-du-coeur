@@ -72,11 +72,11 @@ const addMonths = (date: Date, months: number) => {
 const monthsAgo = (months: number) => addMonths(now, -months);
 const TRIAL_MONTHS = 6;
 
-/** Format CAAMMnnn : C + année + mois d'arrivée + numéro d'ordre */
-function catNumber(arrivedAt: Date, sequence: number) {
+/** Format CAAMMnnn (LAAMMnnn pour un chat libre) : C + année + mois d'arrivée + numéro d'ordre */
+function catNumber(arrivedAt: Date, sequence: number, prefix: 'C' | 'L' = 'C') {
 	const year = String(arrivedAt.getFullYear() % 100).padStart(2, '0');
 	const month = String(arrivedAt.getMonth() + 1).padStart(2, '0');
-	return `C${year}${month}${String(sequence).padStart(3, '0')}`;
+	return `${prefix}${year}${month}${String(sequence).padStart(3, '0')}`;
 }
 
 /** « Hélène » → « helene » : pour fabriquer des emails lisibles */
@@ -634,7 +634,7 @@ async function main() {
 				hairLength: 'SHORT',
 				isDeworming: true,
 				...data,
-				catNumber: catNumber(arrivedAt, catSequence),
+				catNumber: catNumber(arrivedAt, catSequence, data.status === 'FREE' ? 'L' : 'C'),
 				createdAt: arrivedAt
 			}
 		});

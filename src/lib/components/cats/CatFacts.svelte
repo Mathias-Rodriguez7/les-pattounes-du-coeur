@@ -81,7 +81,7 @@
 				/>
 			</div>
 			<div class="flex justify-between">
-				<span class="text-muted-foreground">Test FIV fait</span><BooleanIcon
+				<span class="text-muted-foreground">Test FIV/FeLV fait</span><BooleanIcon
 					value={cat.isFivTest ?? false}
 				/>
 			</div>

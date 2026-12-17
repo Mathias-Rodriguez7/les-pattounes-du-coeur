@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { catDisplayName } from '#lib/utils/catHelpers.ts';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -271,7 +272,8 @@
 							{#each sos.cats as cat (cat.id)}
 								<li class="flex items-center gap-2">
 									<Cat class="size-4 text-amber-600" />
-									<EntityLink kind="cat" id={cat.id}>{cat.name ?? cat.catNumber}</EntityLink>
+									<!-- Un chat libre sans nom : « Chat libre », et son numéro L à côté -->
+									<EntityLink kind="cat" id={cat.id}>{catDisplayName(cat)}</EntityLink>
 									<span class="text-xs text-muted-foreground">{cat.catNumber}</span>
 								</li>
 							{/each}

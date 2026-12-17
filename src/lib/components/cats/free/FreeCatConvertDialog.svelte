@@ -8,9 +8,11 @@
 	import type { CatFull } from '#lib/types/cat.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
+	import { catNumberRegex } from '#lib/schemas/cat.ts';
 
-	// Passer un chat libre en chat asso : la bénévole choisit son statut, et donne un N° Pattounes
-	// s'il n'en a pas encore. Ses infos de chat libre restent (carte « Origine : chat libre »).
+	// Passer un chat libre en chat asso : la bénévole choisit son statut, et lui donne un numéro C.
+	// Son numéro L et ses infos de chat libre restent (carte « Origine : chat libre »).
+	// Un ancien chat libre qui avait déjà un numéro C (avant les numéros L) le garde.
 	interface Props {
 		cat: CatFull;
 	}
@@ -60,8 +62,8 @@
 		<Dialog.Header>
 			<Dialog.Title>Passer en chat asso</Dialog.Title>
 			<Dialog.Description>
-				Le chat entre dans le parcours de l’asso (FA, adoption…). Ses infos de chat libre restent
-				visibles sur sa fiche.
+				Le chat entre dans le parcours de l’asso (FA, adoption…) avec un numéro C. Son numéro de
+				chat libre et ses infos restent visibles sur sa fiche.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -79,11 +81,11 @@
 				/>
 				{#if error('status')}<p class="mt-1 text-xs text-destructive">{error('status')}</p>{/if}
 			</div>
-			{#if !cat.catNumber}
+			{#if !cat.catNumber || !catNumberRegex.test(cat.catNumber)}
 				<InputField
 					id="free-convert-number-{cat.id}"
 					name="catNumber"
-					label="N° Pattounes"
+					label="Nouveau N° Pattounes"
 					placeholder="C2511005"
 					bind:value={catNumber}
 					error={error('catNumber')}

@@ -36,7 +36,7 @@
 			<div class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
 				<span class="text-muted-foreground">Vaccin</span>
 				<span>{getLabel(vaccinateLabel, cat.vaccinate)}</span>
-				<span class="text-muted-foreground">Test FIV fait</span>
+				<span class="text-muted-foreground">Test FIV/FeLV fait</span>
 				<div class="flex justify-start">
 					<BooleanIcon value={cat.isFivTest} />
 				</div>

@@ -393,7 +393,7 @@
 						<CheckboxField
 							id="isFivTest"
 							name="isFivTest"
-							label="Test FIV fait"
+							label="Test FIV/FeLV fait"
 							checked={isFivTest}
 							onChange={(value) => (isFivTest = value)}
 							disabled={isSubmitting}
