@@ -4,8 +4,9 @@
 	import * as Accordion from '#lib/components/ui/accordion/index.ts';
 	import CatPlacementCard from './CatPlacementCard.svelte';
 	import type { CatFull } from '#lib/types/cat.ts';
+	import { isOpenPlacement } from '#lib/constants/placement.ts';
 
-	// Historique des placements du chat (terminés), le plus récent en haut, replié par défaut
+	// Historique des placements du chat (terminés ou refusés), le plus récent en haut, replié
 	interface Props {
 		cat: CatFull;
 	}
@@ -14,7 +15,7 @@
 
 	const stoppedPlacements = $derived(
 		cat.placements
-			.filter((p) => p.status === 'STOP')
+			.filter((p) => !isOpenPlacement(p.status))
 			.sort((a, b) => {
 				const dateA = new Date(a.endDate ?? a.startDate ?? 0).getTime();
 				const dateB = new Date(b.endDate ?? b.startDate ?? 0).getTime();

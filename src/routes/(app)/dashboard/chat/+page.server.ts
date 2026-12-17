@@ -5,15 +5,21 @@ import prisma from '#lib/server/prisma.ts';
 import { linksTo, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 import { createCat, updateCat, deleteCat } from '#lib/server/cats/mutations.ts';
 import {
-	createPlacements,
-	updatePlacement,
-	deletePlacement
+	acceptPlacementAction,
+	arrivePlacementAction,
+	cancelTransferAction,
+	deletePlacementAction,
+	editPlacementAction,
+	endPlacementAction,
+	pausePlacementAction,
+	proposePlacementAction,
+	refusePlacementAction,
+	resumePlacementAction
 } from '#lib/server/placements/mutations.ts';
-import type { UpdatePlacementInput } from '#lib/schemas/placement.ts';
 import { createSickness, updateSickness, deleteSickness } from '#lib/server/sickness/mutations.ts';
 import { createCatVolunteer, deleteCatVolunteer } from '#lib/server/catVolunteer/mutations.ts';
 import { createCatDocument, deleteCatDocument } from '#lib/server/catDocuments/mutations.ts';
-import { canManageCat, canManagePlacement } from '#lib/server/permissions/cat.ts';
+import { canManageCat } from '#lib/server/permissions/cat.ts';
 import { catFullArgs } from '#lib/types/cat.ts';
 import { hostFullArgs } from '#lib/types/host.ts';
 import { createCare, deleteCare } from '#lib/server/cares/mutations.ts';
@@ -239,122 +245,19 @@ export const actions: Actions = {
 	},
 
 	// ==========================================
-	// ACTION: Placement
-	// Mêmes droits que le chat : admin, ou bénévole associée
+	// ACTION: Placement — une action par étape (proposer, accepter, arrivée, pause…)
+	// Seules les admins font avancer un placement : les droits sont vérifiés dans chaque action
 	// ==========================================
-	createPlacement: async ({ request, locals }) => {
-		try {
-			if (!locals.user) {
-				return fail(401, { success: false, error: 'Non autorisé' });
-			}
-
-			const formData = await request.formData();
-
-			const catId = formData.get('catId')?.toString() ?? '';
-			const hostIds = formData.getAll('hostIds').map((v) => v.toString());
-			const type = formData.get('type')?.toString() ?? '';
-			const status = formData.get('status')?.toString() ?? '';
-
-			if (!catId) {
-				return fail(400, { success: false, error: 'catId manquant' });
-			}
-
-			if (hostIds.length === 0) {
-				return fail(400, { success: false, error: 'Aucun hôte sélectionné' });
-			}
-
-			if (!(await canManageCat(locals.user, catId))) {
-				return fail(403, { success: false, error: 'Vous n’avez pas le droit de placer ce chat' });
-			}
-
-			const result = await createPlacements({ catId, hostIds, type, status });
-
-			if (!result.success) {
-				return fail(400, result);
-			}
-
-			return result;
-		} catch (error) {
-			console.error('Erreur createPlacement:', error);
-			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
-		}
-	},
-
-	updatePlacement: async ({ request, locals }) => {
-		try {
-			if (!locals.user) {
-				return fail(401, { success: false, error: 'Non autorisé' });
-			}
-
-			const formData = await request.formData();
-			const placementId = formData.get('placementId')?.toString();
-
-			if (!placementId) {
-				return fail(400, { success: false, error: 'placementId manquant' });
-			}
-
-			// Le chat est lu en base, pas dans le formulaire
-			if (!(await canManagePlacement(locals.user, placementId))) {
-				return fail(403, {
-					success: false,
-					error: 'Vous n’avez pas le droit de modifier ce placement'
-				});
-			}
-
-			// ⚠️ Mêmes noms que les champs de PlacementEditForm (startDate / endDate)
-			const input = {
-				hostId: formData.get('hostId')?.toString() || undefined,
-				type: formData.get('type')?.toString() || undefined,
-				status: formData.get('status')?.toString() || undefined,
-				startDate: formData.get('startDate')?.toString() || null,
-				endDate: formData.get('endDate')?.toString() || null
-			};
-
-			const result = await updatePlacement(placementId, input as UpdatePlacementInput);
-
-			if (!result.success) {
-				return fail(400, result);
-			}
-
-			return result;
-		} catch (error) {
-			console.error('Erreur updatePlacement:', error);
-			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
-		}
-	},
-
-	deletePlacement: async ({ request, locals }) => {
-		try {
-			if (!locals.user) {
-				return fail(401, { success: false, error: 'Non autorisé' });
-			}
-
-			const formData = await request.formData();
-			const placementId = formData.get('placementId')?.toString();
-
-			if (!placementId) {
-				return fail(400, { success: false, error: 'placementId manquant' });
-			}
-
-			if (!(await canManagePlacement(locals.user, placementId))) {
-				return fail(403, {
-					success: false,
-					error: 'Vous n’avez pas le droit de supprimer ce placement'
-				});
-			}
-
-			const result = await deletePlacement(placementId);
-
-			if (!result.success) {
-				return fail(400, result);
-			}
-
-			return result;
-		} catch (error) {
-			console.error('Erreur deletePlacement:', error);
-			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
-		}
-	},
+	proposePlacement: proposePlacementAction,
+	acceptPlacement: acceptPlacementAction,
+	refusePlacement: refusePlacementAction,
+	cancelTransfer: cancelTransferAction,
+	arrivePlacement: arrivePlacementAction,
+	pausePlacement: pausePlacementAction,
+	resumePlacement: resumePlacementAction,
+	endPlacement: endPlacementAction,
+	editPlacement: editPlacementAction,
+	deletePlacement: deletePlacementAction,
 
 	// ==========================================
 	// ACTION: Sickness

@@ -3,7 +3,11 @@
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import PlacementEditForm from '#lib/components/placements/PlacementEditForm.svelte';
-	import { PLACEMENT_TYPE_LABELS, getPlacementTypeClass } from '#lib/constants/placement.ts';
+	import {
+		PLACEMENT_STATUS,
+		PLACEMENT_TYPE_LABELS,
+		getPlacementTypeClass
+	} from '#lib/constants/placement.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
 	import { truncate } from '#lib/utils/string.ts';
 	import type { CatFull, CatPlacement } from '#lib/types/cat.ts';
@@ -35,9 +39,10 @@
 				{truncate(placement.host.profil.lastName, 1)}.
 			</EntityLink>
 		</p>
-		{#if !isHistory && placement.status === 'BREAK'}
-			<Badge variant="outline" class="ml-1 text-xs">En pause</Badge>
-		{/if}
+		<!-- L'étape : « Terminé », « Refusé » (historique), « En pause »… -->
+		<span class="ml-1 rounded px-1.5 py-0.5 text-xs {PLACEMENT_STATUS[placement.status].badge}">
+			{PLACEMENT_STATUS[placement.status].label}
+		</span>
 		<div class="flex items-center gap-1">
 			<Badge variant="outline" class="text-xs">
 				{PLACEMENT_TYPE_LABELS[placement.type]}

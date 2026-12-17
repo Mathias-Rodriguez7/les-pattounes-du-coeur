@@ -79,8 +79,9 @@ const HOUSEHOLD_HEADERS: Record<(typeof HOUSEHOLD_FIELDS)[number]['key'], string
 
 /** Ses places : chats placés en ce moment / chats qu'elle accepte (adultes + chatons) */
 export function hostPlaces(host: HostFull) {
+	// Une place est prise par un chat chez elle (en place) ou qui arrive (en transfert)
 	const taken = (host.placements ?? []).filter(
-		(p) => p.status === 'ACTIVE' && p.type !== 'PROPOSAL'
+		(p) => p.status === 'ACTIVE' || p.status === 'TRANSFER'
 	).length;
 	const capacity = (host.catAdult ?? 0) + (host.kitten ?? 0);
 	return { taken, capacity, free: capacity - taken, isFull: capacity > 0 && taken >= capacity };

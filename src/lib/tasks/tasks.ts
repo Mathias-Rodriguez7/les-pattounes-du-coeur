@@ -121,8 +121,13 @@ export type TaskCat = {
 	/** Le dernier vaccin : sa date de rappel, si elle a été notée */
 	vaccineDueAt: Date | null;
 	volunteerIds: string[];
-	/** Dans une FA en ce moment (placement long, court ou transfert actif) */
+	/** Dans une FA en ce moment (en place, en pause, ou en transfert) */
 	hasHome: boolean;
+	/**
+	 * Ses placements classiques en pause : la FA, le retour prévu, et si un relais la couvrait
+	 * et s'est terminé (C8 : penser à « Reprendre »)
+	 */
+	pausedPlacements?: { hostName: string; pauseEnd: Date | null; relayEnded: boolean }[];
 	/** Les propositions à des FA en cours : leur date */
 	openProposals: Date[];
 	/** Des demandes d'adoption en attente pour ce chat */
@@ -433,6 +438,29 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 				link,
 				action: 'Ouvrir',
 				since: oldest
+			});
+		}
+
+		// C8 : un placement en pause dont le relais s'est terminé (ou le retour prévu est passé) :
+		// le chat est-il revenu ? L'admin fait « Reprendre » (ou « Terminer »)
+		for (const paused of cat.pausedPlacements ?? []) {
+			const returnPassed = paused.pauseEnd && paused.pauseEnd.getTime() <= now.getTime();
+			if (!paused.relayEnded && !returnPassed) continue;
+			const since = paused.pauseEnd ?? now;
+			tasks.push({
+				id: `C8:${cat.id}:${paused.hostName}`,
+				rule: 'C8',
+				title: `Reprendre le placement de ${cat.name} chez ${paused.hostName}`,
+				detail: paused.relayEnded
+					? 'Le relais est terminé : le chat est-il revenu ?'
+					: 'Le retour prévu est passé : le chat est-il revenu ?',
+				short: `${cat.name} · ${paused.hostName}`,
+				badge: null,
+				urgency: 'URGENT',
+				audience: { kind: 'ADMIN' },
+				link,
+				action: 'Ouvrir',
+				since
 			});
 		}
 

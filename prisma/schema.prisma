@@ -521,18 +521,28 @@ model CatVolunteerHistory {
   @@index([catId])
 }
 
+/// Un placement d'un chat chez une FA. Son TYPE (classique ou relais) est choisi dès la
+/// proposition ; son ÉTAPE (status) avance : proposé → en transfert → en place ⇄ en pause → terminé
+/// (ou refusé). Les dates : début = arrivée du chat, fin = fin prévue d'un relais ou fin réelle.
 model Placement {
-  id        String @id @default(uuid()) @db.Uuid
-  catId     String @db.Uuid @map("cat_id")
-  cat       Cat @relation(fields: [catId], references: [id])
-  hostId    String @db.Uuid @map("host_id")
-  host      Host @relation(fields: [hostId], references: [id])
-  status    ColabActivity
-  type      PlacementType @default(LONG)
-  startDate DateTime? @map("start_date") @db.Date
-  endDate   DateTime? @map("end_date") @db.Date
-  createdAt DateTime @default(now()) @map("createdAt")
-  updatedAt DateTime @default(now()) @updatedAt @map("updatedAt")
+  id         String @id @default(uuid()) @db.Uuid
+  catId      String @db.Uuid @map("cat_id")
+  cat        Cat @relation(fields: [catId], references: [id])
+  hostId     String @db.Uuid @map("host_id")
+  host       Host @relation(fields: [hostId], references: [id])
+  status     PlacementStatus @default(PROPOSED)
+  type       PlacementType @default(LONG)
+  startDate  DateTime? @map("start_date") @db.Date
+  endDate    DateTime? @map("end_date") @db.Date
+  // En pause : depuis quand, et le retour prévu (facultatif)
+  pauseStart DateTime? @map("pause_start") @db.Date
+  pauseEnd   DateTime? @map("pause_end") @db.Date
+  // Un relais pendant la pause d'un placement classique : celui qu'il remplace
+  replacesId String? @db.Uuid @map("replaces_id")
+  replaces   Placement? @relation("PlacementRelay", fields: [replacesId], references: [id], onDelete: SetNull)
+  relays     Placement[] @relation("PlacementRelay")
+  createdAt  DateTime @default(now()) @map("createdAt")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updatedAt")
 }
 
 model Adoption {
@@ -742,11 +752,20 @@ enum NewsType {
   EVENT
 }
 
+// Le type d'un placement : classique (LONG) ou relais (SHORT)
 enum PlacementType {
-  PROPOSAL
-  TRANSFER
   LONG
   SHORT
+}
+
+// L'étape d'un placement
+enum PlacementStatus {
+  PROPOSED  // proposé à la FA
+  TRANSFER  // la FA a accepté, le chat n'est pas encore chez elle
+  ACTIVE    // le chat est chez la FA : placement valide
+  PAUSED    // la FA s'absente (le chat part souvent en relais)
+  ENDED     // terminé (adoption, autre FA, proposition close…)
+  REFUSED   // la FA a refusé la proposition
 }
 
 enum FormType {

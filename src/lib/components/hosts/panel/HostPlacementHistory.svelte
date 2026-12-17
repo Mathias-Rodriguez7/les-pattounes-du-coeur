@@ -12,9 +12,9 @@
 
 	let { host }: Props = $props();
 
-	// Les placements longs et relais terminés
+	// Les placements terminés où le chat est venu chez elle (pas les propositions refusées ou closes)
 	const historicalPlacements = $derived(
-		host.placements.filter((p) => p.status === 'STOP' && (p.type === 'LONG' || p.type === 'SHORT'))
+		host.placements.filter((p) => p.status === 'ENDED' && p.startDate)
 	);
 </script>
 

@@ -104,9 +104,18 @@ async function loadTaskSources(): Promise<TaskSources> {
 				chipId: true,
 				tattooId: true,
 				volunteers: { select: { volunteerId: true } },
+				// Les placements en cours (proposés, en transfert, en place, en pause)
 				placements: {
-					where: { status: { in: ['ACTIVE', 'BREAK'] } },
-					select: { type: true, status: true, createdAt: true }
+					where: { status: { in: ['PROPOSED', 'TRANSFER', 'ACTIVE', 'PAUSED'] } },
+					select: {
+						type: true,
+						status: true,
+						createdAt: true,
+						pauseEnd: true,
+						host: { select: { profil: { select: { firstName: true, lastName: true } } } },
+						// Le relais qui couvrait la pause : terminé ?
+						relays: { select: { status: true } }
+					}
 				},
 				// Le dernier vaccin (sa date de rappel : tâche V1)
 				cares: {
@@ -187,13 +196,18 @@ async function loadTaskSources(): Promise<TaskSources> {
 			publicationRequestedAt: cat.publicationRequestedAt,
 			publicationRefusalNote: cat.publicationRefusalNote,
 			volunteerIds: cat.volunteers.map((cv) => cv.volunteerId),
-			// Dans une FA : un placement long (actif ou en pause), court ou transfert actif
-			hasHome: cat.placements.some(
-				(p) => p.type !== 'PROPOSAL' && (p.status === 'ACTIVE' || p.type === 'LONG')
-			),
-			openProposals: cat.placements
-				.filter((p) => p.type === 'PROPOSAL' && p.status === 'ACTIVE')
-				.map((p) => p.createdAt),
+			// Dans une FA : en place, en pause, ou en transfert (le chat part chez elle)
+			hasHome: cat.placements.some((p) => p.status !== 'PROPOSED'),
+			openProposals: cat.placements.filter((p) => p.status === 'PROPOSED').map((p) => p.createdAt),
+			pausedPlacements: cat.placements
+				.filter((p) => p.status === 'PAUSED')
+				.map((p) => ({
+					hostName: shortName(p.host.profil.firstName, p.host.profil.lastName),
+					pauseEnd: p.pauseEnd,
+					relayEnded:
+						p.relays.length > 0 &&
+						p.relays.every((r) => r.status === 'ENDED' || r.status === 'REFUSED')
+				})),
 			pendingRequests: cat._count.forms
 		})),
 		invitations: invitations.map((invitation) => {

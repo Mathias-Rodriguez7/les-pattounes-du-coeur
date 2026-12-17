@@ -20,10 +20,9 @@ function averageDays(delays: number[]): number | null {
 	return Math.round(delays.reduce((sum, delay) => sum + delay, 0) / delays.length / DAY);
 }
 
-/** Un chat en FA : un placement en cours (actif ou en pause) ; une simple proposition ne compte pas */
+/** Un chat en FA : un placement en place ou en pause ; une proposition ou un transfert ne compte pas */
 export const IN_HOME_PLACEMENT = {
-	type: { not: 'PROPOSAL' as const },
-	status: { in: ['ACTIVE' as const, 'BREAK' as const] }
+	status: { in: ['ACTIVE' as const, 'PAUSED' as const] }
 };
 
 /** Le nombre par mois, de janvier au mois en cours, + le mois en cours et le total de l'année */

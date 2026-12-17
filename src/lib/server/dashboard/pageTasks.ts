@@ -51,8 +51,7 @@ export async function hostOverview() {
 		// Les propositions en cours d'un chat qui cherche encore une famille
 		prisma.placement.findMany({
 			where: {
-				type: 'PROPOSAL',
-				status: 'ACTIVE',
+				status: 'PROPOSED',
 				cat: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } }
 			},
 			select: {

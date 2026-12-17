@@ -27,8 +27,10 @@
 		/** La place gardée pour ces actions à droite du badge : une icône (défaut), ou un bouton
 		 *  avec du texte (« Traiter » d'une demande d'adoption) */
 		actionsSpace?: string;
-		/** À côté du badge : « En pause »… */
+		/** À côté du badge : l'étape d'un placement (« En pause »…) */
 		extraBadges?: Snippet;
+		/** Tout en bas, sous Appeler / Écrire : les boutons d'étape d'un placement */
+		footer?: Snippet;
 	}
 
 	let {
@@ -43,7 +45,8 @@
 		details,
 		actions,
 		actionsSpace = 'pr-9',
-		extraBadges
+		extraBadges,
+		footer
 	}: Props = $props();
 
 	// Sur ordinateur, « Appeler » ne compose rien : au clic, le bouton montre aussi le numéro
@@ -104,6 +107,9 @@
 				</a>
 			{/if}
 		</div>
+	{/if}
+	{#if footer}
+		<div class={phone || email ? '' : 'mt-auto pt-1'}>{@render footer()}</div>
 	{/if}
 	<!-- Posé par-dessus, hors du flux : modifier (FA) et retirer (bénévole) n'ont pas la même
 	     taille de bouton, et la carte ne doit pas grandir pour autant (les cartes restent alignées) -->

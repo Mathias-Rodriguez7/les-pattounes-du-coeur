@@ -14,6 +14,9 @@
 	import HostDataTable from '../hosts/HostDataTable.svelte';
 	import { toast } from 'svelte-sonner';
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import ChoiceChips from '../fields/ChoiceChips.svelte';
+	import { PLACEMENT_TYPE_OPTIONS } from '#lib/constants/placement.ts';
+	import type { PlacementType } from '@prisma/client';
 
 	interface Props {
 		catId: string;
@@ -21,14 +24,30 @@
 		placement?: PlacementFull | null;
 		hosts: HostFull[];
 		onSuccess?: () => void;
+		/** Ouverte de l'extérieur (le relais d'une pause) : pas de bouton « Ajouter » */
+		open?: boolean;
+		/**
+		 * Proposer un RELAIS pendant la pause d'un placement classique : le type est imposé
+		 * (relais) et les propositions sont liées au placement en pause
+		 */
+		relay?: { placementId: string; hostName: string } | null;
 	}
 
-	let { catId, cat, placement = null, hosts, onSuccess }: Props = $props();
+	let {
+		catId,
+		cat,
+		placement = null,
+		hosts,
+		onSuccess,
+		open = $bindable(false),
+		relay = null
+	}: Props = $props();
 
-	let open = $state(false);
 	let step = $state<'table' | 'confirm'>('table');
 	let isSubmitting = $state(false);
 	let selectedHostIds = $state<string[]>([]);
+	// Classique ou relais : choisi dès la proposition (classique par défaut)
+	let type = $state<PlacementType>('LONG');
 
 	const activeSicknesses = $derived((cat.sicknesses ?? []).filter((s) => s.status === 'ACTIVE'));
 	const treatedSicknesses = $derived((cat.sicknesses ?? []).filter((s) => s.status === 'TREATED'));
@@ -39,6 +58,7 @@
 	$effect(() => {
 		if (!open) {
 			step = 'table';
+			type = relay ? 'SHORT' : 'LONG';
 			selectedHostIds = placement?.hostId ? [placement.hostId] : [];
 		}
 	});
@@ -58,7 +78,7 @@
 
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				toast.success(count > 1 ? `${count} placements créés` : 'Placement créé');
+				toast.success((result.data?.message as string) ?? 'Chat proposé');
 				open = false;
 				await update();
 				onSuccess?.();
@@ -78,21 +98,32 @@
 <Dialog.Root bind:open>
 	<!-- Le déclencheur est HORS du {#if} : il reste affiché pendant la confirmation -->
 	<!-- buttonVariants : le Trigger EST le bouton (avant : un bouton dans un bouton) -->
-	<Dialog.Trigger class={buttonVariants({ variant: 'outline', size: 'sm', class: 'rounded-2xl' })}>
-		<Plus class="h-4 w-4" />
-		<!-- Selon la largeur de SA section (fiche chat) : « Ajouter » quand elle est étroite,
+	<!-- Un relais s'ouvre depuis la fenêtre « Mettre en pause » : pas de bouton ici -->
+	{#if !relay}
+		<Dialog.Trigger
+			class={buttonVariants({ variant: 'outline', size: 'sm', class: 'rounded-2xl' })}
+		>
+			<Plus class="h-4 w-4" />
+			<!-- Selon la largeur de SA section (fiche chat) : « Ajouter » quand elle est étroite,
 		     pour que le bouton reste à côté du titre -->
-		<span class="hidden @lg:inline">Ajouter un placement</span>
-		<span class="@lg:hidden">Ajouter</span>
-	</Dialog.Trigger>
+			<span class="hidden @lg:inline">Ajouter un placement</span>
+			<span class="@lg:hidden">Ajouter</span>
+		</Dialog.Trigger>
+	{/if}
 
 	{#if step === 'table'}
 		<!-- ===================== ÉTAPE 1 : choisir les FA ===================== -->
 		<Dialog.Content size="xxl" class="max-h-[90dvh] overflow-y-auto">
 			<Dialog.Header>
-				<Dialog.Title>Proposer {cat.name ?? 'ce chat'} à des familles d’accueil</Dialog.Title>
+				<Dialog.Title>
+					{relay
+						? `Proposer un relais pour ${cat.name ?? 'ce chat'} pendant la pause de ${relay.hostName}`
+						: `Proposer ${cat.name ?? 'ce chat'} à des familles d’accueil`}
+				</Dialog.Title>
 				<Dialog.Description>
-					Vérifiez le profil du chat, puis sélectionnez une ou plusieurs familles.
+					Vérifiez le profil du chat, puis sélectionnez une ou plusieurs familles{relay
+						? ' pour le relais'
+						: ''}.
 				</Dialog.Description>
 			</Dialog.Header>
 
@@ -227,19 +258,36 @@
 		<!-- ===================== ÉTAPE 2 : confirmer ===================== -->
 		<Dialog.Content size="md">
 			<Dialog.Header>
-				<Dialog.Title>Confirmer la proposition</Dialog.Title>
+				<Dialog.Title>Confirmer la proposition{relay ? ' de relais' : ''}</Dialog.Title>
 				<Dialog.Description>
 					{cat.name ?? 'Ce chat'} sera proposé{count > 1 ? ' à ces familles' : ' à cette famille'}.
+					{relay
+						? 'Le relais commencera quand le chat sera arrivé chez l’une d’elles, et se terminera au retour prévu.'
+						: 'Le placement sera validé quand le chat sera arrivé chez l’une d’elles.'}
 				</Dialog.Description>
 			</Dialog.Header>
 
-			<form method="POST" action="?/createPlacement" use:enhance={handleEnhance} class="space-y-4">
+			<form method="POST" action="?/proposePlacement" use:enhance={handleEnhance} class="space-y-4">
 				<input type="hidden" name="catId" value={catId} />
 				{#each selectedHostIds as hostId (hostId)}
 					<input type="hidden" name="hostIds" value={hostId} />
 				{/each}
-				<input type="hidden" name="type" value="PROPOSAL" />
-				<input type="hidden" name="status" value="ACTIVE" />
+
+				{#if relay}
+					<!-- Le relais d'une pause : type imposé, lié au placement en pause -->
+					<input type="hidden" name="type" value="SHORT" />
+					<input type="hidden" name="replacesId" value={relay.placementId} />
+				{:else}
+					<ChoiceChips
+						id="placement-type-{catId}"
+						name="type"
+						label="Type de placement"
+						options={PLACEMENT_TYPE_OPTIONS as { value: PlacementType; label: string }[]}
+						bind:value={type}
+						variant="segmented"
+						required
+					/>
+				{/if}
 
 				<div class="space-y-2 text-sm">
 					<p class="font-medium">

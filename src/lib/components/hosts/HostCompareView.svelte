@@ -51,7 +51,7 @@
 
 	const activeCats = (host: HostFull) =>
 		host.placements
-			.filter((p) => p.status === 'ACTIVE' && p.type !== 'PROPOSAL' && p.cat)
+			.filter((p) => (p.status === 'ACTIVE' || p.status === 'TRANSFER') && p.cat)
 			.map((p) => p.cat!);
 
 	const sections: Section[] = [

@@ -174,6 +174,20 @@ describe('Chats', () => {
 		expect(rules({ ...empty(), cats: [cat({ openProposals: [ago(DAY)] })] })).toEqual([]);
 	});
 
+	it('C8 : reprendre un placement en pause quand son relais est fini ou le retour passé', () => {
+		const paused = (relayEnded: boolean, pauseEnd: Date | null) =>
+			cat({ hasHome: true, pausedPlacements: [{ hostName: 'Léa M.', pauseEnd, relayEnded }] });
+		const [task] = buildTasks({ ...empty(), cats: [paused(true, null)] }, NOW).filter(
+			(t) => t.rule === 'C8'
+		);
+		expect(task.title).toBe('Reprendre le placement de Figue chez Léa M.');
+		expect(rules({ ...empty(), cats: [paused(false, ago(DAY))] })).toContain('C8:URGENT');
+		// Le relais court encore, retour pas encore passé : rien
+		expect(
+			rules({ ...empty(), cats: [paused(false, new Date(NOW.getTime() + DAY))] })
+		).not.toContain('C8:URGENT');
+	});
+
 	it('C4 : les champs manquants, seulement après 7 jours', () => {
 		const incomplete = cat({ sex: 'UNKNOWN', origin: null });
 		const [task] = buildTasks({ ...empty(), cats: [incomplete] }, NOW);

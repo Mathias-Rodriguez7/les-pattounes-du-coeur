@@ -3,25 +3,21 @@
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import PlacementCard from '#lib/components/PlacementCard.svelte';
 	import { HOST_SECTION_CONFIG } from '#lib/constants/host.ts';
-	import { PLACEMENT_TYPE_COLORS, PLACEMENT_TYPE_LABELS } from '#lib/constants/placement.ts';
+	import { PLACEMENT_TYPE_COLORS, isInHome, isOpenPlacement } from '#lib/constants/placement.ts';
 	import type { HostFull, HostPlacement } from '#lib/types/host.ts';
 
-	// Les chats actuellement placés chez une FA, par type de placement
+	// Les placements en cours d'une FA, par étape : proposés, en transfert, chez elle
 	interface Props {
 		host: HostFull;
 	}
 
 	let { host }: Props = $props();
 
-	const isActive = (p: HostPlacement) => p.status === 'ACTIVE' || p.status === 'BREAK';
-
 	// Chaque liste est calculée UNE fois
-	const activePlacements = $derived(host.placements.filter(isActive));
-	const proposalPlacements = $derived(activePlacements.filter((p) => p.type === 'PROPOSAL'));
-	const transferPlacements = $derived(activePlacements.filter((p) => p.type === 'TRANSFER'));
-	const longShortPlacements = $derived(
-		activePlacements.filter((p) => p.type === 'LONG' || p.type === 'SHORT')
-	);
+	const activePlacements = $derived(host.placements.filter((p) => isOpenPlacement(p.status)));
+	const proposalPlacements = $derived(activePlacements.filter((p) => p.status === 'PROPOSED'));
+	const transferPlacements = $derived(activePlacements.filter((p) => p.status === 'TRANSFER'));
+	const longShortPlacements = $derived(activePlacements.filter((p) => isInHome(p.status)));
 </script>
 
 <!-- Une colonne de placements actifs (même rendu qu'avant, écrit une seule fois) -->
@@ -57,19 +53,14 @@
 				<h3 class="mb-4 text-lg font-semibold text-gray-900">Placements actifs</h3>
 				<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
 					{@render placementColumn(
-						PLACEMENT_TYPE_LABELS.PROPOSAL,
-						PLACEMENT_TYPE_COLORS.PROPOSAL.dot,
-						PLACEMENT_TYPE_COLORS.PROPOSAL.text,
+						'Propositions',
+						'bg-violet-500',
+						'text-violet-700',
 						proposalPlacements
 					)}
+					{@render placementColumn('Transferts', 'bg-sky-500', 'text-sky-700', transferPlacements)}
 					{@render placementColumn(
-						PLACEMENT_TYPE_LABELS.TRANSFER,
-						PLACEMENT_TYPE_COLORS.TRANSFER.dot,
-						PLACEMENT_TYPE_COLORS.TRANSFER.text,
-						transferPlacements
-					)}
-					{@render placementColumn(
-						'Accueil (Long/Relais)',
+						'Accueil (classique / relais)',
 						PLACEMENT_TYPE_COLORS.LONG.dot,
 						PLACEMENT_TYPE_COLORS.LONG.text,
 						longShortPlacements
