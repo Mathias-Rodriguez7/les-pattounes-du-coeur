@@ -1,3 +1,4 @@
+import { z } from 'zod';
 // mutations.ts
 import prisma from '#lib/server/prisma.ts';
 import {
@@ -168,7 +169,9 @@ export async function createHost({ request, locals }: { request: Request; locals
 			firstName: validatedData.firstName,
 			formId: data.formId,
 			createdById: locals.user?.id ?? null,
-			origin: new URL(request.url).origin
+			origin: new URL(request.url).origin,
+			// « Modifier » une candidature : elle remplace l'ancienne (un identifiant mal formé est ignoré)
+			replaceInvitationId: z.uuid().safeParse(data.invitationId).data ?? null
 		});
 	} catch (error) {
 		console.error('Erreur création Host:', error);

@@ -9,6 +9,7 @@
 	import { toast } from 'svelte-sonner';
 	import SelectField from '../fields/SelectField.svelte';
 	import DatePicker from '../fields/DatePicker.svelte';
+	import { PLACEMENT_YEARS_AHEAD, yearsAhead } from '#lib/utils/dateLimits.ts';
 	import SaveCancelButtons from '../buttons/SaveCancelButtons.svelte';
 	import DeleteButton from '../buttons/DeleteButton.svelte';
 	import {
@@ -91,6 +92,10 @@
 		onSuccess?.();
 	};
 	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
+
+	// Un placement s'anticipe : ses dates peuvent être dans le futur (le calendrier s'arrête
+	// sinon à aujourd'hui)
+	const placementMax = yearsAhead(PLACEMENT_YEARS_AHEAD);
 </script>
 
 <Dialog.Root bind:open>
@@ -141,6 +146,7 @@
 						value={startDate}
 						onSelect={(date) => (startDate = date)}
 						label="Date de début"
+						maxValue={placementMax}
 					/>
 
 					<DatePicker
@@ -148,6 +154,7 @@
 						value={endDate}
 						onSelect={(date) => (endDate = date)}
 						label="Date de fin"
+						maxValue={placementMax}
 					/>
 				</div>
 			{/if}

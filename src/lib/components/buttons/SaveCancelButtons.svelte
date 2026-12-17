@@ -12,9 +12,11 @@
 		 * avec bottom-0, le formulaire restait visible dans les 24 px sous la barre
 		 */
 		sticky?: boolean;
+		/** Le texte du bouton (« Enregistrer » par défaut) */
+		saveLabel?: string;
 	}
 
-	let { onCancel, isSaving = false, sticky = false }: Props = $props();
+	let { onCancel, isSaving = false, sticky = false, saveLabel = 'Enregistrer' }: Props = $props();
 
 	const handleCancel = () => {
 		if (onCancel) {
@@ -38,7 +40,7 @@
 		{#if isSaving}
 			Enregistrement…
 		{:else}
-			Enregistrer
+			{saveLabel}
 		{/if}
 	</Button>
 </div>

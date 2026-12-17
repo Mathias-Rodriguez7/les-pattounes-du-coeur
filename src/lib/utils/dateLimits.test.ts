@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAT_MAX_YEARS, isWithinCatYears, yearsAgo } from './dateLimits';
+import { CAT_MAX_YEARS, isWithinCatYears, yearsAgo, yearsAhead } from './dateLimits';
 
 const today = new Date(2026, 11, 10, 15, 30); // 10/12/2026 15:30
 
@@ -20,5 +20,12 @@ describe('isWithinCatYears', () => {
 	it('refuse une date trop ancienne (le 31/12/1925 du signalement n°8)', () => {
 		expect(isWithinCatYears(new Date(1925, 11, 31), today)).toBe(false);
 		expect(isWithinCatYears(new Date(1986, 11, 9), today)).toBe(false);
+	});
+});
+
+describe('yearsAhead', () => {
+	it('le même jour, dans N ans, à minuit', () => {
+		const date = yearsAhead(2, new Date(2026, 11, 17, 15, 30));
+		expect(date).toEqual(new Date(2028, 11, 17));
 	});
 });

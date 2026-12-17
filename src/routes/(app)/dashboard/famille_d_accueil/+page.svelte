@@ -73,6 +73,11 @@
 
 	let mobilePanelOpen = $state(false);
 	let newHostOpen = $state(false);
+	// « Modifier » une candidature : le formulaire de création, pré-rempli, qui renvoie un lien
+	let editCandidateOpen = $state(false);
+	const editCandidateData = $derived(
+		selectedCandidate ? { ...selectedCandidate.person, ...(selectedCandidate.host ?? {}) } : null
+	);
 
 	// « Créer » depuis le dashboard (?nouveau=1) : le formulaire s'ouvre tout de suite
 	afterNavigate(() => {
@@ -488,6 +493,7 @@
 							isAdmin={data.isAdmin}
 							onResent={handleCandidateResent}
 							onCancelled={handleCandidateCancelled}
+							onEdit={() => (editCandidateOpen = true)}
 						>
 							{#snippet details()}
 								{#if selectedCandidate.host}
@@ -548,6 +554,16 @@
 		newHostOpen = false;
 	}}
 />
+
+{#if selectedCandidate}
+	<NewHostDialog
+		bind:open={editCandidateOpen}
+		initialData={editCandidateData}
+		invitationId={selectedCandidate.id}
+		onSaved={handleCandidateResent}
+		onCancel={() => (editCandidateOpen = false)}
+	/>
+{/if}
 
 <!-- Les propositions en cours : un bloc par chat, avec les FA contactées -->
 {#snippet proposalsBlock()}

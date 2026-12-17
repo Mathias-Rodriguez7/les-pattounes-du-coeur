@@ -6,7 +6,8 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
-	import { Hourglass, RotateCw, X } from '@lucide/svelte';
+	import { toastInvitationError } from '#lib/components/invitations/invitationError.ts';
+	import { Hourglass, Pencil, RotateCw, X } from '@lucide/svelte';
 	import PersonProfileView from '#lib/components/person/PersonProfileView.svelte';
 	import PersonContactView from '#lib/components/person/PersonContactView.svelte';
 	import PersonAddressView from '#lib/components/person/PersonAddressView.svelte';
@@ -23,11 +24,14 @@
 		/** Renvoyer crée une NOUVELLE invitation : la page sélectionne son id */
 		onResent: (invitationId: string) => void;
 		onCancelled: () => void;
+		/** « Modifier » : la page ouvre le formulaire pré-rempli (un nouveau lien partira) */
+		onEdit?: () => void;
 		/** Ce qui est propre à la sorte de candidature (l'accueil d'une FA, le rôle d'une bénévole) */
 		details?: Snippet;
 	}
 
-	let { candidate, documentName, isAdmin, onResent, onCancelled, details }: Props = $props();
+	let { candidate, documentName, isAdmin, onResent, onCancelled, onEdit, details }: Props =
+		$props();
 
 	let busy = $state(false);
 
@@ -44,7 +48,7 @@
 					await update();
 					onDone(result.data);
 				} else if (result.type === 'failure') {
-					toast.error((result.data?.error as string) ?? 'Erreur');
+					toastInvitationError(result.data, 'Erreur');
 					await update();
 				}
 			};
@@ -79,6 +83,12 @@
 
 			{#if isAdmin}
 				<div class="flex items-center gap-2">
+					{#if onEdit}
+						<Button type="button" variant="outline" size="sm" disabled={busy} onclick={onEdit}>
+							<Pencil class="size-4" />
+							Modifier
+						</Button>
+					{/if}
 					<form
 						method="POST"
 						action="?/resendInvitation"
@@ -112,7 +122,7 @@
 
 		<p class="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
 			{candidate.name} a reçu un email pour lire et accepter {documentName} : sa fiche sera créée à ce
-			moment-là. Une erreur dans ses infos ? Annulez l’invitation et recréez-la.
+			moment-là. Une erreur dans ses infos ? « Modifier » la corrige et lui envoie un nouveau lien.
 		</p>
 	</Card.Header>
 

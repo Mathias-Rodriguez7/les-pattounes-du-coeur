@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toastInvitationError } from '#lib/components/invitations/invitationError.ts';
 	import HostHouseholdFields from '#lib/components/hosts/fields/HostHouseholdFields.svelte';
 	import PersonProfileFields from '#lib/components/person/PersonProfileFields.svelte';
 	import PersonContactFields from '#lib/components/person/PersonContactFields.svelte';
@@ -42,6 +43,13 @@
 		 * affichées sans être modifiables (la FA est rattachée à son profil)
 		 */
 		fromProfile?: boolean;
+		/**
+		 * « Modifier » une candidature en attente : son identifiant. Le formulaire part pré-rempli,
+		 * et l'enregistrement envoie un NOUVEAU lien (l'ancien ne marche plus)
+		 */
+		invitationId?: string;
+		/** Après une modification : l'identifiant de la nouvelle candidature */
+		onSaved?: (invitationId: string) => void;
 	}
 
 	let {
@@ -49,7 +57,9 @@
 		onCancel,
 		initialData = null,
 		formId = '',
-		fromProfile = false
+		fromProfile = false,
+		invitationId = '',
+		onSaved
 	}: Props = $props();
 
 	let isSubmitting = $state(false);
@@ -99,6 +109,7 @@
 		formData.set('hasAnimalsAtHome', String(form.hasAnimalsAtHome));
 		formData.set('kittyAndKitten', String(form.kittyAndKitten));
 		formData.set('formId', formId);
+		if (invitationId) formData.set('invitationId', invitationId);
 
 		isSubmitting = true;
 
@@ -111,6 +122,9 @@
 				resetForm();
 				open = false;
 				await update();
+				if (invitationId && typeof result.data?.invitationId === 'string') {
+					onSaved?.(result.data.invitationId);
+				}
 			} else if (result.type === 'failure') {
 				if (result.data?.errors) {
 					// Le serveur renvoie { champ: ['message'] } : on garde le 1er message
@@ -118,7 +132,7 @@
 					toast.error('Certaines informations sont invalides : vérifiez le formulaire');
 				} else {
 					// Ex : « Déposez d'abord la Convention FA dans la page Documents… »
-					toast.error((result.data?.error as string) ?? 'Erreur lors de la création');
+					toastInvitationError(result.data, 'Erreur lors de la création');
 				}
 				await update();
 			} else if (result.type === 'error') {
@@ -142,13 +156,20 @@
 	<Dialog.Content size="xl" class="max-h-[90dvh] overflow-y-auto">
 		<Dialog.Header>
 			<Dialog.Title>
-				{fromProfile
-					? `${form.firstName} ${form.lastName} devient famille d’accueil`
-					: 'Créer une nouvelle famille d’accueil'}
+				{invitationId
+					? 'Modifier la candidature'
+					: fromProfile
+						? `${form.firstName} ${form.lastName} devient famille d’accueil`
+						: 'Créer une nouvelle famille d’accueil'}
 			</Dialog.Title>
 			<Dialog.Description>
-				Remplissez les champs obligatoires (*). Elle recevra un email pour lire et accepter la
-				Convention FA : la famille d’accueil sera créée à ce moment-là.
+				{#if invitationId}
+					À l’enregistrement, elle reçoit un nouveau lien pour accepter la Convention FA : l’ancien
+					lien ne marchera plus.
+				{:else}
+					Remplissez les champs obligatoires (*). Elle recevra un email pour lire et accepter la
+					Convention FA : la famille d’accueil sera créée à ce moment-là.
+				{/if}
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -268,7 +289,12 @@
 
 			<Separator />
 
-			<SaveCancelButtons onCancel={handleCancelClick} isSaving={isSubmitting} sticky />
+			<SaveCancelButtons
+				onCancel={handleCancelClick}
+				isSaving={isSubmitting}
+				sticky
+				saveLabel={invitationId ? 'Enregistrer et renvoyer le lien' : 'Enregistrer'}
+			/>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

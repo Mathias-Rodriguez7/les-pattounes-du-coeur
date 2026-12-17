@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toastInvitationError } from '#lib/components/invitations/invitationError.ts';
 	import PersonProfileFields from '#lib/components/person/PersonProfileFields.svelte';
 	import PersonContactFields from '#lib/components/person/PersonContactFields.svelte';
 	import PersonAddressFields from '#lib/components/person/PersonAddressFields.svelte';
@@ -26,7 +27,7 @@
 		open?: boolean;
 		onCancel?: () => void;
 		/** Une demande bénévole : le formulaire est pré-rempli avec ses réponses */
-		initialData?: PersonInitialData | null;
+		initialData?: (PersonInitialData & { role?: string | null }) | null;
 		/** L'identifiant de cette demande, envoyé avec la création */
 		formId?: string;
 		/**
@@ -34,6 +35,13 @@
 		 * affichées sans être modifiables (le compte est rattaché à son profil)
 		 */
 		fromProfile?: boolean;
+		/**
+		 * « Modifier » une candidature en attente : son identifiant. Le formulaire part pré-rempli,
+		 * et l'enregistrement envoie un NOUVEAU lien (l'ancien ne marche plus)
+		 */
+		invitationId?: string;
+		/** Après une modification : l'identifiant de la nouvelle candidature */
+		onSaved?: (invitationId: string) => void;
 	}
 
 	let {
@@ -41,7 +49,9 @@
 		onCancel,
 		initialData = null,
 		formId = '',
-		fromProfile = false
+		fromProfile = false,
+		invitationId = '',
+		onSaved
 	}: Props = $props();
 
 	// Tous les champs dans UN objet (voir newVolunteerForm.ts)
@@ -81,6 +91,7 @@
 			return;
 		}
 		formData.append('formId', formId);
+		if (invitationId) formData.append('invitationId', invitationId);
 		isSubmitting = true;
 
 		return async ({ result, update }) => {
@@ -92,6 +103,9 @@
 				resetForm();
 				open = false;
 				await update();
+				if (invitationId && typeof result.data?.invitationId === 'string') {
+					onSaved?.(result.data.invitationId);
+				}
 			} else if (result.type === 'failure') {
 				// ✅ Erreurs serveur (double validation)
 				if (result.data?.errors) {
@@ -100,7 +114,7 @@
 					toast.error('Certaines informations sont invalides : vérifiez le formulaire');
 				} else {
 					// Ex : « Déposez d'abord la Convention FA dans la page Documents… »
-					toast.error((result.data?.error as string) ?? 'Erreur lors de la création');
+					toastInvitationError(result.data, 'Erreur lors de la création');
 				}
 				await update();
 			} else if (result.type === 'error') {
@@ -127,13 +141,20 @@
 	<Dialog.Content size="md" class="flex max-h-[90dvh] flex-col gap-0 p-0">
 		<Dialog.Header class="p-4 sm:p-6">
 			<Dialog.Title>
-				{fromProfile
-					? `${form.firstName} ${form.lastName} devient bénévole`
-					: 'Créer un nouveau bénévole'}
+				{invitationId
+					? 'Modifier la candidature'
+					: fromProfile
+						? `${form.firstName} ${form.lastName} devient bénévole`
+						: 'Créer un nouveau bénévole'}
 			</Dialog.Title>
 			<Dialog.Description>
-				Elle recevra un email pour lire le Manuel de la gestionnaire et choisir son mot de passe :
-				son compte sera créé à ce moment-là.
+				{#if invitationId}
+					À l’enregistrement, elle reçoit un nouveau lien pour lire le Manuel de la gestionnaire :
+					l’ancien lien ne marchera plus.
+				{:else}
+					Elle recevra un email pour lire le Manuel de la gestionnaire et choisir son mot de passe :
+					son compte sera créé à ce moment-là.
+				{/if}
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="px-4 pb-2 sm:px-6" />
@@ -203,7 +224,11 @@
 
 			<!-- Pied fixe : toujours visible, même en faisant défiler le formulaire -->
 			<div class="bg-muted/40 p-4 sm:px-6">
-				<SaveCancelButtons onCancel={handleCancelClick} isSaving={isSubmitting} />
+				<SaveCancelButtons
+					onCancel={handleCancelClick}
+					isSaving={isSubmitting}
+					saveLabel={invitationId ? 'Enregistrer et renvoyer le lien' : 'Enregistrer'}
+				/>
 			</div>
 		</form>
 	</Dialog.Content>

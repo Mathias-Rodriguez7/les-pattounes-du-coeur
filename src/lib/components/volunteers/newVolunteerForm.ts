@@ -18,9 +18,14 @@ export function emptyNewVolunteerForm(): NewVolunteerForm {
 	return { ...emptyPersonForm(), role: DEFAULT_ROLE };
 }
 
-/** Pré-rempli avec une demande bénévole (bouton « Créer le bénévole » d'une demande) */
-export function newVolunteerFormFrom(data: PersonInitialData): NewVolunteerForm {
-	return { ...personFormFrom(data), role: DEFAULT_ROLE };
+/**
+ * Pré-rempli avec une demande bénévole (bouton « Créer le bénévole » d'une demande), ou avec
+ * une candidature à modifier (qui garde son rôle prévu)
+ */
+export function newVolunteerFormFrom(
+	data: PersonInitialData & { role?: string | null }
+): NewVolunteerForm {
+	return { ...personFormFrom(data), role: data.role || DEFAULT_ROLE };
 }
 
 /** Les valeurs à valider avec createVolunteerSchema */

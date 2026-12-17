@@ -77,6 +77,11 @@
 	let blacklistFilter = $state(urlFilter('blacklist'));
 	let roleFilter = $state(urlFilter('role'));
 	let newVolunteerOpen = $state(false);
+	// « Modifier » une candidature : le formulaire de création, pré-rempli, qui renvoie un lien
+	let editCandidateOpen = $state(false);
+	const editCandidateData = $derived(
+		selectedCandidate ? { ...selectedCandidate.person, role: selectedCandidate.role } : null
+	);
 
 	// « Créer » depuis le dashboard (?nouveau=1) : le formulaire s'ouvre tout de suite
 	afterNavigate(() => {
@@ -505,6 +510,7 @@
 							isAdmin={data.isAdmin}
 							onResent={handleCandidateResent}
 							onCancelled={handleCandidateCancelled}
+							onEdit={() => (editCandidateOpen = true)}
 						>
 							{#snippet details()}
 								<div class="flex items-center gap-2">
@@ -555,6 +561,16 @@
 		newVolunteerOpen = false;
 	}}
 />
+
+{#if selectedCandidate}
+	<NewVolunteerDialog
+		bind:open={editCandidateOpen}
+		initialData={editCandidateData}
+		invitationId={selectedCandidate.id}
+		onSaved={handleCandidateResent}
+		onCancel={() => (editCandidateOpen = false)}
+	/>
+{/if}
 
 <!-- Les bénévoles en pause depuis plus de 3 mois, sans date de fin : leur fiche s'ouvre ici -->
 {#snippet pausesBlock()}
