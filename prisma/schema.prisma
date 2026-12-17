@@ -51,6 +51,7 @@ model Volunteer {
 
   cats                 CatVolunteer[]
   catHistory           CatVolunteerHistory[] // les chats qu'elle a suivis (liens terminés)
+  catNotes             CatNote[]             // les notes internes qu'elle a écrites
   handledSos           Sos[] // les SOS qu'elle a pris en charge
   sessions             Session[]
   assignedForms        Form[] @relation("assignedForms")
@@ -192,6 +193,7 @@ model Cat {
   documents           CatDocument[] // 🆕 abandon, contrats, retours…
   volunteers          CatVolunteer[]
   volunteerHistory    CatVolunteerHistory[] // les bénévoles qui l'ont suivi (liens terminés)
+  notes               CatNote[]             // les notes internes (jamais sur le site public)
   placements          Placement[]
   cares               Care[]
   news                NewsCat[]
@@ -486,6 +488,22 @@ model CatVolunteer {
   updatedAt   DateTime @default(now()) @updatedAt @map("updatedAt")
 
   @@id([catId, volunteerId])
+}
+
+/// Une note interne sur un chat : un fil de commentaires (signalement n°9). Visible des admins,
+/// des bénévoles du chat et de la communication ; jamais sur le site public.
+model CatNote {
+  id         String     @id @default(uuid()) @db.Uuid
+  catId      String     @db.Uuid @map("cat_id")
+  cat        Cat        @relation(fields: [catId], references: [id], onDelete: Cascade)
+  // Son autrice ; son nom est gardé à part : la note reste lisible si son compte est supprimé
+  authorId   String?    @db.Uuid @map("author_id")
+  author     Volunteer? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String     @db.VarChar(255) @map("author_name")
+  body       String     @db.Text
+  createdAt  DateTime   @default(now()) @map("createdAt")
+
+  @@index([catId, createdAt])
 }
 
 /// Un lien bénévole ↔ chat TERMINÉ (la bénévole a été retirée du chat) : son historique.

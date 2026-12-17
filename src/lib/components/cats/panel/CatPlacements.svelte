@@ -67,6 +67,7 @@
 		icon={CAT_SECTION_CONFIG.host.icon}
 		title={shown.length > 1 ? `Familles d’accueil (${shown.length})` : 'Famille d’accueil'}
 		color={CAT_SECTION_CONFIG.host.color}
+		class="h-full"
 	>
 		{#snippet action()}
 			{#if isAdmin}

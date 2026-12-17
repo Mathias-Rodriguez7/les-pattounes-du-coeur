@@ -661,6 +661,7 @@
 							veterinarians={data.veterinarians}
 							linkableSos={data.linkableSos}
 							isAdmin={data.isAdmin}
+							notes={selectedCat.notes}
 						/>
 					</div>
 				{/if}

@@ -43,6 +43,7 @@
 		icon={CAT_SECTION_CONFIG.volunteer.icon}
 		title={assignedVolunteers.length > 1 ? `Bénévoles (${assignedVolunteers.length})` : 'Bénévole'}
 		color={CAT_SECTION_CONFIG.volunteer.color}
+		class="h-full"
 	>
 		{#snippet action()}
 			{#if isAdmin}

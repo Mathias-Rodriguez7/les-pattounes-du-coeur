@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import CatNotes, { type CatNoteView } from './panel/CatNotes.svelte';
 	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Icon from '#lib/components/Icon.svelte';
@@ -40,6 +42,8 @@
 		/** Les SOS auxquels rattacher le chat (carte « Signalement ») */
 		linkableSos?: LinkableSos[];
 		isAdmin?: boolean;
+		/** Les notes internes du chat (la page ne les charge que pour qui peut les lire) */
+		notes?: CatNoteView[];
 	}
 
 	const {
@@ -48,7 +52,8 @@
 		volunteers = [],
 		veterinarians = [],
 		linkableSos = [],
-		isAdmin = false
+		isAdmin = false,
+		notes = []
 	}: Props = $props();
 
 	let isEditing = $state(false);
@@ -249,7 +254,8 @@
 						<section id="cat-suivi" class="grid gap-4 {SCROLL_MARGIN}">
 							<!-- Bénévoles et familles d'accueil côte à côte : chaque section prend une place par
 							     personne ; quand elles ne tiennent plus sur la ligne, la FA passe dessous -->
-							<div class="flex flex-wrap items-start gap-4">
+							<!-- items-stretch : sur une même ligne, les deux sections ont la même hauteur -->
+							<div class="flex flex-wrap items-stretch gap-4">
 								<!-- Bénévoles référents (toujours affichés, même après adoption) -->
 								<CatVolunteers {cat} volunteers={volunteers ?? []} {isAdmin} />
 								<!-- Familles d'accueil -->
@@ -263,6 +269,9 @@
 									onOpen={(formId) => (openRequestId = formId)}
 								/>
 							{/if}
+
+							<!-- Les notes internes de l'équipe (signalement n°9) -->
+							<CatNotes catId={cat.id} {notes} userId={page.data.user?.id ?? null} {isAdmin} />
 
 							<!-- Le SOS qui l'a fait entrer (ou le rattacher à un SOS saisi) -->
 							<CatSosCard {cat} canManage={canManageCat} {linkableSos} />
@@ -290,22 +299,23 @@
 											color={CAT_SECTION_CONFIG.profile.color}
 											class="lg:col-span-1"
 										>
+											<!-- La valeur à droite, même sur deux lignes (une origine longue) : text-right -->
 											<div class="space-y-1">
 												<div class="flex items-center justify-between gap-2">
 													<span class="text-muted-foreground">Âge</span>
-													<span>{formatAge(cat.birthDate)}</span>
+													<span class="text-right">{formatAge(cat.birthDate)}</span>
 												</div>
 												<div class="flex items-center justify-between gap-2">
 													<span class="text-muted-foreground">Couleur</span>
-													<span>{cat.color ?? '—'}</span>
+													<span class="text-right">{cat.color ?? '—'}</span>
 												</div>
 												<div class="flex items-center justify-between gap-2">
 													<span class="text-muted-foreground">Poil</span>
-													<span>{getLabel(hairLabel, cat.hairLength)}</span>
+													<span class="text-right">{getLabel(hairLabel, cat.hairLength)}</span>
 												</div>
-												<div class="flex items-center justify-between gap-2">
+												<div class="flex items-start justify-between gap-2">
 													<span class="text-muted-foreground">Origine</span>
-													<span>{cat.origin ?? '—'}</span>
+													<span class="text-right">{cat.origin ?? '—'}</span>
 												</div>
 											</div>
 										</SectionCard>

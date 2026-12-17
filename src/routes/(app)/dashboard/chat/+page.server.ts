@@ -43,6 +43,7 @@ import { finalizeAdoptionSchema, cancelAdoptionSchema } from '#lib/schemas/adopt
 import { prepareMedia, discardUpload, type MediaData } from '#lib/server/media/mutations.ts';
 import { createAdoptionAction } from '#lib/server/adoptions/actions.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
+import { addCatNoteAction, deleteCatNoteAction, notesByCat } from '#lib/server/cats/notes.ts';
 import { attachBlacklist, findActiveBlacklists } from '#lib/server/accountStatus.ts';
 import { updateForm, rejectForm, markFormInProgress } from '#lib/server/forms/mutations.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
@@ -131,8 +132,12 @@ export const load: PageServerLoad = async ({ locals }) => {
 			cats.flatMap((cat) => (cat.sosId ? [cat.sosId] : [])),
 			user
 		);
+		// Les notes internes : tout chat de cette page est le sien, ou elle est admin ou
+		// communication. Les trois peuvent lire ses notes (canUseCatNotes)
+		const notes = await notesByCat(cats.map((cat) => cat.id));
 		const catsWithOwnership = cats.map((cat) => ({
 			...cat,
+			notes: notes.get(cat.id) ?? [],
 			sos: cat.sosId ? (sosById.get(cat.sosId) ?? null) : null,
 			forms: cat.forms.map((form) => attachBlacklist(form, blacklists)),
 			adopterBlacklist: blacklists.get(adopterEmail(cat)?.trim().toLowerCase() ?? '') ?? null,
@@ -624,6 +629,9 @@ export const actions: Actions = {
 	createAdoption: createAdoptionAction,
 	// Depuis la carte Adoptant (admin uniquement)
 	addToBlacklist: addToBlacklistAction,
+	// Les notes internes d'un chat
+	addCatNote: addCatNoteAction,
+	deleteCatNote: deleteCatNoteAction,
 
 	finalizeAdoption: async ({ request, locals }) => {
 		if (!locals.user) {
