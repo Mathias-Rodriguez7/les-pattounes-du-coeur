@@ -32,6 +32,11 @@
 		 * une date à venir (rappel de vaccin) passe la sienne
 		 */
 		maxValue?: Date;
+		/**
+		 * Le mois affiché à l'ouverture quand aucune date n'est choisie (par défaut : la dernière
+		 * date permise). Ex. : la fin d'un relais s'ouvre sur le mois de son début
+		 */
+		openOn?: Date;
 	}
 
 	const {
@@ -42,7 +47,8 @@
 		label = 'Date d’anniversaire',
 		required = false,
 		minValue = yearsAgo(CAT_MAX_YEARS),
-		maxValue
+		maxValue,
+		openOn
 	}: Props = $props();
 
 	const toCalendarDate = (date: Date) =>
@@ -58,7 +64,7 @@
 	// Une date de naissance d'adulte s'ouvre ainsi sur « il y a 18 ans », pas sur aujourd'hui (grisé)
 	let placeholder = $state<CalendarDateType | undefined>(undefined);
 	$effect(() => {
-		if (open) placeholder = calendarValue ?? calendarMax;
+		if (open) placeholder = calendarValue ?? (openOn ? toCalendarDate(openOn) : calendarMax);
 	});
 
 	// Se recalcule quand `value` change, mais l'utilisateur peut la modifier via le calendrier

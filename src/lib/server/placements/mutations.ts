@@ -5,7 +5,7 @@ import {
 	type CreatePlacementInput,
 	type UpdatePlacementInput
 } from '../../schemas/placement';
-import { placementHasDates } from '#lib/constants/placement.ts';
+import { placementHasDates, placementHasEndDate } from '#lib/constants/placement.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 
 // ==========================================
@@ -35,7 +35,8 @@ export async function createPlacement(input: CreatePlacementInput) {
 				status,
 				// Dates uniquement pour un placement réel (classique ou relais)
 				startDate: placementHasDates(type) ? (startDate ?? new Date()) : null,
-				endDate: placementHasDates(type) ? (endDate ?? null) : null
+				// Une date de fin seulement pour un relais (une FA classique : à sa fin, automatiquement)
+				endDate: placementHasEndDate(type) ? (endDate ?? null) : null
 			},
 			include: {
 				cat: true,
@@ -155,6 +156,9 @@ export async function updatePlacement(placementId: string, input: UpdatePlacemen
 
 	if (!placementHasDates(finalType)) {
 		data.startDate = null;
+		data.endDate = null;
+	} else if (!placementHasEndDate(finalType)) {
+		// Un placement classique en cours n'a pas de date de fin (seul un relais en a une)
 		data.endDate = null;
 	}
 

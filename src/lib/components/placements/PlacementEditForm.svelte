@@ -15,7 +15,8 @@
 	import {
 		PLACEMENT_STATUS,
 		PLACEMENT_TYPE_OPTIONS,
-		placementHasDates
+		placementHasDates,
+		placementHasEndDate
 	} from '#lib/constants/placement.ts';
 
 	interface Props {
@@ -59,6 +60,13 @@
 	});
 
 	const showDates = $derived(placementHasDates(type));
+	// La date de fin : seulement pour un relais (une FA classique finit par l'adoption)
+	const showEndDate = $derived(placementHasEndDate(type));
+
+	// La fin d'un relais vient après son début : un début déplacé après la fin efface la fin
+	$effect(() => {
+		if (startDate && endDate && endDate < startDate) endDate = undefined;
+	});
 
 	// Une proposition qui devient un placement classique ou relais commence aujourd'hui
 	$effect(() => {
@@ -149,13 +157,17 @@
 						maxValue={placementMax}
 					/>
 
-					<DatePicker
-						name="endDate"
-						value={endDate}
-						onSelect={(date) => (endDate = date)}
-						label="Date de fin"
-						maxValue={placementMax}
-					/>
+					{#if showEndDate}
+						<DatePicker
+							name="endDate"
+							value={endDate}
+							onSelect={(date) => (endDate = date)}
+							label="Date de fin du relais"
+							minValue={startDate}
+							openOn={startDate}
+							maxValue={placementMax}
+						/>
+					{/if}
 				</div>
 			{/if}
 

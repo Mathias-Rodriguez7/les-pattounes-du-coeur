@@ -76,3 +76,11 @@ export const PLACEMENT_TYPES_WITH_DATES: readonly PlacementType[] = ['LONG', 'SH
 export function placementHasDates(type: string | null | undefined): boolean {
 	return PLACEMENT_TYPES_WITH_DATES.includes(type as PlacementType);
 }
+
+/**
+ * Seul un relais a une date de fin prévue (signalement n°16). Un placement classique se termine
+ * par une adoption ou un autre placement : sa fin est posée à ce moment-là, automatiquement
+ */
+export function placementHasEndDate(type: string | null | undefined): boolean {
+	return type === 'SHORT';
+}
