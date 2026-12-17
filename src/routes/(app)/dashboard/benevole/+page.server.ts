@@ -113,7 +113,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 								id: true,
 								name: true,
 								status: true,
+								// La FA où est le chat en ce moment (classique d'abord, puis un relais)
 								placements: {
+									where: { status: { in: ['ACTIVE', 'PAUSED'] } },
+									orderBy: { type: 'asc' },
 									include: {
 										host: {
 											include: {

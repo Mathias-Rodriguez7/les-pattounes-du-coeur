@@ -118,8 +118,12 @@ export async function createAdoption(
 
 		// 7. Le chat quitte sa famille d'accueil
 		await tx.placement.updateMany({
-			where: { catId: input.catId, status: { in: ['ACTIVE', 'BREAK'] } },
-			data: { status: 'STOP', endDate: today }
+			// Et ses propositions ou transferts en cours sont clos
+			where: {
+				catId: input.catId,
+				status: { in: ['PROPOSED', 'TRANSFER', 'ACTIVE', 'PAUSED'] }
+			},
+			data: { status: 'ENDED', endDate: today }
 		});
 
 		// 8. La demande liée (s'il y en a une) est acceptée, et garde le chat adopté.

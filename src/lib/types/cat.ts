@@ -201,7 +201,8 @@ export const catPublicSelect = {
 	...catListSelect,
 	color: true,
 	hairLength: true,
-	origin: true,
+	// Pas la provenance (origin) : texte libre interne (« trouvé rue… », « abandonné par… »),
+	// jamais affiché sur le site, donc jamais envoyé au navigateur
 	isOkCat: true,
 	isOkDog: true,
 	isOkChild: true,

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { keepDraft } from '#lib/forms/draft.ts';
 	import { setAutofill } from '#lib/forms/autofill.ts';
 	import { toast } from 'svelte-sonner';
 	import { get } from 'svelte/store';
@@ -37,6 +38,7 @@
 		validators: zod4Client(colabPublicForm),
 		onResult({ result }) {
 			if (result.type === 'success') {
+				draft.clear();
 				// Pas de message : la fenêtre affiche « Et maintenant ? » (onSuccess)
 				form.reset();
 				onSuccess?.();
@@ -54,6 +56,9 @@
 	});
 
 	const { form: formData, enhance, errors, delayed } = form;
+
+	// Brouillon gardé dans l'onglet pendant la saisie (lib/forms/draft.ts)
+	const draft = keepDraft('partenariat', formData);
 
 	function validateCurrentStep(): boolean {
 		const schema = step === 1 ? colabStep1Schema : colabStep2Schema;

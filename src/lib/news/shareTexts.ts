@@ -1,4 +1,4 @@
-import { catParam } from '#lib/cats/catParam.ts';
+import { catPath } from '#lib/cats/catParam.ts';
 import type { NewsFull } from '#lib/types/news.ts';
 import { formatAge } from '#lib/utils/age.ts';
 
@@ -146,9 +146,9 @@ function body(news: NewsFull): string {
 	return excerpt(news.content);
 }
 
-/** L'adresse de la fiche d'un chat sur le site (la page Adoptions l'ouvre directement) */
+/** L'adresse de la page d'un chat sur le site (/adoptions/chat/C2511004) */
 export function catUrl(origin: string, cat: { id: string; catNumber: string | null }): string {
-	return `${origin.replace(/\/+$/, '')}/adoptions/chat?cat=${encodeURIComponent(catParam(cat))}`;
+	return `${origin.replace(/\/+$/, '')}${catPath(cat)}`;
 }
 
 const SEX_LABEL: Record<string, string> = { MALE: 'Mâle', FEMALE: 'Femelle' };

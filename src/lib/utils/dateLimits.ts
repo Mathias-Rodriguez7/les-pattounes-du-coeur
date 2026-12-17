@@ -17,6 +17,14 @@ export function yearsAgo(years: number, from: Date = new Date()): Date {
 	return date;
 }
 
+/** Le même jour, dans `years` ans, à minuit (heure locale) */
+export function yearsAhead(years: number, from: Date = new Date()): Date {
+	return yearsAgo(-years, from);
+}
+
+/** Un placement se prépare à l'avance (FA trouvée, date convenue) : jusqu'à 2 ans plus tard */
+export const PLACEMENT_YEARS_AHEAD = 2;
+
 /** Une date liée à un chat (naissance, maladie…) : pas avant la limite. Rien = accepté */
 export function isWithinCatYears(date: Date | null | undefined, from: Date = new Date()): boolean {
 	return date == null || date >= yearsAgo(CAT_MAX_YEARS, from);

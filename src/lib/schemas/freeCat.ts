@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { SexCat, SterilizationPayer } from '@prisma/client';
-import { CAT_NUMBER_FORMAT_MESSAGE, catNumberRegex } from '#lib/schemas/cat.ts';
+import {
+	CAT_NUMBER_FORMAT_MESSAGE,
+	catNumberRegex,
+	FREE_CAT_NUMBER_FORMAT_MESSAGE,
+	freeCatNumberRegex
+} from '#lib/schemas/cat.ts';
 import { ASSO_CAT_STATUSES } from '#lib/constants/freeCat.ts';
 import {
 	coordinatesMessage,
@@ -16,14 +21,22 @@ const optionalCatNumber = z.preprocess(
 	z.string().trim().regex(catNumberRegex, CAT_NUMBER_FORMAT_MESSAGE).nullish()
 );
 
+// Le numéro du chat libre (L + AA + MM + NNN) : obligatoire, saisi à la main
+const freeCatNumber = z
+	.string('Le numéro du chat libre est obligatoire')
+	.trim()
+	.min(1, 'Le numéro du chat libre est obligatoire')
+	.regex(freeCatNumberRegex, FREE_CAT_NUMBER_FORMAT_MESSAGE);
+
 /** Ce qui se modifie après la création : le chat, qui paye, le relâchage, le nourrisseur */
 const freeCatShape = {
 	sex: z.enum(SexCat, 'Choisissez le sexe'),
 	// L'identification est facultative : une puce OU un tatouage, et son numéro
 	identificationKind: z.preprocess(emptyToNull, z.enum(['CHIP', 'TATTOO']).nullish()),
 	identificationNumber: optionalText(50),
-	// Le N° Pattounes : obligatoire seulement si l'asso paye la stérilisation
-	catNumber: optionalCatNumber,
+	// Son numéro de chat libre (L…) : obligatoire. Pour un ancien chat libre, passé en asso,
+	// c'est son ancien numéro L (son numéro C se modifie avec la fiche du chat)
+	freeNumber: freeCatNumber,
 
 	payer: z.enum(SterilizationPayer, 'Choisissez qui paye la stérilisation'),
 	payerOther: optionalText(255),
@@ -39,7 +52,6 @@ const freeCatShape = {
 type FreeCatRules = {
 	payer: SterilizationPayer;
 	payerOther?: string | null;
-	catNumber?: string | null;
 	identificationKind?: 'CHIP' | 'TATTOO' | null;
 	identificationNumber?: string | null;
 	address?: string | null;
@@ -50,13 +62,6 @@ type FreeCatRules = {
 
 /** Les règles entre les champs, communes à la création et à la modification */
 function checkFreeCat(data: FreeCatRules, ctx: z.RefinementCtx) {
-	if (data.payer === 'ASSO' && !data.catNumber) {
-		ctx.addIssue({
-			code: 'custom',
-			path: ['catNumber'],
-			message: 'Obligatoire quand l’asso paye la stérilisation'
-		});
-	}
 	if (data.payer === 'OTHER' && !data.payerOther) {
 		ctx.addIssue({ code: 'custom', path: ['payerOther'], message: 'Indiquez qui paye' });
 	}
@@ -118,7 +123,8 @@ export const updateFreeCatSchema = z
 export const convertFreeCatSchema = z.object({
 	catId: z.uuid('Chat invalide'),
 	status: z.enum(ASSO_CAT_STATUSES, 'Choisissez le statut'),
-	// Obligatoire si le chat n'en a pas encore (vérifié par l'action, qui lit le chat en base)
+	// Son nouveau numéro C : obligatoire si le chat a un numéro L (vérifié par l'action, qui lit
+	// le chat en base). Son numéro L est gardé dans ses infos de chat libre
 	catNumber: optionalCatNumber
 });
 

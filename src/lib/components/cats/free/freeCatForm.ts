@@ -9,7 +9,8 @@ export type FreeCatFormFields = {
 	sex: string;
 	identificationKind: IdentificationChoice;
 	identificationNumber: string;
-	catNumber: string;
+	/** Le numéro de chat libre (L…), ou l'ancien numéro L d'un chat passé en asso */
+	freeNumber: string;
 	payer: string;
 	payerOther: string;
 	address: string;
@@ -28,7 +29,7 @@ export function emptyFreeCatFields(): FreeCatFormFields {
 		sex: '',
 		identificationKind: 'NONE',
 		identificationNumber: '',
-		catNumber: '',
+		freeNumber: '',
 		payer: '',
 		payerOther: '',
 		address: '',
@@ -55,7 +56,8 @@ export function freeCatFieldsFrom(cat: CatFull): FreeCatFormFields {
 		sex: cat.sex,
 		identificationKind,
 		identificationNumber: cat.chipId ?? cat.tattooId ?? '',
-		catNumber: cat.catNumber ?? '',
+		// Encore libre : son numéro de suivi ; passé en asso : son ancien numéro L
+		freeNumber: (cat.status === 'FREE' ? cat.catNumber : info?.freeNumber) ?? '',
 		payer: info?.payer ?? '',
 		payerOther: info?.payerOther ?? '',
 		address: info?.address ?? '',

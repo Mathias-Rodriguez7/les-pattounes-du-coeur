@@ -761,11 +761,11 @@ function flexiblePreferences() {
 const rejectedNote = (date: Date, reason: string) =>
 	`Refusée le ${date.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })} : ${reason}`;
 
-/** Format CAAMMnnn : C + année + mois d'ARRIVÉE + numéro d'ordre */
-function catNumber(arrivedAt: Date, sequence: number) {
+/** Format CAAMMnnn (LAAMMnnn pour un chat libre) : C + année + mois d'ARRIVÉE + numéro d'ordre */
+function catNumber(arrivedAt: Date, sequence: number, prefix: 'C' | 'L' = 'C') {
 	const year = String(arrivedAt.getFullYear() % 100).padStart(2, '0');
 	const month = String(arrivedAt.getMonth() + 1).padStart(2, '0');
-	return `C${year}${month}${String(sequence).padStart(3, '0')}`;
+	return `${prefix}${year}${month}${String(sequence).padStart(3, '0')}`;
 }
 
 /** L'âge (en mois) selon le statut : beaucoup de chatons à sociabiliser, des adultes libres… */
@@ -1423,7 +1423,7 @@ async function main() {
 		const cat = await prisma.cat.create({
 			data: {
 				name: pick(CAT_NAMES),
-				catNumber: catNumber(arrivedAt, i + 1),
+				catNumber: catNumber(arrivedAt, i + 1, status === 'FREE' ? 'L' : 'C'),
 				// Un jeune chaton pas encore vu par le véto : sexe pas toujours certain
 				sex: !sterilizedAt && ageMonths < 4 && randomBool(0.4) ? 'UNKNOWN' : sex,
 				birthDate,
@@ -1449,6 +1449,18 @@ async function main() {
 				isIdentify,
 				// Numéro de puce français : 250 + 12 chiffres
 				chipId: isIdentify ? `250269${faker.string.numeric(9)}` : null,
+				// Chat libre : ses infos (qui paye, lieu de relâchage, nourrisseur), comme dans l'app.
+				// Son numéro de suivi est un numéro L (ci-dessus)
+				...(status === 'FREE' && {
+					freeInfo: {
+						create: {
+							payer: pick(['ASSO', 'MONTPELLIER', 'JUVIGNAC', 'LATTES'] as const),
+							...fakeAddress(),
+							feederName: `${faker.person.firstName()} ${faker.person.lastName()} (démo)`,
+							feederContact: frenchMobile()
+						}
+					}
+				}),
 				createdAt: arrivedAt
 			}
 		});
@@ -1556,8 +1568,8 @@ async function main() {
 				data: {
 					catId: cat.id,
 					hostId: host.id,
-					// Séjour terminé : STOP avec une date de fin. En cours : ACTIVE, sans fin
-					status: end ? 'STOP' : 'ACTIVE',
+					// Séjour terminé : ENDED avec une date de fin. En cours : ACTIVE (en place), sans fin
+					status: end ? 'ENDED' : 'ACTIVE',
 					type,
 					startDate: start,
 					endDate: end
@@ -2185,7 +2197,7 @@ async function main() {
 		(await prisma.host.findFirst({
 			where: {
 				id: { in: hosts.slice(0, 10).map((host) => host.id) },
-				placements: { some: { status: { in: ['ACTIVE', 'BREAK'] }, type: { not: 'PROPOSAL' } } }
+				placements: { some: { status: { in: ['ACTIVE', 'PAUSED'] } } }
 			},
 			select: { id: true, profil: { select: { firstName: true, lastName: true } } }
 		})) ??
@@ -2259,7 +2271,7 @@ async function main() {
 	const homelessCats = await prisma.cat.findMany({
 		where: {
 			status: { in: ['AVAILABLE', 'SOCIALIZE'] },
-			placements: { none: { status: { in: ['ACTIVE', 'BREAK'] } } }
+			placements: { none: { status: { in: ['ACTIVE', 'PAUSED', 'TRANSFER'] } } }
 		},
 		select: { id: true },
 		take: 2
@@ -2269,21 +2281,53 @@ async function main() {
 		select: { id: true },
 		take: 4
 	});
-	const proposalPlan: { cat: number; host: number; days: number }[] = [
-		{ cat: 0, host: 0, days: 6 },
-		{ cat: 0, host: 1, days: 4 },
-		{ cat: 0, host: 2, days: 1 },
-		{ cat: 1, host: 3, days: 5 }
+	// Le 2e chat : une FA a accepté, le chat est en transfert. Le type : 7 sur 10 classiques
+	const proposalPlan: {
+		cat: number;
+		host: number;
+		days: number;
+		status: 'PROPOSED' | 'TRANSFER';
+	}[] = [
+		{ cat: 0, host: 0, days: 6, status: 'PROPOSED' },
+		{ cat: 0, host: 1, days: 4, status: 'PROPOSED' },
+		{ cat: 0, host: 2, days: 1, status: 'PROPOSED' },
+		{ cat: 1, host: 3, days: 5, status: 'PROPOSED' },
+		{ cat: 1, host: 0, days: 3, status: 'TRANSFER' }
 	];
-	for (const { cat, host, days } of proposalPlan) {
+	for (const { cat, host, days, status } of proposalPlan) {
 		if (!homelessCats[cat] || !freeHosts[host]) continue;
 		await prisma.placement.create({
 			data: {
 				catId: homelessCats[cat].id,
 				hostId: freeHosts[host].id,
-				type: 'PROPOSAL',
-				status: 'ACTIVE',
+				type: randomBool(0.7) ? 'LONG' : 'SHORT',
+				status,
 				createdAt: daysAgo(days)
+			}
+		});
+	}
+
+	// Une FA classique partie en vacances : son placement est en pause, le chat est allé en
+	// relais chez une autre FA, et ce relais vient de se terminer (tâche C8 : « Reprendre »)
+	const pausedClassic = await prisma.placement.findFirst({
+		where: { type: 'LONG', status: 'ACTIVE', cat: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } } },
+		select: { id: true, catId: true, hostId: true }
+	});
+	const relayHost = freeHosts.find((host) => host.id !== pausedClassic?.hostId);
+	if (pausedClassic && relayHost) {
+		await prisma.placement.update({
+			where: { id: pausedClassic.id },
+			data: { status: 'PAUSED', pauseStart: daysAgo(16), pauseEnd: daysAgo(2) }
+		});
+		await prisma.placement.create({
+			data: {
+				catId: pausedClassic.catId,
+				hostId: relayHost.id,
+				type: 'SHORT',
+				status: 'ENDED',
+				startDate: daysAgo(16),
+				endDate: daysAgo(2),
+				replacesId: pausedClassic.id
 			}
 		});
 	}
@@ -2602,7 +2646,7 @@ async function main() {
 		`  - Adoptions : ${adoptionsByStatus.map((a) => `${a.status} ${a._count}`).join(', ')}`
 	);
 	console.log(
-		`  - Séjours en FA : ${await prisma.placement.count()} (dont ${await prisma.placement.count({ where: { status: 'ACTIVE' } })} en cours)`
+		`  - Séjours en FA : ${await prisma.placement.count()} (dont ${await prisma.placement.count({ where: { status: { in: ['ACTIVE', 'PAUSED'] } } })} en cours)`
 	);
 	console.log(
 		`  - Soins : ${await prisma.care.count()}, maladies : ${await prisma.sickness.count()}`

@@ -29,7 +29,16 @@
 	const MAX_DOCUMENTS = 5;
 
 	let open = $state(false);
-	let type = $state('CONTROL');
+	// Les soins faits pendant la visite (un ou plusieurs) : chacun aura sa ligne, avec la même date,
+	// le même véto et les mêmes documents
+	let types = $state<string[]>([]);
+	let typesError = $state('');
+	const hasVaccine = $derived(types.includes('VACCINE'));
+
+	function toggleType(value: string) {
+		types = types.includes(value) ? types.filter((t) => t !== value) : [...types, value];
+		typesError = '';
+	}
 	let date = $state<Date | undefined>(new Date());
 	// Vaccin : la date du rappel (facultative) ; une tâche prévient la bénévole 14 jours avant
 	let nextDueDate = $state<Date | undefined>(undefined);
@@ -52,7 +61,8 @@
 	]);
 
 	function resetForm() {
-		type = 'CONTROL';
+		types = [];
+		typesError = '';
 		date = new Date();
 		nextDueDate = undefined;
 		reason = '';
@@ -70,6 +80,12 @@
 	});
 
 	const handleEnhance: SubmitFunction = async ({ formData, cancel }) => {
+		if (types.length === 0) {
+			typesError = 'Choisissez au moins un soin';
+			toast.error('Choisissez au moins un soin');
+			cancel();
+			return;
+		}
 		submitting = true;
 
 		// Les PDF (facultatifs) partent un par un vers S3, puis chaque clé rejoint le formulaire
@@ -96,7 +112,7 @@
 			submitting = false;
 
 			if (result.type === 'success') {
-				toast.success('Soin ajouté');
+				toast.success((result.data?.message as string) ?? 'Soin ajouté');
 				open = false;
 				await update();
 			} else if (result.type === 'failure') {
@@ -122,7 +138,7 @@
 
 	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-lg lg:max-w-2xl">
 		<Dialog.Header>
-			<Dialog.Title>Ajouter un soin</Dialog.Title>
+			<Dialog.Title>Ajouter une visite chez le vétérinaire</Dialog.Title>
 			<Dialog.Description>
 				Les documents du véto (ordonnance, facture…) restent privés : seules les bénévoles
 				connectées pourront les ouvrir.
@@ -138,20 +154,49 @@
 		>
 			<input type="hidden" name="catId" value={catId} />
 
-			<!-- Type + date -->
+			<!-- Les soins de la visite : un clic coche ou décoche (plusieurs possibles) -->
+			<fieldset class="grid gap-2">
+				<legend class="mb-2 text-sm font-medium">
+					Soins faits pendant la visite <span class="text-destructive" aria-hidden="true">*</span>
+				</legend>
+				<div class="flex flex-wrap gap-2">
+					{#each CAT_CARE_TYPE_OPTIONS as option (option.value)}
+						<Button
+							type="button"
+							size="sm"
+							variant={types.includes(option.value) ? 'default' : 'outline'}
+							class="rounded-2xl"
+							aria-pressed={types.includes(option.value)}
+							onclick={() => toggleType(option.value)}
+							disabled={submitting}
+						>
+							{option.label}
+						</Button>
+					{/each}
+				</div>
+				{#each types as value (value)}
+					<input type="hidden" name="types" {value} />
+				{/each}
+				{#if typesError}
+					<p class="text-xs text-destructive">{typesError}</p>
+				{:else if types.length > 1}
+					<p class="text-xs text-muted-foreground">
+						{types.length} soins : chacun sera enregistré sur sa ligne, avec la même date, le même vétérinaire
+						et les mêmes documents.
+					</p>
+				{/if}
+			</fieldset>
+
+			<!-- Date (+ rappel pour un vaccin) -->
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<SelectField
-					id="care-type"
-					name="type"
-					label="Type de soin"
-					options={CAT_CARE_TYPE_OPTIONS}
-					bind:value={type}
-					required
+				<DatePicker
+					name="date"
+					label="Date de la visite"
+					value={date}
+					onSelect={(d) => (date = d)}
 				/>
 
-				<DatePicker name="date" label="Date du soin" value={date} onSelect={(d) => (date = d)} />
-
-				{#if type === 'VACCINE'}
+				{#if hasVaccine}
 					<!-- Une date à venir : de demain à 3 ans (le rappel d'un vaccin est au plus annuel) -->
 					<div class="grid gap-1">
 						<DatePicker

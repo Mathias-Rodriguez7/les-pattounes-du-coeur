@@ -132,6 +132,12 @@
 						<dt class="text-muted-foreground">Gestionnaire</dt>
 						<dd class="text-right">{managers.join(', ') || '—'}</dd>
 					</div>
+					{#if info.freeNumber}
+						<div class="flex justify-between gap-2">
+							<dt class="text-muted-foreground">N° chat libre</dt>
+							<dd>{info.freeNumber}</dd>
+						</div>
+					{/if}
 					{#if info.convertedAt}
 						<div class="flex justify-between gap-2">
 							<dt class="text-muted-foreground">Passé en asso</dt>

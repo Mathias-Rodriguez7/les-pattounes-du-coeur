@@ -72,11 +72,11 @@ const addMonths = (date: Date, months: number) => {
 const monthsAgo = (months: number) => addMonths(now, -months);
 const TRIAL_MONTHS = 6;
 
-/** Format CAAMMnnn : C + année + mois d'arrivée + numéro d'ordre */
-function catNumber(arrivedAt: Date, sequence: number) {
+/** Format CAAMMnnn (LAAMMnnn pour un chat libre) : C + année + mois d'arrivée + numéro d'ordre */
+function catNumber(arrivedAt: Date, sequence: number, prefix: 'C' | 'L' = 'C') {
 	const year = String(arrivedAt.getFullYear() % 100).padStart(2, '0');
 	const month = String(arrivedAt.getMonth() + 1).padStart(2, '0');
-	return `C${year}${month}${String(sequence).padStart(3, '0')}`;
+	return `${prefix}${year}${month}${String(sequence).padStart(3, '0')}`;
 }
 
 /** « Hélène » → « helene » : pour fabriquer des emails lisibles */
@@ -634,7 +634,7 @@ async function main() {
 				hairLength: 'SHORT',
 				isDeworming: true,
 				...data,
-				catNumber: catNumber(arrivedAt, catSequence),
+				catNumber: catNumber(arrivedAt, catSequence, data.status === 'FREE' ? 'L' : 'C'),
 				createdAt: arrivedAt
 			}
 		});
@@ -661,7 +661,7 @@ async function main() {
 	/** Un séjour en FA terminé */
 	const pastStay = (catId: string, hostId: string, startDate: Date, endDate: Date) =>
 		prisma.placement.create({
-			data: { catId, hostId, status: 'STOP', type: 'LONG', startDate, endDate }
+			data: { catId, hostId, status: 'ENDED', type: 'LONG', startDate, endDate }
 		});
 
 	/** Un soin (nextDueDate : la date du rappel d'un vaccin) */
@@ -756,16 +756,17 @@ async function main() {
 		{ volunteerIds: [lea.id], photos: 2 }
 	);
 	await care(noisette.id, 'VACCINE', daysAgo(8), 'Primo-vaccination typhus/coryza');
-	for (const [hostId, days] of [
-		[claire.id, 6],
-		[sophie.id, 4]
+	// Proposée à deux FA : un placement classique chez l'une, un relais chez l'autre
+	for (const [hostId, days, type] of [
+		[claire.id, 6, 'LONG'],
+		[sophie.id, 4, 'SHORT']
 	] as const) {
 		await prisma.placement.create({
 			data: {
 				catId: noisette.id,
 				hostId,
-				type: 'PROPOSAL',
-				status: 'ACTIVE',
+				type,
+				status: 'PROPOSED',
 				createdAt: daysAgo(days)
 			}
 		});
@@ -1111,7 +1112,7 @@ async function main() {
 		data: {
 			catId: sesame.id,
 			hostId: sophie.id,
-			status: 'STOP',
+			status: 'ENDED',
 			type: 'SHORT',
 			startDate: daysAgo(40),
 			endDate: daysAgo(30)

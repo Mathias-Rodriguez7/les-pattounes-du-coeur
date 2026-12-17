@@ -1,6 +1,7 @@
 // src/lib/server/cron/index.ts
 import cron from 'node-cron';
 import { endFinishedBreaks, startScheduledBreaks } from './updateHostVolunteerStatus';
+import { endFinishedRelays } from '#lib/server/placements/mutations.ts';
 import { generateCatsNews } from '#lib/server/news/catsNews.ts';
 import { applyRetention, describeReport } from '#lib/server/retention/run.ts';
 import { RETENTION_APPLY } from '$app/env/private';
@@ -21,6 +22,10 @@ async function run(name: string, task: () => Promise<unknown>) {
 async function updateBreaks() {
 	await endFinishedBreaks();
 	await startScheduledBreaks();
+	// Les relais dont la date de fin est passée se terminent tout seuls ; la FA classique reste
+	// en pause, et la tâche C8 rappelle de faire « Reprendre »
+	const relays = await endFinishedRelays();
+	if (relays > 0) console.log(`⏰ [cron] ${relays} relais terminé(s)`);
 }
 
 export function startCrons() {
@@ -29,7 +34,8 @@ export function startCrons() {
 	if (globalThis.__cronsStarted) return;
 	globalThis.__cronsStarted = true;
 
-	// Tous les jours à 3 h : fin des pauses (FA et bénévoles), puis début des pauses prévues
+	// Tous les jours à 3 h : fin des pauses (FA et bénévoles), puis début des pauses prévues,
+	// puis fin des relais
 	cron.schedule('0 3 * * *', () => run('Pauses', updateBreaks), { timezone: TIMEZONE });
 
 	// Le dimanche à 8 h : News chats de la semaine (aucune si aucun candidat)

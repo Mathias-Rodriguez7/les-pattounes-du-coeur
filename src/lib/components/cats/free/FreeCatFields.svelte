@@ -42,7 +42,6 @@
 		{ value: 'NONE', label: 'Aucune' },
 		...IDENTIFICATION_KIND_OPTIONS
 	];
-	const catNumberRequired = $derived(fields.payer === 'ASSO');
 	// Avec un point GPS, le lieu et la ville deviennent facultatifs (un parking n'a pas d'adresse)
 	const hasGps = $derived(fields.latitude != null && fields.longitude != null);
 </script>
@@ -66,14 +65,15 @@
 				/>
 				{#if error('sex')}<p class="mt-1 text-xs text-destructive">{error('sex')}</p>{/if}
 			</div>
+			<!-- Son numéro de suivi de chat libre : L + AA + MM + NNN -->
 			<InputField
-				id="{idPrefix}catNumber"
-				name="catNumber"
-				label={catNumberRequired ? 'N° Pattounes (asso payeuse)' : 'N° Pattounes (facultatif)'}
-				placeholder="C2511004"
-				bind:value={fields.catNumber}
-				error={error('catNumber')}
-				required={catNumberRequired}
+				id="{idPrefix}freeNumber"
+				name="freeNumber"
+				label="N° chat libre"
+				placeholder="L2601001"
+				bind:value={fields.freeNumber}
+				error={error('freeNumber')}
+				required
 				size="sm"
 				{disabled}
 			/>

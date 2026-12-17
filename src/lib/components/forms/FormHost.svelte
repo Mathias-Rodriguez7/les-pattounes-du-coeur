@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { keepDraft } from '#lib/forms/draft.ts';
 	import { page } from '$app/state';
 	import { setAutofill } from '#lib/forms/autofill.ts';
 	import KnownPersonSummary from './KnownPersonSummary.svelte';
@@ -56,6 +57,7 @@
 		validators: zod4Client(hostFormSchema),
 		onResult({ result }) {
 			if (result.type === 'success') {
+				draft.clear();
 				// Pas de message : la fenêtre affiche « Et maintenant ? » (onSuccess)
 				birthDate = undefined;
 				form.reset();
@@ -75,6 +77,11 @@
 	});
 
 	const { form: formData, enhance, errors, delayed } = form;
+
+	// Brouillon gardé dans l'onglet pendant la saisie (lib/forms/draft.ts)
+	const draft = keepDraft('famille-accueil', formData, (data) => {
+		if (data.birthDate) birthDate = new Date(String(data.birthDate));
+	});
 
 	// Validation par étape + affichage des erreurs
 	function validateCurrentStep(): boolean {

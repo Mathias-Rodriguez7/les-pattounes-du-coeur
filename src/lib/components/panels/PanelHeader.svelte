@@ -83,7 +83,8 @@
 			<!-- 1. Le nom, et le crayon toujours à droite -->
 			<div class="flex items-start gap-2">
 				<div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-					<Card.Title class="min-w-0 truncate text-xl sm:text-2xl" {title}>{title}</Card.Title>
+					<!-- À la ligne plutôt que coupé (…) : sur téléphone, pas de survol pour lire la suite -->
+					<Card.Title class="min-w-0 text-xl wrap-break-word sm:text-2xl">{title}</Card.Title>
 					{@render titleExtra?.()}
 				</div>
 				{#if onEdit}

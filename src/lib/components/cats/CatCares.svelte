@@ -25,6 +25,7 @@
 	icon={CAT_SECTION_CONFIG.cares.icon}
 	title="{CAT_SECTION_CONFIG.cares.label} ({cares.length})"
 	color={CAT_SECTION_CONFIG.cares.color}
+	collapsible
 >
 	{#snippet action()}
 		{#if canManage}

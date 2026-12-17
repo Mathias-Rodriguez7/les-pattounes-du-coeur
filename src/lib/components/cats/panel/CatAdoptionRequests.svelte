@@ -1,13 +1,15 @@
 <script lang="ts">
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import ContactTile from './ContactTile.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
+	import { formatDateNum } from '#lib/utils/date.ts';
+	import { truncate } from '#lib/utils/string.ts';
 	import type { AdoptionFormJson, FormWithBlacklist } from '#lib/types/form.ts';
 
-	// Section « Demandes d'adoption » de la fiche d'un chat : une ligne par demande en attente,
-	// juste de quoi appeler l'adoptant. Le détail s'ouvre avec « Traiter ».
+	// Section « Demandes d'adoption » de la fiche d'un chat : une carte par demande en attente,
+	// comme les cartes Bénévoles et FA (nom, date, Appeler / Écrire). Le détail s'ouvre avec « Traiter ».
 	interface Props {
 		/** Les demandes précises en attente pour ce chat (avec leur éventuelle blacklist) */
 		requests: FormWithBlacklist[];
@@ -19,6 +21,10 @@
 	}
 
 	let { requests, onOpen }: Props = $props();
+
+	// Repliable comme Maladies, Documents, Soins, mais OUVERTE au départ : une demande en attente
+	// est une chose à faire, elle doit se voir
+	let open = $state(true);
 </script>
 
 <!-- Aucune demande : la section n'apparaît pas -->
@@ -27,67 +33,42 @@
 		icon={CAT_SECTION_CONFIG.adoptions.icon}
 		title="Demandes d’adoption ({requests.length})"
 		color="amber"
+		collapsible
+		bind:open
 	>
-		<!-- Une ligne par demande : juste de quoi appeler l'adoptant (détail dans « Traiter ») -->
-		<!-- @container : sur une fiche étroite, le contact passe sous le nom -->
-		<ul
-			class="@container divide-y divide-amber-200 rounded-xl border border-amber-300 bg-amber-100"
-		>
+		<div class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2.5">
 			{#each requests as request (request.id)}
 				{@const answers = request.data as AdoptionFormJson}
-				<li
-					class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-3 py-2 @lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.5fr)_auto]"
+				{@const firstName = answers.firstName ?? ''}
+				<ContactTile
+					badge="Demande"
+					badgeClass="bg-amber-200 text-amber-900"
+					tileClass="border-amber-500 bg-amber-100"
+					{firstName}
+					phone={answers.phone}
+					email={request.email}
+					date="reçue le {formatDateNum(request.createdAt)}"
+					actionsSpace="pr-20"
 				>
-					<p class="flex min-w-0 items-center gap-2 font-semibold">
-						<span class="truncate">
-							{answers.firstName ?? ''}
-							{answers.lastName ?? ''}
-						</span>
+					{#snippet extraBadges()}
 						{#if request.blacklist}
-							<Badge
-								class="shrink-0 bg-red-100 text-xs text-red-700"
-								title={request.blacklist.reason}
-							>
+							<Badge class="bg-red-100 text-xs text-red-700" title={request.blacklist.reason}>
 								Blacklisté
 							</Badge>
 						{/if}
-					</p>
-
-					{#if answers.phone}
-						<div class="col-start-1 flex min-w-0 items-center gap-2 @lg:col-start-auto">
-							<Icon name="phone" iconClass="h-4 w-4 shrink-0 text-muted-foreground" />
-							<a
-								href={`tel:${answers.phone}`}
-								class="text-xs text-blue-500 underline hover:text-primary-text"
-							>
-								{answers.phone}
-							</a>
-						</div>
-					{:else}
-						<span class="col-start-1 text-xs text-muted-foreground @lg:col-start-auto">—</span>
-					{/if}
-
-					<div class="col-start-1 flex min-w-0 items-center gap-2 @lg:col-start-auto">
-						<Icon name="mail" iconClass="h-4 w-4 shrink-0 text-muted-foreground" />
-						<a
-							href={`mailto:${request.email}`}
-							title={request.email}
-							class="truncate text-xs text-blue-500 underline hover:text-primary-text"
-						>
-							{request.email}
-						</a>
-					</div>
-
-					<Button
-						size="sm"
-						variant="outline"
-						class="col-start-2 row-span-3 row-start-1 @lg:col-start-auto @lg:row-span-1 @lg:row-start-auto"
-						onclick={() => onOpen(request.id)}
-					>
-						Traiter
-					</Button>
-				</li>
+					{/snippet}
+					{#snippet name()}
+						{firstName}
+						{answers.lastName ? `${truncate(answers.lastName, 1)}.` : ''}
+					{/snippet}
+					{#snippet actions()}
+						<!-- L'action principale d'une demande : ouvrir son détail pour la traiter -->
+						<Button size="sm" class="rounded-2xl" onclick={() => onOpen(request.id)}>
+							Traiter
+						</Button>
+					{/snippet}
+				</ContactTile>
 			{/each}
-		</ul>
+		</div>
 	</SectionCard>
 {/if}

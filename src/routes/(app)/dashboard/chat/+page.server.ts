@@ -1,18 +1,25 @@
+import { addCareDocumentsAction } from '#lib/server/cares/mutations.ts';
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import prisma from '#lib/server/prisma.ts';
 import { linksTo, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 import { createCat, updateCat, deleteCat } from '#lib/server/cats/mutations.ts';
 import {
-	createPlacements,
-	updatePlacement,
-	deletePlacement
+	acceptPlacementAction,
+	arrivePlacementAction,
+	cancelTransferAction,
+	deletePlacementAction,
+	editPlacementAction,
+	endPlacementAction,
+	pausePlacementAction,
+	proposePlacementAction,
+	refusePlacementAction,
+	resumePlacementAction
 } from '#lib/server/placements/mutations.ts';
-import type { UpdatePlacementInput } from '#lib/schemas/placement.ts';
 import { createSickness, updateSickness, deleteSickness } from '#lib/server/sickness/mutations.ts';
 import { createCatVolunteer, deleteCatVolunteer } from '#lib/server/catVolunteer/mutations.ts';
 import { createCatDocument, deleteCatDocument } from '#lib/server/catDocuments/mutations.ts';
-import { canManageCat, canManagePlacement } from '#lib/server/permissions/cat.ts';
+import { canManageCat } from '#lib/server/permissions/cat.ts';
 import { catFullArgs } from '#lib/types/cat.ts';
 import { hostFullArgs } from '#lib/types/host.ts';
 import { createCare, deleteCare } from '#lib/server/cares/mutations.ts';
@@ -43,6 +50,7 @@ import { finalizeAdoptionSchema, cancelAdoptionSchema } from '#lib/schemas/adopt
 import { prepareMedia, discardUpload, type MediaData } from '#lib/server/media/mutations.ts';
 import { createAdoptionAction } from '#lib/server/adoptions/actions.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
+import { addCatNoteAction, deleteCatNoteAction, notesByCat } from '#lib/server/cats/notes.ts';
 import { attachBlacklist, findActiveBlacklists } from '#lib/server/accountStatus.ts';
 import { updateForm, rejectForm, markFormInProgress } from '#lib/server/forms/mutations.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
@@ -131,8 +139,12 @@ export const load: PageServerLoad = async ({ locals }) => {
 			cats.flatMap((cat) => (cat.sosId ? [cat.sosId] : [])),
 			user
 		);
+		// Les notes internes : tout chat de cette page est le sien, ou elle est admin ou
+		// communication. Les trois peuvent lire ses notes (canUseCatNotes)
+		const notes = await notesByCat(cats.map((cat) => cat.id));
 		const catsWithOwnership = cats.map((cat) => ({
 			...cat,
+			notes: notes.get(cat.id) ?? [],
 			sos: cat.sosId ? (sosById.get(cat.sosId) ?? null) : null,
 			forms: cat.forms.map((form) => attachBlacklist(form, blacklists)),
 			adopterBlacklist: blacklists.get(adopterEmail(cat)?.trim().toLowerCase() ?? '') ?? null,
@@ -184,6 +196,11 @@ export const actions: Actions = {
 
 	// Chats libres : créer, modifier, passer en chat asso
 	createFreeCat: createFreeCatAction,
+	// Le PDF de la stérilisation, joint juste après la création du chat libre
+	addCareDocuments: async (event) => {
+		const result = await addCareDocumentsAction(event);
+		return result.success ? result : fail(400, result);
+	},
 	updateFreeCat: updateFreeCatAction,
 	convertFreeCat: convertFreeCatAction,
 
@@ -228,122 +245,19 @@ export const actions: Actions = {
 	},
 
 	// ==========================================
-	// ACTION: Placement
-	// Mêmes droits que le chat : admin, ou bénévole associée
+	// ACTION: Placement — une action par étape (proposer, accepter, arrivée, pause…)
+	// Seules les admins font avancer un placement : les droits sont vérifiés dans chaque action
 	// ==========================================
-	createPlacement: async ({ request, locals }) => {
-		try {
-			if (!locals.user) {
-				return fail(401, { success: false, error: 'Non autorisé' });
-			}
-
-			const formData = await request.formData();
-
-			const catId = formData.get('catId')?.toString() ?? '';
-			const hostIds = formData.getAll('hostIds').map((v) => v.toString());
-			const type = formData.get('type')?.toString() ?? '';
-			const status = formData.get('status')?.toString() ?? '';
-
-			if (!catId) {
-				return fail(400, { success: false, error: 'catId manquant' });
-			}
-
-			if (hostIds.length === 0) {
-				return fail(400, { success: false, error: 'Aucun hôte sélectionné' });
-			}
-
-			if (!(await canManageCat(locals.user, catId))) {
-				return fail(403, { success: false, error: 'Vous n’avez pas le droit de placer ce chat' });
-			}
-
-			const result = await createPlacements({ catId, hostIds, type, status });
-
-			if (!result.success) {
-				return fail(400, result);
-			}
-
-			return result;
-		} catch (error) {
-			console.error('Erreur createPlacement:', error);
-			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
-		}
-	},
-
-	updatePlacement: async ({ request, locals }) => {
-		try {
-			if (!locals.user) {
-				return fail(401, { success: false, error: 'Non autorisé' });
-			}
-
-			const formData = await request.formData();
-			const placementId = formData.get('placementId')?.toString();
-
-			if (!placementId) {
-				return fail(400, { success: false, error: 'placementId manquant' });
-			}
-
-			// Le chat est lu en base, pas dans le formulaire
-			if (!(await canManagePlacement(locals.user, placementId))) {
-				return fail(403, {
-					success: false,
-					error: 'Vous n’avez pas le droit de modifier ce placement'
-				});
-			}
-
-			// ⚠️ Mêmes noms que les champs de PlacementEditForm (startDate / endDate)
-			const input = {
-				hostId: formData.get('hostId')?.toString() || undefined,
-				type: formData.get('type')?.toString() || undefined,
-				status: formData.get('status')?.toString() || undefined,
-				startDate: formData.get('startDate')?.toString() || null,
-				endDate: formData.get('endDate')?.toString() || null
-			};
-
-			const result = await updatePlacement(placementId, input as UpdatePlacementInput);
-
-			if (!result.success) {
-				return fail(400, result);
-			}
-
-			return result;
-		} catch (error) {
-			console.error('Erreur updatePlacement:', error);
-			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
-		}
-	},
-
-	deletePlacement: async ({ request, locals }) => {
-		try {
-			if (!locals.user) {
-				return fail(401, { success: false, error: 'Non autorisé' });
-			}
-
-			const formData = await request.formData();
-			const placementId = formData.get('placementId')?.toString();
-
-			if (!placementId) {
-				return fail(400, { success: false, error: 'placementId manquant' });
-			}
-
-			if (!(await canManagePlacement(locals.user, placementId))) {
-				return fail(403, {
-					success: false,
-					error: 'Vous n’avez pas le droit de supprimer ce placement'
-				});
-			}
-
-			const result = await deletePlacement(placementId);
-
-			if (!result.success) {
-				return fail(400, result);
-			}
-
-			return result;
-		} catch (error) {
-			console.error('Erreur deletePlacement:', error);
-			return fail(500, { success: false, error: 'Une erreur est survenue. Réessayez.' });
-		}
-	},
+	proposePlacement: proposePlacementAction,
+	acceptPlacement: acceptPlacementAction,
+	refusePlacement: refusePlacementAction,
+	cancelTransfer: cancelTransferAction,
+	arrivePlacement: arrivePlacementAction,
+	pausePlacement: pausePlacementAction,
+	resumePlacement: resumePlacementAction,
+	endPlacement: endPlacementAction,
+	editPlacement: editPlacementAction,
+	deletePlacement: deletePlacementAction,
 
 	// ==========================================
 	// ACTION: Sickness
@@ -624,6 +538,9 @@ export const actions: Actions = {
 	createAdoption: createAdoptionAction,
 	// Depuis la carte Adoptant (admin uniquement)
 	addToBlacklist: addToBlacklistAction,
+	// Les notes internes d'un chat
+	addCatNote: addCatNoteAction,
+	deleteCatNote: deleteCatNoteAction,
 
 	finalizeAdoption: async ({ request, locals }) => {
 		if (!locals.user) {

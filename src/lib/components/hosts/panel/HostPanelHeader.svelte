@@ -1,5 +1,6 @@
 <script lang="ts">
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
+	import { isInHome } from '#lib/constants/placement.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import BlacklistBadge from '#lib/components/blacklist/BlacklistBadge.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -43,12 +44,8 @@
 		BREAK: 'bg-orange-100 text-orange-800',
 		STOP: 'bg-gray-100 text-gray-700'
 	};
-	// Ses chats en ce moment : placements en cours (actifs ou en pause), sans les propositions
-	const activeCats = $derived(
-		host.placements.filter(
-			(p) => p.type !== 'PROPOSAL' && (p.status === 'ACTIVE' || p.status === 'BREAK')
-		).length
-	);
+	// Ses chats en ce moment : placements en place ou en pause (pas les propositions)
+	const activeCats = $derived(host.placements.filter((p) => isInHome(p.status)).length);
 	const monthYear = (date: Date | string) =>
 		new Date(date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 	// L'admin peut lui envoyer le formulaire bénévole (si elle ne l'est pas, et n'est pas blacklistée)

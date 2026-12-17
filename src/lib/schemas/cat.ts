@@ -26,9 +26,12 @@ const vaccinateEnum = z
 	.optional();
 
 // ✅ Validation stricte du catNumber : C + AA(01-99) + MM(01-12) + NNN(001-999)
-export const catNumberRegex =
-	/^C([0-9][1-9]|[1-9]0)(0[1-9]|1[0-2])(00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})$/;
-export const CAT_NUMBER_FORMAT_MESSAGE = 'Format attendu: C + JJ + MM + NNN (ex. : C2509026)';
+const NUMBER_BODY = '([0-9][1-9]|[1-9]0)(0[1-9]|1[0-2])(00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})';
+export const catNumberRegex = new RegExp(`^C${NUMBER_BODY}$`);
+export const CAT_NUMBER_FORMAT_MESSAGE = 'Format attendu : C + AA + MM + NNN (ex. : C2509026)';
+// Un chat libre : le même format, avec un L (L + AA + MM + NNN)
+export const freeCatNumberRegex = new RegExp(`^L${NUMBER_BODY}$`);
+export const FREE_CAT_NUMBER_FORMAT_MESSAGE = 'Format attendu : L + AA + MM + NNN (ex. : L2601001)';
 
 // ✅ Convertir les strings en dates
 const stringToDate = z.string().pipe(z.coerce.date()).nullable().optional();

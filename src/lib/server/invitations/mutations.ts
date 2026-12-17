@@ -34,7 +34,8 @@ export async function inviteToJoin({
 	firstName,
 	formId,
 	createdById,
-	origin
+	origin,
+	replaceInvitationId
 }: {
 	kind: InvitationKind;
 	data: Record<string, string | null>;
@@ -43,29 +44,48 @@ export async function inviteToJoin({
 	formId?: string | null;
 	createdById: string | null;
 	origin: string;
+	/** Une candidature modifiée : celle qu'elle remplace (son lien ne marchera plus) */
+	replaceInvitationId?: string | null;
 }) {
 	// Sans document à accepter, pas d'inscription : on le dit à l'admin
 	if (!(await currentCharter(kind))) {
 		return {
 			success: false as const,
-			error: `Déposez d’abord ${CHARTER_NAME[kind]} dans la page Documents : elle doit être acceptée avant toute inscription.`
+			// La page propose alors d'ouvrir Documents (toastInvitationError)
+			charterMissing: true as const,
+			error: `Déposez d’abord ${CHARTER_NAME[kind]} dans la page Documents : la personne doit l’accepter pour finir son inscription.`
 		};
 	}
 
 	const { token, tokenHash } = newInvitationToken();
 	const expiresAt = invitationExpiry();
 
+	// Une candidature modifiée garde le lien vers sa demande (formulaire public), si elle en avait une
+	const replaced = replaceInvitationId
+		? await prisma.invitation.findFirst({
+				where: { id: replaceInvitationId, kind },
+				select: { id: true, formId: true }
+			})
+		: null;
+	// L'identifiant de la candidature remplacée n'a rien à faire dans les données enregistrées
+	const cleanData = Object.fromEntries(
+		Object.entries(data).filter(([key]) => key !== 'invitationId')
+	);
+
 	// Une seule invitation en cours par personne et par rôle : la nouvelle remplace l'ancienne
+	// (et une candidature modifiée remplace la sienne, même si l'email a changé)
 	const [, invitation] = await prisma.$transaction([
-		prisma.invitation.deleteMany({ where: { email, kind } }),
+		prisma.invitation.deleteMany({
+			where: { kind, OR: [{ email }, ...(replaced ? [{ id: replaced.id }] : [])] }
+		}),
 		prisma.invitation.create({
 			data: {
 				kind,
 				email,
-				data: data as Prisma.InputJsonObject,
+				data: cleanData as Prisma.InputJsonObject,
 				tokenHash,
 				expiresAt,
-				formId: formId || null,
+				formId: formId || replaced?.formId || null,
 				createdById
 			}
 		})
@@ -85,7 +105,9 @@ export async function inviteToJoin({
 			success: true as const,
 			invitationId: invitation.id,
 			emailSent: false,
-			message: 'Invitation créée, mais l’email n’a pas pu partir : utilisez « Renvoyer »'
+			message: replaced
+				? 'Candidature modifiée, mais l’email n’a pas pu partir : utilisez « Renvoyer »'
+				: 'Invitation créée, mais l’email n’a pas pu partir : utilisez « Renvoyer »'
 		};
 	}
 
@@ -93,8 +115,9 @@ export async function inviteToJoin({
 		success: true as const,
 		invitationId: invitation.id,
 		emailSent: true,
-		message:
-			kind === 'HOST'
+		message: replaced
+			? `Candidature modifiée : un nouveau lien est parti à ${email}, l’ancien ne marche plus`
+			: kind === 'HOST'
 				? `Invitation envoyée à ${email} : la FA sera créée dès qu’elle aura accepté la Convention`
 				: `Invitation envoyée à ${email} : le compte sera créé dès qu’elle aura accepté le Manuel`
 	};

@@ -3,6 +3,7 @@
 	import { formatDateNum } from '#lib/utils/date.ts';
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import {
+		PLACEMENT_STATUS,
 		PLACEMENT_TYPE_COLORS,
 		PLACEMENT_TYPE_LABELS,
 		getPlacementTypeClass
@@ -39,6 +40,8 @@
 			</span>
 			{#if isHistory}
 				<span class="text-xs font-medium text-gray-400">Terminé</span>
+			{:else if placement.status === 'PAUSED'}
+				<span class="rounded px-2 py-1 text-xs {PLACEMENT_STATUS.PAUSED.badge}">En pause</span>
 			{/if}
 		</div>
 	</div>

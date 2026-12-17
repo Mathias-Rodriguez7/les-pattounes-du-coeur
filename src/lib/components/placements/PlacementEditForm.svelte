@@ -9,13 +9,17 @@
 	import { toast } from 'svelte-sonner';
 	import SelectField from '../fields/SelectField.svelte';
 	import DatePicker from '../fields/DatePicker.svelte';
+	import { PLACEMENT_YEARS_AHEAD, yearsAhead } from '#lib/utils/dateLimits.ts';
 	import SaveCancelButtons from '../buttons/SaveCancelButtons.svelte';
 	import DeleteButton from '../buttons/DeleteButton.svelte';
 	import {
-		PLACEMENT_STATUS,
 		PLACEMENT_TYPE_OPTIONS,
-		placementHasDates
+		placementHasDates,
+		placementHasEndDate
 	} from '#lib/constants/placement.ts';
+
+	// Corriger un placement. Son étape avance avec les boutons de la carte (PlacementSteps) ;
+	// ici : le TYPE tant que le chat n'est pas arrivé, puis les DATES. Et la suppression (erreur)
 
 	interface Props {
 		cat: CatFull;
@@ -41,13 +45,11 @@
 
 	// ===== ÉTAT DU FORMULAIRE =====
 	let type = $state('LONG');
-	let status = $state('ACTIVE');
 	let startDate = $state<Date | undefined>();
 	let endDate = $state<Date | undefined>();
 
 	function fillFromPlacement() {
 		type = placement.type;
-		status = placement.status;
 		startDate = placement.startDate ? new Date(placement.startDate) : undefined;
 		endDate = placement.endDate ? new Date(placement.endDate) : undefined;
 	}
@@ -57,11 +59,15 @@
 		if (open) untrack(fillFromPlacement);
 	});
 
-	const showDates = $derived(placementHasDates(type));
+	// Avant l'arrivée : on choisit le type ; après : les dates (le type ne change plus)
+	const beforeArrival = $derived(!placementHasDates(placement.status));
+	const showDates = $derived(!beforeArrival);
+	// La date de fin : seulement pour un relais (une FA classique finit par l'adoption)
+	const showEndDate = $derived(placementHasEndDate(type));
 
-	// Une proposition qui devient un placement classique ou relais commence aujourd'hui
+	// La fin d'un relais vient après son début : un début déplacé après la fin efface la fin
 	$effect(() => {
-		if (showDates && !startDate) startDate = new Date();
+		if (startDate && endDate && endDate < startDate) endDate = undefined;
 	});
 
 	// ===== ENVOI =====
@@ -91,6 +97,10 @@
 		onSuccess?.();
 	};
 	import RequiredLegend from '#lib/components/fields/RequiredLegend.svelte';
+
+	// Un placement s'anticipe : ses dates peuvent être dans le futur (le calendrier s'arrête
+	// sinon à aujourd'hui)
+	const placementMax = yearsAhead(PLACEMENT_YEARS_AHEAD);
 </script>
 
 <Dialog.Root bind:open>
@@ -108,11 +118,11 @@
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
 
-		<form method="POST" action="?/updatePlacement" use:enhance={handleEnhance} class="space-y-4">
+		<form method="POST" action="?/editPlacement" use:enhance={handleEnhance} class="space-y-4">
 			<!-- Seul l'id voyage : le chat et la FA d'un placement ne changent pas -->
 			<input type="hidden" name="placementId" value={placement.id} />
 
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+			{#if beforeArrival}
 				<SelectField
 					id="{uid}-type"
 					name="type"
@@ -122,17 +132,7 @@
 					size="sm"
 					required
 				/>
-
-				<SelectField
-					id="{uid}-status"
-					name="status"
-					label="Statut"
-					bind:value={status}
-					options={PLACEMENT_STATUS}
-					size="sm"
-					required
-				/>
-			</div>
+			{/if}
 
 			{#if showDates}
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -141,14 +141,20 @@
 						value={startDate}
 						onSelect={(date) => (startDate = date)}
 						label="Date de début"
+						maxValue={placementMax}
 					/>
 
-					<DatePicker
-						name="endDate"
-						value={endDate}
-						onSelect={(date) => (endDate = date)}
-						label="Date de fin"
-					/>
+					{#if showEndDate}
+						<DatePicker
+							name="endDate"
+							value={endDate}
+							onSelect={(date) => (endDate = date)}
+							label="Date de fin du relais"
+							minValue={startDate}
+							openOn={startDate}
+							maxValue={placementMax}
+						/>
+					{/if}
 				</div>
 			{/if}
 

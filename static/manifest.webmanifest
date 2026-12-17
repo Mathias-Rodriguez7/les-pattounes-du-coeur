@@ -1,0 +1,14 @@
+{
+	"name": "Les Pattounes du Cœur",
+	"short_name": "Pattounes",
+	"description": "Association de protection des chats à Montpellier : adoption, famille d’accueil, signalement.",
+	"lang": "fr",
+	"start_url": "/",
+	"display": "browser",
+	"background_color": "#fbf9f8",
+	"theme_color": "#f7d4da",
+	"icons": [
+		{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+	]
+}

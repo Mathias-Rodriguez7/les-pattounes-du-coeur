@@ -1,14 +1,24 @@
 <script lang="ts">
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import PlacementCreateForm from '#lib/components/placements/PlacementCreateForm.svelte';
-	import CatPlacementCard from './CatPlacementCard.svelte';
+	import ContactTile from './ContactTile.svelte';
+	import EntityLink from '#lib/components/links/EntityLink.svelte';
+	import PlacementEditForm from '#lib/components/placements/PlacementEditForm.svelte';
+	import PlacementSteps from '#lib/components/placements/PlacementSteps.svelte';
+	import { formatDateNum } from '#lib/utils/date.ts';
+	import { truncate } from '#lib/utils/string.ts';
 	import { CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
-	import { PLACEMENT_TYPE_LABELS } from '#lib/constants/placement.ts';
-	import type { PlacementType } from '@prisma/client';
+	import {
+		PLACEMENT_STATUS,
+		PLACEMENT_TYPE_COLORS,
+		PLACEMENT_TYPE_LABELS,
+		isOpenPlacement
+	} from '#lib/constants/placement.ts';
 	import type { CatFull, CatPlacement } from '#lib/types/cat.ts';
 	import type { HostFull } from '#lib/types/host.ts';
 
-	// Section « Familles d'accueil » de la fiche d'un chat : les placements EN COURS, par type
+	// Section « Familles d'accueil » de la fiche d'un chat : les placements pas encore finis.
+	// Chaque carte : le type (classique / relais), l'étape, et les boutons pour la faire avancer
 	interface Props {
 		cat: CatFull;
 		/** Toutes les FA : la liste du bouton « Placer » */
@@ -19,55 +29,136 @@
 
 	let { cat, hosts, isAdmin }: Props = $props();
 
-	const activePlacements = $derived(
-		cat.placements.filter(
-			(p) =>
-				(p.type === 'LONG' && (p.status === 'ACTIVE' || p.status === 'BREAK')) ||
-				(p.type === 'SHORT' && p.status === 'ACTIVE') ||
-				(p.type === 'PROPOSAL' && p.status === 'ACTIVE') ||
-				(p.type === 'TRANSFER' && p.status === 'ACTIVE')
-		)
+	// Les placements pas encore finis : le chat est chez la FA (en place, en pause), puis les
+	// transferts, puis les propositions
+	const STEP_ORDER: Record<string, number> = { ACTIVE: 0, PAUSED: 0, TRANSFER: 1, PROPOSED: 2 };
+	const shown = $derived<CatPlacement[]>(
+		cat.placements
+			.filter((p) => isOpenPlacement(p.status))
+			.sort(
+				(a, b) =>
+					STEP_ORDER[a.status] - STEP_ORDER[b.status] ||
+					// Le classique avant son relais
+					(a.type === b.type ? 0 : a.type === 'LONG' ? -1 : 1)
+			)
 	);
+	// Une place par FA sur la ligne (comme la section Bénévoles)
+	const places = $derived(Math.max(1, shown.length));
+	// À l'arrivée du chat, ses autres propositions et transferts sont clos
+	const beforeArrival = $derived(
+		shown.filter((p) => p.status === 'PROPOSED' || p.status === 'TRANSFER').length
+	);
+	const catLabel = $derived(cat.name ?? cat.catNumber ?? 'Ce chat');
 
-	const activeProposalPlacements = $derived(activePlacements.filter((p) => p.type === 'PROPOSAL'));
-	const activeTransferPlacements = $derived(activePlacements.filter((p) => p.type === 'TRANSFER'));
-	const activeLongPlacement = $derived(activePlacements.find((p) => p.type === 'LONG') ?? null);
-	const activeShortPlacement = $derived(activePlacements.find((p) => p.type === 'SHORT') ?? null);
+	/** Le prénom de la FA d'un autre placement du chat (« Relais pendant la pause de Léa ») */
+	function hostFirstName(placementId: string | null): string | null {
+		return cat.placements.find((p) => p.id === placementId)?.host.profil.firstName ?? null;
+	}
+
+	/** Selon l'étape : « proposé le 02/11 », « depuis le 02/11/2026 », « du 01/12 au 15/12/2026 » */
+	function datesOf(placement: CatPlacement): string | null {
+		if (placement.status === 'PROPOSED' || placement.status === 'TRANSFER') {
+			return `proposé le ${formatDateNum(placement.createdAt)}`;
+		}
+		if (!placement.startDate) return null;
+		const start = new Date(placement.startDate);
+		if (placement.endDate) {
+			return `du ${formatDateNum(start)} au ${formatDateNum(placement.endDate)}`;
+		}
+		return start > new Date()
+			? `à partir du ${formatDateNum(start)}`
+			: `depuis le ${formatDateNum(start)}`;
+	}
+
+	/** « En pause depuis le 01/12 », « … retour prévu le 15/12/2026 » */
+	function pauseOf(placement: CatPlacement): string | null {
+		if (placement.status !== 'PAUSED' || !placement.pauseStart) return null;
+		const since = `En pause depuis le ${formatDateNum(placement.pauseStart)}`;
+		return placement.pauseEnd
+			? `${since}, retour prévu le ${formatDateNum(placement.pauseEnd)}`
+			: since;
+	}
 </script>
 
-<!-- Un groupe de placements d'un même type, avec son titre (rien si le groupe est vide) -->
-{#snippet placementGroup(type: PlacementType, list: CatPlacement[])}
-	{#if list.length > 0}
-		<div class="grid gap-2">
-			<span class="block text-xs text-muted-foreground">FA ({PLACEMENT_TYPE_LABELS[type]})</span>
-			{#each list as placement (placement.id)}
-				<CatPlacementCard {placement} {cat} canEdit={isAdmin} />
-			{/each}
-		</div>
-	{/if}
-{/snippet}
+<!-- @container : le bouton « Ajouter » s'adapte à la largeur de la section, pas de l'écran -->
+<div class="@container min-w-0" style="flex: {places} 1 calc({places} * 15rem)">
+	<SectionCard
+		icon={CAT_SECTION_CONFIG.host.icon}
+		title={shown.length > 1 ? `Familles d’accueil (${shown.length})` : 'Famille d’accueil'}
+		color={CAT_SECTION_CONFIG.host.color}
+		class="h-full"
+	>
+		{#snippet action()}
+			{#if isAdmin}
+				<PlacementCreateForm catId={cat.id} {cat} {hosts} />
+			{/if}
+		{/snippet}
 
-<SectionCard
-	icon={CAT_SECTION_CONFIG.host.icon}
-	title={CAT_SECTION_CONFIG.host.label}
-	color={CAT_SECTION_CONFIG.host.color}
->
-	{#snippet action()}
-		{#if isAdmin}
-			<PlacementCreateForm catId={cat.id} {cat} {hosts} />
+		{#if shown.length > 0}
+			<div class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2.5">
+				{#each shown as placement (placement.id)}
+					{@const profil = placement.host.profil}
+					<ContactTile
+						badge={PLACEMENT_TYPE_LABELS[placement.type]}
+						badgeClass={PLACEMENT_TYPE_COLORS[placement.type].badge}
+						tileClass="border-violet-500 bg-violet-100"
+						firstName={profil.firstName}
+						date={datesOf(placement)}
+						phone={profil.phone}
+						email={profil.email}
+					>
+						{#snippet extraBadges()}
+							<span
+								class="rounded-md border border-black/10 px-2 py-0.5 text-xs font-semibold {PLACEMENT_STATUS[
+									placement.status
+								].badge}">{PLACEMENT_STATUS[placement.status].label}</span
+							>
+						{/snippet}
+						{#snippet name()}
+							<EntityLink kind="host" id={placement.hostId}>
+								{profil.firstName}
+								{truncate(profil.lastName, 1)}.
+							</EntityLink>
+						{/snippet}
+						{#snippet details()}
+							{@const pause = pauseOf(placement)}
+							{@const replaced = hostFirstName(placement.replacesId)}
+							{#if pause}<span class="font-medium text-foreground">{pause}</span>{/if}
+							{#if replaced}
+								<span class="font-medium text-foreground"
+									>Relais pendant la pause de {replaced}</span
+								>
+							{/if}
+							{#if profil.address || profil.city}
+								<span class="truncate">
+									{[profil.address, profil.city].filter(Boolean).join(', ')}
+								</span>
+							{/if}
+						{/snippet}
+						{#snippet actions()}
+							{#if isAdmin}
+								<PlacementEditForm {cat} {placement} />
+							{/if}
+						{/snippet}
+						{#snippet footer()}
+							{#if isAdmin}
+								<PlacementSteps
+									{placement}
+									{cat}
+									hasOpenRelay={cat.placements.some(
+										(p) => p.replacesId === placement.id && isOpenPlacement(p.status)
+									)}
+									{catLabel}
+									{hosts}
+									otherOpenCount={placement.status === 'TRANSFER' ? beforeArrival - 1 : 0}
+								/>
+							{/if}
+						{/snippet}
+					</ContactTile>
+				{/each}
+			</div>
+		{:else}
+			<p class="text-sm text-muted-foreground">Aucune famille d’accueil pour ce chat.</p>
 		{/if}
-	{/snippet}
-
-	{#if activePlacements.length > 0}
-		<div class="ml-0 grid gap-4 sm:ml-6">
-			{@render placementGroup('PROPOSAL', activeProposalPlacements)}
-			{@render placementGroup('TRANSFER', activeTransferPlacements)}
-			{@render placementGroup('LONG', activeLongPlacement ? [activeLongPlacement] : [])}
-			{@render placementGroup('SHORT', activeShortPlacement ? [activeShortPlacement] : [])}
-		</div>
-	{:else}
-		<div class="flex items-center justify-center rounded-xl border-2 border-dotted p-4">
-			<p>Aucune FA associée à ce chat</p>
-		</div>
-	{/if}
-</SectionCard>
+	</SectionCard>
+</div>

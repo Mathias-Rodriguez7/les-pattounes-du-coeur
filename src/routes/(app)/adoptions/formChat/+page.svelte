@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { keepDraft } from '#lib/forms/draft.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -56,6 +57,7 @@
 		onResult({ result }) {
 			// Envoyée : la page affiche « Et maintenant ? » (et un mail de confirmation part)
 			if (result.type === 'success') {
+				draft.clear();
 				birthDate = undefined;
 				form.reset();
 				step = 1;
@@ -76,6 +78,11 @@
 	});
 
 	const { form: formData, enhance, errors, delayed } = form;
+
+	// Brouillon gardé dans l'onglet pendant la saisie (lib/forms/draft.ts)
+	const draft = keepDraft('adoption', formData, (data) => {
+		if (data.birthDate) birthDate = new Date(String(data.birthDate));
+	});
 
 	// DatePicker manipule un Date, le schéma attend 'YYYY-MM-DD'
 	let birthDate = $state<Date | undefined>(undefined);

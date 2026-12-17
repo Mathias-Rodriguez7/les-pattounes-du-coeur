@@ -36,7 +36,9 @@ export async function resendInvitationAction({ request, locals, url }: RequestEv
 		createdById: locals.user.id,
 		origin: url.origin
 	});
-	if (!result.success) return fail(400, { error: result.error });
+	if (!result.success) {
+		return fail(400, { error: result.error, charterMissing: 'charterMissing' in result });
+	}
 
 	return {
 		success: true,

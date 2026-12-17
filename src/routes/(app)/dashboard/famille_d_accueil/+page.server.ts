@@ -9,6 +9,7 @@ import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
 import { pendingHostInvitations } from '#lib/server/invitations/queries.ts';
 import { cancelInvitationAction, resendInvitationAction } from '#lib/server/invitations/actions.ts';
 import { hostFullArgs } from '#lib/types/host.ts';
+import { placementHasDates } from '#lib/constants/placement.ts';
 import { hasAdminRole, requireAdmin } from '#lib/server/permissions/roles.ts';
 import { hostOverview, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
 
@@ -97,8 +98,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 		// ✅ NOUVEAU : Calculer les stats de placements pour chaque host
 		const hostsWithStats = hosts.map((host) => {
-			const long = host.placements.filter((p) => p.type === 'LONG').length;
-			const short = host.placements.filter((p) => p.type === 'SHORT').length;
+			// Seulement les vrais placements (le chat est venu chez elle) : pas les propositions
+			const real = host.placements.filter((p) => placementHasDates(p.status));
+			const long = real.filter((p) => p.type === 'LONG').length;
+			const short = real.filter((p) => p.type === 'SHORT').length;
 
 			const placementStats = {
 				long,

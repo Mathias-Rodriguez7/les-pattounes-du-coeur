@@ -1,6 +1,9 @@
 <script lang="ts">
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import ContactTile from './ContactTile.svelte';
+	import { formatDateNum } from '#lib/utils/date.ts';
+	import { VOLUNTEER_ROLE_OPTIONS } from '#lib/constants/volunteer.ts';
+	import { getLabel } from '#lib/utils/catHelpers.ts';
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import CatVolunteerCreateForm from '#lib/components/catVolunteer/CatVolunteerCreateForm.svelte';
 	import CatVolunteerRemoveButton from '#lib/components/catVolunteer/CatVolunteerRemoveButton.svelte';
@@ -20,69 +23,75 @@
 
 	let { cat, volunteers, isAdmin }: Props = $props();
 
-	// On garde le lien complet (volunteerId + profil) pour pouvoir le retirer
-	const assignedVolunteers = $derived(cat.volunteers.filter((cv) => cv.volunteer?.profil));
+	const roleLabels = Object.fromEntries(VOLUNTEER_ROLE_OPTIONS.map((r) => [r.value, r.label]));
+
+	// On garde le lien complet (volunteerId + profil) pour pouvoir le retirer. La plus ancienne
+	// est la référente (celle qui reçoit les demandes d'adoption du chat : getCatReferentId)
+	const assignedVolunteers = $derived(
+		cat.volunteers
+			.filter((cv) => cv.volunteer?.profil)
+			.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+	);
+	// Une place par bénévole sur la ligne : avec plusieurs, la section s'élargit et la section
+	// FA passe dessous (maquette D)
+	const places = $derived(Math.max(1, assignedVolunteers.length));
 </script>
 
-<SectionCard
-	icon={CAT_SECTION_CONFIG.volunteer.icon}
-	title={CAT_SECTION_CONFIG.volunteer.label}
-	color={CAT_SECTION_CONFIG.volunteer.color}
->
-	{#snippet action()}
-		{#if isAdmin}
-			<CatVolunteerCreateForm
-				catId={cat.id}
-				{volunteers}
-				assignedVolunteerIds={assignedVolunteers.map((cv) => cv.volunteerId)}
-			/>
-		{/if}
-	{/snippet}
+<!-- @container : le bouton « Ajouter » s'adapte à la largeur de la section, pas de l'écran -->
+<div class="@container min-w-0" style="flex: {places} 1 calc({places} * 15rem)">
+	<SectionCard
+		icon={CAT_SECTION_CONFIG.volunteer.icon}
+		title={assignedVolunteers.length > 1 ? `Bénévoles (${assignedVolunteers.length})` : 'Bénévole'}
+		color={CAT_SECTION_CONFIG.volunteer.color}
+		class="h-full"
+	>
+		{#snippet action()}
+			{#if isAdmin}
+				<CatVolunteerCreateForm
+					catId={cat.id}
+					{volunteers}
+					assignedVolunteerIds={assignedVolunteers.map((cv) => cv.volunteerId)}
+				/>
+			{/if}
+		{/snippet}
 
-	{#if assignedVolunteers.length > 0}
-		<div class="flex flex-wrap gap-4 text-sm">
-			{#each assignedVolunteers as cv (cv.volunteerId)}
-				{@const profil = cv.volunteer.profil}
-				<div class="grid min-w-0 gap-2 rounded-xl border border-sky-400 bg-sky-100 p-2">
-					<div class="flex items-center justify-between gap-2">
-						<p class="font-semibold">
+		{#if assignedVolunteers.length > 0}
+			<div class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2.5">
+				{#each assignedVolunteers as cv, index (cv.volunteerId)}
+					{@const profil = cv.volunteer.profil}
+					<ContactTile
+						badge={index === 0 ? 'Référente' : 'Bénévole'}
+						badgeClass="bg-teal-200 text-teal-900"
+						tileClass="border-teal-500 bg-teal-100"
+						firstName={profil.firstName}
+						date="depuis le {formatDateNum(cv.createdAt)}"
+						phone={profil.phone}
+						email={profil.email}
+					>
+						{#snippet name()}
 							<EntityLink kind="volunteer" id={cv.volunteerId}>
 								{profil.firstName}
 								{truncate(profil.lastName, 1)}.
 							</EntityLink>
-						</p>
-						{#if isAdmin}
-							<CatVolunteerRemoveButton
-								catId={cat.id}
-								volunteerId={cv.volunteerId}
-								volunteerName={`${profil.firstName} ${profil.lastName}`}
-							/>
-						{/if}
-					</div>
-					<div class="flex gap-2">
-						<Icon name="phone" iconClass="h-5 w-5 shrink-0 text-muted-foreground" />
-						<a
-							href={`tel:${profil.phone}`}
-							class="text-xs text-blue-500 underline hover:text-primary-text"
-						>
-							{profil.phone}
-						</a>
-					</div>
-					<div class="flex min-w-0 gap-2">
-						<Icon name="mail" iconClass="h-5 w-5 shrink-0 text-muted-foreground" />
-						<a
-							href={`mailto:${profil.email}`}
-							class="block text-xs break-all text-blue-500 underline hover:text-primary-text"
-						>
-							{profil.email}
-						</a>
-					</div>
-				</div>
-			{/each}
-		</div>
-	{:else}
-		<div class="flex items-center justify-center rounded-xl border-2 border-dotted p-4">
-			<p>Aucun bénévole associé à ce chat</p>
-		</div>
-	{/if}
-</SectionCard>
+						{/snippet}
+						{#snippet details()}
+							<!-- Son rôle dans l'asso (le téléphone et le mail sont dans les boutons) -->
+							<span>{getLabel(roleLabels, cv.volunteer.role)}</span>
+						{/snippet}
+						{#snippet actions()}
+							{#if isAdmin}
+								<CatVolunteerRemoveButton
+									catId={cat.id}
+									volunteerId={cv.volunteerId}
+									volunteerName={`${profil.firstName} ${profil.lastName}`}
+								/>
+							{/if}
+						{/snippet}
+					</ContactTile>
+				{/each}
+			</div>
+		{:else}
+			<p class="text-sm text-muted-foreground">Aucune bénévole associée à ce chat.</p>
+		{/if}
+	</SectionCard>
+</div>

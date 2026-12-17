@@ -23,6 +23,7 @@
 	icon={CAT_SECTION_CONFIG.documents.icon}
 	title="{CAT_SECTION_CONFIG.documents.label} ({documents.length})"
 	color={CAT_SECTION_CONFIG.documents.color}
+	collapsible
 >
 	{#snippet action()}
 		{#if canManage}

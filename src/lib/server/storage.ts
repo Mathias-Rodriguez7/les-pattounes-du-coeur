@@ -16,6 +16,7 @@ import {
 	GetObjectCommand,
 	HeadObjectCommand,
 	DeleteObjectsCommand,
+	CopyObjectCommand,
 	type S3ClientConfig
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -242,6 +243,27 @@ export async function createDownloadUrl(
 // =====================================================================
 // SUPPRESSION
 // =====================================================================
+
+/**
+ * Copie un fichier dans le même bucket, sous une nouvelle clé du même dossier (un document
+ * partagé par plusieurs soins d'une même visite : chaque soin a son exemplaire, qu'il peut
+ * supprimer sans toucher aux autres). Renvoie la nouvelle clé.
+ */
+export async function copyFile(storageKey: string, isPrivate: boolean): Promise<string> {
+	const folder = storageKey.slice(0, storageKey.lastIndexOf('/'));
+	const extension = storageKey.slice(storageKey.lastIndexOf('.') + 1);
+	const newKey = `${folder}/${randomUUID()}.${extension}`;
+	const bucket = bucketFor(isPrivate);
+	await getStorage().client.send(
+		new CopyObjectCommand({
+			Bucket: bucket,
+			Key: newKey,
+			// La source : « bucket/clé », chaque partie de la clé encodée
+			CopySource: `${bucket}/${storageKey.split('/').map(encodeURIComponent).join('/')}`
+		})
+	);
+	return newKey;
+}
 
 /**
  * Supprime des fichiers. Ne lève PAS d'erreur : c'est du nettoyage, appelé

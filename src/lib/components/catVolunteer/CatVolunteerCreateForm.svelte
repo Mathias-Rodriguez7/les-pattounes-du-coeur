@@ -75,7 +75,9 @@
 		{#snippet child({ props })}
 			<Button {...props} type="button" variant="outline" size="sm" class="gap-1 rounded-2xl">
 				<Plus class="h-4 w-4" />
-				Ajouter un bénévole
+				<!-- Selon la largeur de SA section (fiche chat) : « Ajouter » quand elle est étroite -->
+				<span class="hidden @lg:inline">Ajouter un bénévole</span>
+				<span class="@lg:hidden">Ajouter</span>
 			</Button>
 		{/snippet}
 	</DialogTrigger>
