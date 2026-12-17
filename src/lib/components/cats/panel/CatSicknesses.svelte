@@ -22,8 +22,9 @@
 
 <SectionCard
 	icon={CAT_SECTION_CONFIG.sicknesses.icon}
-	title={CAT_SECTION_CONFIG.sicknesses.label}
+	title="{CAT_SECTION_CONFIG.sicknesses.label} ({activeSicknesses.length})"
 	color={CAT_SECTION_CONFIG.sicknesses.color}
+	collapsible
 >
 	{#snippet action()}
 		{#if canManage}

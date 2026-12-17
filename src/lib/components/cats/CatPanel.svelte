@@ -247,8 +247,14 @@
 						<!-- 2. QUI S'EN OCCUPE : bénévoles + placements (ou adoption)      -->
 						<!-- ============================================================ -->
 						<section id="cat-suivi" class="grid gap-4 {SCROLL_MARGIN}">
-							<!-- Bénévoles référents (toujours affichés, même après adoption) -->
-							<CatVolunteers {cat} volunteers={volunteers ?? []} {isAdmin} />
+							<!-- Bénévoles et familles d'accueil côte à côte : chaque section prend une place par
+							     personne ; quand elles ne tiennent plus sur la ligne, la FA passe dessous -->
+							<div class="flex flex-wrap items-start gap-4">
+								<!-- Bénévoles référents (toujours affichés, même après adoption) -->
+								<CatVolunteers {cat} volunteers={volunteers ?? []} {isAdmin} />
+								<!-- Familles d'accueil -->
+								<CatPlacements {cat} hosts={hosts ?? []} {isAdmin} />
+							</div>
 
 							<!-- Demandes d'adoption en attente pour ce chat (tant qu'il n'est pas adopté) -->
 							{#if !isAdopted}
@@ -257,9 +263,6 @@
 									onOpen={(formId) => (openRequestId = formId)}
 								/>
 							{/if}
-
-							<!-- Familles d'accueil -->
-							<CatPlacements {cat} hosts={hosts ?? []} {isAdmin} />
 
 							<!-- Le SOS qui l'a fait entrer (ou le rattacher à un SOS saisi) -->
 							<CatSosCard {cat} canManage={canManageCat} {linkableSos} />
@@ -287,7 +290,7 @@
 											color={CAT_SECTION_CONFIG.profile.color}
 											class="lg:col-span-1"
 										>
-											<div class="ml-6 space-y-1">
+											<div class="space-y-1">
 												<div class="flex items-center justify-between gap-2">
 													<span class="text-muted-foreground">Âge</span>
 													<span>{formatAge(cat.birthDate)}</span>
@@ -318,7 +321,7 @@
 											title={CAT_SECTION_CONFIG.description.label}
 											color={CAT_SECTION_CONFIG.description.color}
 										>
-											<p class="ml-6 text-xs whitespace-pre-line text-muted-foreground">
+											<p class="text-xs whitespace-pre-line text-muted-foreground">
 												{cat.description}
 											</p>
 										</SectionCard>

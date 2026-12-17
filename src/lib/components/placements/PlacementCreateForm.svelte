@@ -80,8 +80,10 @@
 	<!-- buttonVariants : le Trigger EST le bouton (avant : un bouton dans un bouton) -->
 	<Dialog.Trigger class={buttonVariants({ variant: 'outline', size: 'sm', class: 'rounded-2xl' })}>
 		<Plus class="h-4 w-4" />
-		<span class="hidden sm:inline">Ajouter un placement</span>
-		<span class="sm:hidden">Ajouter</span>
+		<!-- Selon la largeur de SA section (fiche chat) : « Ajouter » quand elle est étroite,
+		     pour que le bouton reste à côté du titre -->
+		<span class="hidden @lg:inline">Ajouter un placement</span>
+		<span class="@lg:hidden">Ajouter</span>
 	</Dialog.Trigger>
 
 	{#if step === 'table'}

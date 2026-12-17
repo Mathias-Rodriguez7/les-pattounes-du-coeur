@@ -34,7 +34,7 @@
 			title={CAT_SECTION_CONFIG.profile.label}
 			color={CAT_SECTION_CONFIG.profile.color}
 		>
-			<div class="ml-6 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
+			<div class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
 				<span class="text-muted-foreground">Nom</span>
 				<span class="truncate font-medium">{cat.name ?? '—'}</span>
 				<span class="text-muted-foreground">Sexe</span>
@@ -60,9 +60,9 @@
 			class="@2xl:col-span-3"
 		>
 			{#if cat.sicknesses.length === 0}
-				<p class="ml-6 text-muted-foreground">Aucune maladie</p>
+				<p class="text-muted-foreground">Aucune maladie</p>
 			{:else}
-				<div class="ml-6 grid gap-3">
+				<div class="grid gap-3">
 					{#if lifelongSicknesses.length > 0}
 						<div>
 							<p class="text-muted-foreground">Maladies à vie</p>

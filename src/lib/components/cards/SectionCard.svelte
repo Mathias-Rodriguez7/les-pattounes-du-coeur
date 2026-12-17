@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
+	import { ChevronDown } from '@lucide/svelte';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 
 	type ColorVariant =
@@ -48,9 +49,13 @@
 		separator?: boolean;
 		action?: import('svelte').Snippet;
 		children?: import('svelte').Snippet;
+		/** Repliable : le titre devient un bouton qui ouvre ou ferme le contenu (l'action reste visible) */
+		collapsible?: boolean;
+		/** Repliable : ouvert ou fermé (fermé par défaut) */
+		open?: boolean;
 	};
 
-	const {
+	let {
 		icon,
 		title,
 		color = 'gray',
@@ -58,8 +63,14 @@
 		separator = false,
 		children,
 		action,
-		class: classList = ''
+		class: classList = '',
+		collapsible = false,
+		open = $bindable(false)
 	}: Props = $props();
+
+	// Le contenu est affiché : toujours, sauf une section repliable fermée
+	const showContent = $derived(!collapsible || open);
+	const contentId = $props.id();
 
 	const colorConfig: Record<ColorVariant, ColorConfig> = {
 		red: { border: 'border-red-200', bg: 'bg-red-50', icon: 'text-red-700', fill: 'fill-red-500' },
@@ -219,20 +230,49 @@
 		: ''} {classList}"
 >
 	<!-- flex-wrap : si l'action ne tient pas à côté du titre, elle passe dessous (au lieu d'écraser le titre) -->
-	<div class="flex flex-wrap items-center gap-2 {variant === 'card' ? 'mb-4' : 'mb-3'}">
-		{#if icon}
-			<Icon
-				name={icon}
-				class="h-5 w-5 shrink-0 {variant === 'card' ? current.icon : 'text-muted-foreground'}"
-			/>
+	<div
+		class="flex flex-wrap items-center gap-2 {showContent
+			? variant === 'card'
+				? 'mb-4'
+				: 'mb-3'
+			: ''}"
+	>
+		{#snippet heading()}
+			{#if icon}
+				<Icon
+					name={icon}
+					class="h-5 w-5 shrink-0 {variant === 'card' ? current.icon : 'text-muted-foreground'}"
+				/>
+			{/if}
+			<h4
+				class="font-semibold {variant === 'card'
+					? 'text-sm text-gray-900'
+					: 'text-base text-foreground'}"
+			>
+				{title}
+			</h4>
+		{/snippet}
+		{#if collapsible}
+			<!-- Comme l'Historique : un clic sur le titre ouvre ou ferme la section -->
+			<button
+				type="button"
+				class="-m-1 flex min-h-9 items-center gap-2 rounded-md p-1 text-left hover:bg-black/5"
+				aria-expanded={open}
+				data-section-toggle
+				aria-controls={contentId}
+				onclick={() => (open = !open)}
+			>
+				<ChevronDown
+					class="size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none {open
+						? ''
+						: '-rotate-90'}"
+					aria-hidden="true"
+				/>
+				{@render heading()}
+			</button>
+		{:else}
+			{@render heading()}
 		{/if}
-		<h4
-			class="font-semibold {variant === 'card'
-				? 'text-sm text-gray-900'
-				: 'text-base text-foreground'}"
-		>
-			{title}
-		</h4>
 		{#if action}
 			<div class="ml-auto flex shrink-0 items-center gap-1">
 				{@render action()}
@@ -240,9 +280,11 @@
 		{/if}
 	</div>
 
-	<div>
-		{@render children?.()}
-	</div>
+	{#if showContent}
+		<div id={contentId}>
+			{@render children?.()}
+		</div>
+	{/if}
 
 	{#if separator}
 		<Separator class="mt-4" />

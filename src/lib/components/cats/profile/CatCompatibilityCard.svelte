@@ -25,7 +25,7 @@
 	color={CAT_SECTION_CONFIG.compatibility.color}
 	class={className}
 >
-	<div class="ml-6 space-y-1">
+	<div class="space-y-1">
 		{#each rows as row (row.label)}
 			<div class="flex items-center justify-between">
 				<span class="text-muted-foreground">{row.label}</span>

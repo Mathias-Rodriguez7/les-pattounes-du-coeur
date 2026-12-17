@@ -40,9 +40,12 @@
 	function goTo(id: string) {
 		active = id;
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		document
-			.getElementById(id)
-			?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+		const element = document.getElementById(id);
+		// Une rubrique repliée (Soins, Documents…) s'ouvre : on y va pour la lire
+		element
+			?.querySelector<HTMLButtonElement>('[data-section-toggle][aria-expanded="false"]')
+			?.click();
+		element?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 	}
 </script>
 
