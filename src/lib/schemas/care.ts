@@ -7,7 +7,12 @@ const emptyToNull = (value: unknown) => (value === '' ? null : value);
 
 export const createCareSchema = z.object({
 	catId: z.string().uuid(),
-	type: z.enum(CareType),
+	// Une visite chez le véto : un ou plusieurs soins (vaccin + vermifuge + puce…), enregistrés
+	// chacun sur sa ligne avec la même date, le même véto et les mêmes documents (signalement n°13)
+	types: z
+		.array(z.enum(CareType))
+		.min(1, 'Choisissez au moins un soin')
+		.transform((types) => [...new Set(types)]),
 	// Format "AAAA-MM-JJ", celui que renvoie le DatePicker
 	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
 	// Vaccin : la date du rappel (facultative)

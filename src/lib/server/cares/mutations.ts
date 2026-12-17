@@ -4,7 +4,13 @@ import type { CareType, Prisma, Vaccinate } from '@prisma/client';
 import prisma from '#lib/server/prisma.ts';
 import { createCareSchema } from '#lib/schemas/care.ts';
 import { canManageCat } from '#lib/server/permissions/cat.ts';
-import { prepareMedia, deleteMedia, discardUploads } from '#lib/server/media/mutations.ts';
+import {
+	prepareMedia,
+	deleteMedia,
+	discardUploads,
+	type MediaData
+} from '#lib/server/media/mutations.ts';
+import { copyFile, deleteFiles } from '#lib/server/storage.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 
 const MAX_DOCUMENTS = 5;
@@ -15,6 +21,14 @@ type Result = {
 	error?: string;
 	errors?: Record<string, string[] | undefined>;
 };
+
+/** Ce que les soins d'une visite changent sur la fiche du chat (tous ensemble) */
+function healthUpdateForAll(types: CareType[], currentVaccinate: Vaccinate | null) {
+	return Object.assign(
+		{},
+		...types.map((type) => healthUpdateFor(type, currentVaccinate))
+	) as Prisma.CatUpdateInput;
+}
 
 /** Ce qu'un soin change sur la fiche du chat */
 function healthUpdateFor(
@@ -55,7 +69,11 @@ export async function createCare({
 
 	// 2. Validation des champs simples
 	//    (Object.fromEntries ne garde qu'une valeur par nom : parfait ici, pas pour les fichiers)
-	const parsed = createCareSchema.safeParse(Object.fromEntries(formData));
+	// Les soins de la visite : plusieurs valeurs sous le même nom « types » → getAll
+	const parsed = createCareSchema.safeParse({
+		...Object.fromEntries(formData),
+		types: formData.getAll('types').map(String)
+	});
 	if (!parsed.success) {
 		return {
 			success: false,
@@ -66,7 +84,7 @@ export async function createCare({
 
 	const {
 		catId,
-		type,
+		types,
 		date,
 		nextDueDate,
 		reason,
@@ -139,31 +157,55 @@ export async function createCare({
 
 	const medias = prepared.flatMap((p) => (p.ok ? [p.data] : []));
 
-	// 7. Le soin, ses documents ET la mise à jour de la fiche : tout ou rien
+	// 6 bis. Plusieurs soins dans la visite : chacun a son exemplaire des documents (une copie
+	// du fichier). On peut ainsi supprimer un soin sans retirer le document des autres
+	const mediasPerCare: MediaData[][] = [medias];
+	const copies: MediaData[] = [];
+	try {
+		for (let i = 1; i < types.length; i++) {
+			const copied = await Promise.all(
+				medias.map(async (media) => ({
+					...media,
+					storageKey: await copyFile(media.storageKey, media.isPrivate)
+				}))
+			);
+			copies.push(...copied);
+			mediasPerCare.push(copied);
+		}
+	} catch (error) {
+		console.error('Erreur copie des documents du soin:', error);
+		await discardUploads('careDocument', keys, catId);
+		await deleteFiles(copies);
+		return { success: false, error: 'Les documents n’ont pas pu être enregistrés' };
+	}
+
+	// 7. Les soins, leurs documents ET la mise à jour de la fiche : tout ou rien
 	try {
 		await prisma.$transaction(async (tx) => {
-			await tx.care.create({
-				data: {
-					cat: { connect: { id: catId } },
-					type,
-					// "2026-11-06" est lu comme minuit UTC : la bonne date en base
-					date: new Date(date),
-					// Le rappel n'a de sens que pour un vaccin
-					nextDueDate: type === 'VACCINE' && nextDueDate ? new Date(nextDueDate) : null,
-					reason,
-					// Un vétérinaire de la liste, OU un nom saisi (« Autre… ») : jamais les deux
-					...(veterinarianId
-						? { veterinarian: { connect: { id: veterinarianId } } }
-						: { veterinary: veterinary ?? null }),
-					description: description ?? null,
-					...(sicknessId && { sickness: { connect: { id: sicknessId } } }),
-					documents: {
-						create: medias.map((media) => ({ media: { create: media } }))
+			for (const [index, type] of types.entries()) {
+				await tx.care.create({
+					data: {
+						cat: { connect: { id: catId } },
+						type,
+						// "2026-11-06" est lu comme minuit UTC : la bonne date en base
+						date: new Date(date),
+						// Le rappel n'a de sens que pour un vaccin
+						nextDueDate: type === 'VACCINE' && nextDueDate ? new Date(nextDueDate) : null,
+						reason,
+						// Un vétérinaire de la liste, OU un nom saisi (« Autre… ») : jamais les deux
+						...(veterinarianId
+							? { veterinarian: { connect: { id: veterinarianId } } }
+							: { veterinary: veterinary ?? null }),
+						description: description ?? null,
+						...(sicknessId && { sickness: { connect: { id: sicknessId } } }),
+						documents: {
+							create: mediasPerCare[index].map((media) => ({ media: { create: media } }))
+						}
 					}
-				}
-			});
+				});
+			}
 
-			const healthUpdate = healthUpdateFor(type, cat.vaccinate);
+			const healthUpdate = healthUpdateForAll(types, cat.vaccinate);
 			if (Object.keys(healthUpdate).length > 0) {
 				await tx.cat.update({ where: { id: catId }, data: healthUpdate });
 			}
@@ -171,10 +213,14 @@ export async function createCare({
 	} catch (error) {
 		console.error('Erreur création soin:', error);
 		await discardUploads('careDocument', keys, catId);
+		await deleteFiles(copies);
 		return { success: false, error: 'Erreur lors de l’enregistrement du soin' };
 	}
 
-	return { success: true, message: 'Soin ajouté' };
+	return {
+		success: true,
+		message: types.length > 1 ? `${types.length} soins ajoutés` : 'Soin ajouté'
+	};
 }
 
 // ==========================================
