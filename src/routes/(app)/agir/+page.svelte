@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
@@ -80,10 +81,10 @@
 	description="Signalez un chat en détresse, devenez famille d’accueil, bénévole ou partenaire des Pattounes du Cœur."
 />
 
-<div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Agir pour les chats</h1>
-	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<!-- 🚨 HERO -->
 		<Card.Root class="overflow-hidden border-destructive/20">
 			<div class="grid gap-6 px-12 lg:grid-cols-2">

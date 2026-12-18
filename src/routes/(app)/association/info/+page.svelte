@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { fade, fly } from '#lib/utils/motion.ts';
@@ -23,8 +24,8 @@
 />
 
 <!-- Les mêmes marges que la page Agir : contenu centré, largeur limitée -->
-<div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
-	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<PageHeader title="L’association" />
 		<section>
 			<div class="flex flex-col gap-6 lg:flex-row">

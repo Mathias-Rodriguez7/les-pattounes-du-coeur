@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import { keepDraft } from '#lib/forms/draft.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import AdoptionRecap, { type RecapBlock } from '#lib/components/adoptions/AdoptionRecap.svelte';
@@ -159,8 +160,8 @@
 	description="Remplissez le formulaire d’adoption des Pattounes du Cœur, pour un chat précis ou en général."
 />
 
-<div in:fade={{ duration: 200 }}>
-	<div in:fly={{ y: 20, duration: 300 }} class="p-8">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={PAGE_INNER}>
 		<Card.Root class="mx-auto w-full max-w-2xl">
 			{#if !sent}<Card.Header class="gap-4 text-center">
 					<Card.Title as="h1">Trouvez votre futur compagnon</Card.Title>

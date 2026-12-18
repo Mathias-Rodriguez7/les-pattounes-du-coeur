@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
@@ -79,8 +80,8 @@
 />
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- HelloAsso, Teaming et mailto : pas des routes -->
-<div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
-	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-5xl flex-col gap-6">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<!-- EN-TÊTE -->
 		<Card.Root class="overflow-hidden">
 			<div class="grid gap-6 px-8 lg:grid-cols-[1.3fr_1fr] lg:px-12">

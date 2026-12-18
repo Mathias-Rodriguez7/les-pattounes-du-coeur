@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import { catParam, catPath, isCatParam } from '#lib/cats/catParam.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import { publicMediaUrl } from '#lib/media/urls.ts';
@@ -191,8 +192,8 @@
 	canonicalPath={seoCat ? catPath(seoCat) : undefined}
 />
 
-<div in:fade={{ duration: 200 }} class="flex justify-center p-4">
-	<div in:fly={{ y: 20, duration: 300 }} class="flex w-full flex-col gap-6 p-8">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<PageHeader title="Ils attendent leur famille" />
 
 		<!-- Recherche + bouton Filtres : comme dans les tableaux du dashboard -->
