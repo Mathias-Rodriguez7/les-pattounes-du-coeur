@@ -159,6 +159,12 @@
 			</div>
 		{:else}
 			<p class="text-sm text-muted-foreground">Aucune famille d’accueil pour ce chat.</p>
+			<!-- Une bénévole n'a pas le bouton « Ajouter » : on lui dit qui s'en charge (signalement n°28) -->
+			{#if !isAdmin}
+				<p class="mt-1 text-sm text-muted-foreground">
+					Le placement est fait par une admin : prévenez-la si ce chat a besoin d’une famille.
+				</p>
+			{/if}
 		{/if}
 	</SectionCard>
 </div>
