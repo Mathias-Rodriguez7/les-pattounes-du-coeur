@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
 import { page } from '$app/state';
 import { afterNavigate, goto } from '$app/navigation';
+import { currentUrl } from './entityLink.ts';
 
 // Les filtres d'une liste gardés dans l'adresse (?statut=NEW&age=Junior) :
 // - un rechargement (ou une action qui recharge) ne les perd plus ;
@@ -37,15 +38,16 @@ export function syncFiltersToUrl(
 		const values = read();
 		if (!ready) return;
 		untrack(() => {
+			const current = currentUrl();
 			// Une copie de travail, jetée aussitôt : pas besoin d'une URL réactive (SvelteURL)
 			// eslint-disable-next-line svelte/prefer-svelte-reactivity
-			const url = new URL(page.url.href);
+			const url = new URL(current.href);
 			for (const [key, value] of Object.entries(values)) {
 				if (value && value !== (defaults[key] ?? '')) url.searchParams.set(key, value);
 				else if (!value && defaults[key]) url.searchParams.set(key, ALL);
 				else url.searchParams.delete(key);
 			}
-			if (url.href === page.url.href) return;
+			if (url.href === current.href) return;
 			// La même page, seuls ses paramètres changent (comme rememberSelection).
 			// shallow : l'adresse change sans navigation ; replace : pas d'entrée d'historique par filtre
 			// eslint-disable-next-line svelte/no-navigation-without-resolve

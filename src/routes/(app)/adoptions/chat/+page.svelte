@@ -119,7 +119,8 @@
 	}
 	$effect(() => {
 		const next = currentQuery();
-		if (next === page.url.search) return;
+		// L'adresse affichée (après un goto shallow, page.url ne change pas : SvelteKit 3)
+		if (next === currentUrl().search) return;
 		// {} et non page.state : c'est un objet réactif (proxy), que SvelteKit ne peut pas copier
 		// (structuredClone) : la page plantait au premier filtre
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() + la query string
@@ -154,6 +155,7 @@
 		}
 	});
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { currentUrl } from '#lib/navigation/entityLink.ts';
 
 	// Les filtres actifs en puces sous la recherche (« Âge : Junior × »)
 	const chips = $derived([
