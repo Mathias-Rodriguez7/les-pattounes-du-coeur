@@ -107,6 +107,7 @@ const KINDS: Partial<Record<TaskRule, { label: string; family: TaskFamily }>> = 
 	C1: { label: 'Trouver une famille d’accueil', family: 'HOME' },
 	C2: { label: 'Relancer les FA contactées', family: 'HOME' },
 	C8: { label: 'Reprendre le placement', family: 'HOME' },
+	C9: { label: 'Valider l’arrivée', family: 'HOME' },
 	C3: { label: 'Associer une bénévole', family: 'FOLLOW' },
 	A1: { label: 'Finaliser l’adoption', family: 'FOLLOW' },
 	A2: { label: 'Préparer la fin d’essai', family: 'FOLLOW' },

@@ -128,6 +128,8 @@ export type TaskCat = {
 	 * et s'est terminé (C8 : penser à « Reprendre »)
 	 */
 	pausedPlacements?: { hostName: string; pauseEnd: Date | null; relayEnded: boolean }[];
+	/** Ses placements en transfert : la FA qui a accepté, et depuis quand (C9) */
+	transfers?: { hostName: string; since: Date }[];
 	/** Les propositions à des FA en cours : leur date */
 	openProposals: Date[];
 	/** Des demandes d'adoption en attente pour ce chat */
@@ -461,6 +463,25 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 				link,
 				action: 'Ouvrir',
 				since
+			});
+		}
+
+		// C9 : une FA a accepté, le chat n'est pas encore chez elle. Il n'est plus « sans FA » (C1),
+		// mais tant qu'il n'est pas arrivé, il reste dans « À faire » : l'admin valide l'arrivée
+		for (const transfer of cat.transfers ?? []) {
+			const waited = now.getTime() - transfer.since.getTime();
+			tasks.push({
+				id: `C9:${cat.id}:${transfer.hostName}`,
+				rule: 'C9',
+				title: `${cat.name} est en transfert chez ${transfer.hostName}`,
+				detail: `Accepté depuis ${formatDuration(waited)} : validez son arrivée (« Arrivé »)`,
+				short: `${cat.name} · ${transfer.hostName}`,
+				badge: formatShort(waited),
+				urgency: 'WATCH',
+				audience: { kind: 'ADMIN' },
+				link,
+				action: 'Ouvrir',
+				since: transfer.since
 			});
 		}
 

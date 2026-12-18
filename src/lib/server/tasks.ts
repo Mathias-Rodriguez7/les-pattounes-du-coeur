@@ -111,6 +111,8 @@ async function loadTaskSources(): Promise<TaskSources> {
 						type: true,
 						status: true,
 						createdAt: true,
+						// L'acceptation d'une FA : le passage en transfert (C9)
+						updatedAt: true,
 						pauseEnd: true,
 						host: { select: { profil: { select: { firstName: true, lastName: true } } } },
 						// Le relais qui couvrait la pause : terminé ?
@@ -207,6 +209,12 @@ async function loadTaskSources(): Promise<TaskSources> {
 					relayEnded:
 						p.relays.length > 0 &&
 						p.relays.every((r) => r.status === 'ENDED' || r.status === 'REFUSED')
+				})),
+			transfers: cat.placements
+				.filter((p) => p.status === 'TRANSFER')
+				.map((p) => ({
+					hostName: shortName(p.host.profil.firstName, p.host.profil.lastName),
+					since: p.updatedAt
 				})),
 			pendingRequests: cat._count.forms
 		})),

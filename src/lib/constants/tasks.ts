@@ -46,6 +46,7 @@ export type TaskRule =
 	| 'C6' // chat adoptable sans demande
 	| 'C7' // publication à valider
 	| 'C8' // placement en pause à reprendre (le relais est fini, ou le retour prévu passé)
+	| 'C9' // chat en transfert : valider son arrivée chez la FA
 	| 'V1' // rappel de vaccin
 	| 'V2' // stérilisation à prévoir
 	| 'V4' // identification à faire
@@ -73,6 +74,7 @@ export const TASK_TAG = {
 	C6: 'Chat',
 	C7: 'Publication',
 	C8: 'Placement',
+	C9: 'Placement',
 	V1: 'Santé',
 	V2: 'Santé',
 	V4: 'Santé',
@@ -180,6 +182,7 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			rows: [
 				{ key: 'cat-home', label: 'Sans famille d’accueil', rules: ['C1'] },
 				{ key: 'cat-proposal', label: 'Propositions sans réponse', rules: ['C2'] },
+				{ key: 'cat-transfer', label: 'En transfert', rules: ['C9'] },
 				{ key: 'cat-resume', label: 'Placements à reprendre', rules: ['C8'] },
 				{ key: 'cat-volunteer', label: 'Sans bénévole', rules: ['C3'] },
 				{ key: 'cat-promote', label: 'À mettre en avant', rules: ['C6'] },

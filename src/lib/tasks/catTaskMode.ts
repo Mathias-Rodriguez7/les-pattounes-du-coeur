@@ -8,6 +8,7 @@ const SECTIONS: Partial<Record<TaskRule, string>> = {
 	C2: 'cat-suivi',
 	C3: 'cat-suivi',
 	C8: 'cat-suivi',
+	C9: 'cat-suivi',
 	A1: 'cat-suivi',
 	A2: 'cat-suivi',
 	C4: 'cat-profil',

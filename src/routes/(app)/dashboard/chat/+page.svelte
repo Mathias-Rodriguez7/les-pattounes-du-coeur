@@ -1,4 +1,9 @@
 <script lang="ts">
+	import {
+		CAT_PLACEMENT_FILTERS,
+		matchesPlacementFilter,
+		type CatPlacementFilter
+	} from '#lib/constants/placement.ts';
 	import { urlFilter, syncFiltersToUrl } from '#lib/navigation/urlFilters.svelte.ts';
 	import { filterChips } from '#lib/tables/filterChips.ts';
 	import ListDetailLayout from '#lib/components/layout/ListDetailLayout.svelte';
@@ -91,6 +96,15 @@
 		{ value: 'WITH', label: 'Avec bénévole' },
 		{ value: 'NONE', label: 'Sans bénévole' }
 	];
+	// Admin, chats asso : où en est le placement (signalements n°18 et 19). Le nombre de chats
+	// de chaque choix est dans son libellé, compté sur la liste ouverte (Mes chats / Tous)
+	let placementFilter = $state(urlFilter('placement'));
+	const placementOptions = $derived(
+		CAT_PLACEMENT_FILTERS.map((option) => ({
+			value: option.value,
+			label: `${option.label} (${scopedAssoCats.filter((c) => matchesPlacementFilter(c, option.value)).length})`
+		}))
+	);
 
 	// « À finaliser » n'est pas un statut de chat : une valeur à part, ajoutée aux statuts
 	const ADOPTION_DUE = 'ADOPTION_DUE';
@@ -115,6 +129,8 @@
 	const effectiveShowAll = $derived(data.isAdmin && view === 'ALL');
 	const showPublish = $derived(isCommunication && view === 'PUBLISH');
 	const showPublication = $derived((isManager || data.isAdmin) && view === 'PUBLICATION');
+	// Le filtre « Placement » : admins, chats asso, hors onglet Publication
+	const showPlacementFilter = $derived(data.isAdmin && !showPublication && kindFilter === 'ASSO');
 
 	// Filtres de l'onglet « Publication » : l'état, et (admin) les chats des autres bénévoles
 	let pubStateFilter = $state('');
@@ -174,6 +190,7 @@
 		ageFilter = '';
 		searchQuery = '';
 		volunteerFilter = '';
+		placementFilter = '';
 		pubStateFilter = '';
 		pubOwnerFilter = '';
 	}
@@ -185,6 +202,7 @@
 		ageFilter = '';
 		searchQuery = '';
 		volunteerFilter = '';
+		placementFilter = '';
 		pubStateFilter = '';
 		pubOwnerFilter = '';
 	}
@@ -290,6 +308,10 @@
 			const wanted = volunteerFilter === 'WITH';
 			filtered = filtered.filter((c) => c.volunteers.length > 0 === wanted);
 		}
+		if (showPlacementFilter && placementFilter) {
+			const wanted = placementFilter as CatPlacementFilter;
+			filtered = filtered.filter((c) => matchesPlacementFilter(c, wanted));
+		}
 
 		const query = searchQuery.trim().toLowerCase();
 		if (query) {
@@ -313,7 +335,8 @@
 			!!sexFilter ||
 			!!ageFilter ||
 			!!searchQuery.trim() ||
-			(effectiveShowAll && !!volunteerFilter)
+			(effectiveShowAll && !!volunteerFilter) ||
+			(showPlacementFilter && !!placementFilter)
 	);
 
 	// « + Nouveau chat » fait ~140 px : s'il ne tient plus à côté des onglets, on garde le « + »
@@ -382,6 +405,7 @@
 			sexe: sexFilter,
 			age: ageFilter,
 			benevole: volunteerFilter,
+			placement: placementFilter,
 			etat: pubStateFilter,
 			qui: pubOwnerFilter
 		}),
@@ -407,6 +431,16 @@
 					]),
 			{ name: 'Sexe', value: sexFilter, options: CAT_SEX, clear: () => (sexFilter = '') },
 			{ name: 'Âge', value: ageFilter, options: CAT_AGE, clear: () => (ageFilter = '') },
+			...(showPlacementFilter
+				? [
+						{
+							name: 'Placement',
+							value: placementFilter,
+							options: CAT_PLACEMENT_FILTERS,
+							clear: () => (placementFilter = '')
+						}
+					]
+				: []),
 			...(effectiveShowAll
 				? [
 						{
@@ -577,6 +611,17 @@
 										placeholder="Âge"
 										class="w-full sm:w-44"
 									/>
+									<!-- Admin, chats asso : placés, en transfert, propositions, sans FA… -->
+									{#if showPlacementFilter}
+										<SelectField
+											id="cat-filter-placement"
+											label=""
+											options={placementOptions}
+											bind:value={placementFilter}
+											placeholder="Placement"
+											class="w-full sm:w-64"
+										/>
+									{/if}
 									<!-- Admin sur « Tous les chats » : retrouver les chats que personne ne suit -->
 									{#if effectiveShowAll}
 										<SelectField

@@ -188,6 +188,20 @@ describe('Chats', () => {
 		).not.toContain('C8:URGENT');
 	});
 
+	it('C9 : un chat en transfert reste dans « À faire » jusqu’à son arrivée', () => {
+		const inTransfer = cat({
+			hasHome: true,
+			transfers: [{ hostName: 'Léa M.', since: ago(2 * DAY) }]
+		});
+		const [task] = buildTasks({ ...empty(), cats: [inTransfer] }, NOW).filter(
+			(t) => t.rule === 'C9'
+		);
+		expect(task.title).toBe('Figue est en transfert chez Léa M.');
+		expect(task.urgency).toBe('WATCH');
+		// En transfert, il n'est plus « sans FA »
+		expect(rules({ ...empty(), cats: [inTransfer] })).not.toContain('C1:URGENT');
+	});
+
 	it('C4 : les champs manquants, seulement après 7 jours', () => {
 		const incomplete = cat({ sex: 'UNKNOWN', origin: null });
 		const [task] = buildTasks({ ...empty(), cats: [incomplete] }, NOW);
