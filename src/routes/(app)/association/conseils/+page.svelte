@@ -13,8 +13,9 @@
 	description="Nos conseils pour bien accueillir et bien vivre avec son chat."
 />
 
-<div in:fade={{ duration: 200 }}>
-	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-16">
+<!-- Les mêmes marges que la page Agir : contenu centré, largeur limitée -->
+<div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
+	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-7xl flex-col gap-6">
 		<PageHeader
 			title="Conseils"
 			subtitle="Tous les guides essentiels pour accompagner votre chat."

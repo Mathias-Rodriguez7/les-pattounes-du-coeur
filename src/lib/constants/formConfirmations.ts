@@ -5,7 +5,14 @@
 import { SOS_RESPONSE_DELAY } from './contact.ts';
 
 export type ConfirmationKind =
-	'SOS' | 'LOST_CAT' | 'HOST' | 'VOLUNTEER' | 'COLAB' | 'ADOPTION_SPECIFIC' | 'ADOPTION_FLEXIBLE';
+	| 'SOS'
+	| 'LOST_CAT'
+	| 'HOST'
+	| 'VOLUNTEER'
+	| 'COLAB'
+	| 'ADOPTION_SPECIFIC'
+	| 'ADOPTION_FLEXIBLE'
+	| 'MATERIAL_DONATION';
 
 export type Confirmation = {
 	/** Le titre de l'écran (« Merci, … ») */
@@ -88,6 +95,14 @@ export const CONFIRMATIONS = {
 		steps: [
 			'Une bénévole étudie votre demande.',
 			'Elle vous recontacte quand un chat correspond à ce que vous cherchez.'
+		]
+	},
+	MATERIAL_DONATION: {
+		title: 'Merci pour votre proposition de don',
+		subject: 'Votre proposition de don de matériel est bien reçue',
+		steps: [
+			'Une bénévole de l’association lit votre proposition.',
+			'Elle vous recontacte par email ou par téléphone pour organiser la remise.'
 		]
 	}
 } satisfies Record<ConfirmationKind, Confirmation>;

@@ -22,8 +22,9 @@
 	description="Qui sont Les Pattounes du Cœur : notre histoire, nos missions et nos partenaires à Montpellier."
 />
 
-<div in:fade={{ duration: 200 }}>
-	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-4 sm:p-8 lg:p-16">
+<!-- Les mêmes marges que la page Agir : contenu centré, largeur limitée -->
+<div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
+	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-7xl flex-col gap-6">
 		<PageHeader title="L’association" />
 		<section>
 			<div class="flex flex-col gap-6 lg:flex-row">

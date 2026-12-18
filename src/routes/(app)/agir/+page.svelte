@@ -11,7 +11,8 @@
 	import FormVolunteer from '#lib/components/forms/FormVolunteer.svelte';
 	import FormColab from '#lib/components/forms/FormColab.svelte';
 	import CountUp from '#lib/components/CountUp.svelte';
-	import { Clock, Mail } from '@lucide/svelte';
+	import { Clock, Mail, Package } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
 	import { CONTACT_EMAIL, SOS_RESPONSE_DELAY } from '#lib/constants/contact.ts';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
@@ -271,6 +272,16 @@
 						</p>
 
 						<p>Faisons évoluer ensemble la protection animale.</p>
+						<!-- Le don de matériel est sur « Nous soutenir » : on y renvoie d'ici aussi -->
+						<p class="flex items-center gap-2 text-sm text-muted-foreground">
+							<Package class="size-4 shrink-0" aria-hidden="true" />
+							<span>
+								Vous avez du matériel à donner (croquettes, litière, couvertures…) ?
+								<a href="{resolve('don')}#materiel" class="font-medium text-primary-text underline">
+									Proposer un don de matériel
+								</a>
+							</span>
+						</p>
 					</Card.Content>
 
 					<Card.Footer class="mt-8 justify-start p-0">

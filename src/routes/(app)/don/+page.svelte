@@ -2,10 +2,23 @@
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
-	import { ExternalLink, Mail } from '@lucide/svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Check, ExternalLink, Mail, Package } from '@lucide/svelte';
 	import { fade, fly } from '#lib/utils/motion.ts';
-	import { HELLOASSO_URL, TEAMING_URL } from '#lib/constants/donation.ts';
+	import { HELLOASSO_URL, MATERIAL_NEEDS, TEAMING_URL } from '#lib/constants/donation.ts';
 	import { CONTACT_EMAIL } from '#lib/constants/contact.ts';
+	import FormMaterialDonation from '#lib/components/forms/FormMaterialDonation.svelte';
+	import FormThanks from '#lib/components/forms/FormThanks.svelte';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
+
+	// Don de matériel : le formulaire, puis « Et maintenant ? ». Refermée, la fenêtre repart du formulaire
+	let materialOpen = $state(false);
+	let materialDone = $state(false);
+	$effect(() => {
+		if (!materialOpen) materialDone = false;
+	});
 
 	// Deux plateformes de dons, présentées sans les classer : le visiteur choisit.
 	// Le logo ET le bouton ouvrent le site : beaucoup ne pensent pas à cliquer sur une image
@@ -62,7 +75,7 @@
 
 <Seo
 	title="Nous soutenir – Les Pattounes du Cœur"
-	description="Soutenez Les Pattounes du Cœur : don sur HelloAsso ou Teaming, ou projet immobilier avec notre partenaire SAFTI."
+	description="Soutenez Les Pattounes du Cœur : don sur HelloAsso ou Teaming, don de matériel (croquettes, litière, caisses de transport…), ou projet immobilier avec notre partenaire SAFTI."
 />
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- HelloAsso, Teaming et mailto : pas des routes -->
@@ -124,6 +137,69 @@
 					</Card.Root>
 				{/each}
 			</div>
+		</section>
+
+		<!-- DON DE MATÉRIEL (id : lien direct depuis le menu et la page Agir) -->
+		<section id="materiel" class="scroll-mt-24" aria-labelledby="materiel-title">
+			<Card.Root>
+				<Card.Header class="flex flex-row items-center gap-4">
+					<span
+						class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-text"
+						aria-hidden="true"
+					>
+						<Package class="size-7" />
+					</span>
+					<div class="flex flex-col gap-1">
+						<h2 id="materiel-title" class="text-xl font-bold lg:text-2xl">Donner du matériel</h2>
+						<p class="text-muted-foreground">
+							Croquettes, litière, couvertures… Tout ce qui sert aux chats de nos familles
+							d’accueil.
+						</p>
+					</div>
+				</Card.Header>
+
+				<Card.Content class="grid gap-3">
+					<p class="font-medium">Ce dont nous avons souvent besoin :</p>
+					<ul class="grid gap-2 sm:grid-cols-2">
+						{#each MATERIAL_NEEDS as need (need)}
+							<li class="flex items-start gap-2 text-sm leading-relaxed">
+								<Check class="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden="true" />
+								{need}
+							</li>
+						{/each}
+					</ul>
+				</Card.Content>
+
+				<Card.Footer class="flex flex-wrap items-center justify-between gap-4">
+					<p class="text-sm text-muted-foreground">
+						Dites-nous ce que vous avez : une bénévole vous recontacte pour organiser la remise.
+					</p>
+					<Dialog.Root bind:open={materialOpen}>
+						<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>
+							<Package class="size-4" />
+							Proposer un don
+						</Dialog.Trigger>
+						<Dialog.Content
+							class="max-h-[90dvh] overflow-y-auto bg-secondary-foreground sm:max-w-125"
+						>
+							{#if materialDone}
+								<FormThanks kind="MATERIAL_DONATION" onClose={() => (materialOpen = false)} />
+							{:else}
+								<Dialog.Header>
+									<Dialog.Title>Proposer un don de matériel</Dialog.Title>
+									<Dialog.Description>
+										Neuf ou en bon état. Nous vous recontactons pour organiser la remise.
+									</Dialog.Description>
+								</Dialog.Header>
+								<FormMaterialDonation
+									data={data.materialDonationForm}
+									onSuccess={() => (materialDone = true)}
+								/>
+							{/if}
+						</Dialog.Content>
+					</Dialog.Root>
+				</Card.Footer>
+			</Card.Root>
 		</section>
 
 		<!-- PARTENARIAT SAFTI : à part, ce n'est pas un don (id : lien direct depuis l'accueil) -->

@@ -279,6 +279,56 @@ E-mail : ${message.email}`,
 	});
 }
 
+export type MaterialDonationMessage = {
+	firstName: string;
+	lastName: string;
+	email: string;
+	phone?: string;
+	city: string;
+	items: string;
+	handover: 'depot' | 'collecte';
+};
+
+/** « Donner du matériel » : le message va aux Pattounes (rien n'est enregistré dans l'outil) */
+export async function sendMaterialDonationEmail(message: MaterialDonationMessage) {
+	const to = ASSOCIATION_EMAIL;
+	if (!to) throw new Error('ASSOCIATION_EMAIL manquant dans la configuration');
+
+	const banner = websiteBanner('Donner du matériel');
+	const name = `${message.firstName} ${message.lastName}`;
+	const handover =
+		message.handover === 'depot' ? 'La personne peut le déposer' : 'Il faut venir le chercher';
+
+	await send({
+		to,
+		replyTo: message.email,
+		subject: `📦 [Site] Don de matériel (${message.city})`,
+		text: `${banner.text}Une personne propose du matériel (le message n’est pas dans l’outil)
+
+Ce qu’elle donne :
+${message.items}
+
+Remise : ${handover}
+Ville : ${message.city}
+
+De : ${name}
+Téléphone : ${message.phone ?? 'non indiqué'}
+E-mail : ${message.email}`,
+		html: `
+			${banner.html}
+			<h2>📦 Une personne propose du matériel</h2>
+			<p style="color:#666">Ce message n’est pas enregistré dans l’outil.</p>
+			<p><strong>Ce qu’elle donne :</strong></p>
+			<p style="white-space: pre-line">${escapeHtml(message.items)}</p>
+			<p><strong>Remise :</strong> ${escapeHtml(handover)}<br>
+			<strong>Ville :</strong> ${escapeHtml(message.city)}</p>
+			<p><strong>De :</strong> ${escapeHtml(name)}<br>
+			<strong>Téléphone :</strong> ${escapeHtml(message.phone ?? 'non indiqué')}<br>
+			<strong>E-mail :</strong> ${escapeHtml(message.email)}</p>
+		`
+	});
+}
+
 /**
  * Le mail de confirmation après un formulaire du site public : les mêmes textes que l'écran
  * « Et maintenant ? » (formConfirmations.ts). « Répondre » écrit à l'association.
