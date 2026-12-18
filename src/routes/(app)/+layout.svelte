@@ -48,7 +48,9 @@
 	const privatePage = $derived(inDashboard || PRIVATE_ROUTES.includes(page.route.id ?? ''));
 
 	// Mesure d'audience : seulement le site public, et pas les bénévoles connectées
-	afterNavigate(() => {
+	// Un simple changement d'adresse (filtres, panneau ouvert : goto shallow) n'est pas une page vue
+	afterNavigate(({ shallow }) => {
+		if (shallow) return;
 		if (!inDashboard && !data.user) trackPageview();
 	});
 
@@ -57,7 +59,8 @@
 	onMount(startFormGuard);
 	beforeNavigate((navigation) => {
 		// Fermer l'onglet / recharger : c'est le navigateur qui demande (beforeunload)
-		if (navigation.type === 'leave' || !hasDirtyForms()) return;
+		// Un changement d'adresse sur place (goto shallow : filtres, ?id=, ?nouveau=) ne quitte pas la page
+		if (navigation.type === 'leave' || navigation.shallow || !hasDirtyForms()) return;
 		if (confirm(LEAVE_MESSAGE)) clearDirtyForms();
 		else navigation.cancel();
 	});

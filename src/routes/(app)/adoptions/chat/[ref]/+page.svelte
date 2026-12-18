@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import SexIcon from '#lib/components/cats/SexIcon.svelte';
 	import CatGallery from '#lib/components/cats/CatGallery.svelte';
@@ -74,8 +75,8 @@
 	{/if}
 {/snippet}
 
-<div in:fade={{ duration: 200 }} class="flex justify-center p-4">
-	<div in:fly={{ y: 20, duration: 300 }} class="flex w-full max-w-5xl flex-col gap-6 sm:p-4">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<a
 			href={resolve('adoptions/chat')}
 			class="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"

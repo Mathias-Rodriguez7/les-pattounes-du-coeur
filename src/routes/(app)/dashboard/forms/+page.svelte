@@ -10,7 +10,6 @@
 	import SegmentedTabs from '#lib/components/tabs/SegmentedTabs.svelte';
 	import { List, UserRound } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
 	import FormRow from '#lib/components/forms/FormRow.svelte';
 	import FormPanel from '#lib/components/forms/FormPanel.svelte';
 	import {
@@ -28,7 +27,12 @@
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { linkedId, rememberSelection, scrollToRow } from '#lib/navigation/entityLink.ts';
+	import {
+		linkedId,
+		rememberSelection,
+		scrollToRow,
+		currentUrl
+	} from '#lib/navigation/entityLink.ts';
 	import TaskOverview, { type OverviewItem } from '#lib/components/tasks/TaskOverview.svelte';
 	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
 	import { taskHref } from '#lib/navigation/taskHref.ts';
@@ -94,7 +98,8 @@
 	function setScope(checked: boolean) {
 		selectedFormId = null;
 		// SK3 : page.url est en lecture seule → on travaille sur une COPIE modifiable
-		const url = new URL(page.url.href);
+		// L'adresse affichée (filtres compris : goto shallow)
+		const url = new URL(currentUrl().href);
 		// Une autre liste : la demande ouverte n'y est peut-être pas
 		url.searchParams.delete('id');
 		if (checked) {

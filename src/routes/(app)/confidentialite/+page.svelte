@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import { resolve } from '$app/paths';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
@@ -49,8 +50,8 @@
 	description="Comment Les Pattounes du Cœur utilisent et protègent vos données personnelles."
 />
 
-<div in:fade={{ duration: 200 }}>
-	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex max-w-3xl flex-col gap-6 p-6 sm:p-10">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<PageHeader
 			title="Confidentialité"
 			subtitle="Ce que nous faisons des informations que vous nous confiez."

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
@@ -11,7 +12,8 @@
 	import FormVolunteer from '#lib/components/forms/FormVolunteer.svelte';
 	import FormColab from '#lib/components/forms/FormColab.svelte';
 	import CountUp from '#lib/components/CountUp.svelte';
-	import { Clock, Mail } from '@lucide/svelte';
+	import { Clock, Mail, Package } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
 	import { CONTACT_EMAIL, SOS_RESPONSE_DELAY } from '#lib/constants/contact.ts';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
@@ -79,10 +81,10 @@
 	description="Signalez un chat en détresse, devenez famille d’accueil, bénévole ou partenaire des Pattounes du Cœur."
 />
 
-<div in:fade={{ duration: 200 }} class="flex justify-center px-4 py-8">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
 	<!-- Le titre de la page, pour les lecteurs d'écran et les moteurs de recherche -->
 	<h1 class="sr-only">Agir pour les chats</h1>
-	<div in:fly={{ y: 20, duration: 300 }} class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<!-- 🚨 HERO -->
 		<Card.Root class="overflow-hidden border-destructive/20">
 			<div class="grid gap-6 px-12 lg:grid-cols-2">
@@ -271,6 +273,16 @@
 						</p>
 
 						<p>Faisons évoluer ensemble la protection animale.</p>
+						<!-- Le don de matériel est sur « Nous soutenir » : on y renvoie d'ici aussi -->
+						<p class="flex items-center gap-2 text-sm text-muted-foreground">
+							<Package class="size-4 shrink-0" aria-hidden="true" />
+							<span>
+								Vous avez du matériel à donner (croquettes, litière, couvertures…) ?
+								<a href="{resolve('don')}#materiel" class="font-medium text-primary-text underline">
+									Proposer un don de matériel
+								</a>
+							</span>
+						</p>
 					</Card.Content>
 
 					<Card.Footer class="mt-8 justify-start p-0">

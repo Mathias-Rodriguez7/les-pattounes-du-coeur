@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { currentUrl } from '#lib/navigation/entityLink.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { LoaderCircle, UserCheck } from '@lucide/svelte';
@@ -27,7 +28,8 @@
 				// On passe sur « Mes formulaires », où elle est maintenant (et reste ouverte)
 				if (page.url.searchParams.get('scope') === 'all') {
 					// (même principe que l'interrupteur de la page : copie de l'URL, sans « scope »)
-					const url = new URL(page.url.href);
+					// L'adresse affichée (filtres et panneau compris : goto shallow)
+					const url = new URL(currentUrl().href);
 					url.searchParams.delete('scope');
 					// eslint-disable-next-line svelte/no-navigation-without-resolve
 					await goto(`${resolve('dashboard/forms')}${url.search}`, {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import { catParam, catPath, isCatParam } from '#lib/cats/catParam.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import { publicMediaUrl } from '#lib/media/urls.ts';
@@ -52,27 +53,37 @@
 		{ value: 'MALE', label: 'Mâle' },
 		{ value: 'FEMALE', label: 'Femelle' }
 	];
+	// L'extérieur : une liste (retour des clientes). « Indifférent » = pas de filtre.
+	// Un chat dont on ne sait pas encore (accès extérieur non renseigné) n'apparaît dans aucun des deux
+	const OUTSIDE_OPTIONS = [
+		{ value: '', label: 'Indifférent' },
+		{ value: 'besoin', label: 'A besoin d’un extérieur' },
+		{ value: 'appartement', label: 'Peut vivre en appartement' }
+	];
+	const initialOutside = initial.get('exterieur') ?? '';
+	let outsideFilter = $state(
+		OUTSIDE_OPTIONS.some((option) => option.value === initialOutside) ? initialOutside : ''
+	);
 	// Les compatibilités : des boutons à activer (on ne cherche que les chats compatibles)
 	const COMPAT = [
 		{ key: 'okChild', label: 'OK enfants' },
 		{ key: 'okDog', label: 'OK chiens' },
-		{ key: 'okCat', label: 'OK chats' },
-		{ key: 'garden', label: 'Avec extérieur' }
+		{ key: 'okCat', label: 'OK chats' }
 	] as const;
 	type CompatKey = (typeof COMPAT)[number]['key'];
 	const initialCompat = (initial.get('ok') ?? '').split(',');
 	let compat = $state<Record<CompatKey, boolean>>({
 		okChild: initialCompat.includes('okChild'),
 		okDog: initialCompat.includes('okDog'),
-		okCat: initialCompat.includes('okCat'),
-		garden: initialCompat.includes('garden')
+		okCat: initialCompat.includes('okCat')
 	});
 
 	function resetFilters() {
 		search = '';
 		ageFilter = '';
 		sexFilter = '';
-		compat = { okChild: false, okDog: false, okCat: false, garden: false };
+		outsideFilter = '';
+		compat = { okChild: false, okDog: false, okCat: false };
 	}
 
 	function matches(cat: CatPublic) {
@@ -84,7 +95,8 @@
 		if (compat.okChild && !cat.isOkChild) return false;
 		if (compat.okDog && !cat.isOkDog) return false;
 		if (compat.okCat && !cat.isOkCat) return false;
-		if (compat.garden && !cat.isOutside) return false;
+		if (outsideFilter === 'besoin' && cat.isOutside !== true) return false;
+		if (outsideFilter === 'appartement' && cat.isOutside !== false) return false;
 		return true;
 	}
 
@@ -98,6 +110,7 @@
 		if (search.trim()) params.set('q', search.trim());
 		if (ageFilter) params.set('age', ageFilter);
 		if (sexFilter) params.set('sexe', sexFilter);
+		if (outsideFilter) params.set('exterieur', outsideFilter);
 		const ok = COMPAT.filter((item) => compat[item.key]).map((item) => item.key);
 		if (ok.length) params.set('ok', ok.join(','));
 		if (selectedCat) params.set('cat', catParam(selectedCat));
@@ -106,7 +119,8 @@
 	}
 	$effect(() => {
 		const next = currentQuery();
-		if (next === page.url.search) return;
+		// L'adresse affichée (après un goto shallow, page.url ne change pas : SvelteKit 3)
+		if (next === currentUrl().search) return;
 		// {} et non page.state : c'est un objet réactif (proxy), que SvelteKit ne peut pas copier
 		// (structuredClone) : la page plantait au premier filtre
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() + la query string
@@ -115,7 +129,10 @@
 
 	// Combien de filtres jouent (la recherche à part) : la pastille du bouton « Filtres »
 	const activeCount = $derived(
-		(ageFilter ? 1 : 0) + (sexFilter ? 1 : 0) + Object.values(compat).filter(Boolean).length
+		(ageFilter ? 1 : 0) +
+			(sexFilter ? 1 : 0) +
+			(outsideFilter ? 1 : 0) +
+			Object.values(compat).filter(Boolean).length
 	);
 
 	// -----------------------------
@@ -138,12 +155,19 @@
 		}
 	});
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { currentUrl } from '#lib/navigation/entityLink.ts';
 
 	// Les filtres actifs en puces sous la recherche (« Âge : Junior × »)
 	const chips = $derived([
 		...filterChips([
 			{ name: 'Âge', value: ageFilter, options: CAT_AGE, clear: () => (ageFilter = '') },
-			{ name: 'Sexe', value: sexFilter, options: SEX_OPTIONS, clear: () => (sexFilter = '') }
+			{ name: 'Sexe', value: sexFilter, options: SEX_OPTIONS, clear: () => (sexFilter = '') },
+			{
+				name: 'Extérieur',
+				value: outsideFilter,
+				options: OUTSIDE_OPTIONS,
+				clear: () => (outsideFilter = '')
+			}
 		]),
 		...COMPAT.filter((item) => compat[item.key]).map((item) => ({
 			label: item.label,
@@ -170,8 +194,8 @@
 	canonicalPath={seoCat ? catPath(seoCat) : undefined}
 />
 
-<div in:fade={{ duration: 200 }} class="flex justify-center p-4">
-	<div in:fly={{ y: 20, duration: 300 }} class="flex w-full flex-col gap-6 p-8">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<PageHeader title="Ils attendent leur famille" />
 
 		<!-- Recherche + bouton Filtres : comme dans les tableaux du dashboard -->
@@ -200,6 +224,14 @@
 						bind:value={sexFilter}
 						placeholder="Sexe"
 						class="w-full sm:w-44"
+					/>
+					<SelectField
+						id="adopt-filter-outside"
+						label=""
+						options={OUTSIDE_OPTIONS}
+						bind:value={outsideFilter}
+						placeholder="Extérieur"
+						class="w-full sm:w-72"
 					/>
 					{#each COMPAT as item (item.key)}
 						<Button

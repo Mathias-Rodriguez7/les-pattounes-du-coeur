@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SECTION_PADDING } from '#lib/constants/layout.ts';
 	import { catParam } from '#lib/cats/catParam.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -136,7 +137,7 @@
 			</div>
 		</section>
 
-		<section class="flex flex-col gap-8 px-4 py-16 md:px-10 lg:px-20">
+		<section class="flex flex-col gap-8 py-16 {SECTION_PADDING}">
 			<h2 class="mb-10 text-center text-3xl font-bold">Comment ça marche ?</h2>
 
 			<div class="flex flex-col items-center gap-8 md:flex-row md:items-start">
@@ -201,7 +202,7 @@
 			</div>
 		</section>
 
-		<section class="flex flex-col gap-8 px-4 py-10 md:px-10 lg:px-20">
+		<section class="flex flex-col gap-8 py-10 {SECTION_PADDING}">
 			<h2 class="mb-10 text-center text-3xl font-bold">Nouveaux chats à adopter</h2>
 
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -218,7 +219,7 @@
 			</div>
 		</section>
 
-		<section class="flex flex-col gap-8 bg-accent-foreground px-4 py-10 md:px-10 lg:px-20">
+		<section class="flex flex-col gap-8 bg-accent-foreground py-10 {SECTION_PADDING}">
 			<h2 class="mb-10 text-center text-3xl font-bold text-popover">Chaque don change une vie</h2>
 			<div
 				class="flex flex-col gap-6 rounded-2xl bg-primary-foreground p-4 md:p-6 lg:flex-row lg:items-stretch lg:gap-10 lg:p-10"
@@ -251,7 +252,7 @@
 			</div>
 		</section>
 
-		<section class="flex flex-col gap-8 px-4 py-10 md:px-10 lg:px-20">
+		<section class="flex flex-col gap-8 py-10 {SECTION_PADDING}">
 			<h2 class="mb-10 text-center text-3xl font-bold">News</h2>
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 				{#each data.news as news, i (news.id)}

@@ -14,6 +14,7 @@
 		ShoppingBag,
 		Mail,
 		House,
+		Package,
 		HeartHandshake,
 		Cat,
 		Siren,
@@ -99,6 +100,12 @@
 			label: PUBLIC_PAGES.donate.label,
 			description: 'HelloAsso ou Teaming',
 			icon: HeartHandshake
+		},
+		{
+			href: '/don#materiel',
+			label: 'Don de matériel',
+			description: 'Croquettes, litière, couvertures…',
+			icon: Package
 		},
 		{
 			href: '/don#safti',

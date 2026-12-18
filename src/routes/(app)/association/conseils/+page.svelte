@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Accordion from '#lib/components/ui/accordion/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -13,8 +14,9 @@
 	description="Nos conseils pour bien accueillir et bien vivre avec son chat."
 />
 
-<div in:fade={{ duration: 200 }}>
-	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-16">
+<!-- Les mêmes marges que la page Agir : contenu centré, largeur limitée -->
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<PageHeader
 			title="Conseils"
 			subtitle="Tous les guides essentiels pour accompagner votre chat."

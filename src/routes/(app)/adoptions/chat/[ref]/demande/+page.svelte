@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import { keepDraft } from '#lib/forms/draft.ts';
 	import { catParam } from '#lib/cats/catParam.ts';
 	import { ArrowLeft } from '@lucide/svelte';
@@ -171,8 +172,8 @@
 	noindex
 />
 
-<div in:fade={{ duration: 200 }}>
-	<div in:fly={{ y: 20, duration: 300 }} class="p-8">
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={PAGE_INNER}>
 		{#if !sent}
 			<a
 				href={catHref}

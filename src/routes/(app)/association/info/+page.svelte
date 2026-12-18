@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PAGE_INNER, PAGE_OUTER } from '#lib/constants/layout.ts';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { fade, fly } from '#lib/utils/motion.ts';
@@ -22,8 +23,9 @@
 	description="Qui sont Les Pattounes du Cœur : notre histoire, nos missions et nos partenaires à Montpellier."
 />
 
-<div in:fade={{ duration: 200 }}>
-	<div in:fly={{ y: 20, duration: 300 }} class="flex flex-col gap-6 p-4 sm:p-8 lg:p-16">
+<!-- Les mêmes marges que la page Agir : contenu centré, largeur limitée -->
+<div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
+	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<PageHeader title="L’association" />
 		<section>
 			<div class="flex flex-col gap-6 lg:flex-row">
