@@ -1,3 +1,4 @@
+import { ADMIN_LEVEL_ROLES } from '#lib/volunteers/adminRole.ts';
 import prisma from '#lib/server/prisma.ts';
 import { IN_HOME_PLACEMENT } from '#lib/server/dashboard/myStats.ts';
 import { sendHostStopRequestEmail } from '#lib/server/mailer.ts';
@@ -51,7 +52,7 @@ export async function requestHostStop(volunteerId: string): Promise<Result> {
 	]);
 
 	const admins = await prisma.volunteer.findMany({
-		where: { role: 'ADMIN' },
+		where: { role: { in: [...ADMIN_LEVEL_ROLES] } },
 		select: { profil: { select: { firstName: true, email: true } } }
 	});
 	await Promise.all(

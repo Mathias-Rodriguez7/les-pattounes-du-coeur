@@ -130,7 +130,7 @@
 				searching={!!q}
 				onPick={pick}
 				{editing}
-				onEditBureau={() => (bureauOpen = true)}
+				onEditBureau={data.canEditBureau ? () => (bureauOpen = true) : undefined}
 				onEditPole={editPole}
 			/>
 		{:else}
@@ -141,7 +141,7 @@
 
 <OrgPersonDialog person={picked} bind:open={pickedOpen} />
 
-{#if data.isAdmin}
+{#if data.canEditBureau}
 	<OrgBureauDialog bind:open={bureauOpen} bureau={data.org.bureau} choices={data.choices} />
 	<OrgPoleDialog bind:open={poleOpen} pole={editedPole} choices={data.choices} {fonctions} />
 	<OrgDutyDialog

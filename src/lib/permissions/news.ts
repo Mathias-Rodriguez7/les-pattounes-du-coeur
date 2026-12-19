@@ -1,6 +1,6 @@
 import type { VolunteerRole } from '@prisma/client';
 
-const NEWS_EDITORS: VolunteerRole[] = ['ADMIN', 'COMMUNICATION'];
+const NEWS_EDITORS: VolunteerRole[] = ['ADMIN', 'CO_ADMIN', 'COMMUNICATION'];
 
 /** Créer, modifier, générer une news */
 export function canManageNews(role: VolunteerRole | undefined | null): boolean {

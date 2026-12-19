@@ -1,3 +1,4 @@
+import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 // src/lib/organigramme/build.ts
 import { BUREAU_ROLE } from '#lib/constants/organigramme.ts';
 
@@ -10,7 +11,7 @@ type Section = 'ENTRY' | 'STEP' | 'SUPPORT';
 
 export interface OrgVolunteerRow {
 	id: string;
-	role: 'ADMIN' | 'MANAGER' | 'COMMUNICATION';
+	role: 'ADMIN' | 'CO_ADMIN' | 'MANAGER' | 'COMMUNICATION';
 	bureauRole: BureauKey | null;
 	profil: { firstName: string; lastName: string; phone: string; email: string };
 	poles: { poleId: string; isLead: boolean; fonction: string | null }[];
@@ -121,7 +122,7 @@ export function buildOrganigramme(
 				m.isLead ? `Responsable · ${pole}` : `${m.fonction ?? DEFAULT_FONCTION} · ${pole}`
 			);
 		}
-		if (v.role === 'ADMIN') titles.push('Décisionnaire');
+		if (isAdminLevel(v.role)) titles.push('Décisionnaire');
 		const { firstName, lastName, phone, email } = v.profil;
 		people.set(v.id, {
 			id: v.id,
@@ -151,7 +152,7 @@ export function buildOrganigramme(
 		}));
 
 	const deciders = volunteers
-		.filter((v) => v.role === 'ADMIN')
+		.filter((v) => isAdminLevel(v.role))
 		.map((v) => people.get(v.id)!)
 		.sort(byName);
 

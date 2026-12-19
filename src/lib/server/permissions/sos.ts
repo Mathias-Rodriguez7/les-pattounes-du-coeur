@@ -1,3 +1,4 @@
+import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 import type { VolunteerRole } from '@prisma/client';
 
 // Qui peut faire quoi sur un SOS. Des fonctions simples (sans base) : faciles à tester.
@@ -10,7 +11,7 @@ type SosRights = {
 	helperIds?: string[];
 };
 
-const isAdmin = (user: User) => user.role === 'ADMIN';
+const isAdmin = (user: User) => isAdminLevel(user.role);
 
 /** Elle traite ce SOS : la responsable, ou une bénévole en renfort */
 const isOnSos = (user: User, sos: SosRights) =>

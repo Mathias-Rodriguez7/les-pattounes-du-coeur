@@ -2,7 +2,7 @@ import prisma from '#lib/server/prisma.ts';
 import type { AppUser } from '#lib/types/user.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
 
-const CAT_CREATOR_ROLES: AppUser['role'][] = ['ADMIN', 'MANAGER', 'COMMUNICATION'];
+const CAT_CREATOR_ROLES: AppUser['role'][] = ['ADMIN', 'CO_ADMIN', 'MANAGER', 'COMMUNICATION'];
 
 /**
  * Créer un chat, ou ouvrir sa fiche en modification : toute bénévole connectée, quel que soit

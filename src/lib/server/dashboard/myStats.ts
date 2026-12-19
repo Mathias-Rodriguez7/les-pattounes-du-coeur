@@ -1,3 +1,4 @@
+import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 import prisma from '#lib/server/prisma.ts';
 import type { FormType, VolunteerRole } from '@prisma/client';
 
@@ -39,7 +40,7 @@ export async function myStatsFor(user: { id: string; role: VolunteerRole }) {
 	const [volunteer, communication, admin] = await Promise.all([
 		volunteerStats(user.id),
 		user.role === 'COMMUNICATION' ? communicationStats() : null,
-		user.role === 'ADMIN' ? adminStats() : null
+		isAdminLevel(user.role) ? adminStats() : null
 	]);
 	const since = await prisma.volunteer.findUnique({
 		where: { id: user.id },

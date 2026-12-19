@@ -17,6 +17,15 @@ const todayInParis = () =>
 		new Date()
 	);
 
+/** Le rôle de la bénévole qui a cet email (null : pas de compte bénévole) */
+export async function volunteerRoleByEmail(email: string) {
+	const volunteer = await prisma.volunteer.findFirst({
+		where: { profil: { email: sameEmail(email) } },
+		select: { role: true }
+	});
+	return volunteer?.role ?? null;
+}
+
 /**
  * Blackliste un email.
  * Le compte (bénévole ou FA) est retrouvé par le SERVEUR à partir de l'email :

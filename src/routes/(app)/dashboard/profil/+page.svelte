@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -37,7 +38,7 @@
 	// Les quartiers + « Aucun » : un profil peut ne pas avoir de quartier
 	const districtChoices = [{ value: '', label: 'Aucun' }, ...DISTRICT_OPTIONS];
 
-	const isAdmin = $derived(data.volunteer.role === 'ADMIN');
+	const isAdmin = $derived(isAdminLevel(data.volunteer.role));
 	const roleLabel = $derived(
 		VOLUNTEER_ROLE_OPTIONS.find((r) => r.value === data.volunteer.role)?.label ??
 			data.volunteer.role

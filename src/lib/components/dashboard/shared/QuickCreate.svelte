@@ -20,7 +20,7 @@
 			hint: 'Asso ou libre',
 			icon: Cat,
 			href: resolve(`dashboard/chat?${NEW_PARAM}=1`),
-			roles: ['ADMIN', 'MANAGER', 'COMMUNICATION']
+			roles: ['ADMIN', 'CO_ADMIN', 'MANAGER', 'COMMUNICATION']
 		},
 		{
 			label: 'SOS',
@@ -28,7 +28,7 @@
 			hint: 'Appel, mail…',
 			icon: Siren,
 			href: resolve(`dashboard/sos?${NEW_PARAM}=1`),
-			roles: ['ADMIN', 'MANAGER', 'COMMUNICATION']
+			roles: ['ADMIN', 'CO_ADMIN', 'MANAGER', 'COMMUNICATION']
 		},
 		{
 			label: 'Famille d’accueil',
@@ -36,7 +36,7 @@
 			hint: 'Nouvelle FA',
 			icon: HouseHeart,
 			href: resolve(`dashboard/famille_d_accueil?${NEW_PARAM}=1`),
-			roles: ['ADMIN']
+			roles: ['ADMIN', 'CO_ADMIN']
 		},
 		{
 			label: 'Bénévole',
@@ -44,7 +44,7 @@
 			hint: 'Nouvelle bénévole',
 			icon: UserPlus,
 			href: resolve(`dashboard/benevole?${NEW_PARAM}=1`),
-			roles: ['ADMIN']
+			roles: ['ADMIN', 'CO_ADMIN']
 		},
 		{
 			label: 'News',
@@ -52,7 +52,7 @@
 			hint: 'Nouvelle actu',
 			icon: Newspaper,
 			href: resolve(`dashboard/news?${NEW_PARAM}=1`),
-			roles: ['ADMIN', 'COMMUNICATION']
+			roles: ['ADMIN', 'CO_ADMIN', 'COMMUNICATION']
 		}
 	] satisfies {
 		label: string;

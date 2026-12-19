@@ -672,6 +672,7 @@ enum ColabActivity {
 
 enum VolunteerRole {
   ADMIN
+  CO_ADMIN // tous les pouvoirs de l'admin, sauf changer les rôles et toucher aux comptes admin
   MANAGER
   COMMUNICATION
 }

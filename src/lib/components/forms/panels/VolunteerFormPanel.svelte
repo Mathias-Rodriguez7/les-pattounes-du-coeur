@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 	import SectionNav, { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import PeopleChips from '#lib/components/people/PeopleChips.svelte';
 	import FormInProgressButton from '../FormInProgressButton.svelte';
@@ -45,7 +46,7 @@
 	);
 	const admins = $derived(
 		(volunteers as { id: string; role?: string; profil: { firstName: string; lastName: string } }[])
-			.filter((v) => v.role === 'ADMIN')
+			.filter((v) => isAdminLevel(v.role))
 			.map((v) => ({ id: v.id, name: `${v.profil.firstName} ${v.profil.lastName}` }))
 	);
 

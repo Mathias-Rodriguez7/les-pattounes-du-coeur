@@ -1,3 +1,4 @@
+import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 import prisma from '#lib/server/prisma.ts';
 import type { Prisma } from '@prisma/client';
 import type { AppUser } from '#lib/types/user.ts';
@@ -104,7 +105,7 @@ export type SosView = ReturnType<typeof toView>;
 
 /** Les SOS qu'elle peut voir : tous pour l'admin ; sans ceux encore à valider pour les autres */
 const visibleTo = (user: AppUser): Prisma.SosWhereInput =>
-	user.role === 'ADMIN' ? {} : { status: { not: 'PENDING' } };
+	isAdminLevel(user.role) ? {} : { status: { not: 'PENDING' } };
 
 /** La page SOS : les SOS qu'elle peut voir, les plus récents en haut */
 export async function listSos(user: AppUser) {
@@ -130,7 +131,7 @@ export async function sosViewsByIds(ids: string[], user: AppUser) {
 /** La pastille du menu : les SOS à prendre, et pour l'admin aussi ceux à valider */
 export function countNewSos(user: AppUser) {
 	return prisma.sos.count({
-		where: { status: { in: user.role === 'ADMIN' ? ['PENDING', 'NEW'] : ['NEW'] } }
+		where: { status: { in: isAdminLevel(user.role) ? ['PENDING', 'NEW'] : ['NEW'] } }
 	});
 }
 
@@ -142,7 +143,7 @@ export async function linkableSosOptions(user: AppUser) {
 	const rows = await prisma.sos.findMany({
 		where: {
 			status: { in: ['IN_PROGRESS', 'CLOSED'] },
-			...(user.role === 'ADMIN'
+			...(isAdminLevel(user.role)
 				? {}
 				: { OR: [{ handledById: user.id }, { helpers: { some: { volunteerId: user.id } } }] })
 		},

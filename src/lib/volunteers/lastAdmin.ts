@@ -4,7 +4,7 @@
 // voir departure/plan.ts.) Fonction pure : testée dans lastAdmin.test.ts.
 // =====================================================================
 
-type Role = 'ADMIN' | 'MANAGER' | 'COMMUNICATION';
+type Role = 'ADMIN' | 'CO_ADMIN' | 'MANAGER' | 'COMMUNICATION';
 type Activity = 'ACTIVE' | 'BREAK' | 'STOP';
 
 export const LAST_ADMIN_CHANGE_MESSAGE =

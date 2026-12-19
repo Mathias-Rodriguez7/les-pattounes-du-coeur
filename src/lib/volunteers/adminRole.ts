@@ -1,26 +1,32 @@
 // =====================================================================
-// Qui gère les admins (signalement n°6) : les membres du bureau (présidente, vice-présidente,
-// trésorière, secrétaire dans l'organigramme). Tant que le bureau est vide, toutes les admins,
-// pour ne jamais bloquer l'outil. La même règle pour modifier le bureau lui-même : sinon une
-// admin pourrait s'y ajouter, puis changer les rôles.
-// Ce fichier est PUR (pas de base) : la lecture du bureau est dans server/permissions/admins.ts
+// Admin et co-admin (signalement n°6). La co-admin a tous les pouvoirs de l'admin, SAUF :
+// - changer le rôle d'une bénévole (le sien compris) ;
+// - toucher au compte d'une admin ou d'une autre co-admin (supprimer, arrêter, blacklister) ;
+// - modifier le bureau de l'organigramme.
+// Ce fichier est PUR (pas de base) : utilisable côté serveur et côté navigateur.
 // =====================================================================
 
-export const ADMIN_ROLE_MESSAGE =
-	'Seuls les membres du bureau peuvent donner ou retirer le rôle admin.';
-export const BUREAU_EDIT_MESSAGE = 'Seuls les membres du bureau peuvent modifier le bureau.';
+type Role = string | null | undefined;
 
-/** Peut-elle donner ou retirer le rôle admin, et modifier le bureau ? */
-export function mayManageAdmins(
-	user: { id: string; isAdmin: boolean },
-	bureauIds: readonly string[]
-): boolean {
-	if (!user.isAdmin) return false;
-	return bureauIds.length === 0 || bureauIds.includes(user.id);
+/** Les rôles qui ont les pouvoirs d'administration */
+export const ADMIN_LEVEL_ROLES = ['ADMIN', 'CO_ADMIN'] as const;
+
+/** Admin ou co-admin : les pouvoirs d'administration */
+export function isAdminLevel(role: Role): boolean {
+	return role === 'ADMIN' || role === 'CO_ADMIN';
 }
 
-/** Le changement donne ou retire le rôle admin (un rôle absent du formulaire ne change rien) */
-export function touchesAdminRole(currentRole: string, nextRole: string | undefined): boolean {
-	if (!nextRole || nextRole === currentRole) return false;
-	return currentRole === 'ADMIN' || nextRole === 'ADMIN';
+/** Changer le rôle d'une bénévole, modifier le bureau : l'admin seulement */
+export function canChangeRoles(role: Role): boolean {
+	return role === 'ADMIN';
 }
+
+/** Supprimer, arrêter ou blacklister ce compte : l'admin toujours, la co-admin hors des admins */
+export function canManageAccount(actorRole: Role, targetRole: Role): boolean {
+	return actorRole === 'ADMIN' || (isAdminLevel(actorRole) && !isAdminLevel(targetRole));
+}
+
+export const ROLE_CHANGE_MESSAGE = 'Seules les admins peuvent changer le rôle d’une bénévole.';
+export const ADMIN_ACCOUNT_MESSAGE =
+	'Seules les admins peuvent supprimer, arrêter ou blacklister le compte d’une admin ou d’une co-admin.';
+export const BUREAU_EDIT_MESSAGE = 'Seules les admins peuvent modifier le bureau.';

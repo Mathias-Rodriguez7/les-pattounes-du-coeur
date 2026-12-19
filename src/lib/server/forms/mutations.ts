@@ -1,3 +1,4 @@
+import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 import prisma from '#lib/server/prisma.ts';
 import { OPEN_FORM_STATUSES, decisionDate } from '#lib/constants/forms.ts';
 import { FormType } from '@prisma/client';
@@ -452,7 +453,7 @@ export async function addFormAssignee({
 	if (!form || !MULTI_ASSIGNEE_FORM_TYPES.includes(form.type)) {
 		return { success: false, error: 'Demande introuvable' };
 	}
-	if (!volunteer || volunteer.role !== 'ADMIN') {
+	if (!volunteer || !isAdminLevel(volunteer.role)) {
 		return { success: false, error: 'Seule une admin peut suivre cette candidature' };
 	}
 

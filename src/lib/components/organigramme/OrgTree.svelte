@@ -71,7 +71,8 @@
 					<Building2 class="size-4" />
 				</span>
 				Bureau
-				{#if editing}
+				<!-- Sans onEditBureau (une co-admin) : pas de crayon -->
+				{#if editing && onEditBureau}
 					<button
 						type="button"
 						onclick={onEditBureau}

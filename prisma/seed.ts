@@ -948,6 +948,13 @@ async function main() {
 		'1990-01-01',
 		'CENTRE_VILLE'
 	);
+	const coAdminProfil = await fixedAccount(
+		'Coadmin',
+		'coadmin@test.com',
+		'0600000004',
+		'1990-03-08',
+		'CENTRE_VILLE'
+	);
 	const managerProfil = await fixedAccount(
 		'Manager',
 		'manager@test.com',
@@ -973,6 +980,14 @@ async function main() {
 			role: 'ADMIN',
 			actif: 'ACTIVE',
 			profilId: adminProfil.id
+		}
+	});
+	await prisma.volunteer.create({
+		data: {
+			password: await hashPassword(seedPassword('coadmin123')),
+			role: 'CO_ADMIN',
+			actif: 'ACTIVE',
+			profilId: coAdminProfil.id
 		}
 	});
 	const manager = await prisma.volunteer.create({
