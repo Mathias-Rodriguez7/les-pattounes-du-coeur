@@ -1,5 +1,6 @@
 import type { Actions, PageServerLoad } from './$types';
 import { hasAdminRole, requireUser } from '#lib/server/permissions/roles.ts';
+import { canChangeRoles } from '#lib/volunteers/adminRole.ts';
 import { loadOrganigramme, organigrammeChoices } from '#lib/server/organigramme/queries.ts';
 import {
 	deleteDutyAction,
@@ -20,7 +21,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		loadOrganigramme(),
 		isAdmin ? organigrammeChoices() : Promise.resolve([])
 	]);
-	return { org, isAdmin, choices };
+	// Le bureau : l'admin seulement, pas la co-admin (signalement n°6)
+	return { org, isAdmin, choices, canEditBureau: canChangeRoles(user.role) };
 };
 
 export const actions: Actions = {

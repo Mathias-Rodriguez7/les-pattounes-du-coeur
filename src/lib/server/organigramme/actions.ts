@@ -1,4 +1,5 @@
 // src/lib/server/organigramme/actions.ts
+import { BUREAU_EDIT_MESSAGE, canChangeRoles } from '#lib/volunteers/adminRole.ts';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import prisma from '#lib/server/prisma.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
@@ -49,6 +50,10 @@ const invalid = (error: Parameters<typeof zodFieldErrors>[0]) =>
 /** Le bureau : une personne par fonction (ou personne) */
 export async function saveBureauAction({ request, locals }: RequestEvent) {
 	if (!hasAdminRole(locals.user)) return notAdmin();
+	// Le bureau : l'admin seulement, pas la co-admin (signalement n°6)
+	if (!canChangeRoles(locals.user?.role)) {
+		return fail(403, { success: false, error: BUREAU_EDIT_MESSAGE });
+	}
 	const parsed = bureauSchema.safeParse(await readForm(request));
 	if (!parsed.success) return invalid(parsed.error);
 	if (await missingVolunteers(BUREAU_FIELDS.flatMap((role) => parsed.data[role] ?? []))) {

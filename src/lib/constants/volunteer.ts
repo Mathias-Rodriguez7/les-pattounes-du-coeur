@@ -8,6 +8,7 @@ export const VOLUNTEER_STATUS_OPTIONS = [
 
 export const VOLUNTEER_ROLE_OPTIONS = [
 	{ value: 'ADMIN', label: 'Admin' },
+	{ value: 'CO_ADMIN', label: 'Co-admin' },
 	{ value: 'MANAGER', label: 'Manager' },
 	{ value: 'COMMUNICATION', label: 'Communication' }
 ] satisfies Array<{ value: string; label: string }>;
@@ -47,6 +48,7 @@ export const VOLUNTEER_SECTION_CONFIG = {
 // Couleurs pour les rôles
 export const roleColors: Record<string, string> = {
 	ADMIN: 'bg-red-100 text-red-800',
+	CO_ADMIN: 'bg-orange-100 text-orange-800',
 	MANAGER: 'bg-blue-100 text-blue-800',
 	COMMUNICATION: 'bg-purple-100 text-purple-800'
 };

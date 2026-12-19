@@ -1,4 +1,5 @@
 import type { PlacementStatus, PlacementType } from '@prisma/client';
+import { isInCareStatus } from './cat.ts';
 
 // Un placement a un TYPE (classique ou relais), choisi dès la proposition, et une ÉTAPE qui avance :
 // proposé → en transfert → en place ⇄ en pause → terminé (ou refusé)
@@ -90,4 +91,51 @@ export function placementHasEndDate(type: string | null | undefined): boolean {
 /** Les dates d'un placement n'ont de sens qu'une fois le chat arrivé (en place, en pause, fini) */
 export function placementHasDates(status: string | null | undefined): boolean {
 	return status === 'ACTIVE' || status === 'PAUSED' || status === 'ENDED';
+}
+
+// ---------------------------------------------------------------------
+// Le filtre « Placement » de la page Chats (admins ; signalements n°18 et 19)
+// ---------------------------------------------------------------------
+
+/** Les choix du filtre, dans l'ordre de la liste */
+export const CAT_PLACEMENT_FILTERS = [
+	{ value: 'IN_CARE', label: 'Pris en charge par l’asso' },
+	{ value: 'IN_HOME', label: 'Placés en FA' },
+	{ value: 'TRANSFER', label: 'En attente de transfert' },
+	{ value: 'PROPOSED', label: 'Propositions en attente' },
+	{ value: 'NO_HOME', label: 'Sans FA' }
+] as const;
+
+export type CatPlacementFilter = (typeof CAT_PLACEMENT_FILTERS)[number]['value'];
+
+/**
+ * Le chat correspond-il au filtre ?
+ * Toujours parmi les chats pris en charge (disponibles ou en sociabilisation) :
+ * - Pris en charge : tous, placés ou non
+ * - Placés en FA : chez une FA (en place, ou en pause)
+ * - En attente de transfert : une FA a accepté, le chat n'est pas encore chez elle
+ * - Propositions en attente : proposé à au moins une FA qui n'a pas encore répondu
+ * - Sans FA : ni chez une FA ni en transfert (propositions comprises)
+ */
+export function matchesPlacementFilter(
+	cat: { status: string; placements: { status: string }[] },
+	filter: CatPlacementFilter
+): boolean {
+	// Un chat adopté ou décédé n'est dans aucun de ces cas, même si un vieux placement est resté
+	// ouvert : les nombres des choix restent cohérents (pris en charge = placés + transfert + sans FA)
+	if (!isInCareStatus(cat.status)) return false;
+	const has = (status: string) => cat.placements.some((p) => p.status === status);
+	const inHome = cat.placements.some((p) => isInHome(p.status));
+	switch (filter) {
+		case 'IN_CARE':
+			return true;
+		case 'IN_HOME':
+			return inHome;
+		case 'TRANSFER':
+			return has('TRANSFER');
+		case 'PROPOSED':
+			return has('PROPOSED');
+		case 'NO_HOME':
+			return !inHome && !has('TRANSFER');
+	}
 }

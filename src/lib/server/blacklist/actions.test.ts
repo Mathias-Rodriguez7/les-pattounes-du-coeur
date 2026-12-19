@@ -6,6 +6,7 @@ import type { AppUser } from '#lib/types/user.ts';
 vi.mock('./mutations.ts', () => ({
 	addToBlacklist: vi.fn(),
 	liftBlacklist: vi.fn(),
+	volunteerRoleByEmail: vi.fn(async () => null),
 	BlacklistError: class BlacklistError extends Error {}
 }));
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -23,7 +24,7 @@
 
 	const user = $derived(page.data.user as { id: string; role: string } | undefined);
 	const allowed = $derived(
-		canManage ?? (user?.role === 'ADMIN' || (!!user && form.assignedToId === user.id))
+		canManage ?? (isAdminLevel(user?.role) || (!!user && form.assignedToId === user.id))
 	);
 	const assigned = $derived(!!form.assignedToId || (form.assignees?.length ?? 0) > 0);
 	let submitting = $state(false);

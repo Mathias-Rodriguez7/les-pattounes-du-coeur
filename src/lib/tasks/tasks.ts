@@ -16,6 +16,7 @@ import {
 	type TaskRule,
 	type TaskUrgency
 } from '#lib/constants/tasks.ts';
+import { isInCareStatus } from '#lib/constants/cat.ts';
 
 // =====================================================================
 // Les tâches : calculées à partir des données, sans rien stocker.
@@ -118,6 +119,8 @@ export type TaskCat = {
 	/** Le circuit de publication : proposé le…, refusé le… (avec un mot) */
 	publicationRequestedAt?: Date | null;
 	publicationRefusalNote?: string | null;
+	/** Le dernier bilan senior (V5), s'il y en a un */
+	lastSeniorCheckup?: Date | null;
 	/** Le dernier vaccin : sa date de rappel, si elle a été notée */
 	vaccineDueAt: Date | null;
 	volunteerIds: string[];
@@ -128,6 +131,8 @@ export type TaskCat = {
 	 * et s'est terminé (C8 : penser à « Reprendre »)
 	 */
 	pausedPlacements?: { hostName: string; pauseEnd: Date | null; relayEnded: boolean }[];
+	/** Ses placements en transfert : la FA qui a accepté, et depuis quand (C9) */
+	transfers?: { hostName: string; since: Date }[];
 	/** Les propositions à des FA en cours : leur date */
 	openProposals: Date[];
 	/** Des demandes d'adoption en attente pour ce chat */
@@ -184,7 +189,7 @@ const catAudience = (volunteerIds: string[]): TaskAudience =>
 	volunteerIds.length > 0 ? { kind: 'VOLUNTEERS', ids: volunteerIds } : { kind: 'ADMIN' };
 
 /** Le chat est-il géré par l'asso et pas encore adopté ? */
-const isInCare = (status: CatStatus) => status === 'AVAILABLE' || status === 'SOCIALIZE';
+const isInCare = (status: CatStatus) => isInCareStatus(status);
 
 // ---------- Les règles ----------
 
@@ -464,6 +469,25 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 			});
 		}
 
+		// C9 : une FA a accepté, le chat n'est pas encore chez elle. Il n'est plus « sans FA » (C1),
+		// mais tant qu'il n'est pas arrivé, il reste dans « À faire » : l'admin valide l'arrivée
+		for (const transfer of cat.transfers ?? []) {
+			const waited = now.getTime() - transfer.since.getTime();
+			tasks.push({
+				id: `C9:${cat.id}:${transfer.hostName}`,
+				rule: 'C9',
+				title: `${cat.name} est en transfert chez ${transfer.hostName}`,
+				detail: `Accepté depuis ${formatDuration(waited)} : validez son arrivée (« Arrivé »)`,
+				short: `${cat.name} · ${transfer.hostName}`,
+				badge: formatShort(waited),
+				urgency: 'WATCH',
+				audience: { kind: 'ADMIN' },
+				link,
+				action: 'Ouvrir',
+				since: transfer.since
+			});
+		}
+
 		// C3 : personne ne suit ce chat
 		if (cat.volunteerIds.length === 0) {
 			tasks.push({
@@ -618,6 +642,50 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 				action: 'Ouvrir',
 				since: dueAt ?? cat.createdAt
 			});
+		}
+
+		// C10 : un bébé a 2 mois : sa bénévole choisit la suite (Disponible, ou En socia s'il doit
+		// encore être sociabilisé). Le passage n'est jamais automatique (signalement n°11)
+		if (cat.status === 'BABY' && born !== null && born >= TASK_DELAYS.babyAge) {
+			const twoMonths = new Date(cat.birthDate!.getTime() + TASK_DELAYS.babyAge);
+			tasks.push({
+				id: `C10:${cat.id}`,
+				rule: 'C10',
+				title: `Choisir le statut de ${cat.name} : il a 2 mois`,
+				detail: 'Disponible, ou En socia s’il doit encore être sociabilisé',
+				short: cat.name,
+				badge: formatDay(twoMonths),
+				urgency: 'WEEK',
+				audience: catAudience(cat.volunteerIds),
+				link,
+				action: 'Ouvrir',
+				since: twoMonths
+			});
+		}
+
+		// V5 : bilan senior, à partir de 10 ans, puis chaque année (âge inconnu : rien)
+		if (born !== null && born >= TASK_DELAYS.seniorAge) {
+			const last = cat.lastSeniorCheckup ?? null;
+			const dueAt = last
+				? new Date(last.getTime() + TASK_DELAYS.seniorCheckupEvery)
+				: new Date(cat.birthDate!.getTime() + TASK_DELAYS.seniorAge);
+			if (dueAt.getTime() <= now.getTime()) {
+				tasks.push({
+					id: `V5:${cat.id}`,
+					rule: 'V5',
+					title: `Faire le bilan senior de ${cat.name}`,
+					detail: last
+						? `Dernier bilan senior le ${formatDay(last)} : à refaire chaque année`
+						: 'A 10 ans ou plus : un bilan senior chaque année',
+					short: cat.name,
+					badge: last ? formatDay(dueAt) : null,
+					urgency: 'WEEK',
+					audience: catAudience(cat.volunteerIds),
+					link,
+					action: 'Ouvrir',
+					since: dueAt
+				});
+			}
 		}
 
 		// V4 : identification, à partir de 6 semaines (ou âge inconnu)

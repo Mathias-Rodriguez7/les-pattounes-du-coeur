@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -20,7 +21,7 @@
 	// Les pages Bénévoles et FA sont réservées à l'admin : pour les autres, le nom reste du texte.
 	// Les pages Chats et SOS sont ouvertes à toutes.
 	// (Le serveur protège déjà ces pages : ici, on évite juste un lien qui ne mènerait nulle part.)
-	const isAdmin = $derived(page.data.user?.role === 'ADMIN');
+	const isAdmin = $derived(isAdminLevel(page.data.user?.role));
 	const href = $derived(
 		id && (kind === 'cat' || kind === 'sos' || isAdmin)
 			? resolve(`${ENTITY_PAGES[kind]}?${ENTITY_PARAM}=${encodeURIComponent(id)}`)

@@ -1,3 +1,4 @@
+import { statusAtCreation } from '#lib/cats/babyStatus.ts';
 import prisma from '#lib/server/prisma.ts';
 import { sosForNewCat } from '#lib/server/sos/actions.ts';
 import {
@@ -145,7 +146,9 @@ export async function createCat({ request, locals }: { request: Request; locals:
 			name: validatedData.name,
 			sex: validatedData.sex,
 			birthDate: validatedData.birthDate,
-			status: validatedData.status,
+			// Moins de 2 mois : « Bébé » (signalement n°11). À 2 mois, une tâche demande à sa
+			// bénévole de choisir la suite (Disponible ou En socia)
+			status: statusAtCreation(validatedData.status, validatedData.birthDate),
 			// Créé directement « Décédé » (saisie d'un ancien chat) : la date d'aujourd'hui
 			diedAt: validatedData.status === 'DEAD' ? new Date() : null,
 			color: validatedData.color,

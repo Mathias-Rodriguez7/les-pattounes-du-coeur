@@ -30,7 +30,7 @@ export interface DashboardNavItem {
 	alsoInMore?: DashboardSection;
 }
 
-const ALL: VolunteerRole[] = ['ADMIN', 'MANAGER', 'COMMUNICATION'];
+const ALL: VolunteerRole[] = ['ADMIN', 'CO_ADMIN', 'MANAGER', 'COMMUNICATION'];
 
 export const DASHBOARD_NAV: DashboardNavItem[] = [
 	{ label: 'Dashboard', icon: LayoutDashboard, href: 'dashboard', roles: ALL },
@@ -46,21 +46,21 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		label: 'Familles d’accueil',
 		icon: HouseHeart,
 		href: 'dashboard/famille_d_accueil',
-		roles: ['ADMIN'],
+		roles: ['ADMIN', 'CO_ADMIN'],
 		section: 'Suivi'
 	},
 	{
 		label: 'Bénévoles',
 		icon: Users,
 		href: 'dashboard/benevole',
-		roles: ['ADMIN'],
+		roles: ['ADMIN', 'CO_ADMIN'],
 		section: 'Suivi'
 	},
 	{
 		label: 'News',
 		icon: Newspaper,
 		href: 'dashboard/news',
-		roles: ['ADMIN', 'COMMUNICATION'],
+		roles: ['ADMIN', 'CO_ADMIN', 'COMMUNICATION'],
 		section: 'Communication'
 	},
 	{
@@ -96,7 +96,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		label: 'Carte',
 		icon: MapIcon,
 		href: 'dashboard/carte',
-		roles: ['ADMIN'],
+		roles: ['ADMIN', 'CO_ADMIN'],
 		section: 'Suivi'
 	}
 ];
@@ -118,13 +118,13 @@ export interface QuickAction {
 /** Le « + » du mobile : les créations rapides, selon le rôle */
 export const MOBILE_QUICK_ACTIONS: QuickAction[] = [
 	{ key: 'cat', label: 'Chat', icon: Cat, page: 'dashboard/chat', roles: ALL },
-	{ key: 'sos', label: 'SOS', icon: Siren, page: 'dashboard/sos', roles: ['ADMIN'] },
+	{ key: 'sos', label: 'SOS', icon: Siren, page: 'dashboard/sos', roles: ['ADMIN', 'CO_ADMIN'] },
 	{
 		key: 'fa',
 		label: 'FA',
 		icon: HouseHeart,
 		page: 'dashboard/famille_d_accueil',
-		roles: ['ADMIN']
+		roles: ['ADMIN', 'CO_ADMIN']
 	},
 	{ key: 'news', label: 'News', icon: Newspaper, page: 'dashboard/news', roles: ['COMMUNICATION'] }
 ];

@@ -20,6 +20,13 @@
 	import DateRangePicker from '../fields/DateRangePicker.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { X } from '@lucide/svelte';
+	import { page } from '$app/state';
+	import {
+		ADMIN_ACCOUNT_MESSAGE,
+		ROLE_CHANGE_MESSAGE,
+		canChangeRoles,
+		canManageAccount
+	} from '#lib/volunteers/adminRole.ts';
 
 	let {
 		editData = $bindable<VolunteerEditData>(),
@@ -38,6 +45,19 @@
 	let serverErrors = $state<Record<string, string[] | undefined>>({});
 
 	const showBreakDateRange = $derived(editData.actif === 'BREAK');
+
+	// Admin et co-admin (signalement n°6) : la co-admin ne change aucun rôle, et ne touche pas au
+	// compte d'une admin ou d'une co-admin (arrêt, suppression, blacklist). Le serveur vérifie aussi.
+	// Le rôle tel qu'il était à l'ouverture (pas celui choisi dans la liste)
+	const actorRole = $derived(page.data.user?.role);
+	const targetRole = editData.role;
+	const rolesEditable = $derived(canChangeRoles(actorRole));
+	const accountEditable = $derived(canManageAccount(actorRole, targetRole));
+	const statusOptions = $derived(
+		accountEditable || editData.actif === 'STOP'
+			? VOLUNTEER_STATUS_OPTIONS
+			: VOLUNTEER_STATUS_OPTIONS.filter((option) => option.value !== 'STOP')
+	);
 
 	const handleUpdateEnhance: SubmitFunction = ({ formData }) => {
 		isSaving = true;
@@ -106,21 +126,31 @@
 					name="actif"
 					label="Statut d’activité"
 					bind:value={editData.actif}
-					options={VOLUNTEER_STATUS_OPTIONS}
+					options={statusOptions}
 					class="w-full"
 					size="sm"
 					required
 				/>
-				<SelectField
-					id="role"
-					name="role"
-					label="Rôle"
-					bind:value={editData.role}
-					options={VOLUNTEER_ROLE_OPTIONS}
-					class="w-full"
-					size="sm"
-					required
-				/>
+				<div class="grid gap-1">
+					<SelectField
+						id="role"
+						name="role"
+						label="Rôle"
+						bind:value={editData.role}
+						options={VOLUNTEER_ROLE_OPTIONS}
+						disabled={!rolesEditable}
+						class="w-full"
+						size="sm"
+						required
+						error={serverErrors.role?.[0]}
+					/>
+					{#if !rolesEditable}
+						<p class="text-xs text-muted-foreground">{ROLE_CHANGE_MESSAGE}</p>
+					{/if}
+				</div>
+				{#if !accountEditable}
+					<p class="text-xs text-muted-foreground @md:col-span-2">{ADMIN_ACCOUNT_MESSAGE}</p>
+				{/if}
 
 				{#if showBreakDateRange}
 					<div class="@md:col-span-2">
@@ -172,7 +202,7 @@
 	<!-- Étroit : Enregistrer en haut, actions dangereuses en dessous | Large : sur une ligne -->
 	<section class="flex flex-col-reverse gap-4 @xl:flex-row @xl:items-center @xl:justify-between">
 		<div class="flex flex-wrap gap-2">
-			{#if !isBlacklisted}
+			{#if !isBlacklisted && accountEditable}
 				<!-- Même module que la page Blacklist : le compte est retrouvé par son email -->
 				<BlacklistAddDialog
 					email={editData.email}
@@ -187,7 +217,7 @@
 				lastName={editData.lastName}
 				{isDeleting}
 				{isSaving}
-				showDelete={true}
+				showDelete={accountEditable}
 				deleteLabel="Supprimer le compte bénévole"
 				deleteConfirmMessage="Ce qu’elle suit (chats, SOS, demandes) sera rendu à l’association et les admins seront prévenues. Si elle est aussi famille d’accueil, sa fiche FA reste."
 				onSuccess={handleDeleted}

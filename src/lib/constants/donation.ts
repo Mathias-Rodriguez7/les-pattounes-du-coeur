@@ -15,7 +15,6 @@ export const MATERIAL_NEEDS = [
 	'Croquettes et pâtée (chatons et adultes)',
 	'Litière et bacs à litière',
 	'Caisses de transport',
-	'Couvertures, plaids et coussins',
 	'Griffoirs, arbres à chat et jouets',
 	'Gamelles et fontaines à eau'
 ];

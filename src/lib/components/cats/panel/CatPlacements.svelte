@@ -12,6 +12,7 @@
 		PLACEMENT_STATUS,
 		PLACEMENT_TYPE_COLORS,
 		PLACEMENT_TYPE_LABELS,
+		isInHome,
 		isOpenPlacement
 	} from '#lib/constants/placement.ts';
 	import type { CatFull, CatPlacement } from '#lib/types/cat.ts';
@@ -113,6 +114,15 @@
 									placement.status
 								].badge}">{PLACEMENT_STATUS[placement.status].label}</span
 							>
+							<!-- Un chat FALD : sa FA classique le garde, sans fin prévue (signalement n°11) -->
+							{#if cat.status === 'LONG_TERM' && placement.type === 'LONG' && isInHome(placement.status)}
+								<span
+									class="rounded-md border border-black/10 bg-violet-200 px-2 py-0.5 text-xs font-semibold text-violet-900"
+									title="FA longue durée : le chat reste chez elle"
+								>
+									FALD
+								</span>
+							{/if}
 						{/snippet}
 						{#snippet name()}
 							<EntityLink kind="host" id={placement.hostId}>

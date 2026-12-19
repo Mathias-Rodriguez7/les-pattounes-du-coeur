@@ -1,4 +1,8 @@
 <script lang="ts">
+	import FormInvitationStatus from '#lib/components/invitations/FormInvitationStatus.svelte';
+	import { resolve } from '$app/paths';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
+	import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 	import SectionNav, { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import PeopleChips from '#lib/components/people/PeopleChips.svelte';
 	import FormInProgressButton from '../FormInProgressButton.svelte';
@@ -45,7 +49,7 @@
 	);
 	const admins = $derived(
 		(volunteers as { id: string; role?: string; profil: { firstName: string; lastName: string } }[])
-			.filter((v) => v.role === 'ADMIN')
+			.filter((v) => isAdminLevel(v.role))
 			.map((v) => ({ id: v.id, name: `${v.profil.firstName} ${v.profil.lastName}` }))
 	);
 
@@ -137,13 +141,27 @@
 					<FormInProgressButton {form} />
 				{/snippet}
 				{#snippet primary()}
-					<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
-						Créer le bénévole
-					</Button>
+					<!-- L'invitation est partie : on gère la suite depuis la fiche du candidat -->
+					{#if form.invitation}
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() + la query string -->
+						<a
+							href="{resolve('dashboard/benevole')}?statut=PENDING&id={form.invitation.id}"
+							class={buttonVariants({ variant: 'outline' })}
+						>
+							Voir la candidature
+						</a>
+					{:else}
+						<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
+							Créer le bénévole
+						</Button>
+					{/if}
 				{/snippet}
 			</PanelHeader>
 
 			<Card.Content class="@container flex flex-col gap-6 text-sm">
+				{#if form.invitation}
+					<FormInvitationStatus invitation={form.invitation} />
+				{/if}
 				<Separator />
 				<!-- La barre d'ancres : aller directement à une rubrique -->
 				<SectionNav sections={SECTIONS} />

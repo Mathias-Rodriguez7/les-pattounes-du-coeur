@@ -1,3 +1,4 @@
+import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 import prisma from '#lib/server/prisma.ts';
 import { SITE_URL } from '$app/env/private';
 import { allTasks, snoozesByVolunteer } from '#lib/server/tasks.ts';
@@ -46,7 +47,7 @@ export async function sendWeeklyDigests(now = new Date()) {
 	const failures: string[] = [];
 
 	for (const volunteer of volunteers) {
-		const isAdmin = volunteer.role === 'ADMIN';
+		const isAdmin = isAdminLevel(volunteer.role);
 		const mySnoozes = snoozes[volunteer.id] ?? [];
 		const toSection = (title: string, list: Task[]): DigestSection => ({
 			title,

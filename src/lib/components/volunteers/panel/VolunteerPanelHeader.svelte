@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isInCareStatus } from '#lib/constants/cat.ts';
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import BlacklistBadge from '#lib/components/blacklist/BlacklistBadge.svelte';
@@ -49,8 +50,7 @@
 	};
 	// Ses chats suivis en ce moment : pas encore adoptés (ni libres, ni décédés)
 	const activeCats = $derived(
-		volunteer.cats.filter(({ cat }) => cat.status === 'AVAILABLE' || cat.status === 'SOCIALIZE')
-			.length
+		volunteer.cats.filter(({ cat }) => isInCareStatus(cat.status)).length
 	);
 	const monthYear = (date: Date | string) =>
 		new Date(date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });

@@ -21,6 +21,7 @@ import { withBlacklist } from '#lib/server/accountStatus.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
 import { deleteFormAction } from '#lib/server/forms/delete.ts';
 import { hasAdminRole, requireUser } from '#lib/server/permissions/roles.ts';
+import { invitationsByForm } from '#lib/server/invitations/queries.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = requireUser(locals);
@@ -91,6 +92,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	// canManageForm côté serveur. Dans « Tous », une demande libre d'une autre bénévole se
 	// consulte… et s'attribue d'abord (bouton « Me l'attribuer »)
 	const myCatIds = new Set(myCats.map((c) => c.catId));
+	// L'invitation envoyée depuis une candidature FA ou bénévole (« Créer le bénévole ») : le
+	// panneau affiche quand, par qui, jusqu'à quand, et mène à la fiche du candidat
+	const invitations = await invitationsByForm(rawForms.map((form) => form.id));
 	// canReassign / canTake : quels boutons d'attribution afficher (même règle que le serveur)
 	const forms = (await withBlacklist(rawForms)).map((form) => ({
 		...form,
@@ -98,7 +102,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			isAdmin ||
 			form.assignedToId === volunteerId ||
 			(form.catId !== null && myCatIds.has(form.catId)),
-		...assignRights(user, form)
+		...assignRights(user, form),
+		invitation: invitations.get(form.id) ?? null
 	}));
 
 	// 📋 Les bénévoles à qui attribuer une demande : seulement celles en activité

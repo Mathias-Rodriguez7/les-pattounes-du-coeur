@@ -14,6 +14,7 @@ import type { MapPoint } from '#lib/map/points.ts';
 
 const ROLE_LABEL: Record<string, string> = {
 	ADMIN: 'Admin',
+	CO_ADMIN: 'Co-admin',
 	MANAGER: 'Bénévole',
 	COMMUNICATION: 'Communication'
 };

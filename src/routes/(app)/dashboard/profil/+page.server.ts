@@ -1,3 +1,4 @@
+import { IN_CARE_STATUSES } from '#lib/constants/cat.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -33,7 +34,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		const host = volunteer.profil.host;
 		const [catsFollowed, pendingForms, departure, hostCats] = await Promise.all([
 			prisma.catVolunteer.count({
-				where: { volunteerId, cat: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } } }
+				where: { volunteerId, cat: { status: { in: [...IN_CARE_STATUSES] } } }
 			}),
 			prisma.form.count({
 				where: { assignedToId: volunteerId, status: { in: OPEN_FORM_STATUSES } }

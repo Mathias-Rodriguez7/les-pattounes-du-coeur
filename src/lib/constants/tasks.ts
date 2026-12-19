@@ -46,9 +46,12 @@ export type TaskRule =
 	| 'C6' // chat adoptable sans demande
 	| 'C7' // publication à valider
 	| 'C8' // placement en pause à reprendre (le relais est fini, ou le retour prévu passé)
+	| 'C9' // chat en transfert : valider son arrivée chez la FA
+	| 'C10' // un bébé a 2 mois : choisir son statut (Disponible ou En socia)
 	| 'V1' // rappel de vaccin
 	| 'V2' // stérilisation à prévoir
 	| 'V4' // identification à faire
+	| 'V5' // bilan senior (10 ans et plus, chaque année)
 	| 'F1' // candidature FA à étudier (la bénévole en charge)
 	| 'F2' // contrat FA à relancer (le lien expire bientôt)
 	| 'F4' // candidature FA à confier à une bénévole
@@ -73,9 +76,12 @@ export const TASK_TAG = {
 	C6: 'Chat',
 	C7: 'Publication',
 	C8: 'Placement',
+	C9: 'Placement',
+	C10: 'Chat',
 	V1: 'Santé',
 	V2: 'Santé',
 	V4: 'Santé',
+	V5: 'Santé',
 	F1: 'FA',
 	F2: 'FA',
 	F4: 'FA',
@@ -113,6 +119,11 @@ export const TASK_DELAYS = {
 	sterilizationNotice: 21 * DAY,
 	/** V4 : un chat s'identifie à partir de 6 semaines */
 	identificationAge: 42 * DAY,
+	/** C10 : un bébé a 2 mois : sa bénévole choisit son statut */
+	babyAge: 61 * DAY,
+	/** V5 : un chat de 10 ans et plus fait un bilan senior chaque année */
+	seniorAge: 3652 * DAY,
+	seniorCheckupEvery: 365 * DAY,
 	/** V1 : on prévient avant la date de rappel d'un vaccin */
 	vaccineNotice: 14 * DAY,
 	/** C5 : un chat en gestion depuis ce temps, soins à jour : le proposer à l'adoption */
@@ -180,6 +191,7 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			rows: [
 				{ key: 'cat-home', label: 'Sans famille d’accueil', rules: ['C1'] },
 				{ key: 'cat-proposal', label: 'Propositions sans réponse', rules: ['C2'] },
+				{ key: 'cat-transfer', label: 'En transfert', rules: ['C9'] },
 				{ key: 'cat-resume', label: 'Placements à reprendre', rules: ['C8'] },
 				{ key: 'cat-volunteer', label: 'Sans bénévole', rules: ['C3'] },
 				{ key: 'cat-promote', label: 'À mettre en avant', rules: ['C6'] },
@@ -213,6 +225,7 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			title: 'Chats',
 			rows: [
 				{ key: 'cat-profile', label: 'Fiches incomplètes', rules: ['C4'] },
+				{ key: 'cat-baby', label: 'Bébés de 2 mois : choisir le statut', rules: ['C10'] },
 				{ key: 'cat-ready', label: 'À proposer à l’adoption', rules: ['C5'] },
 				{
 					key: 'cat-publish',
@@ -229,7 +242,8 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			rows: [
 				{ key: 'health-vaccine', label: 'Rappels de vaccin', rules: ['V1'] },
 				{ key: 'health-sterilize', label: 'Stérilisation à prévoir', rules: ['V2'] },
-				{ key: 'health-identify', label: 'Identification à faire', rules: ['V4'] }
+				{ key: 'health-identify', label: 'Identification à faire', rules: ['V4'] },
+				{ key: 'health-senior', label: 'Bilans seniors', rules: ['V5'] }
 			]
 		},
 		{

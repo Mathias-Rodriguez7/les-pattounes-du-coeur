@@ -1,3 +1,9 @@
+import {
+	ADMIN_ACCOUNT_MESSAGE,
+	ROLE_CHANGE_MESSAGE,
+	canChangeRoles,
+	canManageAccount
+} from '#lib/volunteers/adminRole.ts';
 import { z } from 'zod';
 import prisma from '#lib/server/prisma.ts';
 import {
@@ -246,11 +252,30 @@ export async function updateVolunteer({
 			};
 		}
 
-		if (!isAdmin && validatedData.role && validatedData.role !== existingVolunteer.role) {
+		// Changer un rôle : l'admin seulement, pas la co-admin (signalement n°6)
+		if (
+			validatedData.role &&
+			validatedData.role !== existingVolunteer.role &&
+			!canChangeRoles(locals.user.role)
+		) {
 			return {
 				success: false,
-				error: 'Non autorisé à modifier le rôle',
-				errors: {}
+				error: ROLE_CHANGE_MESSAGE,
+				errors: { role: [ROLE_CHANGE_MESSAGE] }
+			};
+		}
+
+		// Arrêter le compte d'une admin ou d'une co-admin : l'admin seulement
+		if (
+			validatedData.actif === 'STOP' &&
+			existingVolunteer.actif !== 'STOP' &&
+			isAdmin &&
+			!canManageAccount(locals.user.role, existingVolunteer.role)
+		) {
+			return {
+				success: false,
+				error: ADMIN_ACCOUNT_MESSAGE,
+				errors: { actif: [ADMIN_ACCOUNT_MESSAGE] }
 			};
 		}
 

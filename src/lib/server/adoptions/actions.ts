@@ -36,12 +36,20 @@ export async function createAdoptionAction({ request, locals }: Args) {
 			errors: zodFieldErrors(parsed.error)
 		});
 	}
-	const { formId, catId, mediaStorageKey, mediaOriginalName, blacklistOverride } = parsed.data;
+	const {
+		formId,
+		catId,
+		mediaStorageKey,
+		mediaOriginalName,
+		commitmentStorageKey,
+		commitmentOriginalName,
+		blacklistOverride
+	} = parsed.data;
 	// Passer outre la blacklist : réservé à l'admin. Pour une bénévole, la case est ignorée
 	const allowBlacklisted = blacklistOverride === 'true' && hasAdminRole(user);
 
-	// À partir d'ici, le contrat est déjà sur S3. Quelle que soit la sortie
-	// (refus, erreur, exception), le `finally` le supprime s'il n'a pas été rattaché.
+	// À partir d'ici, le contrat et le certificat sont déjà sur S3. Quelle que soit la sortie
+	// (refus, erreur, exception), le `finally` les supprime s'ils n'ont pas été rattachés.
 	let contractAttached = false;
 
 	try {
@@ -94,12 +102,24 @@ export async function createAdoptionAction({ request, locals }: Args) {
 		if (!prepared.ok) {
 			return fail(400, { error: prepared.error, errors: { media: [prepared.error] } });
 		}
+		// Le certificat d'engagement : les mêmes vérifications
+		const commitment = await prepareMedia(
+			'catDocument',
+			{ storageKey: commitmentStorageKey, originalName: commitmentOriginalName },
+			catId
+		);
+		if (!commitment.ok) {
+			return fail(400, { error: commitment.error, errors: { commitment: [commitment.error] } });
+		}
 
 		// 4. Tout est vérifié : on crée l'adoption (et tout le reste) en une transaction
 		try {
-			const { adoption, rejected, catName } = await createAdoption(parsed.data, prepared.data, {
-				allowBlacklisted
-			});
+			const { adoption, rejected, catName } = await createAdoption(
+				parsed.data,
+				prepared.data,
+				commitment.data,
+				{ allowBlacklisted }
+			);
 			contractAttached = true;
 
 			// Les autres demandes ont été refusées : un email type à chaque personne.
@@ -158,6 +178,7 @@ export async function createAdoptionAction({ request, locals }: Args) {
 	} finally {
 		if (!contractAttached) {
 			await discardUpload(user, 'catDocument', mediaStorageKey, catId);
+			await discardUpload(user, 'catDocument', commitmentStorageKey, catId);
 		}
 	}
 }

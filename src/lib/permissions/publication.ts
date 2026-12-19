@@ -3,7 +3,7 @@ import type { VolunteerRole } from '@prisma/client';
 // Le circuit de publication d'un chat : la bénévole du chat PROPOSE, l'admin ou une bénévole
 // COMMUNICATION VALIDE (le chat devient visible sur le site). Partagé navigateur / serveur.
 
-const PUBLISHERS: VolunteerRole[] = ['ADMIN', 'COMMUNICATION'];
+const PUBLISHERS: VolunteerRole[] = ['ADMIN', 'CO_ADMIN', 'COMMUNICATION'];
 
 /** Publier (rendre visible) un chat, valider ou refuser une demande de publication */
 export function canPublishCats(role: VolunteerRole | undefined | null): boolean {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PROPOSABLE_STATUSES } from '#lib/constants/cat.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
@@ -23,7 +24,8 @@
 	let { cat, canManage }: Props = $props();
 
 	const mayPublish = $derived(canPublishCats(page.data.user?.role));
-	const inCare = $derived(cat.status === 'AVAILABLE' || cat.status === 'SOCIALIZE');
+	// Proposable : ni bébé (tâche des 2 mois) ni FALD (jamais à l'adoption)
+	const inCare = $derived((PROPOSABLE_STATUSES as readonly string[]).includes(cat.status));
 	const requested = $derived(!!cat.publicationRequestedAt);
 	const requestedBy = $derived(
 		cat.publicationRequestedBy

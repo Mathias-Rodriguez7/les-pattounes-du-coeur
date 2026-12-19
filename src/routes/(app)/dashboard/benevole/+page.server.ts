@@ -5,6 +5,7 @@ import { District, VolunteerRole } from '@prisma/client';
 import { createVolunteer, updateVolunteer } from '#lib/server/volunteers/mutations.ts';
 import { sendApplicationFormAction } from '#lib/server/forms/applicationLink.ts';
 import { executeDeparture } from '#lib/server/volunteers/departure.ts';
+import { ADMIN_ACCOUNT_MESSAGE, canManageAccount } from '#lib/volunteers/adminRole.ts';
 import { addToBlacklistAction } from '#lib/server/blacklist/actions.ts';
 import { pendingVolunteerInvitations } from '#lib/server/invitations/queries.ts';
 import { cancelInvitationAction, resendInvitationAction } from '#lib/server/invitations/actions.ts';
@@ -220,9 +221,13 @@ export const actions: Actions = {
 		}
 		const volunteer = await prisma.volunteer.findUnique({
 			where: { profilId: profileId },
-			select: { id: true }
+			select: { id: true, role: true }
 		});
 		if (!volunteer) return fail(404, { success: false, error: 'Bénévole introuvable' });
+		// Une co-admin ne supprime pas le compte d'une admin ou d'une co-admin (signalement n°6)
+		if (!canManageAccount(locals.user!.role, volunteer.role)) {
+			return fail(403, { success: false, error: ADMIN_ACCOUNT_MESSAGE });
+		}
 
 		const admin = await prisma.volunteer.findUnique({
 			where: { id: locals.user!.id },

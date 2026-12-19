@@ -25,6 +25,7 @@ const REJECTED_NOTE = 'Chat adopté par une autre famille.';
 export async function createAdoption(
 	input: CreateAdoptionInput,
 	contract: MediaData,
+	commitment: MediaData,
 	{ allowBlacklisted = false }: { allowBlacklisted?: boolean } = {}
 ) {
 	return prisma.$transaction(async (tx) => {
@@ -104,17 +105,22 @@ export async function createAdoption(
 
 		const today = new Date();
 
-		// 6. Le contrat, lié au chat ET à l'adoption, créé dans la MÊME transaction :
-		//    jamais d'adoption sans contrat, ni de contrat sans adoption
-		await tx.catDocument.create({
-			data: {
-				cat: { connect: { id: input.catId } },
-				adoption: { connect: { id: adoption.id } },
-				kind: 'ADOPTION_CONTRACT',
-				date: today,
-				media: { create: contract }
-			}
-		});
+		// 6. Le contrat et le certificat d'engagement, liés au chat ET à l'adoption, créés dans la
+		//    MÊME transaction : jamais d'adoption sans eux, ni de document sans adoption
+		for (const [kind, media] of [
+			['ADOPTION_CONTRACT', contract],
+			['ADOPTION_COMMITMENT', commitment]
+		] as const) {
+			await tx.catDocument.create({
+				data: {
+					cat: { connect: { id: input.catId } },
+					adoption: { connect: { id: adoption.id } },
+					kind,
+					date: today,
+					media: { create: media }
+				}
+			});
+		}
 
 		// 7. Le chat quitte sa famille d'accueil
 		await tx.placement.updateMany({

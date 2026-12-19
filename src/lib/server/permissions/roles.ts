@@ -1,3 +1,4 @@
+import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 import { redirect } from '@sveltejs/kit';
 import type { VolunteerRole } from '@prisma/client';
 import type { AppUser } from '#lib/types/user.ts';
@@ -8,9 +9,13 @@ import type { AppUser } from '#lib/types/user.ts';
 // inutile de relire le rôle en base dans une page ou une action.
 // =====================================================================
 
-/** Admin ? Accepte locals.user, ou un bénévole lu en base (tout objet avec un `role`) */
+/**
+ * Les pouvoirs d'administration ? Admin OU co-admin (signalement n°6). Accepte locals.user, ou un
+ * bénévole lu en base (tout objet avec un `role`). Ce que la co-admin ne peut pas faire (changer
+ * un rôle, le bureau, les comptes admin) : canChangeRoles / canManageAccount (lib/volunteers/adminRole.ts)
+ */
 export function hasAdminRole(user: { role: VolunteerRole } | null | undefined): boolean {
-	return user?.role === 'ADMIN';
+	return isAdminLevel(user?.role);
 }
 
 /**

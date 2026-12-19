@@ -1,3 +1,4 @@
+import { ADMIN_LEVEL_ROLES } from '#lib/volunteers/adminRole.ts';
 import prisma from '#lib/server/prisma.ts';
 import type { Prisma } from '@prisma/client';
 import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
@@ -248,7 +249,7 @@ async function notifyAdmins({
 	by?: { id: string; name: string };
 }) {
 	const admins = await prisma.volunteer.findMany({
-		where: { role: 'ADMIN' },
+		where: { role: { in: [...ADMIN_LEVEL_ROLES] } },
 		select: { profil: { select: { firstName: true, email: true } } }
 	});
 	await Promise.all(

@@ -21,7 +21,7 @@
 
 	const STATUS_OPTIONS = [
 		{ value: 'AVAILABLE', label: 'Disponible à l’adoption' },
-		{ value: 'SOCIALIZE', label: 'En socialisation' }
+		{ value: 'SOCIALIZE', label: 'En socia' }
 	];
 
 	let open = $state(false);

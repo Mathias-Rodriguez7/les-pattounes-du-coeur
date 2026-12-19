@@ -37,6 +37,9 @@ export const FREE_CAT_STERILIZATION_REASON = 'Stérilisation (chat libre)';
 export const ASSO_CAT_STATUSES = [
 	'AVAILABLE',
 	'SOCIALIZE',
+	'MEDICAL',
+	'BABY',
+	'LONG_TERM',
 	'ADOPTED',
 	'DEAD'
 ] as const satisfies readonly CatStatus[];

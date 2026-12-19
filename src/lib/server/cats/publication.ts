@@ -1,3 +1,4 @@
+import { PROPOSABLE_STATUSES } from '#lib/constants/cat.ts';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
 import prisma from '#lib/server/prisma.ts';
@@ -18,8 +19,8 @@ async function readForm(request: Request) {
 	return Object.fromEntries(await request.formData());
 }
 
-/** Les chats qu'on peut proposer : gérés par l'asso, pas encore adoptés */
-const IN_CARE = ['AVAILABLE', 'SOCIALIZE'] as const;
+/** Les chats qu'on peut proposer : gérés par l'asso, ni bébé ni FALD (PROPOSABLE_STATUSES) */
+const IN_CARE = PROPOSABLE_STATUSES;
 
 /** « Proposer à l'adoption » : la bénévole du chat (ou l'admin) */
 export async function requestPublicationAction({ request, locals }: RequestEvent) {

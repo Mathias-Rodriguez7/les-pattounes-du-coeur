@@ -1,3 +1,4 @@
+import { IN_CARE_STATUSES } from '#lib/constants/cat.ts';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import prisma from '#lib/server/prisma.ts';
 import type { TaskUrgency } from '#lib/constants/tasks.ts';
@@ -78,7 +79,7 @@ async function loadTaskSources(): Promise<TaskSources> {
 			}
 		}),
 		prisma.cat.findMany({
-			where: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } },
+			where: { status: { in: [...IN_CARE_STATUSES] } },
 			select: {
 				id: true,
 				name: true,
@@ -111,18 +112,21 @@ async function loadTaskSources(): Promise<TaskSources> {
 						type: true,
 						status: true,
 						createdAt: true,
+						// L'acceptation d'une FA : le passage en transfert (C9)
+						updatedAt: true,
 						pauseEnd: true,
 						host: { select: { profil: { select: { firstName: true, lastName: true } } } },
 						// Le relais qui couvrait la pause : terminé ?
 						relays: { select: { status: true } }
 					}
 				},
-				// Le dernier vaccin (sa date de rappel : tâche V1)
+				// Le dernier vaccin (sa date de rappel : V1) et le dernier bilan senior (V5) :
+				// le plus récent de chaque type
 				cares: {
-					where: { type: 'VACCINE' },
+					where: { type: { in: ['VACCINE', 'SENIOR_CHECKUP'] } },
 					orderBy: { date: 'desc' },
-					take: 1,
-					select: { nextDueDate: true }
+					distinct: ['type'],
+					select: { type: true, date: true, nextDueDate: true }
 				},
 				_count: {
 					select: { forms: { where: { status: { in: OPEN_FORM_STATUSES } } }, media: true }
@@ -190,7 +194,8 @@ async function loadTaskSources(): Promise<TaskSources> {
 			isSterilized: cat.isSterilize || cat.isAlreadySterilized,
 			// Identifié : la case, ou un numéro de puce / tatouage saisi
 			isIdentified: cat.isIdentify || !!cat.chipId || !!cat.tattooId,
-			vaccineDueAt: cat.cares[0]?.nextDueDate ?? null,
+			vaccineDueAt: cat.cares.find((care) => care.type === 'VACCINE')?.nextDueDate ?? null,
+			lastSeniorCheckup: cat.cares.find((care) => care.type === 'SENIOR_CHECKUP')?.date ?? null,
 			isDewormed: cat.isDeworming,
 			isFivTested: cat.isFivTest,
 			publicationRequestedAt: cat.publicationRequestedAt,
@@ -207,6 +212,12 @@ async function loadTaskSources(): Promise<TaskSources> {
 					relayEnded:
 						p.relays.length > 0 &&
 						p.relays.every((r) => r.status === 'ENDED' || r.status === 'REFUSED')
+				})),
+			transfers: cat.placements
+				.filter((p) => p.status === 'TRANSFER')
+				.map((p) => ({
+					hostName: shortName(p.host.profil.firstName, p.host.profil.lastName),
+					since: p.updatedAt
 				})),
 			pendingRequests: cat._count.forms
 		})),

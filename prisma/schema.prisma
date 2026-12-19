@@ -672,6 +672,7 @@ enum ColabActivity {
 
 enum VolunteerRole {
   ADMIN
+  CO_ADMIN // tous les pouvoirs de l'admin, sauf changer les rôles et toucher aux comptes admin
   MANAGER
   COMMUNICATION
 }
@@ -714,7 +715,10 @@ enum SexCat {
 
 enum CatStatus {
   AVAILABLE
-  SOCIALIZE
+  SOCIALIZE // « En socia »
+  MEDICAL   // « En soins » : pas adoptable pour l'instant
+  BABY      // « Bébé » : mis à la création selon l'âge ; à 2 mois, la bénévole choisit la suite
+  LONG_TERM // « FALD » : FA longue durée, le chat ne sera jamais proposé à l'adoption
   ADOPTED
   FREE
   DEAD
@@ -742,6 +746,7 @@ enum CareType {
   DEWORMING      // 🆕 vermifuge
   FIV_TEST       // 🆕 test FIV/FeLV
   IDENTIFICATION // 🆕 puce
+  SENIOR_CHECKUP // bilan senior : chaque année à partir de 10 ans
 }
 
 enum NewsType {
@@ -836,6 +841,7 @@ enum AdoptionStatus {
 enum CatDocumentKind {
   SURRENDER         // abandon / cession à l'association
   ADOPTION_CONTRACT // contrat d'adoption
+  ADOPTION_COMMITMENT // certificat d'engagement de l'adoptant (avec le contrat)
   ADOPTION_RETURN   // retour / annulation d'adoption
   VET_CERTIFICATE   // certificat vétérinaire : obligatoire avant l'adoption
   OTHER

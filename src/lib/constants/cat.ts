@@ -8,11 +8,31 @@ export const CAT_SEX = [
 
 export const CAT_STATUS = [
 	{ value: 'AVAILABLE', label: 'Disponible' },
-	{ value: 'SOCIALIZE', label: 'Sociabilise' },
+	{ value: 'SOCIALIZE', label: 'En socia' },
+	{ value: 'MEDICAL', label: 'En soins' },
+	{ value: 'BABY', label: 'Bébé' },
+	{ value: 'LONG_TERM', label: 'FALD' },
 	{ value: 'ADOPTED', label: 'Adopté' },
 	{ value: 'FREE', label: 'Libre' },
 	{ value: 'DEAD', label: 'Décédé' }
 ] satisfies Array<{ value: string; label: string }>;
+
+/**
+ * Pris en charge par l'asso (signalement n°11) : disponible, ou pas adoptable pour l'instant
+ * (en socia, en soins, bébé) ou jamais (FALD). Seul « Disponible » est visible sur le site public.
+ * Les tâches de soins (vaccins, bilan senior…) concernent tous ces chats ; l'adoption, non
+ */
+export const IN_CARE_STATUSES = ['AVAILABLE', 'SOCIALIZE', 'MEDICAL', 'BABY', 'LONG_TERM'] as const;
+
+export function isInCareStatus(status: string): boolean {
+	return (IN_CARE_STATUSES as readonly string[]).includes(status);
+}
+
+/** « Proposer à l'adoption » : pas un bébé (il passe d'abord par la tâche des 2 mois) ni un FALD */
+export const PROPOSABLE_STATUSES = ['AVAILABLE', 'SOCIALIZE', 'MEDICAL'] as const;
+
+/** Un bébé : moins de 2 mois. À la création, un chat de cet âge passe en « Bébé » */
+export const BABY_MAX_AGE_DAYS = 61;
 
 /** Les statuts d'un chat asso : « Libre » est réservé aux chats libres (leur propre formulaire) */
 export const ASSO_CAT_STATUS = CAT_STATUS.filter((status) => status.value !== 'FREE');
@@ -56,6 +76,10 @@ export const CAT_SECTION_CONFIG = {
 export const CAT_DOCUMENT_KIND = {
 	SURRENDER: { label: 'Acte d’abandon', color: 'bg-orange-100 text-orange-800' },
 	ADOPTION_CONTRACT: { label: 'Contrat d’adoption', color: 'bg-green-100 text-green-800' },
+	ADOPTION_COMMITMENT: {
+		label: 'Certificat d’engagement',
+		color: 'bg-emerald-100 text-emerald-800'
+	},
 	ADOPTION_RETURN: { label: 'Retour d’adoption', color: 'bg-red-100 text-red-800' },
 	VET_CERTIFICATE: { label: 'Certificat vétérinaire', color: 'bg-sky-100 text-sky-800' },
 	OTHER: { label: 'Autre document', color: 'bg-gray-100 text-gray-800' }
@@ -71,6 +95,7 @@ export const CAT_CARE_TYPES = {
 	TREATMENT: { label: 'Traitement', color: 'bg-blue-100 text-blue-800' },
 	SURGERY: { label: 'Chirurgie', color: 'bg-red-100 text-red-800' },
 	CONTROL: { label: 'Contrôle', color: 'bg-yellow-100 text-yellow-800' },
+	SENIOR_CHECKUP: { label: 'Bilan senior', color: 'bg-amber-100 text-amber-800' },
 	STERILIZE: { label: 'Stérilisation', color: 'bg-purple-100 text-purple-800' },
 	DEWORMING: { label: 'Déparasitage', color: 'bg-yellow-100 text-yellow-800' },
 	FIV_TEST: { label: 'Test FIV/FeLV', color: 'bg-pink-100 text-pink-800' },

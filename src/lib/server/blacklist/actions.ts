@@ -1,7 +1,13 @@
+import { ADMIN_ACCOUNT_MESSAGE, canManageAccount } from '#lib/volunteers/adminRole.ts';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
 import { addToBlacklistSchema, liftBlacklistSchema } from '#lib/schemas/blacklist.ts';
-import { addToBlacklist, liftBlacklist, BlacklistError } from './mutations.ts';
+import {
+	addToBlacklist,
+	liftBlacklist,
+	BlacklistError,
+	volunteerRoleByEmail
+} from './mutations.ts';
 import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
 
@@ -49,6 +55,12 @@ export async function addToBlacklistAction({ request, locals }: ActionEvent) {
 			error: 'Vous ne pouvez pas vous blacklister vous-même',
 			errors: { email: ['C’est votre propre email'] }
 		});
+	}
+
+	// Une co-admin ne blackliste pas une admin ou une co-admin (signalement n°6)
+	const targetRole = await volunteerRoleByEmail(parsed.data.email);
+	if (targetRole && !canManageAccount(locals.user?.role, targetRole)) {
+		return fail(403, { error: ADMIN_ACCOUNT_MESSAGE, errors: { email: [ADMIN_ACCOUNT_MESSAGE] } });
 	}
 
 	try {

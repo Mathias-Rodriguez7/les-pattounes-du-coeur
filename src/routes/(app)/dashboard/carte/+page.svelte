@@ -49,7 +49,8 @@
 	const ROLE_OPTIONS = [
 		{ value: 'MANAGER', label: 'Bénévole' },
 		{ value: 'COMMUNICATION', label: 'Communication' },
-		{ value: 'ADMIN', label: 'Admin' }
+		{ value: 'ADMIN', label: 'Admin' },
+		{ value: 'CO_ADMIN', label: 'Co-admin' }
 	];
 	const ACTIF_OPTIONS = [
 		{ value: 'ACTIVE', label: 'En activité' },

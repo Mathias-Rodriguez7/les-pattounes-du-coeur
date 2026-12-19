@@ -188,6 +188,20 @@ describe('Chats', () => {
 		).not.toContain('C8:URGENT');
 	});
 
+	it('C9 : un chat en transfert reste dans « À faire » jusqu’à son arrivée', () => {
+		const inTransfer = cat({
+			hasHome: true,
+			transfers: [{ hostName: 'Léa M.', since: ago(2 * DAY) }]
+		});
+		const [task] = buildTasks({ ...empty(), cats: [inTransfer] }, NOW).filter(
+			(t) => t.rule === 'C9'
+		);
+		expect(task.title).toBe('Figue est en transfert chez Léa M.');
+		expect(task.urgency).toBe('WATCH');
+		// En transfert, il n'est plus « sans FA »
+		expect(rules({ ...empty(), cats: [inTransfer] })).not.toContain('C1:URGENT');
+	});
+
 	it('C4 : les champs manquants, seulement après 7 jours', () => {
 		const incomplete = cat({ sex: 'UNKNOWN', origin: null });
 		const [task] = buildTasks({ ...empty(), cats: [incomplete] }, NOW);
@@ -275,6 +289,33 @@ describe('Santé', () => {
 		expect(rules({ ...empty(), cats: [kitten(120)] })).toEqual([]);
 		expect(rules({ ...empty(), cats: [kitten(165)] })).toEqual(['V2:WEEK']);
 		expect(rules({ ...empty(), cats: [kitten(400)] })).toEqual(['V2:WEEK']);
+	});
+
+	it('V5 : bilan senior à partir de 10 ans, puis chaque année', () => {
+		const YEAR = 365 * DAY;
+		const senior = (lastSeniorCheckup: Date | null, years = 11) =>
+			cat({ birthDate: ago(years * YEAR), lastSeniorCheckup });
+		const v5 = (c: ReturnType<typeof cat>) =>
+			buildTasks({ ...empty(), cats: [c] }, NOW).filter((t) => t.rule === 'V5');
+		// 11 ans, jamais de bilan : à faire
+		expect(v5(senior(null))[0]?.title).toBe('Faire le bilan senior de Figue');
+		// Bilan fait il y a 3 mois : rien
+		expect(v5(senior(ago(90 * DAY)))).toEqual([]);
+		// Bilan fait il y a plus d'un an : à refaire
+		expect(v5(senior(ago(400 * DAY)))).toHaveLength(1);
+		// 9 ans : pas encore senior ; âge inconnu : rien
+		expect(v5(senior(null, 9))).toEqual([]);
+		expect(v5(cat({ birthDate: null }))).toEqual([]);
+	});
+
+	it('C10 : un bébé de 2 mois : choisir son statut (jamais automatique)', () => {
+		const baby = (days: number) => cat({ status: 'BABY', birthDate: ago(days * DAY) });
+		const c10 = (c: ReturnType<typeof cat>) =>
+			buildTasks({ ...empty(), cats: [c] }, NOW).filter((t) => t.rule === 'C10');
+		expect(c10(baby(70))[0]?.title).toBe('Choisir le statut de Figue : il a 2 mois');
+		expect(c10(baby(30))).toEqual([]);
+		// Un chat disponible du même âge : rien
+		expect(c10(cat({ birthDate: ago(70 * DAY) }))).toEqual([]);
 	});
 
 	it('V4 : identification à partir de 6 semaines', () => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdminLevel } from '#lib/volunteers/adminRole.ts';
 	import AdminDashboard from '#lib/components/dashboard/roles/AdminDashboard.svelte';
 	import ManagerDashboard from '#lib/components/dashboard/roles/ManagerDashboard.svelte';
 	import CommunicationDashboard from '#lib/components/dashboard/roles/CommunicationDashboard.svelte';
@@ -15,7 +16,7 @@
 	// L'admin bascule entre sa vue admin et sa vue bénévole : ses tâches ET ses stats suivent
 	let adminView = $state<TaskBoardKind>('ADMIN');
 	const statsView = $derived(
-		userRole === 'ADMIN'
+		isAdminLevel(userRole)
 			? adminView === 'ADMIN'
 				? 'ADMIN'
 				: 'VOLUNTEER'
@@ -36,7 +37,7 @@
 		<!-- Admin : les départs de bénévoles et les demandes d'arrêt des FA (vide : rien) -->
 		<StaffNotices notices={data.notices} />
 		<div>
-			{#if userRole === 'ADMIN'}
+			{#if isAdminLevel(userRole)}
 				<AdminDashboard {data} bind:view={adminView} />
 			{:else if userRole === 'COMMUNICATION'}
 				<CommunicationDashboard {data} />
