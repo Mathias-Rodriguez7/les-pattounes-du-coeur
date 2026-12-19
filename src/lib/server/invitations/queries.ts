@@ -87,3 +87,45 @@ export async function pendingVolunteerInvitations() {
 export type PendingInvitation = ReturnType<typeof toCandidate>;
 export type HostCandidate = Awaited<ReturnType<typeof pendingHostInvitations>>[number];
 export type VolunteerCandidate = Awaited<ReturnType<typeof pendingVolunteerInvitations>>[number];
+
+/**
+ * L'invitation en attente de chaque candidature (FA ou bénévole), par id de demande : le panneau
+ * de la page Formulaires affiche qu'elle est partie (quand, par qui, jusqu'à quand)
+ */
+export async function invitationsByForm(formIds: string[]) {
+	const now = new Date();
+	const rows = await prisma.invitation.findMany({
+		where: { formId: { in: formIds } },
+		orderBy: { createdAt: 'desc' },
+		select: {
+			id: true,
+			kind: true,
+			formId: true,
+			createdAt: true,
+			expiresAt: true,
+			createdBy: { select: { profil: { select: { firstName: true, lastName: true } } } }
+		}
+	});
+	const byForm = new Map<string, FormInvitation>();
+	for (const { formId, createdBy, ...invitation } of rows) {
+		// La plus récente d'abord : on garde celle-là
+		if (!formId || byForm.has(formId)) continue;
+		byForm.set(formId, {
+			...invitation,
+			createdByName: createdBy
+				? `${createdBy.profil.firstName} ${createdBy.profil.lastName}`
+				: null,
+			expired: invitation.expiresAt <= now
+		});
+	}
+	return byForm;
+}
+
+export type FormInvitation = {
+	id: string;
+	kind: InvitationKind;
+	createdAt: Date;
+	expiresAt: Date;
+	createdByName: string | null;
+	expired: boolean;
+};

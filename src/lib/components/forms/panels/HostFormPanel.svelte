@@ -1,4 +1,7 @@
 <script lang="ts">
+	import FormInvitationStatus from '#lib/components/invitations/FormInvitationStatus.svelte';
+	import { resolve } from '$app/paths';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import SectionNav, { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import FormInProgressButton from '../FormInProgressButton.svelte';
 	import HostHouseholdView from '#lib/components/hosts/panel/HostHouseholdView.svelte';
@@ -121,13 +124,27 @@
 					{/if}
 				{/snippet}
 				{#snippet primary()}
-					<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
-						Créer une famille d’accueil
-					</Button>
+					<!-- L'invitation est partie : on gère la suite depuis la fiche du candidat -->
+					{#if form.invitation}
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() + la query string -->
+						<a
+							href="{resolve('dashboard/famille_d_accueil')}?statut=PENDING&id={form.invitation.id}"
+							class={buttonVariants({ variant: 'outline' })}
+						>
+							Voir la candidature
+						</a>
+					{:else}
+						<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
+							Créer une famille d’accueil
+						</Button>
+					{/if}
 				{/snippet}
 			</PanelHeader>
 
 			<Card.Content class="@container flex flex-col gap-6 text-sm">
+				{#if form.invitation}
+					<FormInvitationStatus invitation={form.invitation} />
+				{/if}
 				<Separator />
 				<!-- La barre d'ancres : aller directement à une rubrique -->
 				<SectionNav sections={SECTIONS} />
