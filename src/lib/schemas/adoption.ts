@@ -46,10 +46,14 @@ export const createAdoptionSchema = z.object({
 		.optional()
 });
 
-// Côté serveur : la même chose, PLUS le contrat (déjà envoyé sur S3 par le navigateur)
+// Côté serveur : la même chose, PLUS le contrat et le certificat d'engagement (déjà envoyés sur S3
+// par le navigateur)
 export const createAdoptionWithContractSchema = createAdoptionSchema.extend({
 	mediaStorageKey: z.string().min(1, 'Le contrat est obligatoire').max(500),
 	mediaOriginalName: z.string().max(255).nullish(),
+	// Le certificat d'engagement signé, obligatoire lui aussi (signalement n°10)
+	commitmentStorageKey: z.string().min(1, 'Le certificat d’engagement est obligatoire').max(500),
+	commitmentOriginalName: z.string().max(255).nullish(),
 	// Adoptant blacklisté : l'admin coche « J'ai pris connaissance… » pour passer outre
 	// (la case envoie 'true' ou 'false' ; absente quand l'adoptant n'est pas blacklisté)
 	blacklistOverride: z.enum(['true', 'false']).optional()

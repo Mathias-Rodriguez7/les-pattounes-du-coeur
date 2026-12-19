@@ -836,6 +836,7 @@ enum AdoptionStatus {
 enum CatDocumentKind {
   SURRENDER         // abandon / cession à l'association
   ADOPTION_CONTRACT // contrat d'adoption
+  ADOPTION_COMMITMENT // certificat d'engagement de l'adoptant (avec le contrat)
   ADOPTION_RETURN   // retour / annulation d'adoption
   VET_CERTIFICATE   // certificat vétérinaire : obligatoire avant l'adoption
   OTHER

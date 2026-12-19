@@ -107,9 +107,11 @@
 	let trialMonths = $state(String(ADOPTION_TRIAL_DEFAULT_MONTHS));
 	const trialEnd = $derived(formatDateNum(addMonths(new Date(), Number(trialMonths))));
 
-	// ✅ Le contrat (obligatoire)
+	// ✅ Le contrat et le certificat d'engagement (obligatoires tous les deux)
 	let files = $state<File[]>([]);
 	let progress = $state<Record<string, number>>({});
+	let commitmentFiles = $state<File[]>([]);
+	let commitmentProgress = $state<Record<string, number>>({});
 
 	// À chaque ouverture : on repart des coordonnées de la demande
 	// untrack : seul `open` déclenche l'effet. Le parent recrée l'objet initialData à chaque
@@ -121,6 +123,8 @@
 			trialMonths = String(ADOPTION_TRIAL_DEFAULT_MONTHS);
 			files = [];
 			progress = {};
+			commitmentFiles = [];
+			commitmentProgress = {};
 			serverBlacklist = null;
 			blacklistOverride = false;
 			fill(initialData);
@@ -173,16 +177,26 @@
 		}
 
 		const file = files[0];
-		if (!file) {
-			fieldErrors = { media: 'Le contrat signé est obligatoire' };
-			toast.error('Ajoutez le contrat signé');
+		const commitmentFile = commitmentFiles[0];
+		if (!file || !commitmentFile) {
+			fieldErrors = {};
+			if (!file) fieldErrors.media = 'Le contrat signé est obligatoire';
+			if (!commitmentFile)
+				fieldErrors.commitment = 'Le certificat d’engagement signé est obligatoire';
+			toast.error(
+				!file && !commitmentFile
+					? 'Ajoutez le contrat et le certificat d’engagement signés'
+					: !file
+						? 'Ajoutez le contrat signé'
+						: 'Ajoutez le certificat d’engagement signé'
+			);
 			cancel();
 			return;
 		}
 
 		isSubmitting = true;
 
-		// 1. Le contrat part sur S3 (bucket privé, dossier des documents de CE chat)
+		// 1. Les deux documents partent sur S3 (bucket privé, dossier des documents de CE chat)
 		try {
 			const uploaded = await uploadFile(file, {
 				purpose: 'catDocument',
@@ -191,15 +205,23 @@
 			});
 			formData.set('mediaStorageKey', uploaded.storageKey);
 			formData.set('mediaOriginalName', uploaded.originalName);
+			const uploadedCommitment = await uploadFile(commitmentFile, {
+				purpose: 'catDocument',
+				targetId: catId,
+				onProgress: (percent) => (commitmentProgress = { [fileKey(commitmentFile)]: percent })
+			});
+			formData.set('commitmentStorageKey', uploadedCommitment.storageKey);
+			formData.set('commitmentOriginalName', uploadedCommitment.originalName);
 		} catch (e) {
 			isSubmitting = false;
 			progress = {};
-			toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi du contrat');
+			commitmentProgress = {};
+			toast.error(e instanceof UploadError ? e.message : 'Échec de l’envoi des documents');
 			cancel();
 			return;
 		}
 
-		// 2. Le formulaire part avec la clé du contrat (pas le fichier)
+		// 2. Le formulaire part avec les clés des documents (pas les fichiers)
 		return async ({ result, update }) => {
 			isSubmitting = false;
 
@@ -238,7 +260,7 @@
 			<Dialog.Title>Valider l’adoption</Dialog.Title>
 			<Dialog.Description>
 				Vérifiez les coordonnées de l’adoptant, choisissez la durée de la période d’essai, puis
-				joignez le contrat signé.
+				joignez le contrat et le certificat d’engagement signés.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -332,6 +354,18 @@
 				label="Contrat d’adoption signé (PDF) *"
 				disabled={isSubmitting}
 				error={getFieldError(fieldErrors, 'media') ?? getFieldError(fieldErrors, 'mediaStorageKey')}
+			/>
+
+			<!-- 📄 Le certificat d'engagement signé (obligatoire, avec le contrat) -->
+			<MediaUpload
+				id="adoption-commitment"
+				accept={['DOCUMENT']}
+				bind:files={commitmentFiles}
+				progress={commitmentProgress}
+				label="Certificat d’engagement signé (PDF) *"
+				disabled={isSubmitting}
+				error={getFieldError(fieldErrors, 'commitment') ??
+					getFieldError(fieldErrors, 'commitmentStorageKey')}
 			/>
 
 			<SaveCancelButtons onCancel={handleCancelClick} isSaving={isSubmitting} sticky />

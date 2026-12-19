@@ -37,8 +37,10 @@
 	let progress = $state<Record<string, number>>({});
 	let submitting = $state(false);
 
-	// Un contrat ou un retour concerne une adoption précise
-	const needsAdoption = $derived(kind === 'ADOPTION_CONTRACT' || kind === 'ADOPTION_RETURN');
+	// Un contrat, un certificat d'engagement ou un retour concerne une adoption précise
+	const needsAdoption = $derived(
+		kind === 'ADOPTION_CONTRACT' || kind === 'ADOPTION_COMMITMENT' || kind === 'ADOPTION_RETURN'
+	);
 
 	const adoptionOptions = $derived([
 		{ value: '', label: 'Aucune' },
