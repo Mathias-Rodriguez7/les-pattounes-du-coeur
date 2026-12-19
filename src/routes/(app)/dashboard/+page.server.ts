@@ -1,3 +1,4 @@
+import { IN_CARE_STATUSES } from '#lib/constants/cat.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import { requireUser } from '#lib/server/permissions/roles.ts';
@@ -66,7 +67,7 @@ async function getAssociationStats() {
 		// Les chats en FA en ce moment (un chat en transfert dans deux FA compte une fois)
 		prisma.cat.count({
 			where: {
-				status: { in: ['AVAILABLE', 'SOCIALIZE'] },
+				status: { in: [...IN_CARE_STATUSES] },
 				placements: { some: IN_HOME_PLACEMENT }
 			}
 		}),

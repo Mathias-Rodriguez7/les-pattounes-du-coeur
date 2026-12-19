@@ -272,7 +272,7 @@
 		{ label: 'Profils incomplets', value: stats.incompleteProfiles, icon: 'alert', theme: 'dog' },
 		{ label: 'Chats visibles', value: stats.visibleCats, icon: 'Eye', theme: 'fa' },
 		{
-			label: 'En socialisation',
+			label: 'En socia',
 			value: stats.socializingCats,
 			icon: 'heart',
 			theme: 'socializing'

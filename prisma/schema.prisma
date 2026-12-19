@@ -715,7 +715,10 @@ enum SexCat {
 
 enum CatStatus {
   AVAILABLE
-  SOCIALIZE
+  SOCIALIZE // « En socia »
+  MEDICAL   // « En soins » : pas adoptable pour l'instant
+  BABY      // « Bébé » : mis à la création selon l'âge ; à 2 mois, la bénévole choisit la suite
+  LONG_TERM // « FALD » : FA longue durée, le chat ne sera jamais proposé à l'adoption
   ADOPTED
   FREE
   DEAD

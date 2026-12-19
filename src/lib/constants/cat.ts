@@ -8,11 +8,31 @@ export const CAT_SEX = [
 
 export const CAT_STATUS = [
 	{ value: 'AVAILABLE', label: 'Disponible' },
-	{ value: 'SOCIALIZE', label: 'Sociabilise' },
+	{ value: 'SOCIALIZE', label: 'En socia' },
+	{ value: 'MEDICAL', label: 'En soins' },
+	{ value: 'BABY', label: 'Bébé' },
+	{ value: 'LONG_TERM', label: 'FALD' },
 	{ value: 'ADOPTED', label: 'Adopté' },
 	{ value: 'FREE', label: 'Libre' },
 	{ value: 'DEAD', label: 'Décédé' }
 ] satisfies Array<{ value: string; label: string }>;
+
+/**
+ * Pris en charge par l'asso (signalement n°11) : disponible, ou pas adoptable pour l'instant
+ * (en socia, en soins, bébé) ou jamais (FALD). Seul « Disponible » est visible sur le site public.
+ * Les tâches de soins (vaccins, bilan senior…) concernent tous ces chats ; l'adoption, non
+ */
+export const IN_CARE_STATUSES = ['AVAILABLE', 'SOCIALIZE', 'MEDICAL', 'BABY', 'LONG_TERM'] as const;
+
+export function isInCareStatus(status: string): boolean {
+	return (IN_CARE_STATUSES as readonly string[]).includes(status);
+}
+
+/** « Proposer à l'adoption » : pas un bébé (il passe d'abord par la tâche des 2 mois) ni un FALD */
+export const PROPOSABLE_STATUSES = ['AVAILABLE', 'SOCIALIZE', 'MEDICAL'] as const;
+
+/** Un bébé : moins de 2 mois. À la création, un chat de cet âge passe en « Bébé » */
+export const BABY_MAX_AGE_DAYS = 61;
 
 /** Les statuts d'un chat asso : « Libre » est réservé aux chats libres (leur propre formulaire) */
 export const ASSO_CAT_STATUS = CAT_STATUS.filter((status) => status.value !== 'FREE');

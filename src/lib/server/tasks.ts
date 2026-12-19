@@ -1,3 +1,4 @@
+import { IN_CARE_STATUSES } from '#lib/constants/cat.ts';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import prisma from '#lib/server/prisma.ts';
 import type { TaskUrgency } from '#lib/constants/tasks.ts';
@@ -78,7 +79,7 @@ async function loadTaskSources(): Promise<TaskSources> {
 			}
 		}),
 		prisma.cat.findMany({
-			where: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } },
+			where: { status: { in: [...IN_CARE_STATUSES] } },
 			select: {
 				id: true,
 				name: true,

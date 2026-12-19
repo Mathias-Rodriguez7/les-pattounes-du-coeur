@@ -308,6 +308,16 @@ describe('Santé', () => {
 		expect(v5(cat({ birthDate: null }))).toEqual([]);
 	});
 
+	it('C10 : un bébé de 2 mois : choisir son statut (jamais automatique)', () => {
+		const baby = (days: number) => cat({ status: 'BABY', birthDate: ago(days * DAY) });
+		const c10 = (c: ReturnType<typeof cat>) =>
+			buildTasks({ ...empty(), cats: [c] }, NOW).filter((t) => t.rule === 'C10');
+		expect(c10(baby(70))[0]?.title).toBe('Choisir le statut de Figue : il a 2 mois');
+		expect(c10(baby(30))).toEqual([]);
+		// Un chat disponible du même âge : rien
+		expect(c10(cat({ birthDate: ago(70 * DAY) }))).toEqual([]);
+	});
+
 	it('V4 : identification à partir de 6 semaines', () => {
 		const young = (days: number) => cat({ isIdentified: false, birthDate: ago(days * DAY) });
 		expect(rules({ ...empty(), cats: [young(30)] })).toEqual([]);

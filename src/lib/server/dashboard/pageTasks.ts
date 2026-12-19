@@ -1,3 +1,4 @@
+import { IN_CARE_STATUSES } from '#lib/constants/cat.ts';
 import prisma from '#lib/server/prisma.ts';
 import { tasksFor, snoozesOf, shortName } from '#lib/server/tasks.ts';
 import { TASK_DELAYS } from '#lib/constants/tasks.ts';
@@ -52,7 +53,7 @@ export async function hostOverview() {
 		prisma.placement.findMany({
 			where: {
 				status: 'PROPOSED',
-				cat: { status: { in: ['AVAILABLE', 'SOCIALIZE'] } }
+				cat: { status: { in: [...IN_CARE_STATUSES] } }
 			},
 			select: {
 				createdAt: true,

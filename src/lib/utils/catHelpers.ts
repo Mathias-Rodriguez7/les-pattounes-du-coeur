@@ -1,6 +1,9 @@
 export const statusLabel: Record<string, string> = {
 	AVAILABLE: 'Disponible',
-	SOCIALIZE: 'Socialisation',
+	SOCIALIZE: 'En socia',
+	MEDICAL: 'En soins',
+	BABY: 'Bébé',
+	LONG_TERM: 'FALD',
 	ADOPTED: 'Adopté',
 	FREE: 'Libre',
 	DEAD: 'Mort'

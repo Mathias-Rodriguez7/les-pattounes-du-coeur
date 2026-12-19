@@ -16,6 +16,7 @@ import {
 	type TaskRule,
 	type TaskUrgency
 } from '#lib/constants/tasks.ts';
+import { isInCareStatus } from '#lib/constants/cat.ts';
 
 // =====================================================================
 // Les tâches : calculées à partir des données, sans rien stocker.
@@ -188,7 +189,7 @@ const catAudience = (volunteerIds: string[]): TaskAudience =>
 	volunteerIds.length > 0 ? { kind: 'VOLUNTEERS', ids: volunteerIds } : { kind: 'ADMIN' };
 
 /** Le chat est-il géré par l'asso et pas encore adopté ? */
-const isInCare = (status: CatStatus) => status === 'AVAILABLE' || status === 'SOCIALIZE';
+const isInCare = (status: CatStatus) => isInCareStatus(status);
 
 // ---------- Les règles ----------
 
@@ -640,6 +641,25 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 				link,
 				action: 'Ouvrir',
 				since: dueAt ?? cat.createdAt
+			});
+		}
+
+		// C10 : un bébé a 2 mois : sa bénévole choisit la suite (Disponible, ou En socia s'il doit
+		// encore être sociabilisé). Le passage n'est jamais automatique (signalement n°11)
+		if (cat.status === 'BABY' && born !== null && born >= TASK_DELAYS.babyAge) {
+			const twoMonths = new Date(cat.birthDate!.getTime() + TASK_DELAYS.babyAge);
+			tasks.push({
+				id: `C10:${cat.id}`,
+				rule: 'C10',
+				title: `Choisir le statut de ${cat.name} : il a 2 mois`,
+				detail: 'Disponible, ou En socia s’il doit encore être sociabilisé',
+				short: cat.name,
+				badge: formatDay(twoMonths),
+				urgency: 'WEEK',
+				audience: catAudience(cat.volunteerIds),
+				link,
+				action: 'Ouvrir',
+				since: twoMonths
 			});
 		}
 

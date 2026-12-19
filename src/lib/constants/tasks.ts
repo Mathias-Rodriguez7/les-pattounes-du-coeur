@@ -47,6 +47,7 @@ export type TaskRule =
 	| 'C7' // publication à valider
 	| 'C8' // placement en pause à reprendre (le relais est fini, ou le retour prévu passé)
 	| 'C9' // chat en transfert : valider son arrivée chez la FA
+	| 'C10' // un bébé a 2 mois : choisir son statut (Disponible ou En socia)
 	| 'V1' // rappel de vaccin
 	| 'V2' // stérilisation à prévoir
 	| 'V4' // identification à faire
@@ -76,6 +77,7 @@ export const TASK_TAG = {
 	C7: 'Publication',
 	C8: 'Placement',
 	C9: 'Placement',
+	C10: 'Chat',
 	V1: 'Santé',
 	V2: 'Santé',
 	V4: 'Santé',
@@ -117,6 +119,8 @@ export const TASK_DELAYS = {
 	sterilizationNotice: 21 * DAY,
 	/** V4 : un chat s'identifie à partir de 6 semaines */
 	identificationAge: 42 * DAY,
+	/** C10 : un bébé a 2 mois : sa bénévole choisit son statut */
+	babyAge: 61 * DAY,
 	/** V5 : un chat de 10 ans et plus fait un bilan senior chaque année */
 	seniorAge: 3652 * DAY,
 	seniorCheckupEvery: 365 * DAY,
@@ -221,6 +225,7 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			title: 'Chats',
 			rows: [
 				{ key: 'cat-profile', label: 'Fiches incomplètes', rules: ['C4'] },
+				{ key: 'cat-baby', label: 'Bébés de 2 mois : choisir le statut', rules: ['C10'] },
 				{ key: 'cat-ready', label: 'À proposer à l’adoption', rules: ['C5'] },
 				{
 					key: 'cat-publish',

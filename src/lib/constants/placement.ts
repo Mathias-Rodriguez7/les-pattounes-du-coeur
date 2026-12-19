@@ -1,4 +1,5 @@
 import type { PlacementStatus, PlacementType } from '@prisma/client';
+import { isInCareStatus } from './cat.ts';
 
 // Un placement a un TYPE (classique ou relais), choisi dès la proposition, et une ÉTAPE qui avance :
 // proposé → en transfert → en place ⇄ en pause → terminé (ou refusé)
@@ -122,7 +123,7 @@ export function matchesPlacementFilter(
 ): boolean {
 	// Un chat adopté ou décédé n'est dans aucun de ces cas, même si un vieux placement est resté
 	// ouvert : les nombres des choix restent cohérents (pris en charge = placés + transfert + sans FA)
-	if (cat.status !== 'AVAILABLE' && cat.status !== 'SOCIALIZE') return false;
+	if (!isInCareStatus(cat.status)) return false;
 	const has = (status: string) => cat.placements.some((p) => p.status === status);
 	const inHome = cat.placements.some((p) => isInHome(p.status));
 	switch (filter) {
