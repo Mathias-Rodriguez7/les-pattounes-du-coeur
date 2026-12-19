@@ -116,6 +116,7 @@ const KINDS: Partial<Record<TaskRule, { label: string; family: TaskFamily }>> = 
 	V1: { label: 'Rappel de vaccin', family: 'CARE' },
 	V2: { label: 'Stérilisation', family: 'CARE' },
 	V4: { label: 'Identification', family: 'CARE' },
+	V5: { label: 'Bilan senior', family: 'CARE' },
 	C4: { label: 'Compléter la fiche', family: 'PROFILE' },
 	C6: { label: 'Mettre en avant', family: 'PROFILE' },
 	F4: { label: 'À confier à une bénévole', family: 'TO_ASSIGN' },

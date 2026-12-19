@@ -118,6 +118,8 @@ export type TaskCat = {
 	/** Le circuit de publication : proposé le…, refusé le… (avec un mot) */
 	publicationRequestedAt?: Date | null;
 	publicationRefusalNote?: string | null;
+	/** Le dernier bilan senior (V5), s'il y en a un */
+	lastSeniorCheckup?: Date | null;
 	/** Le dernier vaccin : sa date de rappel, si elle a été notée */
 	vaccineDueAt: Date | null;
 	volunteerIds: string[];
@@ -639,6 +641,31 @@ function catTasks(list: TaskCat[], now: Date): Task[] {
 				action: 'Ouvrir',
 				since: dueAt ?? cat.createdAt
 			});
+		}
+
+		// V5 : bilan senior, à partir de 10 ans, puis chaque année (âge inconnu : rien)
+		if (born !== null && born >= TASK_DELAYS.seniorAge) {
+			const last = cat.lastSeniorCheckup ?? null;
+			const dueAt = last
+				? new Date(last.getTime() + TASK_DELAYS.seniorCheckupEvery)
+				: new Date(cat.birthDate!.getTime() + TASK_DELAYS.seniorAge);
+			if (dueAt.getTime() <= now.getTime()) {
+				tasks.push({
+					id: `V5:${cat.id}`,
+					rule: 'V5',
+					title: `Faire le bilan senior de ${cat.name}`,
+					detail: last
+						? `Dernier bilan senior le ${formatDay(last)} : à refaire chaque année`
+						: 'A 10 ans ou plus : un bilan senior chaque année',
+					short: cat.name,
+					badge: last ? formatDay(dueAt) : null,
+					urgency: 'WEEK',
+					audience: catAudience(cat.volunteerIds),
+					link,
+					action: 'Ouvrir',
+					since: dueAt
+				});
+			}
 		}
 
 		// V4 : identification, à partir de 6 semaines (ou âge inconnu)

@@ -291,6 +291,23 @@ describe('Santé', () => {
 		expect(rules({ ...empty(), cats: [kitten(400)] })).toEqual(['V2:WEEK']);
 	});
 
+	it('V5 : bilan senior à partir de 10 ans, puis chaque année', () => {
+		const YEAR = 365 * DAY;
+		const senior = (lastSeniorCheckup: Date | null, years = 11) =>
+			cat({ birthDate: ago(years * YEAR), lastSeniorCheckup });
+		const v5 = (c: ReturnType<typeof cat>) =>
+			buildTasks({ ...empty(), cats: [c] }, NOW).filter((t) => t.rule === 'V5');
+		// 11 ans, jamais de bilan : à faire
+		expect(v5(senior(null))[0]?.title).toBe('Faire le bilan senior de Figue');
+		// Bilan fait il y a 3 mois : rien
+		expect(v5(senior(ago(90 * DAY)))).toEqual([]);
+		// Bilan fait il y a plus d'un an : à refaire
+		expect(v5(senior(ago(400 * DAY)))).toHaveLength(1);
+		// 9 ans : pas encore senior ; âge inconnu : rien
+		expect(v5(senior(null, 9))).toEqual([]);
+		expect(v5(cat({ birthDate: null }))).toEqual([]);
+	});
+
 	it('V4 : identification à partir de 6 semaines', () => {
 		const young = (days: number) => cat({ isIdentified: false, birthDate: ago(days * DAY) });
 		expect(rules({ ...empty(), cats: [young(30)] })).toEqual([]);

@@ -75,6 +75,7 @@ export const CAT_CARE_TYPES = {
 	TREATMENT: { label: 'Traitement', color: 'bg-blue-100 text-blue-800' },
 	SURGERY: { label: 'Chirurgie', color: 'bg-red-100 text-red-800' },
 	CONTROL: { label: 'Contrôle', color: 'bg-yellow-100 text-yellow-800' },
+	SENIOR_CHECKUP: { label: 'Bilan senior', color: 'bg-amber-100 text-amber-800' },
 	STERILIZE: { label: 'Stérilisation', color: 'bg-purple-100 text-purple-800' },
 	DEWORMING: { label: 'Déparasitage', color: 'bg-yellow-100 text-yellow-800' },
 	FIV_TEST: { label: 'Test FIV/FeLV', color: 'bg-pink-100 text-pink-800' },

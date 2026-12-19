@@ -50,6 +50,7 @@ export type TaskRule =
 	| 'V1' // rappel de vaccin
 	| 'V2' // stérilisation à prévoir
 	| 'V4' // identification à faire
+	| 'V5' // bilan senior (10 ans et plus, chaque année)
 	| 'F1' // candidature FA à étudier (la bénévole en charge)
 	| 'F2' // contrat FA à relancer (le lien expire bientôt)
 	| 'F4' // candidature FA à confier à une bénévole
@@ -78,6 +79,7 @@ export const TASK_TAG = {
 	V1: 'Santé',
 	V2: 'Santé',
 	V4: 'Santé',
+	V5: 'Santé',
 	F1: 'FA',
 	F2: 'FA',
 	F4: 'FA',
@@ -115,6 +117,9 @@ export const TASK_DELAYS = {
 	sterilizationNotice: 21 * DAY,
 	/** V4 : un chat s'identifie à partir de 6 semaines */
 	identificationAge: 42 * DAY,
+	/** V5 : un chat de 10 ans et plus fait un bilan senior chaque année */
+	seniorAge: 3652 * DAY,
+	seniorCheckupEvery: 365 * DAY,
 	/** V1 : on prévient avant la date de rappel d'un vaccin */
 	vaccineNotice: 14 * DAY,
 	/** C5 : un chat en gestion depuis ce temps, soins à jour : le proposer à l'adoption */
@@ -232,7 +237,8 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			rows: [
 				{ key: 'health-vaccine', label: 'Rappels de vaccin', rules: ['V1'] },
 				{ key: 'health-sterilize', label: 'Stérilisation à prévoir', rules: ['V2'] },
-				{ key: 'health-identify', label: 'Identification à faire', rules: ['V4'] }
+				{ key: 'health-identify', label: 'Identification à faire', rules: ['V4'] },
+				{ key: 'health-senior', label: 'Bilans seniors', rules: ['V5'] }
 			]
 		},
 		{

@@ -743,6 +743,7 @@ enum CareType {
   DEWORMING      // 🆕 vermifuge
   FIV_TEST       // 🆕 test FIV/FeLV
   IDENTIFICATION // 🆕 puce
+  SENIOR_CHECKUP // bilan senior : chaque année à partir de 10 ans
 }
 
 enum NewsType {
