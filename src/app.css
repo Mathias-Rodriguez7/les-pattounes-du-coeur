@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* « dark: » suit la classe .dark (jamais posée : le site est en clair), pas le réglage du système.
+   Sans ça, un ordinateur réglé en sombre grisait les boutons « outline » sur un site resté clair. */
+@custom-variant dark (&:where(.dark, .dark *));
 /* La police du site : Nunito (licence libre OFL), servie par notre serveur (pas Google Fonts : RGPD).
    Variable : un seul fichier couvre toutes les graisses ; le navigateur ne télécharge que
    l'alphabet latin dont la page a besoin (unicode-range). */

@@ -35,8 +35,8 @@
 	const readingDialogClass =
 		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-6xl lg:max-w-6xl transition-[max-width] duration-200';
 
-	// Le lien envoyé par l'association (« ?formulaire=fa » ou « benevole ») ouvre directement
-	// le bon formulaire : une FA qui devient bénévole, une bénévole qui devient FA
+	// « ?formulaire=fa », « benevole » ou « sos » ouvre directement le bon formulaire : le lien
+	// envoyé par l'association, ou le bouton « Signaler un chat » de l'accueil
 	const startWith = page.url.searchParams.get('formulaire');
 
 	// Devenir FA : d'abord le texte à lire, puis le formulaire. À chaque ouverture, on repart du texte
@@ -48,6 +48,7 @@
 	onMount(() => {
 		if (startWith === 'fa') hostOpen = true;
 		if (startWith === 'benevole') volunteerOpen = true;
+		if (startWith === 'sos') sosOpen = true;
 	});
 	let hostIntroRead = $state(false);
 	$effect(() => {

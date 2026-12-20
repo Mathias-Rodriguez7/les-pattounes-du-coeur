@@ -112,9 +112,22 @@
 							abandonnés.
 						</p></Card.Content
 					>
-					<Card.Footer class="flex justify-end"
-						><Button href={resolve(`association/info`)}>En savoir plus</Button></Card.Footer
-					>
+					<!-- Les deux actions qui comptent côte à côte, puis « En savoir plus » en plus discret -->
+					<Card.Footer class="flex flex-col items-start gap-2">
+						<div class="flex gap-2">
+							<Button href={resolve('adoptions/chat')}>Adopter un chat</Button>
+							<Button
+								href="{resolve('agir')}?formulaire=sos"
+								variant="outline"
+								class="bg-white hover:bg-white/80"
+							>
+								Signaler un chat
+							</Button>
+						</div>
+						<Button href={resolve('association/info')} variant="link" class="px-0">
+							En savoir plus
+						</Button>
+					</Card.Footer>
 				</Card.Root>
 			</div>
 		</section>
@@ -128,9 +141,21 @@
 				<p class="text-sm text-muted-foreground">
 					Nous intervenons sur Montpellier et ses alentours auprès des chats errants et abandonnés.
 				</p>
-				<div class="flex flex-wrap gap-2">
-					<a href={resolve('adoptions/chat')} class={buttonVariants()}>Voir les chats à adopter</a>
-					<a href={resolve('association/info')} class={buttonVariants({ variant: 'outline' })}>
+				<!-- Les deux boutons partagent la largeur : toujours sur la même ligne -->
+				<div class="grid grid-cols-2 gap-2">
+					<a href={resolve('adoptions/chat')} class={buttonVariants()}>Adopter un chat</a>
+					<a
+						href="{resolve('agir')}?formulaire=sos"
+						class={buttonVariants({ variant: 'outline', class: 'bg-white hover:bg-white/80' })}
+					>
+						Signaler un chat
+					</a>
+				</div>
+				<div>
+					<a
+						href={resolve('association/info')}
+						class={buttonVariants({ variant: 'link', class: 'px-0' })}
+					>
 						En savoir plus
 					</a>
 				</div>

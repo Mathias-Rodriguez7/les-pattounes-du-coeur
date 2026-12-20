@@ -22,6 +22,7 @@
 	} from '@lucide/svelte';
 	import { tick, type Component } from 'svelte';
 	import LoginForm from '#lib/components/auth/LoginForm.svelte';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import PawPrint from '#lib/components/icons/PawPrint.svelte';
 	import { PUBLIC_PAGES, SHOP } from '#lib/navigation/publicNav.ts';
 
@@ -653,10 +654,25 @@
 <!-- La connexion : la même fenêtre sur ordinateur et sur mobile -->
 <Sheet.Root bind:open={loginOpen}>
 	<Sheet.Content side="right" class="w-80 sm:w-96">
-		<Sheet.Header><Sheet.Title>Espace bénévole</Sheet.Title></Sheet.Header>
-		<div class="mt-6 px-4">
+		<Sheet.Header>
+			<Sheet.Title>Espace bénévole</Sheet.Title>
+			<!-- Dire à qui sert cette fenêtre : un visiteur qui clique par curiosité sait qu'il n'a rien à y faire -->
+			<Sheet.Description>Réservé aux bénévoles des Pattounes du Cœur.</Sheet.Description>
+		</Sheet.Header>
+		<div class="mt-2 px-4">
 			<LoginForm onForgotPassword={() => (loginOpen = false)} buttonClass="h-12 w-full text-lg" />
 		</div>
+		<Separator class="mt-6" />
+		<p class="px-4 pt-4 text-sm text-muted-foreground">
+			Pas encore bénévole ?
+			<a
+				href="{resolve('agir')}?formulaire=benevole"
+				onclick={() => (loginOpen = false)}
+				class="font-medium text-primary underline-offset-4 hover:underline"
+			>
+				Proposer mon aide
+			</a>
+		</p>
 	</Sheet.Content>
 </Sheet.Root>
 
