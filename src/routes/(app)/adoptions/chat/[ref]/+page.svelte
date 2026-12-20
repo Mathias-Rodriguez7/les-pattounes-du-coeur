@@ -5,6 +5,7 @@
 	import CatGallery from '#lib/components/cats/CatGallery.svelte';
 	import CatFacts from '#lib/components/cats/CatFacts.svelte';
 	import CatDescription from '#lib/components/cats/CatDescription.svelte';
+	import AdoptionSteps from '#lib/components/adoptions/AdoptionSteps.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -71,7 +72,12 @@
 			{name} est réservé : une famille est en cours d’adoption.
 		</p>
 	{:else}
-		<Button href={requestHref} size="lg" class="w-full md:w-fit">Offrir un foyer</Button>
+		<div class="flex flex-col gap-1.5">
+			<Button href={requestHref} size="lg" class="w-full md:w-fit">Offrir un foyer</Button>
+			<p class="text-xs text-muted-foreground">
+				Un formulaire en ligne, puis une bénévole vous recontacte.
+			</p>
+		</div>
 	{/if}
 {/snippet}
 
@@ -116,6 +122,8 @@
 		</div>
 
 		<CatFacts {cat} columnsClass="grid-cols-1 sm:grid-cols-3" withDescription={false} />
+
+		<AdoptionSteps open />
 
 		<!-- Téléphone : le bouton reste visible en bas, juste au-dessus de la barre d'onglets -->
 		<div

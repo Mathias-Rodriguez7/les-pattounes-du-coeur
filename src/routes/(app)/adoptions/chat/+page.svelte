@@ -18,6 +18,7 @@
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import CatCard from '#lib/components/cats/CatCard.svelte';
 	import CatDialog from '#lib/components/cats/CatDialog.svelte';
+	import AdoptionSteps from '#lib/components/adoptions/AdoptionSteps.svelte';
 	import type { CatPublic } from '#lib/types/cat.ts';
 	import { fade, fly } from '#lib/utils/motion.ts';
 	import type { PageData } from './$types';
@@ -101,6 +102,12 @@
 	}
 
 	const filteredCats = $derived(data.cats.filter(matches));
+
+	// 24 chats d'abord, puis « Voir tous les chats » (test UX : ~90 chats d'affilée sur téléphone)
+	const FIRST_PAGE = 24;
+	let showAll = $state(false);
+	const shownCats = $derived(showAll ? filteredCats : filteredCats.slice(0, FIRST_PAGE));
+	const hiddenCount = $derived(filteredCats.length - shownCats.length);
 
 	// L'adresse suit les filtres et le chat ouvert (replace : pas d'entrée d'historique par lettre tapée)
 	function currentQuery(): string {
@@ -198,6 +205,8 @@
 	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
 		<PageHeader title="Ils attendent leur famille" />
 
+		<AdoptionSteps />
+
 		<!-- Recherche + bouton Filtres : comme dans les tableaux du dashboard -->
 		<div class="rounded-3xl bg-card p-4 shadow-sm">
 			<TableToolbar
@@ -261,7 +270,7 @@
 
 		<!-- GRID -->
 		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-			{#each filteredCats as cat (cat.id)}
+			{#each shownCats as cat (cat.id)}
 				<button type="button" class="w-full text-left" onclick={() => openCat(cat)}>
 					<CatCard {cat} />
 				</button>
@@ -284,6 +293,12 @@
 				</div>
 			{/each}
 		</section>
+
+		{#if hiddenCount > 0}
+			<Button variant="outline" class="self-center bg-white" onclick={() => (showAll = true)}>
+				Voir tous les chats ({hiddenCount} de plus)
+			</Button>
+		{/if}
 
 		<!-- DIALOG -->
 		<Dialog.Root
