@@ -12,7 +12,8 @@ import {
 	Siren,
 	Ban,
 	Map as MapIcon,
-	Network
+	Network,
+	CircleHelp
 } from '@lucide/svelte';
 
 // Les pages du dashboard : UNE liste pour la sidebar (ordinateur) et la barre d'onglets (mobile).
@@ -98,6 +99,14 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		href: 'dashboard/carte',
 		roles: ['ADMIN', 'CO_ADMIN'],
 		section: 'Suivi'
+	},
+	{
+		// Le mode d'emploi du site, tout en bas du menu (le Manuel de la gestionnaire, dans Documents, explique le métier)
+		label: 'Guide',
+		icon: CircleHelp,
+		href: 'dashboard/guide',
+		roles: ALL,
+		section: 'Ressources'
 	}
 ];
 
