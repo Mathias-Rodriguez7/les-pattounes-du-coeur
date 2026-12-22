@@ -273,7 +273,7 @@ export async function dismissSosAction({ request, locals }: RequestEvent) {
 			error: 'Seule la bénévole qui traite ce SOS peut le classer'
 		});
 	}
-	if (sos.status === 'CLOSED') {
+	if (sos.status === 'CLOSED' || (await prisma.cat.count({ where: { sosId } })) > 0) {
 		return fail(409, {
 			success: false,
 			error: 'Ce SOS a déjà des chats : il ne peut plus être classé sans suite'
@@ -301,7 +301,42 @@ export async function dismissSosAction({ request, locals }: RequestEvent) {
 	};
 }
 
-/** Rouvrir un SOS classé sans suite par erreur : il repasse en cours */
+/**
+ * Clôturer un SOS : tous ses chats sont pris en charge par l'asso. C'est la bénévole qui le
+ * décide (le nombre de chats varie), avec au moins un chat ; sans chat, c'est « Classer sans suite ».
+ */
+export async function closeSosAction({ request, locals }: RequestEvent) {
+	const user = locals.user;
+	if (!user) return fail(401, { success: false, error: 'Non connecté' });
+
+	const parsed = sosIdSchema.safeParse(await readForm(request));
+	if (!parsed.success) return fail(400, { success: false, error: 'SOS invalide' });
+
+	const sos = await loadSos(parsed.data.sosId);
+	if (!sos || sos.status !== 'IN_PROGRESS') {
+		return fail(404, { success: false, error: 'SOS introuvable' });
+	}
+	if (!canHandleSos(user, sos)) {
+		return fail(403, {
+			success: false,
+			error: 'Seule la bénévole qui traite ce SOS peut le clôturer'
+		});
+	}
+	if ((await prisma.cat.count({ where: { sosId: sos.id } })) === 0) {
+		return fail(409, {
+			success: false,
+			error: 'Ce SOS n’a pas encore de chat : créez-le, ou classez le SOS sans suite'
+		});
+	}
+
+	await prisma.sos.update({
+		where: { id: sos.id },
+		data: { status: 'CLOSED', closedAt: new Date() }
+	});
+	return { success: true, message: 'SOS clôturé' };
+}
+
+/** Rouvrir un SOS classé sans suite ou clôturé par erreur : il repasse en cours */
 export async function reopenSosAction({ request, locals }: RequestEvent) {
 	const user = locals.user;
 	if (!user) return fail(401, { success: false, error: 'Non connecté' });
@@ -310,7 +345,7 @@ export async function reopenSosAction({ request, locals }: RequestEvent) {
 	if (!parsed.success) return fail(400, { success: false, error: 'SOS invalide' });
 
 	const sos = await loadSos(parsed.data.sosId);
-	if (!sos || sos.status !== 'DISMISSED') {
+	if (!sos || (sos.status !== 'DISMISSED' && sos.status !== 'CLOSED')) {
 		return fail(404, { success: false, error: 'SOS introuvable' });
 	}
 	if (!canHandleSos(user, sos)) {
@@ -336,7 +371,7 @@ export async function reopenSosAction({ request, locals }: RequestEvent) {
 
 /**
  * Rattacher un chat qui existe déjà à un SOS, depuis la fiche du chat (ou l'en détacher).
- * Il faut pouvoir gérer le chat ET traiter le SOS. Le SOS passe « clôturé ».
+ * Il faut pouvoir gérer le chat ET traiter le SOS. Le SOS reste en cours : sa bénévole le clôture.
  */
 export async function linkCatSosAction({ request, locals }: RequestEvent) {
 	const user = locals.user;
@@ -366,13 +401,7 @@ export async function linkCatSosAction({ request, locals }: RequestEvent) {
 		});
 	}
 
-	await prisma.$transaction([
-		prisma.cat.update({ where: { id: catId }, data: { sosId } }),
-		prisma.sos.update({
-			where: { id: sosId },
-			data: { status: 'CLOSED', closedAt: new Date() }
-		})
-	]);
+	await prisma.cat.update({ where: { id: catId }, data: { sosId } });
 	return { success: true, message: 'Chat rattaché au SOS' };
 }
 

@@ -12,6 +12,7 @@ import {
 	createSosAction,
 	dismissSosAction,
 	reopenSosAction,
+	closeSosAction,
 	takeSosAction,
 	updateSosAction,
 	validateSosAction,
@@ -79,6 +80,7 @@ export const actions: Actions = {
 	removeSosHelper: removeSosHelperAction,
 	dismissSos: dismissSosAction,
 	reopenSos: reopenSosAction,
+	closeSos: closeSosAction,
 	// La validation (admin) : envoyer dans le pool, ou fondre dans un autre SOS (le même)
 	validateSos: validateSosAction,
 	mergeSos: mergeSosAction,

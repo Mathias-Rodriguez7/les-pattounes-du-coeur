@@ -162,7 +162,7 @@ export const GUIDE: GuideTheme[] = [
 					{
 						icon: 'hand',
 						title: 'Cliquer « Je le prends en charge »',
-						text: 'Le SOS passe « En cours », à votre nom, et disparaît de la liste des autres bénévoles.'
+						text: 'Le SOS passe « En cours », à votre nom, et disparaît de la liste des autres bénévoles. En haut de sa fiche, une frise montre les étapes, et « Maintenant » le bouton de l’étape suivante.'
 					},
 					{
 						icon: 'phone',
@@ -204,8 +204,8 @@ export const GUIDE: GuideTheme[] = [
 					},
 					{
 						icon: 'circle-check',
-						title: 'Le SOS se clôture tout seul',
-						text: 'Dès qu’un chat y est lié, le SOS passe « Clôturé ».'
+						title: 'Clôturer le SOS',
+						text: 'Quand tous les chats du SOS sont pris en charge par l’association : « Clôturer le SOS », dans l’étape « Maintenant ». Un chat oublié ? « Rouvrir le SOS ».'
 					}
 				]
 			},
@@ -216,12 +216,12 @@ export const GUIDE: GuideTheme[] = [
 					{
 						icon: 'archive',
 						title: 'Quand il n’y a rien à faire',
-						text: 'Plus de nouvelles de la personne, chat pas revu, géré par une autre association, propriétaire retrouvé… En bas du SOS : « Classer sans suite… », avec le motif.'
+						text: 'Plus de nouvelles de la personne, chat pas revu, géré par une autre association, propriétaire retrouvé… Sous les étapes du SOS : « Classer sans suite… », avec le motif. Possible tant qu’aucun chat n’y est lié.'
 					},
 					{
 						icon: 'rotate-ccw',
 						title: 'Le rouvrir si besoin',
-						text: 'Un SOS classé sans suite se reprend avec « Rouvrir le SOS ».'
+						text: 'Un SOS classé sans suite ou clôturé se reprend avec « Rouvrir le SOS ».'
 					}
 				]
 			}
