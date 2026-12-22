@@ -37,7 +37,7 @@
 			{:else}
 				<Badge class="bg-amber-100 text-amber-800">
 					<Hourglass class="size-3" />
-					En attente de validation
+					Invitation en attente
 				</Badge>
 			{/if}
 			<span class="hidden text-xs text-muted-foreground sm:inline">

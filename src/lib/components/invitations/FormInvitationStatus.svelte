@@ -41,7 +41,7 @@
 	{:else}
 		<Badge class="bg-amber-100 text-amber-800">
 			<Hourglass class="size-3" aria-hidden="true" />
-			En attente de validation
+			Invitation en attente
 		</Badge>
 	{/if}
 	<span class="min-w-0 flex-1">

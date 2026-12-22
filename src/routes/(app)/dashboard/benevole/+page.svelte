@@ -436,7 +436,6 @@
 									>
 										<Table.Row>
 											<Table.Head>Nom</Table.Head>
-											<Table.Head>Rôle</Table.Head>
 											<Table.Head class="hidden sm:table-cell">Quartier</Table.Head>
 											{#each countColumns as col (col.title)}
 												<Table.Head title={col.title} class="hidden text-center sm:table-cell">
@@ -451,7 +450,13 @@
 													</div>
 												</Table.Head>
 											{/each}
-											<Table.Head class="text-center">À faire</Table.Head>
+											<Table.Head class="text-center">
+												À faire
+												<span class="block text-[10px] font-bold whitespace-nowrap">
+													<span class="text-red-700">urgent</span> ·
+													<span class="text-amber-700">semaine</span>
+												</span>
+											</Table.Head>
 											<!-- Colonne de la flèche : mobile uniquement -->
 											<Table.Head class="w-8 sm:hidden">
 												<span class="sr-only">Ouvrir</span>
@@ -463,7 +468,7 @@
 											{#each filteredCandidates as candidate (candidate.id)}
 												<CandidateRow
 													{candidate}
-													columns={7}
+													columns={6}
 													onclick={() => handleSelectVolunteer(candidate.id)}
 													isSelected={selectedVolunteerId === candidate.id}
 												/>

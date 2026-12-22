@@ -7,8 +7,8 @@ import { PERSON_SECTION_CONFIG } from '#lib/constants/person.ts';
  * TypeScript refuse de compiler. Les listes ci-dessous en sont toutes dérivées.
  */
 export const HOST_TYPES: Record<HostType, { label: string; short: string; color: string }> = {
-	CLASSIC: { label: 'Classic', short: 'Cla', color: 'bg-purple-100 text-purple-800' },
-	LONG: { label: 'Long', short: 'Lon', color: 'bg-indigo-100 text-indigo-800' },
+	CLASSIC: { label: 'Classique', short: 'Cla', color: 'bg-purple-100 text-purple-800' },
+	LONG: { label: 'Longue durée', short: 'Lon', color: 'bg-indigo-100 text-indigo-800' },
 	SOS: { label: 'SOS', short: 'SOS', color: 'bg-orange-100 text-orange-800' },
 	ADOPT: { label: 'Adoption', short: 'Ado', color: 'bg-green-100 text-green-800' },
 	PROPRIO: { label: 'Propriétaire', short: 'Pro', color: 'bg-cyan-100 text-cyan-800' },

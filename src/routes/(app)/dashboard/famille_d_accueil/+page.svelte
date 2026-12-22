@@ -421,7 +421,6 @@
 									>
 										<Table.Row>
 											<Table.Head>Nom</Table.Head>
-											<Table.Head>Type</Table.Head>
 											<Table.Head class="hidden text-center sm:table-cell">Animaux</Table.Head>
 											<Table.Head class="hidden sm:table-cell">Socia.</Table.Head>
 											{#each iconColumns as col (col.title)}
@@ -447,7 +446,7 @@
 											{#each filteredCandidates as candidate (candidate.id)}
 												<CandidateRow
 													{candidate}
-													columns={8}
+													columns={7}
 													onclick={() => handleSelectHost(candidate.id)}
 													isSelected={selectedHostId === candidate.id}
 												/>

@@ -570,8 +570,8 @@ export const GUIDE: GuideTheme[] = [
 					},
 					{
 						icon: 'hourglass',
-						title: 'En attente de validation',
-						text: 'Pages Bénévoles et FA : les invitations pas encore acceptées. Lien expiré : « Renvoyer ».'
+						title: 'Invitations en attente',
+						text: 'Pages Bénévoles et FA : les invitations envoyées, pas encore acceptées. Les candidatures à étudier, elles, sont dans Formulaires. Lien expiré : « Renvoyer ».'
 					}
 				]
 			},
