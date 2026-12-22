@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import ContactTile from './ContactTile.svelte';
 	import { formatDateNum } from '#lib/utils/date.ts';
@@ -38,7 +39,12 @@
 </script>
 
 <!-- @container : le bouton « Ajouter » s'adapte à la largeur de la section, pas de l'écran -->
-<div class="@container min-w-0" style="flex: {places} 1 calc({places} * 15rem)">
+<!-- id : une tâche du dashboard ouvre la fiche ici (catTaskMode) -->
+<div
+	id="cat-benevoles"
+	class="@container min-w-0 {SECTION_SCROLL_MARGIN}"
+	style="flex: {places} 1 calc({places} * 15rem)"
+>
 	<SectionCard
 		icon={CAT_SECTION_CONFIG.volunteer.icon}
 		title={assignedVolunteers.length > 1 ? `Bénévoles (${assignedVolunteers.length})` : 'Bénévole'}

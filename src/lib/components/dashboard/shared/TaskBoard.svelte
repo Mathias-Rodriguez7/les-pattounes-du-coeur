@@ -19,6 +19,7 @@
 		type TaskBoardKind,
 		type TaskUrgency
 	} from '#lib/constants/tasks.ts';
+	import type { TaskRule } from '#lib/constants/tasks.ts';
 	import { buildBoard, countByUrgency } from '#lib/tasks/board.ts';
 	import { getGradientStyle } from '#lib/utils/iconThemes.ts';
 	import type { Task, TaskLink } from '#lib/tasks/tasks.ts';
@@ -86,7 +87,7 @@
 	}
 
 	// Le lien d'une tâche : la fiche, panneau ouvert. L'admin voit toutes les demandes
-	const taskHref = (link: TaskLink) => sharedTaskHref(link, isAdmin);
+	const taskHref = (link: TaskLink, rule?: TaskRule) => sharedTaskHref(link, isAdmin, rule);
 </script>
 
 <section class="flex flex-col gap-4">
@@ -176,7 +177,7 @@
 										<!-- group : le bouton « Plus tard » apparaît au survol (toujours, au toucher) -->
 										<li class="group flex items-center gap-1 rounded-md hover:bg-muted">
 											<a
-												href={taskHref(task.link)}
+												href={taskHref(task.link, task.rule)}
 												title="{task.title} — {task.detail}"
 												class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1.5 text-xs"
 											>

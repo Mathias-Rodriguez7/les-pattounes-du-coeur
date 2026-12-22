@@ -29,7 +29,8 @@
 	const badges = $derived({
 		// Ses adoptions à finaliser, et les chats à publier (admin, communication)
 		'dashboard/chat': data.dueAdoptionsCount + data.catsToPublishCount,
-		'dashboard/sos': data.newSosCount
+		'dashboard/sos': data.newSosCount,
+		'dashboard/forms': data.formsToHandleCount
 	} as const);
 
 	// Quelle barre afficher ? Elle dépend de la PAGE, pas de qui la regarde :

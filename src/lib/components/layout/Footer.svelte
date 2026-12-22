@@ -172,22 +172,26 @@
 				<h2 id="footer-agir" class="text-sm font-semibold tracking-wider uppercase">Agir</h2>
 				<ul class="flex flex-col gap-2 text-sm opacity-70">
 					<li>
-						<a href={resolve('agir')} class="transition-opacity hover:opacity-100"
+						<a href="{resolve('agir')}?formulaire=sos" class="transition-opacity hover:opacity-100"
 							>Signaler un chat</a
 						>
 					</li>
 					<li>
-						<a href={resolve('agir')} class="transition-opacity hover:opacity-100"
+						<a href="{resolve('agir')}?formulaire=fa" class="transition-opacity hover:opacity-100"
 							>Devenir famille d’accueil</a
 						>
 					</li>
 					<li>
-						<a href={resolve('agir')} class="transition-opacity hover:opacity-100"
-							>Devenir bénévole</a
+						<a
+							href="{resolve('agir')}?formulaire=benevole"
+							class="transition-opacity hover:opacity-100">Devenir bénévole</a
 						>
 					</li>
 					<li>
-						<a href={resolve('agir')} class="transition-opacity hover:opacity-100">Partenariat</a>
+						<a
+							href="{resolve('agir')}?formulaire=partenariat"
+							class="transition-opacity hover:opacity-100">Partenariat</a
+						>
 					</li>
 					<li>
 						<a href={resolve(PUBLIC_PAGES.donate.path)} class="transition-opacity hover:opacity-100"

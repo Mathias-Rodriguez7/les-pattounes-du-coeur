@@ -30,6 +30,7 @@
 	import PanelCloseButton from '#lib/components/layout/PanelCloseButton.svelte';
 	import CatOverviewPanel from '#lib/components/cats/CatOverviewPanel.svelte';
 	import { focusSection, taskSection } from '#lib/tasks/catTaskMode.ts';
+	import { BLOCK_PARAM } from '#lib/navigation/taskHref.ts';
 	import type { Task } from '#lib/tasks/tasks.ts';
 	import CatRow from '#lib/components/cats/CatRow.svelte';
 	import { ASSO_CAT_STATUS, CAT_AGE, CAT_SEX } from '#lib/constants/cat.js';
@@ -39,6 +40,7 @@
 	import { untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import {
+		currentUrl,
 		linkedId,
 		rememberSelection,
 		scrollToRow,
@@ -123,7 +125,9 @@
 	// (où en sont ses demandes : refusées, en attente, publiées ; l'admin peut afficher celles des
 	// autres bénévoles avec les filtres) ; communication : « Mes chats » / « À publier »
 	type View = 'MINE' | 'ALL' | 'PUBLISH' | 'PUBLICATION';
-	let view = $state<View>('MINE');
+	// Une admin travaille surtout sur tous les chats : la page s'ouvre sur « Tous » (test UX)
+	// svelte-ignore state_referenced_locally
+	let view = $state<View>(data.isAdmin ? 'ALL' : 'MINE');
 	const isCommunication = $derived(data.user?.role === 'COMMUNICATION');
 	const isManager = $derived(data.user?.role === 'MANAGER');
 	const effectiveShowAll = $derived(data.isAdmin && view === 'ALL');
@@ -218,10 +222,15 @@
 		rememberSelection(catId);
 	}
 
-	// Arrivée par un nom cliquable (?id=…) : on ouvre son panneau
+	// Arrivée par un nom cliquable (?id=…) : on ouvre son panneau. Depuis une tâche du dashboard
+	// (?bloc=cat-soins…), la fiche descend à la rubrique de la tâche et l'encadre un moment
 	$effect(() => {
 		const id = linkedId();
-		if (id && id !== untrack(() => selectedCatId)) untrack(() => openFromLink(id));
+		if (id && id !== untrack(() => selectedCatId)) {
+			untrack(() => openFromLink(id));
+			const block = currentUrl().searchParams.get(BLOCK_PARAM);
+			if (block) setTimeout(() => focusSection(block), 250);
+		}
 	});
 
 	function openFromLink(id: string) {
@@ -672,6 +681,22 @@
 														Aucun chat trouvé pour « {searchQuery.trim()} »
 													{:else if hasActiveFilters}
 														Aucun chat ne correspond à ces filtres.
+													{:else if view === 'MINE' && data.isAdmin}
+														<!-- Une admin qui ne suit aucun chat : la liste de tous, en un clic -->
+														<p>Vous ne suivez aucun chat.</p>
+														<Button
+															variant="outline"
+															size="sm"
+															class="mt-3"
+															onclick={() => (view = 'ALL')}
+														>
+															Voir les {cats.filter((c) => kindOf(c) === kindFilter).length} chats
+														</Button>
+													{:else if view === 'MINE'}
+														<p>Vous ne suivez aucun chat pour le moment.</p>
+														<p class="mt-1 text-xs">
+															Un chat apparaît ici quand vous le créez, ou qu’on vous le confie.
+														</p>
 													{:else}
 														Aucun chat pour le moment.
 													{/if}
@@ -707,6 +732,7 @@
 							linkableSos={data.linkableSos}
 							isAdmin={data.isAdmin}
 							notes={selectedCat.notes}
+							tasks={data.catTasks}
 						/>
 					</div>
 				{/if}

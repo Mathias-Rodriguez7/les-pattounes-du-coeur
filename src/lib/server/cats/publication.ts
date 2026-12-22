@@ -5,6 +5,7 @@ import prisma from '#lib/server/prisma.ts';
 import { canManageCat } from '#lib/server/permissions/cat.ts';
 import { canPublishCats } from '#lib/permissions/publication.ts';
 import { optionalText } from '#lib/schemas/place.ts';
+import { missingForPublication } from '#lib/cats/publicationChecklist.ts';
 
 // Le circuit de publication : la bénévole du chat propose, l'admin ou une COMMUNICATION valide
 // (le chat devient visible et disponible) ou refuse avec un mot. Droits relus en base.
@@ -33,6 +34,28 @@ export async function requestPublicationAction({ request, locals }: RequestEvent
 	if (!(await canManageCat(user, catId))) {
 		return fail(403, { success: false, error: 'Vous n’avez pas le droit de proposer ce chat' });
 	}
+	// La liste de contrôle de l'association (2 mois, identifié, vermifugé, description, photo,
+	// certificat vétérinaire) : relue en base, le bouton grisé ne suffit pas
+	const cat = await prisma.cat.findUnique({
+		where: { id: catId },
+		select: {
+			birthDate: true,
+			isIdentify: true,
+			isDeworming: true,
+			description: true,
+			media: { select: { file: { select: { type: true } } } },
+			documents: { select: { kind: true } }
+		}
+	});
+	if (!cat) return fail(404, { success: false, error: 'Chat introuvable' });
+	const missing = missingForPublication(cat);
+	if (missing.length > 0) {
+		return fail(400, {
+			success: false,
+			error: `Il manque encore : ${missing.map((item) => item.label.toLowerCase()).join(', ')}`
+		});
+	}
+
 	// Seulement s'il n'est pas déjà visible ni déjà proposé (deux clics : un seul passe)
 	const updated = await prisma.cat.updateMany({
 		where: {

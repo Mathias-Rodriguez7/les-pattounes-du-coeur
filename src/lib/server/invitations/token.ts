@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-/** Durée de validité d'un lien d'inscription */
-export const INVITATION_DAYS = 14;
+/** Durée de validité d'un lien d'inscription : écrite une fois, dans les constantes */
+export { INVITATION_DAYS } from '#lib/constants/invitation.ts';
+import { INVITATION_DAYS } from '#lib/constants/invitation.ts';
 
 /**
  * Un jeton pour le lien de l'email, et son empreinte pour la base.

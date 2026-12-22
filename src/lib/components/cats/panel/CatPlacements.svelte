@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import PlacementCreateForm from '#lib/components/placements/PlacementCreateForm.svelte';
 	import ContactTile from './ContactTile.svelte';
@@ -82,7 +83,12 @@
 </script>
 
 <!-- @container : le bouton « Ajouter » s'adapte à la largeur de la section, pas de l'écran -->
-<div class="@container min-w-0" style="flex: {places} 1 calc({places} * 15rem)">
+<!-- id : une tâche du dashboard ouvre la fiche ici (catTaskMode) -->
+<div
+	id="cat-placements"
+	class="@container min-w-0 {SECTION_SCROLL_MARGIN}"
+	style="flex: {places} 1 calc({places} * 15rem)"
+>
 	<SectionCard
 		icon={CAT_SECTION_CONFIG.host.icon}
 		title={shown.length > 1 ? `Familles d’accueil (${shown.length})` : 'Famille d’accueil'}

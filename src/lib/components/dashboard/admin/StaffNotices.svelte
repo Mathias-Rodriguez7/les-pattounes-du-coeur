@@ -10,7 +10,7 @@
 	import type { StaffNoticeView } from '#lib/server/notices.ts';
 	import type { NoticeItem } from '#lib/departure/plan.ts';
 
-	// Les avis en tête du dashboard admin : une bénévole est partie (ce qui a été rendu à
+	// Les avis aux admins (dans la fenêtre de la cloche du dashboard) : une bénévole est partie (ce qui a été rendu à
 	// l'association, chaque élément cliquable), une FA demande à arrêter (ses chats à placer).
 	// « J'ai vu » : l'avis disparaît pour cette admin seulement.
 	let { notices }: { notices: StaffNoticeView[] } = $props();
@@ -29,10 +29,8 @@
 </script>
 
 {#if notices.length > 0}
-	<section
-		class="grid gap-3 rounded-2xl border border-primary/30 bg-card p-4 shadow-sm"
-		aria-label="Avis aux admins"
-	>
+	<!-- Affiché dans la fenêtre de la cloche (NoticesBell) : pas de cadre à lui -->
+	<section class="grid gap-3" aria-label="Avis aux admins">
 		{#each notices as notice (notice.id)}
 			<article
 				class="flex items-start gap-3 {notices.length > 1

@@ -164,7 +164,7 @@
 	<div in:fly={{ y: 20, duration: 300 }} class={PAGE_INNER}>
 		<Card.Root class="mx-auto w-full max-w-2xl">
 			{#if !sent}<Card.Header class="gap-4 text-center">
-					<Card.Title as="h1">Trouvez votre futur compagnon</Card.Title>
+					<Card.Title as="h1">Je cherche un chat</Card.Title>
 					<Card.Description class="space-y-3 text-left leading-relaxed">
 						<p>
 							Vous souhaitez adopter un minou, mais vous ne savez plus où donner de la tête avec

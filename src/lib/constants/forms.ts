@@ -66,12 +66,12 @@ export const statusColors: Record<string, { label: string; color: string }> = {
 };
 
 export const typesLabels: Record<string, { label: string; color: string }> = {
-	ADOPTION_SPECIFIC: { label: 'Spéc', color: 'bg-rose-100 text-rose-800' },
-	ADOPTION_FLEXIBLE: { label: 'Flex', color: 'bg-rose-100 text-rose-800' },
-	VOLUNTEER: { label: 'Bén', color: 'bg-purple-100 text-purple-800' },
-	HOST: { label: 'FA', color: 'bg-emerald-100 text-emerald-800' },
-	COLAB: { label: 'Col', color: 'bg-orange-100 text-orange-800' },
-	OTHER: { label: 'Aut', color: 'bg-gray-100 text-gray-800' }
+	ADOPTION_SPECIFIC: { label: 'Pour un chat', color: 'bg-rose-100 text-rose-800' },
+	ADOPTION_FLEXIBLE: { label: 'Sans chat précis', color: 'bg-rose-100 text-rose-800' },
+	VOLUNTEER: { label: 'Bénévole', color: 'bg-purple-100 text-purple-800' },
+	HOST: { label: 'Famille d’accueil', color: 'bg-emerald-100 text-emerald-800' },
+	COLAB: { label: 'Partenariat', color: 'bg-orange-100 text-orange-800' },
+	OTHER: { label: 'Autre', color: 'bg-gray-100 text-gray-800' }
 };
 
 // 🐱 Préférences de l'adoptant (formulaire libre) : UNE source par liste.

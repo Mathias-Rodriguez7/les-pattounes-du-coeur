@@ -322,6 +322,9 @@
 		initialData={{ ...adoptionData, email: form.email }}
 		formId={form.id}
 		catId={adoptionCatId}
+		catBirthDate={form?.type === 'ADOPTION_SPECIFIC'
+			? catData?.birthDate
+			: cats.find((cat) => cat.id === selectedCatId)?.birthDate}
 		{blacklist}
 		canOverrideBlacklist={isAdmin}
 	/>

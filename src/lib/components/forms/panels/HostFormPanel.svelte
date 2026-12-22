@@ -4,6 +4,8 @@
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import SectionNav, { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import FormInProgressButton from '../FormInProgressButton.svelte';
+	import RejectFormDialog from '../RejectFormDialog.svelte';
+	import FormApplicationSteps from '../FormApplicationSteps.svelte';
 	import HostHouseholdView from '#lib/components/hosts/panel/HostHouseholdView.svelte';
 	import PersonProfileView from '#lib/components/person/PersonProfileView.svelte';
 	import PersonContactView from '#lib/components/person/PersonContactView.svelte';
@@ -134,7 +136,14 @@
 							Voir la candidature
 						</a>
 					{:else}
-						<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
+						<!-- Pas de suite : un email à la personne, la raison en note (comme pour l'adoption) -->
+						{#if form.status === 'PENDING' || form.status === 'IN_PROGRESS'}
+							<RejectFormDialog formId={form.id} requesterName={hostData.firstName} kind="host" />
+						{/if}
+						<Button
+							onclick={() => (showCreateDialog = true)}
+							disabled={form.status === 'APPROVED' || form.status === 'REJECTED'}
+						>
 							Créer une famille d’accueil
 						</Button>
 					{/if}
@@ -142,6 +151,8 @@
 			</PanelHeader>
 
 			<Card.Content class="@container flex flex-col gap-6 text-sm">
+				<!-- Où en est la candidature : Reçue → Étudiée → Invitation envoyée → Acceptée -->
+				<FormApplicationSteps {form} />
 				{#if form.invitation}
 					<FormInvitationStatus invitation={form.invitation} />
 				{/if}

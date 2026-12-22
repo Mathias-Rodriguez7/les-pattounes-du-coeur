@@ -2,7 +2,8 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import BooleanIcon from '../icons/BooleanIcon.svelte';
-	import { typesColors, healColors, socializeColors } from '#lib/constants/host.ts';
+	import { HOST_TYPES, healColors, socializeColors } from '#lib/constants/host.ts';
+	import type { HostType } from '@prisma/client';
 	import { ChevronRight } from '@lucide/svelte';
 
 	const { host, isSelected = false, onclick } = $props();
@@ -18,13 +19,15 @@
 	{onclick}
 	data-row-id={host.id}
 >
-	<Table.Cell class="max-w-36 truncate font-semibold text-gray-900" title={fullName}>
-		{fullName}
-	</Table.Cell>
-
-	<Table.Cell>
-		<Badge class={typesColors[host.type]?.color || 'bg-gray-100 text-gray-800'}>
-			{typesColors[host.type]?.label || host.type}
+	<!-- Le nom, et dessous son type en entier (plus de colonne « Type » aux mots coupés) -->
+	<Table.Cell class="max-w-44 py-2" title={fullName}>
+		<p class="truncate font-semibold text-gray-900">{fullName}</p>
+		<!-- Le type en couleur (la même que sur la fiche) -->
+		<Badge
+			class="mt-0.5 px-1.5 py-0 text-[11px] {HOST_TYPES[host.type as HostType]?.color ??
+				'bg-gray-100 text-gray-800'}"
+		>
+			{HOST_TYPES[host.type as HostType]?.label ?? host.type}
 		</Badge>
 	</Table.Cell>
 

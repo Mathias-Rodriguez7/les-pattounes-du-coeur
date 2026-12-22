@@ -330,17 +330,35 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 
 	const form = await prisma.form.findUnique({
 		where: { id: formId },
-		select: { type: true, status: true, notes: true, assignedToId: true, catId: true, email: true }
+		select: {
+			type: true,
+			status: true,
+			notes: true,
+			assignedToId: true,
+			catId: true,
+			email: true,
+			assignees: { select: { volunteerId: true } }
+		}
 	});
-	if (!form || !form.type.startsWith('ADOPTION')) {
+	// Une demande d'adoption, ou une candidature bénévole / famille d'accueil
+	const isApplication = form?.type === 'VOLUNTEER' || form?.type === 'HOST';
+	if (!form || !(form.type.startsWith('ADOPTION') || isApplication)) {
 		return { success: false, error: 'Demande introuvable' };
 	}
-	if (!(await canManageForm(locals.user, form))) {
+	const assigneeIds = form.assignees.map((assignee) => assignee.volunteerId);
+	if (!(await canManageForm(locals.user, { ...form, assigneeIds }))) {
 		return { success: false, error: 'Vous n’êtes pas autorisée à traiter cette demande' };
 	}
 	// Une demande acceptée l'a été par une adoption : on ne la refuse pas après coup
 	if (!OPEN_FORM_STATUSES.includes(form.status)) {
 		return { success: false, error: 'Cette demande a déjà été traitée' };
+	}
+	// Une candidature déjà invitée : c'est l'invitation qu'on annule (page Bénévoles ou FA)
+	if (isApplication && (await prisma.invitation.count({ where: { formId } })) > 0) {
+		return {
+			success: false,
+			error: 'Une invitation est partie : annulez-la depuis la page Bénévoles ou Familles d’accueil'
+		};
 	}
 
 	// L'email part au nom de la bénévole : « Répondre » lui écrit directement.
@@ -351,7 +369,12 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 	};
 	let emailSent = true;
 	try {
-		await sendAdoptionRejectedEmail({ to: form.email, message, volunteer });
+		await sendAdoptionRejectedEmail({
+			to: form.email,
+			message,
+			volunteer,
+			subject: isApplication ? 'Votre candidature' : 'Votre demande d’adoption'
+		});
 	} catch (error) {
 		console.error('❌ Email de refus non envoyé :', error);
 		emailSent = false;
@@ -361,7 +384,7 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 	const today = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
 	const emailNote = emailSent
 		? `Email de refus envoyé par ${volunteer.name}.`
-		: '⚠️ Email de refus non envoyé : prévenir l’adoptant.';
+		: `⚠️ Email de refus non envoyé : prévenir ${isApplication ? 'la personne' : 'l’adoptant'}.`;
 	await prisma.form.update({
 		where: { id: formId },
 		data: {
@@ -374,8 +397,8 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 	return {
 		success: true,
 		message: emailSent
-			? 'Demande refusée, email envoyé à l’adoptant'
-			: 'Demande refusée, mais l’email n’a pas pu partir : pensez à prévenir l’adoptant'
+			? `${isApplication ? 'Candidature' : 'Demande'} refusée, email envoyé`
+			: `${isApplication ? 'Candidature' : 'Demande'} refusée, mais l’email n’a pas pu partir : pensez à prévenir la personne`
 	};
 }
 
@@ -421,7 +444,7 @@ export async function markFormInProgress({
 		data: { status: 'IN_PROGRESS' }
 	});
 	if (updated.count === 0) return { success: false, error: 'Cette demande n’est plus en attente' };
-	return { success: true, message: 'Demande passée « en cours de traitement »' };
+	return { success: true, message: 'C’est noté : vous vous occupez de cette demande' };
 }
 
 // ==========================================

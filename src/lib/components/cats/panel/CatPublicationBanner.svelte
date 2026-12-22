@@ -1,17 +1,21 @@
 <script lang="ts">
-	import { PROPOSABLE_STATUSES } from '#lib/constants/cat.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
-	import { Check, Megaphone, X } from '@lucide/svelte';
+	import { Check, Circle, CircleCheck, Megaphone, X } from '@lucide/svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import { canPublishCats } from '#lib/permissions/publication.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
 	import type { CatFull } from '#lib/types/cat.ts';
+	import {
+		publicationChecklist,
+		publicationShown,
+		type ChecklistItem
+	} from '#lib/cats/publicationChecklist.ts';
 
-	// Le circuit de publication, en haut de la fiche d'un chat :
+	// Le circuit de publication, la 2e partie du bloc « À faire » de la fiche (CatTodoBlock) :
 	// - pas visible : « Proposer à l'adoption » (la bénévole du chat) ;
 	// - proposé : « En attente de validation » ; l'admin et la communication publient ou refusent ;
 	// - refusé : le mot de l'équipe, et « Reproposer ».
@@ -24,8 +28,6 @@
 	let { cat, canManage }: Props = $props();
 
 	const mayPublish = $derived(canPublishCats(page.data.user?.role));
-	// Proposable : ni bébé (tâche des 2 mois) ni FALD (jamais à l'adoption)
-	const inCare = $derived((PROPOSABLE_STATUSES as readonly string[]).includes(cat.status));
 	const requested = $derived(!!cat.publicationRequestedAt);
 	const requestedBy = $derived(
 		cat.publicationRequestedBy
@@ -33,9 +35,17 @@
 			: null
 	);
 	// Rien à montrer : déjà visible, pas géré par l'asso, ou personne ne peut agir
-	const shown = $derived(
-		inCare && !cat.isVisible && (requested ? canManage || mayPublish : canManage)
-	);
+	const shown = $derived(publicationShown(cat, canManage, mayPublish));
+
+	// Avant de proposer : la liste de contrôle de l'association (le serveur la revérifie)
+	const checklist = $derived(publicationChecklist(cat));
+	const readyCount = $derived(checklist.filter((item) => item.ok).length);
+	const ready = $derived(readyCount === checklist.length);
+	const showChecklist = $derived(!requested && canManage);
+	function goTo(item: ChecklistItem) {
+		const id = item.fix === 'photo' ? 'cat-publication' : item.fix;
+		document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
 
 	let refuseOpen = $state(false);
 	let note = $state('');
@@ -58,14 +68,15 @@
 </script>
 
 {#if shown}
+	<!-- Pas de cadre : c'est le bloc « À faire » qui l'entoure -->
 	<div
-		class="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm {requested
-			? 'border-sky-200 bg-sky-50'
+		class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm first:rounded-t-xl last:rounded-b-xl {requested
+			? 'bg-sky-50'
 			: cat.publicationRefusedAt
-				? 'border-amber-200 bg-amber-50'
-				: 'border-border bg-muted/50'}"
+				? 'bg-amber-50'
+				: ''}"
 	>
-		<Megaphone class="size-5 shrink-0 text-muted-foreground" />
+		<Megaphone class="size-5 shrink-0 text-primary-text" aria-hidden="true" />
 		<div class="min-w-0 flex-1">
 			{#if requested}
 				<p class="font-medium">Proposé à l’adoption, en attente de validation</p>
@@ -79,10 +90,7 @@
 					{cat.publicationRefusalNote}
 				</p>
 			{:else}
-				<p class="font-medium">Pas encore sur le site</p>
-				<p class="text-xs text-muted-foreground">
-					Fiche prête ? Proposez-le : l’équipe communication valide la publication.
-				</p>
+				<p class="text-base font-bold">Pour le proposer à l’adoption</p>
 			{/if}
 		</div>
 
@@ -95,9 +103,49 @@
 				<Button type="submit" size="sm"><Check class="size-4" /> Publier</Button>
 			</form>
 		{:else if !requested && canManage}
-			<form method="POST" action="?/requestPublication" use:enhance={withToast}>
+			<span class="text-xs font-bold text-primary-text">{readyCount} / {checklist.length}</span>
+		{/if}
+
+		{#if showChecklist}
+			<!-- La liste de contrôle, sur toute la largeur : coché, ou ce qui manque (cliquable) -->
+			<ul class="grid basis-full gap-1">
+				{#each checklist as item (item.key)}
+					<li class="flex min-h-8 items-center gap-2.5">
+						{#if item.ok}
+							<CircleCheck class="size-5 shrink-0 fill-green-600 text-white" aria-hidden="true" />
+							<span>{item.label}</span>
+						{:else}
+							<Circle class="size-5 shrink-0 text-muted-foreground/50" aria-hidden="true" />
+							<span class="font-semibold">{item.label}</span>
+							<button
+								type="button"
+								class="ml-auto text-right text-xs text-primary-text underline-offset-2 hover:underline"
+								onclick={() => goTo(item)}
+							>
+								{item.fix === 'photo' ? 'Ajouter une photo (en haut)' : item.missing}
+							</button>
+						{/if}
+						<span class="sr-only">{item.ok ? 'fait' : 'à faire'}</span>
+					</li>
+				{/each}
+			</ul>
+			<form
+				method="POST"
+				action="?/requestPublication"
+				use:enhance={withToast}
+				class="flex basis-full flex-wrap items-center justify-end gap-x-3 gap-y-1 pt-1"
+			>
+				<span class="text-xs text-muted-foreground">
+					L’équipe communication valide ensuite la publication.
+				</span>
 				<input type="hidden" name="catId" value={cat.id} />
-				<Button type="submit" size="sm" variant={cat.publicationRefusedAt ? 'outline' : 'default'}>
+				<Button
+					type="submit"
+					size="sm"
+					disabled={!ready}
+					title={ready ? undefined : 'Cochez d’abord toute la liste'}
+					variant={cat.publicationRefusedAt ? 'outline' : 'default'}
+				>
 					{cat.publicationRefusedAt ? 'Reproposer' : 'Proposer à l’adoption'}
 				</Button>
 			</form>

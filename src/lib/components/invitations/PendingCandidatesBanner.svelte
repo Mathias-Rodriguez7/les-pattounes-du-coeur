@@ -2,8 +2,9 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Hourglass } from '@lucide/svelte';
 
-	// Au-dessus de la liste : « 2 candidatures en attente · Afficher ».
-	// Un clic applique le filtre « En attente de validation ». Rien s'il n'y en a pas.
+	// Au-dessus de la liste : « 2 invitations en attente · Afficher » (envoyées, pas encore
+	// acceptées ; à ne pas confondre avec les candidatures à étudier, dans Formulaires).
+	// Un clic applique le filtre « Invitations en attente ». Rien s'il n'y en a pas.
 	interface Props {
 		count: number;
 		/** Le filtre « En attente » est déjà appliqué : le bandeau propose de revenir à la liste */
@@ -16,8 +17,8 @@
 
 	const label = $derived(
 		count > 1
-			? `${count} candidatures en attente de validation`
-			: '1 candidature en attente de validation'
+			? `${count} invitations en attente : pas encore acceptées`
+			: '1 invitation en attente : pas encore acceptée'
 	);
 </script>
 
@@ -27,7 +28,7 @@
 	>
 		<p class="flex items-center gap-2">
 			<Hourglass class="size-4 shrink-0" />
-			{active ? 'Seules les candidatures en attente sont affichées' : label}
+			{active ? 'Seules les invitations en attente sont affichées' : label}
 		</p>
 		<Button
 			variant="ghost"

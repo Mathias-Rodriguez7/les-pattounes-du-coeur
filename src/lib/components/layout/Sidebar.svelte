@@ -7,7 +7,7 @@
 	import type { AppUser } from '#lib/types/user.ts';
 	import { VOLUNTEER_ROLE_OPTIONS } from '#lib/constants/volunteer.ts';
 	import { LogOut, ChevronLeft, ChevronRight } from '@lucide/svelte';
-	import { navFor } from '#lib/navigation/dashboardNav.ts';
+	import { navFor, type DashboardSection } from '#lib/navigation/dashboardNav.ts';
 
 	type Props = {
 		user: AppUser;
@@ -30,6 +30,18 @@
 	const profileHref: Path = 'dashboard/profil';
 
 	const items = $derived(navFor(user.role));
+	// Les rubriques, comme dans le « Plus » du téléphone : le Dashboard en tête, puis Suivi
+	// (avec Chats et SOS, onglets du bas sur téléphone), Communication, Ressources
+	const SECTIONS: DashboardSection[] = ['Suivi', 'Communication', 'Ressources'];
+	const groups = $derived(
+		[
+			{ title: null, items: items.filter((item) => !item.section && !item.alsoInMore) },
+			...SECTIONS.map((title) => ({
+				title,
+				items: items.filter((item) => (item.section ?? item.alsoInMore) === title)
+			}))
+		].filter((group) => group.items.length > 0)
+	);
 	const initials = $derived(`${user.profil.firstName[0]}${user.profil.lastName[0]}`.toUpperCase());
 	const roleLabel = $derived(
 		VOLUNTEER_ROLE_OPTIONS.find((r) => r.value === user.role)?.label ?? user.role
@@ -49,7 +61,7 @@
 
 <aside
 	class="relative flex flex-col border-accent/40 bg-accent/70 backdrop-blur-lg transition-all duration-300 ease-in-out
-	{mobile ? 'h-full w-full' : `h-dvh border-r ${collapsed ? 'w-18' : 'w-45'}`}"
+	{mobile ? 'h-full w-full' : `h-dvh border-r ${collapsed ? 'w-18' : 'w-52'}`}"
 >
 	<!-- Bouton replier / déplier : uniquement sur ordinateur -->
 	{#if !mobile}
@@ -94,62 +106,76 @@
 
 	<!-- NAV -->
 	<nav class="flex flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto px-2 py-4">
-		{#each items as item (item.href)}
-			{@const Icon = item.icon}
-			{@const active = isActive(item.href)}
-			{@const badge = badges[item.href] ?? 0}
-			<a
-				href={resolve(anyPath(item.href))}
-				onclick={() => onClose?.()}
-				aria-current={active ? 'page' : undefined}
-				class="group relative flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150
+		{#each groups as group (group.title)}
+			{#if group.title}
+				{#if collapsed}
+					<!-- Menu replié : un trait à la place du titre -->
+					<span class="mx-3 my-2 h-px bg-border" aria-hidden="true"></span>
+				{:else}
+					<p
+						class="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+					>
+						{group.title}
+					</p>
+				{/if}
+			{/if}
+			{#each group.items as item (item.href)}
+				{@const Icon = item.icon}
+				{@const active = isActive(item.href)}
+				{@const badge = badges[item.href] ?? 0}
+				<a
+					href={resolve(anyPath(item.href))}
+					onclick={() => onClose?.()}
+					aria-current={active ? 'page' : undefined}
+					class="group relative flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150
 				{collapsed ? 'justify-center' : 'gap-3'}
 				{active
-					? 'bg-accent text-accent-foreground'
-					: 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'}"
-			>
-				{#if active}
-					<span class="absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary"
-					></span>
-				{/if}
-
-				<Icon
-					class="h-6 w-6 shrink-0 transition-colors {active
-						? 'text-primary'
-						: 'text-muted-foreground group-hover:text-foreground'}"
-				/>
-
-				{#if collapsed}
-					<!-- Infobulle quand le menu est replié -->
-					<span
-						class="pointer-events-none absolute left-full ml-3 rounded-lg border border-border bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground opacity-0 shadow-xl transition-opacity group-hover:opacity-100"
-					>
-						{item.label}{badge > 0 ? ` · ${badge} à traiter` : ''}
-					</span>
-					<!-- Menu replié : une pastille sur l'icône -->
-					{#if badge > 0}
-						<span
-							class="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white"
-							aria-hidden="true"
-						>
-							{badge > 9 ? '9+' : badge}
-						</span>
+						? 'bg-accent text-accent-foreground'
+						: 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'}"
+				>
+					{#if active}
+						<span class="absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary"
+						></span>
 					{/if}
-				{:else}
-					<span>{item.label}</span>
-					{#if badge > 0}
+
+					<Icon
+						class="h-6 w-6 shrink-0 transition-colors {active
+							? 'text-primary'
+							: 'text-muted-foreground group-hover:text-foreground'}"
+					/>
+
+					{#if collapsed}
+						<!-- Infobulle quand le menu est replié -->
 						<span
-							class="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-white"
-							title="{badge} à traiter"
+							class="pointer-events-none absolute left-full ml-3 rounded-lg border border-border bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground opacity-0 shadow-xl transition-opacity group-hover:opacity-100"
 						>
-							{badge}
+							{item.label}{badge > 0 ? ` · ${badge} à traiter` : ''}
 						</span>
+						<!-- Menu replié : une pastille sur l'icône -->
+						{#if badge > 0}
+							<span
+								class="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white"
+								aria-hidden="true"
+							>
+								{badge > 9 ? '9+' : badge}
+							</span>
+						{/if}
+					{:else}
+						<span class="min-w-0">{item.label}</span>
+						{#if badge > 0}
+							<span
+								class="ml-auto shrink-0 rounded-full bg-destructive px-1.5 py-0.5 text-xs font-bold text-white"
+								title="{badge} à traiter"
+							>
+								{badge > 99 ? '99+' : badge}
+							</span>
+						{/if}
 					{/if}
-				{/if}
-				{#if badge > 0}
-					<span class="sr-only">({badge} à traiter)</span>
-				{/if}
-			</a>
+					{#if badge > 0}
+						<span class="sr-only">({badge} à traiter)</span>
+					{/if}
+				</a>
+			{/each}
 		{/each}
 	</nav>
 

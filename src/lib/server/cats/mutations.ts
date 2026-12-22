@@ -178,17 +178,11 @@ export async function createCat({ request, locals }: { request: Request; locals:
 		];
 		const volunteers = { create: managers.map((volunteerId) => ({ volunteerId })) };
 
-		// Depuis un SOS : le chat garde le lien, le SOS passe « clôturé ». Tout ou rien (une transaction)
-		const newCat = sosId
-			? await prisma.$transaction(async (tx) => {
-					const cat = await tx.cat.create({ data: { ...catData, sosId, volunteers } });
-					await tx.sos.update({
-						where: { id: sosId },
-						data: { status: 'CLOSED', closedAt: new Date() }
-					});
-					return cat;
-				})
-			: await prisma.cat.create({ data: { ...catData, volunteers } });
+		// Depuis un SOS : le chat garde le lien. Le SOS reste en cours : sa bénévole le clôture
+		// elle-même, quand tous ses chats sont pris en charge (leur nombre varie)
+		const newCat = await prisma.cat.create({
+			data: { ...catData, ...(sosId && { sosId }), volunteers }
+		});
 
 		return {
 			success: true,

@@ -100,10 +100,10 @@
 			</div>
 		</Card.Root>
 
-		<!-- FAIRE UN DON -->
+		<!-- FAIRE UN DON : HelloAsso, Teaming et le don de matériel sur la même ligne (grand écran) -->
 		<section class="flex flex-col gap-4" aria-labelledby="dons-title">
 			<h2 id="dons-title" class="text-xl font-bold lg:text-2xl">Faire un don</h2>
-			<div class="grid gap-6 md:grid-cols-2">
+			<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 				{#each DONATIONS as donation (donation.name)}
 					<Card.Root class="flex flex-col">
 						<Card.Header class="gap-4">
@@ -137,70 +137,66 @@
 						</Card.Footer>
 					</Card.Root>
 				{/each}
-			</div>
-		</section>
 
-		<!-- DON DE MATÉRIEL (id : lien direct depuis le menu et la page Agir) -->
-		<section id="materiel" class="scroll-mt-24" aria-labelledby="materiel-title">
-			<Card.Root>
-				<Card.Header class="flex flex-row items-center gap-4">
-					<span
-						class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-text"
-						aria-hidden="true"
-					>
-						<Package class="size-7" />
-					</span>
-					<div class="flex flex-col gap-1">
-						<h2 id="materiel-title" class="text-xl font-bold lg:text-2xl">Donner du matériel</h2>
-						<p class="text-muted-foreground">
-							Croquettes, litière, couvertures… Tout ce qui sert aux chats de nos familles
-							d’accueil.
-						</p>
-					</div>
-				</Card.Header>
-
-				<Card.Content class="grid gap-3">
-					<p class="font-medium">Ce dont nous avons souvent besoin :</p>
-					<ul class="grid gap-2 sm:grid-cols-2">
-						{#each MATERIAL_NEEDS as need (need)}
-							<li class="flex items-start gap-2 text-sm leading-relaxed">
-								<Check class="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden="true" />
-								{need}
-							</li>
-						{/each}
-					</ul>
-				</Card.Content>
-
-				<Card.Footer class="flex flex-wrap items-center justify-between gap-4">
-					<p class="text-sm text-muted-foreground">
-						Dites-nous ce que vous avez : une bénévole vous recontacte pour organiser la remise.
-					</p>
-					<Dialog.Root bind:open={materialOpen}>
-						<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>
-							<Package class="size-4" />
-							Proposer un don
-						</Dialog.Trigger>
-						<Dialog.Content
-							class="max-h-[90dvh] overflow-y-auto bg-secondary-foreground sm:max-w-125"
+				<!-- DON DE MATÉRIEL (id : lien direct depuis le menu et la page Agir) -->
+				<Card.Root
+					id="materiel"
+					class="flex scroll-mt-24 flex-col md:col-span-2 lg:col-span-1"
+					aria-labelledby="materiel-title"
+				>
+					<Card.Header class="gap-4">
+						<div
+							class="flex h-32 items-center justify-center rounded-2xl bg-primary/10 text-primary-text"
+							aria-hidden="true"
 						>
-							{#if materialDone}
-								<FormThanks kind="MATERIAL_DONATION" onClose={() => (materialOpen = false)} />
-							{:else}
-								<Dialog.Header>
-									<Dialog.Title>Proposer un don de matériel</Dialog.Title>
-									<Dialog.Description>
-										Neuf ou en bon état. Nous vous recontactons pour organiser la remise.
-									</Dialog.Description>
-								</Dialog.Header>
-								<FormMaterialDonation
-									data={data.materialDonationForm}
-									onSuccess={() => (materialDone = true)}
-								/>
-							{/if}
-						</Dialog.Content>
-					</Dialog.Root>
-				</Card.Footer>
-			</Card.Root>
+							<Package class="size-14" />
+						</div>
+						<Card.Title id="materiel-title" class="text-xl font-bold lg:text-2xl">
+							Donner du matériel
+						</Card.Title>
+					</Card.Header>
+					<Card.Content class="flex flex-1 flex-col gap-3 leading-relaxed text-muted-foreground">
+						<p>
+							Croquettes, litière, couvertures… Tout ce qui sert aux chats de nos familles
+							d’accueil. Ce dont nous avons souvent besoin :
+						</p>
+						<ul class="grid gap-1.5">
+							{#each MATERIAL_NEEDS as need (need)}
+								<li class="flex items-start gap-2 text-sm">
+									<Check class="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden="true" />
+									{need}
+								</li>
+							{/each}
+						</ul>
+					</Card.Content>
+					<Card.Footer class="justify-end">
+						<Dialog.Root bind:open={materialOpen}>
+							<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>
+								<Package class="size-4" />
+								Proposer un don
+							</Dialog.Trigger>
+							<Dialog.Content
+								class="max-h-[90dvh] overflow-y-auto bg-secondary-foreground sm:max-w-125"
+							>
+								{#if materialDone}
+									<FormThanks kind="MATERIAL_DONATION" onClose={() => (materialOpen = false)} />
+								{:else}
+									<Dialog.Header>
+										<Dialog.Title>Proposer un don de matériel</Dialog.Title>
+										<Dialog.Description>
+											Neuf ou en bon état. Nous vous recontactons pour organiser la remise.
+										</Dialog.Description>
+									</Dialog.Header>
+									<FormMaterialDonation
+										data={data.materialDonationForm}
+										onSuccess={() => (materialDone = true)}
+									/>
+								{/if}
+							</Dialog.Content>
+						</Dialog.Root>
+					</Card.Footer>
+				</Card.Root>
+			</div>
 		</section>
 
 		<!-- PARTENARIAT SAFTI : à part, ce n'est pas un don (id : lien direct depuis l'accueil) -->

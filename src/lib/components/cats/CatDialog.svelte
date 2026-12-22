@@ -13,7 +13,12 @@
 	let { selectedCat }: { selectedCat: CatPublic | null } = $props();
 </script>
 
-<Dialog.Content size="lg" class="flex max-h-[90vh] flex-col overflow-hidden p-0 sm:max-w-2xl">
+<!-- sm: ET lg: (dialog-content.svelte redonne une largeur à chacun) : assez large pour que la
+     santé (« À faire par l'adoptant à 6 mois ») tienne sur une ligne -->
+<Dialog.Content
+	size="lg"
+	class="flex max-h-[90vh] flex-col overflow-hidden p-0 sm:max-w-2xl lg:max-w-5xl"
+>
 	{#if selectedCat}
 		<!-- HEADER FIXE -->
 		<Dialog.Header class="px-6 pt-6">
@@ -38,7 +43,7 @@
 		<!-- CORPS SCROLLABLE -->
 		<div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
 			<CatGallery cat={selectedCat} />
-			<CatFacts cat={selectedCat} />
+			<CatFacts cat={selectedCat} columnsClass="grid-cols-1 md:grid-cols-3" />
 		</div>
 
 		<!-- FOOTER FIXE -->
@@ -57,6 +62,9 @@
 					{/snippet}
 				</Dialog.Close>
 			{:else}
+				<p class="text-xs text-muted-foreground sm:mr-auto">
+					Un formulaire en ligne, puis une bénévole vous recontacte.
+				</p>
 				<Button href={resolve(`adoptions/chat/${catParam(selectedCat)}/demande`)}
 					>Offrir un foyer</Button
 				>

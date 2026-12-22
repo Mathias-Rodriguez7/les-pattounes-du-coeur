@@ -6,6 +6,7 @@
 	import { formatAge } from '#lib/utils/age.ts';
 	import { CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
 	import CatDescription from '#lib/components/cats/CatDescription.svelte';
+	import { publicHealth } from '#lib/cats/publicHealth.ts';
 
 	// Profil, compatibilités, santé et description d'un chat : la fenêtre de la liste des
 	// adoptions et la page du chat
@@ -21,6 +22,9 @@
 		{ key: 'child', label: 'Enfant', value: cat.isOkChild },
 		{ key: 'outside', label: 'Accès extérieur', value: cat.isOutside }
 	]);
+
+	// La santé selon les règles de l'association (identification et vermifuge toujours faits, etc.)
+	const health = $derived(publicHealth(cat));
 </script>
 
 <!-- profil / santé -->
@@ -69,27 +73,18 @@
 		title={CAT_SECTION_CONFIG.health.label}
 		color={CAT_SECTION_CONFIG.health.color}
 	>
+		<!-- Ce qui n'est pas encore fait est dit en clair (« Fait avant l'adoption »), sans croix rouge -->
 		<div class="grid gap-3 text-sm">
-			<div class="flex justify-between">
-				<span class="text-muted-foreground">Stérilisé·e</span><BooleanIcon
-					value={(cat.isSterilize ?? false) || (cat.isAlreadySterilized ?? false)}
-				/>
-			</div>
-			<div class="flex justify-between">
-				<span class="text-muted-foreground">Identifié·e</span><BooleanIcon
-					value={cat.isIdentify ?? false}
-				/>
-			</div>
-			<div class="flex justify-between">
-				<span class="text-muted-foreground">Test FIV/FeLV fait</span><BooleanIcon
-					value={cat.isFivTest ?? false}
-				/>
-			</div>
-			<div class="flex justify-between">
-				<span class="text-muted-foreground">Vermifugé·e</span><BooleanIcon
-					value={cat.isDeworming ?? false}
-				/>
-			</div>
+			{#each health as line (line.key)}
+				<div class="flex items-center justify-between gap-3">
+					<span class="text-muted-foreground">{line.label}</span>
+					{#if line.done}
+						<BooleanIcon value={true} />
+					{:else}
+						<span class="text-right text-xs font-medium text-foreground">{line.note}</span>
+					{/if}
+				</div>
+			{/each}
 		</div>
 	</SectionCard>
 </section>

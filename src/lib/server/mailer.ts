@@ -393,17 +393,20 @@ function volunteerSignature(volunteer: VolunteerContact) {
 export async function sendAdoptionRejectedEmail({
 	to,
 	message,
-	volunteer
+	volunteer,
+	subject = 'Votre demande d’adoption'
 }: {
 	to: string;
 	message: string;
 	volunteer: VolunteerContact;
+	/** Une candidature bénévole ou FA : « Votre candidature » */
+	subject?: string;
 }) {
 	const signature = volunteerSignature(volunteer);
 	await send({
 		to,
 		replyTo: volunteer.email,
-		subject: 'Votre demande d’adoption – Les Pattounes du Cœur',
+		subject: `${subject} – Les Pattounes du Cœur`,
 		text: `${message}\n\n${signature.text}`,
 		html: `<p style="white-space: pre-line">${escapeHtml(message)}</p>\n${signature.html}`
 	});

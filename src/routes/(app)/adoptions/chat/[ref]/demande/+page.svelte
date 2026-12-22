@@ -185,7 +185,7 @@
 		{/if}
 		<Card.Root class="mx-auto w-full max-w-xl">
 			{#if !sent}<Card.Header class="gap-4 text-center">
-					<Card.Title as="h1">Trouvez votre futur compagnon</Card.Title>
+					<Card.Title as="h1">Adopter {catName}</Card.Title>
 
 					<Card.Description class="space-y-3 text-left leading-relaxed">
 						<p>

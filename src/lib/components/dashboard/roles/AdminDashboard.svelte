@@ -5,6 +5,7 @@
 	import TaskBoard from '#lib/components/dashboard/shared/TaskBoard.svelte';
 	import SegmentedTabs from '#lib/components/tabs/SegmentedTabs.svelte';
 	import QuickCreate from '#lib/components/dashboard/shared/QuickCreate.svelte';
+	import NoticesBell from '#lib/components/dashboard/admin/NoticesBell.svelte';
 	import StatsOverview from '#lib/components/dashboard/shared/StatsOverview.svelte';
 	import { TASK_URGENCY, type TaskBoardKind } from '#lib/constants/tasks.ts';
 	import { countByUrgency, tasksByVolunteer } from '#lib/tasks/board.ts';
@@ -58,18 +59,21 @@
 			Bonjour {data.user?.profil.firstName} 👋
 		</h1>
 
-		<!-- Les deux vues, avec le nombre de tâches de chacune -->
-		<SegmentedTabs
-			label="Vue des tâches"
-			bind:value={view}
-			tabs={tabs.map((tab) => ({
-				key: tab.kind,
-				label: tab.label,
-				icon: tab.icon,
-				count: tab.tasks.length,
-				countClass: tabBadge(tab.tasks)
-			}))}
-		/>
+		<!-- La cloche des avis, puis les deux vues avec le nombre de tâches de chacune -->
+		<div class="flex items-center gap-3">
+			<NoticesBell notices={data.notices} />
+			<SegmentedTabs
+				label="Vue des tâches"
+				bind:value={view}
+				tabs={tabs.map((tab) => ({
+					key: tab.kind,
+					label: tab.label,
+					icon: tab.icon,
+					count: tab.tasks.length,
+					countClass: tabBadge(tab.tasks)
+				}))}
+			/>
+		</div>
 	</header>
 
 	<div class="grid gap-6 sm:gap-8 lg:grid-cols-[1fr_320px]">

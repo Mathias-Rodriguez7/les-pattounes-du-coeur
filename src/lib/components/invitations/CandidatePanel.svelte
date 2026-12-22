@@ -12,6 +12,7 @@
 	import PersonContactView from '#lib/components/person/PersonContactView.svelte';
 	import PersonAddressView from '#lib/components/person/PersonAddressView.svelte';
 	import { formatDateNum } from '#lib/utils/date.ts';
+	import { INVITATION_DAYS } from '#lib/constants/invitation.ts';
 	import type { PendingInvitation } from '#lib/server/invitations/queries.ts';
 
 	// Le panneau d'une candidature : qui, quand, le lien, les infos saisies (lecture seule),
@@ -66,7 +67,7 @@
 				{:else}
 					<Badge class="bg-amber-100 text-amber-800">
 						<Hourglass class="size-3" />
-						En attente de validation
+						Invitation en attente
 					</Badge>
 				{/if}
 				<Card.Title class="mt-2 text-2xl font-bold">{candidate.name}</Card.Title>
@@ -76,7 +77,7 @@
 				</Card.Description>
 				<p class="mt-1 text-sm {candidate.expired ? 'text-red-700' : 'text-muted-foreground'}">
 					{candidate.expired
-						? `Le lien a expiré le ${formatDateNum(candidate.expiresAt)} : renvoyez-en un nouveau.`
+						? `Le lien a expiré le ${formatDateNum(candidate.expiresAt)}.`
 						: `Lien valable jusqu’au ${formatDateNum(candidate.expiresAt)}.`}
 				</p>
 			</div>
@@ -97,9 +98,15 @@
 						})}
 					>
 						<input type="hidden" name="invitationId" value={candidate.id} />
-						<Button type="submit" variant="outline" size="sm" disabled={busy}>
+						<!-- Lien expiré : c'est LE geste à faire, le bouton principal -->
+						<Button
+							type="submit"
+							variant={candidate.expired ? 'default' : 'outline'}
+							size="sm"
+							disabled={busy}
+						>
 							<RotateCw class="size-4 {busy ? 'animate-spin' : ''}" />
-							Renvoyer
+							{candidate.expired ? 'Renvoyer un lien' : 'Renvoyer'}
 						</Button>
 					</form>
 					<form method="POST" action="?/cancelInvitation" use:enhance={handleEnhance(onCancelled)}>
@@ -120,10 +127,21 @@
 			{/if}
 		</div>
 
-		<p class="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
-			{candidate.name} a reçu un email pour lire et accepter {documentName} : sa fiche sera créée à ce
-			moment-là. Une erreur dans ses infos ? « Modifier » la corrige et lui envoie un nouveau lien.
-		</p>
+		{#if candidate.expired}
+			<!-- Le lien ne marche plus : on dit quoi faire, pas « tout va bien » -->
+			<p class="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="status">
+				<strong>Le lien ne marche plus.</strong>
+				{person.firstName || candidate.name} ne peut pas créer son compte avec.
+				{isAdmin
+					? `« Renvoyer un lien » lui envoie un nouvel email, valable ${INVITATION_DAYS} jours.`
+					: 'Une admin peut lui renvoyer un nouveau lien.'}
+			</p>
+		{:else}
+			<p class="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
+				{candidate.name} a reçu un email pour lire et accepter {documentName} : sa fiche sera créée à
+				ce moment-là. Une erreur dans ses infos ? « Modifier » la corrige et lui envoie un nouveau lien.
+			</p>
+		{/if}
 	</Card.Header>
 
 	<Card.Content class="@container flex flex-col gap-6 text-sm">

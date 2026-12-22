@@ -167,12 +167,8 @@ export async function createFreeCatAction({ request, locals }: RequestEvent) {
 		// La gestionnaire, et les bénévoles du SOS (s'il y en a un)
 		const managers = [...new Set([volunteerId, ...sosVolunteerIds])];
 		const cat = await prisma.$transaction(async (tx) => {
-			if (sosId) {
-				await tx.sos.update({
-					where: { id: sosId },
-					data: { status: 'CLOSED', closedAt: new Date() }
-				});
-			}
+			// Le SOS reste en cours : sa bénévole le clôture elle-même, quand tous ses chats sont
+			// pris en charge (leur nombre varie)
 			return tx.cat.create({
 				data: {
 					status: 'FREE',

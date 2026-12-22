@@ -17,7 +17,7 @@
 	import { CONTACT_EMAIL, SOS_RESPONSE_DELAY } from '#lib/constants/contact.ts';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 
 	// 🆕 Typé : chaque formulaire reçoit le bon type de données (avant : `any`)
 	let { data }: { data: PageData } = $props();
@@ -35,19 +35,21 @@
 	const readingDialogClass =
 		'bg-secondary-foreground max-h-[90dvh] overflow-y-auto sm:max-w-6xl lg:max-w-6xl transition-[max-width] duration-200';
 
-	// Le lien envoyé par l'association (« ?formulaire=fa » ou « benevole ») ouvre directement
-	// le bon formulaire : une FA qui devient bénévole, une bénévole qui devient FA
-	const startWith = page.url.searchParams.get('formulaire');
-
 	// Devenir FA : d'abord le texte à lire, puis le formulaire. À chaque ouverture, on repart du texte
 	let hostOpen = $state(false);
 	let volunteerOpen = $state(false);
 	let sosOpen = $state(false);
 	let colabOpen = $state(false);
-	// Une fois la page affichée (une fenêtre ouverte dès le rendu serveur ne s'affiche pas)
-	onMount(() => {
+	// « ?formulaire=fa », « benevole », « sos » ou « partenariat » ouvre directement le bon
+	// formulaire : le lien envoyé par l'association, « Signaler un chat » de l'accueil, les liens du
+	// pied de page. afterNavigate (et non onMount) : un lien du pied de page cliqué depuis cette
+	// page doit aussi ouvrir sa fenêtre. Après l'affichage : ouverte au rendu serveur, elle ne s'affiche pas
+	afterNavigate(() => {
+		const startWith = page.url.searchParams.get('formulaire');
 		if (startWith === 'fa') hostOpen = true;
 		if (startWith === 'benevole') volunteerOpen = true;
+		if (startWith === 'sos') sosOpen = true;
+		if (startWith === 'partenariat') colabOpen = true;
 	});
 	let hostIntroRead = $state(false);
 	$effect(() => {
@@ -232,7 +234,7 @@
 
 				<Card.Footer class="justify-end">
 					<Dialog.Root bind:open={volunteerOpen}>
-						<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>Je veux aider</Dialog.Trigger>
+						<Dialog.Trigger class={buttonVariants({ size: 'lg' })}>Devenir bénévole</Dialog.Trigger>
 						<Dialog.Content class={dialogClass}>
 							{#if volunteerDone}
 								<FormThanks kind="VOLUNTEER" onClose={() => (volunteerOpen = false)} />

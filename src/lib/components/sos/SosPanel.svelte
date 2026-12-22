@@ -13,6 +13,7 @@
 	import SosReporters from './SosReporters.svelte';
 	import SosLinked from './SosLinked.svelte';
 	import SosTriage from './SosTriage.svelte';
+	import SosSteps from './SosSteps.svelte';
 	import PeopleChips from '#lib/components/people/PeopleChips.svelte';
 	import {
 		CalendarDays,
@@ -68,11 +69,14 @@
 			? { latitude: sos.latitude, longitude: sos.longitude }
 			: null
 	);
-	const isOpen = $derived(sos?.status === 'IN_PROGRESS' || sos?.status === 'CLOSED');
+	// Créer ses chats : tant qu'il est en cours (clôturé : le rouvrir d'abord)
+	const isOpen = $derived(sos?.status === 'IN_PROGRESS');
 	// Modifier : aussi un SOS sans suite (le compléter avant de le rouvrir, au besoin)
 	const canEdit = $derived(!!sos?.canHandle);
-	// Rouvrir un SOS sans suite : le bouton principal de l'en-tête
-	const canReopen = $derived(sos?.status === 'DISMISSED' && !!sos.canHandle);
+	// Rouvrir un SOS sans suite ou clôturé (un chat oublié) : le bouton principal de l'en-tête
+	const canReopen = $derived(
+		(sos?.status === 'DISMISSED' || sos?.status === 'CLOSED') && !!sos.canHandle
+	);
 	// Confier (admin) : pas un SOS sans suite, ni un SOS encore à valider (d'abord la validation)
 	const canAssign = $derived(sos?.status !== 'DISMISSED' && sos?.status !== 'PENDING');
 
@@ -176,6 +180,11 @@
 			<!-- ===== À VALIDER (admin) ===== -->
 			{#if sos.canValidate && !isEditing}
 				<SosValidation {sos} {allSos} onMerged={onOpenSos} />
+			{/if}
+
+			<!-- ===== LES ÉTAPES (pris en charge) : où en est le SOS, et le bouton de l'étape suivante ===== -->
+			{#if !isEditing && (sos.status === 'IN_PROGRESS' || sos.status === 'CLOSED')}
+				<SosSteps {sos} {onCreateCat} onEdit={() => (isEditing = true)} />
 			{/if}
 
 			{#if isEditing}
@@ -284,17 +293,12 @@
 								? 'Le SOS doit d’abord être validé.'
 								: sos.status === 'NEW'
 									? 'Prenez le SOS en charge pour créer ses chats.'
-									: 'Aucun chat pour l’instant. Un chat déjà créé se rattache depuis sa fiche (carte « Signalement »).'}
+									: sos.status === 'IN_PROGRESS'
+										? 'Aucun chat pour l’instant. Un chat déjà créé se rattache depuis sa fiche (carte « Signalement »).'
+										: 'Aucun chat.'}
 						</p>
 					{/if}
 				</SectionCard>
-
-				{#if sos.canHandle && sos.status === 'IN_PROGRESS'}
-					<Separator />
-					<div class="flex justify-end">
-						<SosDismissDialog sosId={sos.id} />
-					</div>
-				{/if}
 			{/if}
 		</Card.Content>
 	</Card.Root>

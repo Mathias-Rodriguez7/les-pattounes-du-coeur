@@ -204,7 +204,7 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 			title: 'Candidatures',
 			rows: [
 				{ key: 'apply-host-assign', label: 'FA à confier', rules: ['F4'] },
-				{ key: 'apply-volunteer', label: 'Bénévoles', rules: ['B1'] },
+				{ key: 'apply-volunteer', label: 'Bénévoles à étudier', rules: ['B1'] },
 				{ key: 'host-contract', label: 'Contrats FA à relancer', rules: ['F2'] },
 				{ key: 'invitations', label: 'Invitations bénévoles expirées', rules: ['B2'] },
 				{ key: 'overload', label: 'Bénévoles surchargées', rules: ['B3'] }

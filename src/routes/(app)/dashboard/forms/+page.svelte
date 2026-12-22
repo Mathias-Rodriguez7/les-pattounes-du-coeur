@@ -232,7 +232,7 @@
 			openFromLink(task.link.id);
 			rememberSelection(task.link.id);
 		} else {
-			goto(taskHref(task.link, data.isAdmin));
+			goto(taskHref(task.link, data.isAdmin, task.rule));
 		}
 	}
 
@@ -356,17 +356,17 @@
 
 						<!-- PC : hauteur fixe et défilement interne | Téléphone : la liste suit la page -->
 						<div
-							class="mt-2 overflow-x-auto rounded-md lg:h-[calc(120vh-24rem)] lg:min-h-80 lg:overflow-y-auto"
+							class="@container mt-2 overflow-x-auto rounded-md lg:h-[calc(120vh-24rem)] lg:min-h-80 lg:overflow-y-auto"
 						>
 							<Table.Root containerClass="overflow-visible">
 								<Table.Header
 									class="sticky top-0 z-10 bg-background shadow-[0_1px_0_0_var(--border)]"
 								>
 									<Table.Row>
-										<Table.Head>Type</Table.Head>
-										<Table.Head>Status</Table.Head>
-										<Table.Head class="hidden sm:table-cell">Assigné à</Table.Head>
-										<Table.Head>Date</Table.Head>
+										<Table.Head>Demande</Table.Head>
+										<Table.Head class="w-px">Statut</Table.Head>
+										<Table.Head class="hidden @lg:table-cell">Suivie par</Table.Head>
+										<Table.Head class="hidden w-px pr-3 @md:table-cell">Date</Table.Head>
 									</Table.Row>
 								</Table.Header>
 								<Table.Body>
