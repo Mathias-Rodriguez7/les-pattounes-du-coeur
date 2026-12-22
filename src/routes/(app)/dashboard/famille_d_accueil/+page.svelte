@@ -155,7 +155,7 @@
 			openFromLink(task.link.id);
 			rememberSelection(task.link.id);
 		} else {
-			goto(taskHref(task.link, data.isAdmin));
+			goto(taskHref(task.link, data.isAdmin, task.rule));
 		}
 	}
 

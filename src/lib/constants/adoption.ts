@@ -29,6 +29,6 @@ export const ADOPTION_TONE = {
 	FINAL: { label: 'Adoption définitive', textClass: 'text-green-700' }
 } satisfies Record<AdoptionTone, { label: string; textClass: string }>;
 
-/** Les statuts depuis lesquels un chat peut être adopté.
- * SOCIALIZE aussi : un adoptant expérimenté peut prendre un chat encore en socialisation */
-export const ADOPTABLE_STATUSES: readonly CatStatus[] = ['AVAILABLE', 'SOCIALIZE'];
+/** Les statuts depuis lesquels un chat peut être réservé et adopté : « Disponible » seulement
+ * (test UX : « Réserver » et « Adopter » n'apparaissent qu'à ce moment-là ; avant, aussi En socia) */
+export const ADOPTABLE_STATUSES: readonly CatStatus[] = ['AVAILABLE'];

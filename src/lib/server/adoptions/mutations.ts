@@ -48,7 +48,7 @@ export async function createAdoption(
 
 		if (!cat) throw new Error('Chat introuvable');
 		if (!ADOPTABLE_STATUSES.includes(cat.status)) {
-			throw new Error(`Le chat ${cat.name} n’est plus disponible`);
+			throw new Error(`${cat.name} doit être « Disponible » pour être adopté`);
 		}
 		if (cat._count.documents === 0) {
 			throw new Error('Ajoutez d’abord le certificat vétérinaire dans les documents du chat');

@@ -31,7 +31,8 @@
 	import CatCompatibilityCard from './profile/CatCompatibilityCard.svelte';
 	import CatHealthCard from './profile/CatHealthCard.svelte';
 	import FreeCatCards from './free/FreeCatCards.svelte';
-	import CatPublicationBanner from './panel/CatPublicationBanner.svelte';
+	import CatTodoBlock from './panel/CatTodoBlock.svelte';
+	import type { Task } from '#lib/tasks/tasks.ts';
 
 	interface Props {
 		cat: CatFull | null;
@@ -44,6 +45,8 @@
 		isAdmin?: boolean;
 		/** Les notes internes du chat (la page ne les charge que pour qui peut les lire) */
 		notes?: CatNoteView[];
+		/** Les tâches de la personne sur les chats : le bloc « À faire » garde celles de ce chat */
+		tasks?: Task[];
 	}
 
 	const {
@@ -53,7 +56,8 @@
 		veterinarians = [],
 		linkableSos = [],
 		isAdmin = false,
-		notes = []
+		notes = [],
+		tasks = []
 	}: Props = $props();
 
 	let isEditing = $state(false);
@@ -144,7 +148,7 @@
 	const pendingRequests = $derived(cat?.forms ?? []);
 	let openRequestId = $state<string | null>(null);
 	const openRequest = $derived(pendingRequests.find((f) => f.id === openRequestId) ?? null);
-	// Adopter depuis la fiche : chat adoptable (disponible OU en socialisation), et droits sur le chat
+	// Adopter depuis la fiche : chat « Disponible » (ADOPTABLE_STATUSES), et droits sur le chat
 	let showAdoptDialog = $state(false);
 	// Le certificat vétérinaire : obligatoire avant d'adopter (le serveur le revérifie)
 	const hasVetCertificate = $derived(
@@ -222,6 +226,7 @@
 					<Card.Content class="flex flex-col gap-4 text-sm">
 						<Separator />
 						<SectionNav sections={FREE_SECTIONS} />
+						<CatTodoBlock {cat} {tasks} canManage={canManageCat} />
 						<section id="cat-suivi" class="grid gap-4 {SCROLL_MARGIN}">
 							<CatVolunteers {cat} volunteers={volunteers ?? []} {isAdmin} />
 							<FreeCatCards {cat} canManage={canManageCat} {isAdmin} />
@@ -241,10 +246,8 @@
 						<!-- La barre d'ancres : aller directement à une rubrique -->
 						<SectionNav sections={ASSO_SECTIONS} />
 
-						<!-- Le circuit de publication : proposer, valider, ou le mot d'un refus -->
-						<div id="cat-publication" class={SCROLL_MARGIN}>
-							<CatPublicationBanner {cat} canManage={canManageCat} />
-						</div>
+						<!-- Un seul bloc : ses tâches, puis la liste pour le proposer à l'adoption -->
+						<CatTodoBlock {cat} {tasks} canManage={canManageCat} />
 
 						<Separator />
 
