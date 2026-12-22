@@ -243,6 +243,7 @@
 								<ul class="flex flex-col">
 									{#each section.items as item (item.href)}
 										{@const active = isActive(item.href)}
+										{@const badge = badges[item.href] ?? 0}
 										<li>
 											<a
 												href={resolve(anyPath(item.href))}
@@ -253,6 +254,15 @@
 											>
 												<item.icon class="size-5 shrink-0 text-primary" />
 												{item.label}
+												{#if badge > 0}
+													<span
+														class="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-white"
+														aria-hidden="true"
+													>
+														{badge > 99 ? '99+' : badge}
+													</span>
+													<span class="sr-only">({badge} à traiter)</span>
+												{/if}
 											</a>
 										</li>
 									{/each}

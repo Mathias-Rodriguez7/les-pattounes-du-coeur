@@ -341,7 +341,7 @@ export const GUIDE: GuideTheme[] = [
 					{
 						icon: 'clipboard-list',
 						title: 'Pour un chat précis, ou sans chat précis',
-						text: 'Dans Formulaires, « Spéc » = la personne veut un chat en particulier ; « Flex » = elle décrit ce qu’elle cherche et vous l’aidez à trouver.',
+						text: 'Dans Formulaires, « Pour Pistache » = la personne veut ce chat-là ; « Sans chat précis » = elle décrit ce qu’elle cherche et vous l’aidez à trouver.',
 						link: { label: 'Ouvrir les formulaires', href: 'dashboard/forms' }
 					}
 				]
@@ -352,8 +352,8 @@ export const GUIDE: GuideTheme[] = [
 				steps: [
 					{
 						icon: 'play',
-						title: '« Je commence »',
-						text: 'Ouvrez la demande et cliquez « Je commence » : elle passe à votre nom, les autres voient que vous vous en occupez.'
+						title: '« Je m’en occupe »',
+						text: 'Ouvrez la demande et cliquez « Je m’en occupe » : elle passe « En cours », et les autres voient que vous la traitez.'
 					},
 					{
 						icon: 'phone',

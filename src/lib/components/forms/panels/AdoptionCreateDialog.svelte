@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ADOPTION_FEES, adoptionFee } from '#lib/adoptions/fees.ts';
 	import { createAdoptionSchema } from '#lib/schemas/adoption.ts';
 	import { getFieldError, flattenErrors, firstMessages } from '#lib/utils/zodErrors.ts';
 	import type { FlattenedErrors } from '#lib/utils/zodErrors.ts';
@@ -20,7 +21,7 @@
 	import { uploadFile, fileKey, UploadError } from '#lib/media/upload.ts';
 	import type { AdoptionFormJson, BlacklistInfo } from '#lib/types/form.ts';
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
-	import { Ban } from '@lucide/svelte';
+	import { Ban, Euro } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { addMonths, formatDateNum } from '#lib/utils/date.ts';
 	import {
@@ -52,6 +53,8 @@
 		blacklist?: BlacklistInfo | null;
 		/** Admin : peut autoriser l'adoption malgré la blacklist */
 		canOverrideBlacklist?: boolean;
+		/** La date de naissance du chat : pour rappeler le montant des frais */
+		catBirthDate?: Date | string | null;
 	}
 
 	let {
@@ -62,8 +65,12 @@
 		requests = [],
 		catId,
 		blacklist = null,
-		canOverrideBlacklist = false
+		canOverrideBlacklist = false,
+		catBirthDate = null
 	}: Props = $props();
+
+	// Le rappel des frais (outil de gestion seulement)
+	const fee = $derived(adoptionFee(catBirthDate));
 
 	// ===== BLACKLIST =====
 	// Connue d'avance (demande traitée ou demande liée), ou renvoyée par le serveur
@@ -263,6 +270,18 @@
 				joignez le contrat et le certificat d’engagement signés.
 			</Dialog.Description>
 		</Dialog.Header>
+		<!-- Le rappel des frais : jamais sur le site public, à la demande de l'association -->
+		<p class="flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm">
+			<Euro class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+			{#if fee}
+				<span>Frais d’adoption : <strong>{fee.amount} €</strong> ({fee.label})</span>
+			{:else}
+				<span>
+					Frais d’adoption : <strong>{ADOPTION_FEES.kitten} €</strong> pour un chaton (moins de 6
+					mois), <strong>{ADOPTION_FEES.adult} €</strong> pour un adulte
+				</span>
+			{/if}
+		</p>
 		<RequiredLegend class="-mt-3" />
 
 		<form method="POST" action="?/createAdoption" use:enhance={handleEnhance} class="space-y-6">

@@ -408,6 +408,7 @@
 			onCancel={() => (showAdoptDialog = false)}
 			catId={cat.id}
 			requests={cat.forms ?? []}
+			catBirthDate={cat.birthDate}
 			canOverrideBlacklist={isAdmin}
 		/>
 	{/if}

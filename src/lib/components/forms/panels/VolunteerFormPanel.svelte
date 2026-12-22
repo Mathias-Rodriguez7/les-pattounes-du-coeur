@@ -6,6 +6,8 @@
 	import SectionNav, { SECTION_SCROLL_MARGIN } from '#lib/components/layout/SectionNav.svelte';
 	import PeopleChips from '#lib/components/people/PeopleChips.svelte';
 	import FormInProgressButton from '../FormInProgressButton.svelte';
+	import RejectFormDialog from '../RejectFormDialog.svelte';
+	import FormApplicationSteps from '../FormApplicationSteps.svelte';
 	import PersonProfileView from '#lib/components/person/PersonProfileView.svelte';
 	import PersonContactView from '#lib/components/person/PersonContactView.svelte';
 	import PersonAddressView from '#lib/components/person/PersonAddressView.svelte';
@@ -151,7 +153,18 @@
 							Voir la candidature
 						</a>
 					{:else}
-						<Button onclick={() => (showCreateDialog = true)} disabled={form.status === 'APPROVED'}>
+						<!-- Pas de suite : un email à la personne, la raison en note (comme pour l'adoption) -->
+						{#if form.status === 'PENDING' || form.status === 'IN_PROGRESS'}
+							<RejectFormDialog
+								formId={form.id}
+								requesterName={VolunteerData.firstName}
+								kind="volunteer"
+							/>
+						{/if}
+						<Button
+							onclick={() => (showCreateDialog = true)}
+							disabled={form.status === 'APPROVED' || form.status === 'REJECTED'}
+						>
 							Créer le bénévole
 						</Button>
 					{/if}
@@ -159,6 +172,8 @@
 			</PanelHeader>
 
 			<Card.Content class="@container flex flex-col gap-6 text-sm">
+				<!-- Où en est la candidature : Reçue → Étudiée → Invitation envoyée → Acceptée -->
+				<FormApplicationSteps {form} />
 				{#if form.invitation}
 					<FormInvitationStatus invitation={form.invitation} />
 				{/if}
@@ -205,24 +220,26 @@
 					>
 						<div class="space-y-2 text-xs">
 							<div class="flex items-center justify-between">
-								<span class="font-medium text-muted-foreground">Experience avec des chats</span>
+								<span class="font-medium text-muted-foreground">Expérience avec des chats</span>
 								<BooleanIcon value={VolunteerData.hasCatExperience} />
 							</div>
 
 							<div class="flex items-center justify-between">
 								<span class="font-medium text-muted-foreground"
-									>Experience avec des associations</span
+									>Expérience avec des associations</span
 								>
 								<BooleanIcon value={VolunteerData.hasAssociationExperience} />
 							</div>
 
 							<div class="flex items-center justify-between">
-								<span class="font-medium text-muted-foreground">Experience de soins</span>
+								<span class="font-medium text-muted-foreground">Expérience de soins</span>
 								<BooleanIcon value={VolunteerData.hasMedicalCareExperience} />
 							</div>
 
 							<div class="flex items-center justify-between">
-								<span class="font-medium text-muted-foreground">Experience transport animeaux</span>
+								<span class="font-medium text-muted-foreground"
+									>Expérience de transport d’animaux</span
+								>
 								<BooleanIcon value={VolunteerData.hasTransportExperience} />
 							</div>
 						</div>
@@ -239,11 +256,11 @@
 								<BooleanIcon value={VolunteerData.car} />
 							</div>
 							<div class="flex items-center justify-between">
-								<span class="font-medium text-muted-foreground">disponible en semaine</span>
+								<span class="font-medium text-muted-foreground">Disponible en semaine</span>
 								<BooleanIcon value={VolunteerData.canHelpWeekdays} />
 							</div>
 							<div class="flex items-center justify-between">
-								<span class="font-medium text-muted-foreground">disponible le weekend</span>
+								<span class="font-medium text-muted-foreground">Disponible le week-end</span>
 								<BooleanIcon value={VolunteerData.canHelpWeekends} />
 							</div>
 							<div class="flex items-center justify-between">
@@ -260,14 +277,13 @@
 					>
 						<div class="space-y-3">
 							<div class="flex items-center justify-between">
-								<span class="items-centern flex gap-1 text-sm">Implication dans l’associations</span
-								>
+								<span class="flex items-center gap-1 text-sm">Implication dans l’association</span>
 								<Badge class="h-fit bg-indigo-100 text-xs text-indigo-800">
 									{VOLUNTEER_AVAILABILITY_LABELS[VolunteerData.availability]}
 								</Badge>
 							</div>
 							<div class="flex items-center justify-between">
-								<span class="items-centern flex gap-1 text-sm">Temps de colaboration</span>
+								<span class="flex items-center gap-1 text-sm">Temps de collaboration</span>
 								<Badge class="h-fit bg-indigo-100 text-xs text-indigo-800">
 									{VOLUNTEER_AVAILABILITY_DURATION_LABELS[VolunteerData.availabilityDuration]}
 								</Badge>
@@ -285,22 +301,23 @@
 						color={VOLUNTEER_SECTION_CONFIG.experience.color}
 					>
 						<div class="grid gap-4">
+							{#if !VolunteerData.hasCatExperience && !VolunteerData.hasAssociationExperience && !VolunteerData.hasMedicalCareExperience}
+								<p class="text-muted-foreground">—</p>
+							{/if}
 							{#if VolunteerData.hasCatExperience}
-								<!-- content here -->
-
 								<div>
-									<p class="text-muted-foreground">Experience avec des chats</p>
+									<p class="text-muted-foreground">Expérience avec des chats</p>
 									<p class="font-medium">
-										{VolunteerData.catExperienceDescription}
+										{VolunteerData.catExperienceDescription || '—'}
 									</p>
 								</div>
 							{/if}
 							{#if VolunteerData.hasAssociationExperience}
 								<Separator />
 								<div>
-									<p class="text-muted-foreground">Experience avec association</p>
+									<p class="text-muted-foreground">Expérience avec une association</p>
 									<p class="font-medium">
-										{VolunteerData.associationExperienceDescription}
+										{VolunteerData.associationExperienceDescription || '—'}
 									</p>
 								</div>
 							{/if}
@@ -308,9 +325,9 @@
 							{#if VolunteerData.hasMedicalCareExperience}
 								<Separator />
 								<div>
-									<p class="text-muted-foreground">Experience soins</p>
+									<p class="text-muted-foreground">Expérience de soins</p>
 									<p class="font-medium">
-										{VolunteerData.medicalCareDescription}
+										{VolunteerData.medicalCareDescription || '—'}
 									</p>
 								</div>
 							{/if}
@@ -323,8 +340,8 @@
 						color={VOLUNTEER_SECTION_CONFIG.capacity.color}
 					>
 						<div>
-							<p class="mb-2 text-muted-foreground">Compétence</p>
-							<p class="font-medium">{VolunteerData.skills}</p>
+							<p class="mb-2 text-muted-foreground">Compétences</p>
+							<p class="font-medium whitespace-pre-line">{VolunteerData.skills || '—'}</p>
 						</div>
 					</SectionCard>
 
@@ -336,7 +353,7 @@
 					>
 						<div>
 							<p class="mb-2 text-muted-foreground">Motivation</p>
-							<p class="font-medium">{VolunteerData.motivation}</p>
+							<p class="font-medium whitespace-pre-line">{VolunteerData.motivation || '—'}</p>
 						</div>
 					</SectionCard>
 
@@ -346,9 +363,9 @@
 						color={VOLUNTEER_SECTION_CONFIG.additionalInformation.color}
 					>
 						<div>
-							<p class="mb-2 text-muted-foreground">Information additionnelle</p>
-							<p class="font-medium">
-								{VolunteerData.additionalInformation}
+							<p class="mb-2 text-muted-foreground">Informations supplémentaires</p>
+							<p class="font-medium whitespace-pre-line">
+								{VolunteerData.additionalInformation || '—'}
 							</p>
 						</div>
 					</SectionCard>

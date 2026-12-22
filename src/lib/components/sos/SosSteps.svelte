@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Check, Flag, MapPin, Phone, Plus, Tag } from '@lucide/svelte';
+	import StepTrail, { type TrailStep } from '#lib/components/layout/StepTrail.svelte';
+	import { Flag, MapPin, Phone, Plus, Tag } from '@lucide/svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
@@ -28,8 +29,15 @@
 		{ label: 'Clôturé', done: sos.status === 'CLOSED' }
 	]);
 	const doneCount = $derived(steps.filter((step) => step.done).length);
+	// La frise : faite, maintenant (la première pas faite), ou à venir
 	// L'étape en cours : la première qui n'est pas faite (aucune : clôturé)
 	const current = $derived(steps.findIndex((step) => !step.done));
+	const trail = $derived(
+		steps.map((step, i): TrailStep => ({
+			label: step.label,
+			state: step.done ? 'done' : i === current ? 'current' : 'todo'
+		}))
+	);
 	const canAct = $derived(sos.canHandle && sos.status === 'IN_PROGRESS');
 
 	const reporter = $derived(sos.reporters[0] ?? null);
@@ -51,40 +59,7 @@
 	class="grid gap-4 rounded-xl border border-border p-4"
 	aria-label="Les étapes de ce SOS, {doneCount} sur {steps.length} faites"
 >
-	<!-- La frise : un trait entre deux étapes, vert quand l'étape d'avant est faite -->
-	<ol class="flex items-start">
-		{#each steps as step, i (step.label)}
-			<li class="relative flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
-				{#if i > 0}
-					<span
-						class="absolute top-3.5 right-1/2 h-0.5 w-full {steps[i - 1].done
-							? 'bg-green-600'
-							: 'bg-border'}"
-						aria-hidden="true"
-					></span>
-				{/if}
-				<span
-					class="relative z-10 flex size-7 items-center justify-center rounded-full text-xs font-bold {step.done
-						? 'bg-green-600 text-white'
-						: i === current
-							? 'bg-primary text-primary-foreground'
-							: 'border-2 border-border bg-card text-muted-foreground'}"
-				>
-					{#if step.done}<Check class="size-4" aria-hidden="true" />{:else}{i + 1}{/if}
-				</span>
-				<span
-					class="text-xs {i === current
-						? 'font-bold'
-						: step.done
-							? 'font-semibold'
-							: 'text-muted-foreground'}"
-				>
-					{step.label}
-					<span class="sr-only">{step.done ? '(fait)' : i === current ? '(maintenant)' : ''}</span>
-				</span>
-			</li>
-		{/each}
-	</ol>
+	<StepTrail steps={trail} label="Les étapes de ce SOS" />
 
 	{#if sos.status === 'CLOSED'}
 		<p class="text-center text-xs text-muted-foreground">

@@ -19,6 +19,21 @@ export async function canManageForm(
 }
 
 /**
+ * La pastille « Formulaires » du menu : les demandes qui attendent cette personne, pas encore
+ * commencées (« Je m'en occupe »). Les siennes (à son nom, ses chats) ; pour l'admin, aussi
+ * les demandes que personne ne suit.
+ */
+export function formsToHandleWhere(userId: string, isAdmin: boolean): Prisma.FormWhereInput {
+	const mine = myFormsWhere(userId);
+	return {
+		status: 'PENDING',
+		OR: isAdmin
+			? [...(mine.OR ?? []), { assignedToId: null, assignees: { none: {} }, catId: null }]
+			: mine.OR
+	};
+}
+
+/**
  * « Mes demandes » : assignées à cette personne, ou concernant un de ses chats.
  * Sans exception pour l'admin : c'est sa vue personnelle.
  */

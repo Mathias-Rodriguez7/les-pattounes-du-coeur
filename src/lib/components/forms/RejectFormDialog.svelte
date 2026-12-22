@@ -5,7 +5,11 @@
 	import TextareaField from '../fields/TextareaField.svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { toast } from 'svelte-sonner';
-	import { defaultRejectMessage, hasPlaceholder } from '#lib/adoptions/rejectMessage.ts';
+	import {
+		defaultApplicationRejectMessage,
+		defaultRejectMessage,
+		hasPlaceholder
+	} from '#lib/adoptions/rejectMessage.ts';
 
 	interface Props {
 		formId: string;
@@ -13,9 +17,13 @@
 		requesterName: string;
 		/** Le chat demandé (demande précise), cité dans le message */
 		catName?: string | null;
+		/** Une demande d'adoption (par défaut), ou une candidature bénévole / famille d'accueil */
+		kind?: 'adoption' | 'volunteer' | 'host';
 	}
 
-	let { formId, requesterName, catName = null }: Props = $props();
+	let { formId, requesterName, catName = null, kind = 'adoption' }: Props = $props();
+	const isApplication = $derived(kind !== 'adoption');
+	const what = $derived(isApplication ? 'la candidature' : 'la demande');
 
 	let open = $state(false);
 	let reason = $state('');
@@ -27,7 +35,10 @@
 	// À chaque ouverture : un message tout prêt, à compléter. À la fermeture : on vide
 	$effect(() => {
 		if (open) {
-			message = defaultRejectMessage(requesterName, catName);
+			message =
+				kind === 'adoption'
+					? defaultRejectMessage(requesterName, catName)
+					: defaultApplicationRejectMessage(requesterName, kind);
 		} else {
 			reason = '';
 			message = '';
@@ -42,7 +53,7 @@
 		messageError = hasPlaceholder(message)
 			? 'Complétez le passage entre crochets'
 			: message.trim().length < 20
-				? 'Écrivez le message envoyé à l’adoptant'
+				? 'Écrivez le message envoyé à la personne'
 				: '';
 		if (error || messageError) {
 			cancel();
@@ -53,7 +64,7 @@
 		return async ({ result, update }) => {
 			submitting = false;
 			if (result.type === 'success') {
-				toast.success((result.data?.message as string) ?? 'Demande refusée');
+				toast.success((result.data?.message as string) ?? 'Refusée');
 				open = false;
 				await update();
 			} else if (result.type === 'failure') {
@@ -74,7 +85,7 @@
 <Dialog.Root bind:open>
 	<Dialog.Trigger
 		class={buttonVariants({ variant: 'outline', size: 'sm' })}
-		aria-label="Refuser la demande de {requesterName}"
+		aria-label="Refuser {what} de {requesterName}"
 	>
 		<X class="size-4" />
 		Refuser
@@ -82,10 +93,12 @@
 
 	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
 		<Dialog.Header>
-			<Dialog.Title>Refuser la demande de {requesterName}</Dialog.Title>
+			<Dialog.Title>Refuser {what} de {requesterName}</Dialog.Title>
 			<Dialog.Description>
-				Le message part par email à l’adoptant, signé de votre nom : s’il répond, la réponse arrive
-				sur votre adresse. La raison reste interne, dans les notes de la demande.
+				Le message part par email à la personne, signé de votre nom : si elle répond, la réponse
+				arrive sur votre adresse. La raison reste interne, dans les notes {isApplication
+					? 'de la candidature'
+					: 'de la demande'}.
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
@@ -98,7 +111,9 @@
 				name="reason"
 				label="Raison du refus (interne)"
 				bind:value={reason}
-				placeholder="Ex. : logement pas adapté à un chat d’extérieur"
+				placeholder={isApplication
+					? 'Ex. : pas disponible avant plusieurs mois'
+					: 'Ex. : logement pas adapté à un chat d’extérieur'}
 				{error}
 				required
 				rows={2}
@@ -108,7 +123,7 @@
 			<TextareaField
 				id="reject-message"
 				name="message"
-				label="Message envoyé à l’adoptant"
+				label={isApplication ? 'Message envoyé à la personne' : 'Message envoyé à l’adoptant'}
 				bind:value={message}
 				error={messageError}
 				required

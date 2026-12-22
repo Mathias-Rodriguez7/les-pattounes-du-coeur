@@ -42,7 +42,15 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		roles: ALL,
 		alsoInMore: 'Suivi'
 	},
-	{ label: 'SOS', icon: Siren, href: 'dashboard/sos', roles: ALL },
+	{ label: 'SOS', icon: Siren, href: 'dashboard/sos', roles: ALL, alsoInMore: 'Suivi' },
+	// Du travail de tous les jours, comme les SOS : dans « Suivi », avec sa pastille
+	{
+		label: 'Formulaires',
+		icon: ClipboardList,
+		href: 'dashboard/forms',
+		roles: ALL,
+		section: 'Suivi'
+	},
 	{
 		label: 'Familles d’accueil',
 		icon: HouseHeart,
@@ -63,13 +71,6 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		href: 'dashboard/news',
 		roles: ['ADMIN', 'CO_ADMIN', 'COMMUNICATION'],
 		section: 'Communication'
-	},
-	{
-		label: 'Formulaires',
-		icon: ClipboardList,
-		href: 'dashboard/forms',
-		roles: ALL,
-		section: 'Ressources'
 	},
 	{ label: 'Blacklist', icon: Ban, href: 'dashboard/blacklist', roles: ALL, section: 'Ressources' },
 	{
@@ -98,7 +99,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
 		icon: MapIcon,
 		href: 'dashboard/carte',
 		roles: ['ADMIN', 'CO_ADMIN'],
-		section: 'Suivi'
+		section: 'Ressources'
 	},
 	{
 		// Le mode d'emploi du site, tout en bas du menu (le Manuel de la gestionnaire, dans Documents, explique le métier)

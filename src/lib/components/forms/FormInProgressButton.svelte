@@ -6,7 +6,7 @@
 	import { LoaderCircle, PlayCircle } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
-	// « Je commence » : la demande passe « en cours de traitement ». Pour la personne qui en a
+	// « Je m'en occupe » : la demande passe « en cours de traitement », visible par les autres. Pour la personne qui en a
 	// la charge (ou l'admin) ; le serveur vérifie le droit. Seulement depuis « En attente »,
 	// et seulement une demande assignée (une référente, ou des admins qui la suivent).
 	interface Props {
@@ -50,15 +50,29 @@
 		À assigner avant de commencer
 	</span>
 {:else if form.status === 'PENDING' && allowed}
-	<form method="POST" action="?/markFormInProgress" use:enhance={handleEnhance}>
+	<form
+		method="POST"
+		action="?/markFormInProgress"
+		use:enhance={handleEnhance}
+		class="flex flex-wrap items-center gap-x-2 gap-y-1"
+	>
 		<input type="hidden" name="formId" value={form.id} />
-		<Button type="submit" size="sm" variant="outline" disabled={submitting}>
+		<Button
+			type="submit"
+			size="sm"
+			variant="outline"
+			disabled={submitting}
+			aria-describedby="in-progress-help-{form.id}"
+		>
 			{#if submitting}
 				<LoaderCircle class="size-4 animate-spin" />
 			{:else}
 				<PlayCircle class="size-4" />
 			{/if}
-			Je commence
+			Je m’en occupe
 		</Button>
+		<span id="in-progress-help-{form.id}" class="text-xs text-muted-foreground">
+			Les autres verront que vous traitez cette demande.
+		</span>
 	</form>
 {/if}
