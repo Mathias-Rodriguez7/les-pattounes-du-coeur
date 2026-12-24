@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { ChevronLeft, ChevronRight, LoaderCircle } from '@lucide/svelte';
+	import FormPrivacyNotice from './FormPrivacyNotice.svelte';
 
 	// La navigation des formulaires en étapes, la même partout (maquette A « En étapes ») :
 	// un vrai bouton principal « Suivant : <étape suivante> » (avant : un lien texte, review frontend),
@@ -20,7 +21,16 @@
 	const nextLabel = $derived(steps[step]);
 </script>
 
-<div class="flex flex-col-reverse gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">
+<!-- Dernière étape : la ligne RGPD et le lien vers Confidentialité, juste avant l'envoi -->
+{#if isLast}
+	<div class="pt-6"><FormPrivacyNotice /></div>
+{/if}
+
+<div
+	class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between {isLast
+		? 'pt-3'
+		: 'pt-6'}"
+>
 	{#if step > 1}
 		<Button type="button" variant="ghost" class="rounded-full" onclick={onPrev}>
 			<ChevronLeft class="size-4" aria-hidden="true" />
