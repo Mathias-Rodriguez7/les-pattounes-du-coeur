@@ -80,10 +80,11 @@
 		{#if linked.length > 0}
 			<ul class="grid gap-2">
 				{#each linked as other (other.id)}
-					<li class="flex items-center gap-2">
+					<!-- Sur téléphone : le titre en entier sur sa ligne, le statut et le bouton dessous -->
+					<li class="flex flex-wrap items-center gap-x-2 gap-y-1">
 						<button
 							type="button"
-							class="min-w-0 flex-1 truncate text-left text-blue-600 underline"
+							class="min-w-0 basis-full text-left break-words text-blue-600 underline sm:flex-1 sm:basis-0"
 							onclick={() => onOpenSos(other.id)}
 						>
 							{other.displayTitle}
@@ -128,10 +129,10 @@
 					{nearby.length > 1 ? 'Des SOS proches existent' : 'Un SOS proche existe'} :
 				</p>
 				{#each nearby as choice (choice.sos.id)}
-					<div class="flex items-center gap-2">
+					<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 						<button
 							type="button"
-							class="min-w-0 flex-1 truncate text-left"
+							class="min-w-0 basis-full text-left break-words sm:flex-1 sm:basis-0"
 							onclick={() => onOpenSos(choice.sos.id)}
 						>
 							{choice.sos.displayTitle}
