@@ -32,28 +32,61 @@ export const LEGAL = {
 	privacyContact: CONTACT_EMAIL,
 
 	/** Date de la dernière mise à jour des deux pages, affichée en bas */
-	updatedAt: '11 décembre 2026'
+	updatedAt: '23 décembre 2026'
 } as const;
 
-/** Les durées de conservation, décidées par l'association (blacklist : en attente de l'avis d'un juriste) */
-export const RETENTION = [
+/**
+ * Chaque traitement, tel qu'annoncé sur la page Confidentialité (le tableau) : pourquoi, la base
+ * légale (RGPD art. 6) et la durée de conservation. Les durées suivent server/retention/policy.ts :
+ * si l'une change, changer les deux.
+ */
+export const TREATMENTS = [
 	{
-		data: 'Demandes d’adoption, candidatures famille d’accueil et bénévole non retenues',
-		duration: '2 ans après le dernier échange'
+		form: 'Demande d’adoption',
+		why: 'Étudier la demande, trouver le chat adapté, préparer le contrat',
+		basis: 'Mesures avant un contrat, à votre demande',
+		duration: '2 ans si elle n’aboutit pas ; adoptants : tant que le chat est suivi, puis 15 ans'
 	},
 	{
-		data: 'Adoptants',
-		duration: 'Tant que le chat adopté est suivi par l’association, puis 15 ans'
+		form: 'Candidature famille d’accueil',
+		why: 'Étudier la candidature, vous confier des chats',
+		basis: 'Mesures avant un contrat, à votre demande',
+		duration: '2 ans si non retenue ; sinon le temps de l’engagement, puis 5 ans'
 	},
 	{
-		data: 'Familles d’accueil et bénévoles',
-		duration: 'Le temps de leur engagement, puis 5 ans'
+		form: 'Candidature bénévole',
+		why: 'Étudier la candidature, organiser les missions',
+		basis: 'Intérêt légitime de l’association',
+		duration: '2 ans si non retenue ; sinon le temps de l’engagement, puis 5 ans'
 	},
-	{ data: 'Signalements SOS et chats perdus', duration: '1 an après la clôture du signalement' },
-	{ data: 'Demandes de partenariat', duration: '3 ans après le dernier échange' },
 	{
-		data: 'Liste des personnes à qui l’association ne confie plus d’animal',
-		duration: '20 ans après l’inscription, prolongés en cas de nouvel incident'
+		form: 'Signalement SOS, chat perdu',
+		why: 'Intervenir auprès du chat, vous recontacter',
+		basis: 'Intérêt légitime (protéger les animaux)',
+		duration: '1 an après la clôture'
 	},
-	{ data: 'Cookie de connexion (bénévoles)', duration: '24 heures' }
+	{
+		form: 'Position GPS (signalement SOS)',
+		why: 'Trouver l’adresse du chat',
+		basis: 'Votre consentement',
+		duration: 'Le temps du signalement'
+	},
+	{
+		form: 'Don de matériel',
+		why: 'Organiser la remise du matériel',
+		basis: 'Intérêt légitime',
+		duration: 'Le temps de l’échange'
+	},
+	{
+		form: 'Demande de partenariat',
+		why: 'Répondre à votre proposition',
+		basis: 'Intérêt légitime',
+		duration: '3 ans après le dernier échange'
+	}
 ] as const;
+
+/**
+ * La durée annoncée pour la liste des personnes à qui l'association ne confie plus d'animal.
+ * null : « [À compléter] » sur la page, en attendant l'avis d'un juriste (le serveur garde 20 ans).
+ */
+export const BLACKLIST_RETENTION: string | null = null;

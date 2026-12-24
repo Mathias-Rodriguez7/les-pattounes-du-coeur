@@ -1,5 +1,5 @@
 // Les règles de conservation des données (RGPD), sans base de données : testables seules.
-// Les durées sont celles annoncées sur la page Confidentialité (constants/legal.ts → RETENTION) :
+// Les durées sont celles annoncées sur la page Confidentialité (constants/legal.ts → TREATMENTS) :
 // si l'une change, changer les deux.
 
 /** Les durées, en années */

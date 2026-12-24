@@ -77,7 +77,8 @@
 				: ''}"
 	>
 		<Megaphone class="size-5 shrink-0 text-primary-text" aria-hidden="true" />
-		<div class="min-w-0 flex-1">
+		<!-- min-w-48 : sur téléphone, le texte garde sa largeur et les boutons passent dessous -->
+		<div class="min-w-48 flex-1">
 			{#if requested}
 				<p class="font-medium">Proposé à l’adoption, en attente de validation</p>
 				<p class="text-xs text-muted-foreground">
@@ -95,13 +96,15 @@
 		</div>
 
 		{#if requested && mayPublish}
-			<Button size="sm" variant="outline" onclick={() => (refuseOpen = true)}>
-				<X class="size-4" /> Refuser
-			</Button>
-			<form method="POST" action="?/approvePublication" use:enhance={withToast}>
-				<input type="hidden" name="catId" value={cat.id} />
-				<Button type="submit" size="sm"><Check class="size-4" /> Publier</Button>
-			</form>
+			<div class="ml-auto flex gap-2">
+				<Button size="sm" variant="outline" onclick={() => (refuseOpen = true)}>
+					<X class="size-4" /> Refuser
+				</Button>
+				<form method="POST" action="?/approvePublication" use:enhance={withToast}>
+					<input type="hidden" name="catId" value={cat.id} />
+					<Button type="submit" size="sm"><Check class="size-4" /> Publier</Button>
+				</form>
+			</div>
 		{:else if !requested && canManage}
 			<span class="text-xs font-bold text-primary-text">{readyCount} / {checklist.length}</span>
 		{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FormPrivacyNotice from './FormPrivacyNotice.svelte';
 	import { keepDraft } from '#lib/forms/draft.ts';
 	import { toast } from 'svelte-sonner';
 	import { setAutofill } from '#lib/forms/autofill.ts';
@@ -140,6 +141,8 @@
 		</p>
 	</section>
 
+	<!-- La ligne RGPD et le lien vers Confidentialité, juste avant l'envoi -->
+	<FormPrivacyNotice />
 	<div class="flex justify-end">
 		<Button type="submit" disabled={$delayed}>
 			{#if $delayed}<LoaderCircle class="size-4 animate-spin" /> Envoi…{:else}Envoyer{/if}

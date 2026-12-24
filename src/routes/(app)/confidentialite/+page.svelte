@@ -4,51 +4,23 @@
 	import { resolve } from '$app/paths';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import LegalValue from '#lib/components/legal/LegalValue.svelte';
-	import { LEGAL, RETENTION } from '#lib/constants/legal.ts';
+	import { BLACKLIST_RETENTION, LEGAL, TREATMENTS } from '#lib/constants/legal.ts';
 	import { fade, fly } from '#lib/utils/motion.ts';
-	import { analyticsEnabled } from '#lib/analytics/umami.ts';
 
+	// Ce que le RGPD demande de dire (art. 13), et rien de plus : qui, pourquoi, sur quelle base,
+	// combien de temps, qui y a accès, le transfert hors UE, la liste des personnes exclues, les droits.
+	// Les formulaires y renvoient par une ligne (FormPrivacyNotice).
 	const contact = LEGAL.privacyContact;
-
-	// Ce que chaque formulaire demande, et pourquoi
-	const FORMS = [
-		{
-			name: 'Demande d’adoption',
-			data: 'identité, coordonnées, date de naissance, adresse, logement, animaux et enfants du foyer, chat souhaité',
-			why: 'étudier la demande et trouver le chat adapté à votre foyer'
-		},
-		{
-			name: 'Candidature famille d’accueil',
-			data: 'identité, coordonnées, date de naissance, adresse, logement, animaux du foyer, disponibilités, expérience',
-			why: 'étudier la candidature et vous confier des chats'
-		},
-		{
-			name: 'Candidature bénévole',
-			data: 'identité, coordonnées, date de naissance, adresse, expérience, disponibilités, motivation',
-			why: 'étudier la candidature et organiser les missions'
-		},
-		{
-			name: 'Signalement SOS',
-			data: 'identité, coordonnées, lieu du chat (adresse ou position GPS si vous l’autorisez), description',
-			why: 'intervenir auprès du chat et vous recontacter'
-		},
-		{
-			name: 'Chat perdu',
-			data: 'identité, coordonnées, description du chat, lieu et date de la perte',
-			why: 'diffuser l’avis et vous prévenir si le chat est retrouvé'
-		},
-		{
-			name: 'Demande de partenariat',
-			data: 'identité, coordonnées, structure, présentation du projet',
-			why: 'répondre à votre proposition'
-		}
-	];
 </script>
 
 <Seo
 	title="Confidentialité – Les Pattounes du Cœur"
 	description="Comment Les Pattounes du Cœur utilisent et protègent vos données personnelles."
 />
+
+{#snippet mail()}
+	<a href="mailto:{contact}" class="text-primary-text underline">{contact}</a>
+{/snippet}
 
 <div in:fade={{ duration: 200 }} class={PAGE_OUTER}>
 	<div in:fly={{ y: 20, duration: 300 }} class={`${PAGE_INNER} flex flex-col gap-6`}>
@@ -60,105 +32,101 @@
 		<section class="space-y-2 rounded-2xl bg-card p-6 shadow-sm">
 			<h2 class="text-lg font-semibold">Qui est responsable de vos données ?</h2>
 			<p class="text-sm">
-				L’association {LEGAL.publisher.name}, représentée par
-				<LegalValue value={LEGAL.publicationDirector} label="nom de la présidente" />. Pour toute
-				question : <a href="mailto:{contact}" class="text-primary-text underline">{contact}</a>.
+				L’association {LEGAL.publisher.name}, représentée par sa présidente,
+				<LegalValue value={LEGAL.publicationDirector} label="nom de la présidente" />. Contact :
+				{@render mail()}.
 			</p>
 		</section>
 
 		<section class="space-y-3 rounded-2xl bg-card p-6 shadow-sm">
-			<h2 class="text-lg font-semibold">Ce que nous collectons, et pourquoi</h2>
+			<h2 class="text-lg font-semibold">Ce que nous collectons, pourquoi, et combien de temps</h2>
 			<p class="text-sm">
-				Uniquement ce que vous saisissez dans nos formulaires. Nous ne demandons que ce qui sert à
-				traiter votre demande.
+				Uniquement ce que vous saisissez dans nos formulaires. Les champs marqués d’un astérisque
+				(*) sont obligatoires : sans eux, nous ne pouvons pas traiter votre demande.
 			</p>
-			<ul class="space-y-2 text-sm">
-				{#each FORMS as form (form.name)}
-					<li>
-						<strong>{form.name}</strong> : {form.data}.
-						<span class="text-muted-foreground">Pour {form.why}.</span>
-					</li>
-				{/each}
-			</ul>
+			<!-- Sur téléphone, le tableau défile sur le côté -->
+			<div class="overflow-x-auto">
+				<table class="w-full min-w-[36rem] text-left text-sm">
+					<thead>
+						<tr class="border-b-2">
+							<th class="py-2 pr-3 font-semibold">Formulaire</th>
+							<th class="py-2 pr-3 font-semibold">Pourquoi</th>
+							<th class="py-2 pr-3 font-semibold">Base légale</th>
+							<th class="py-2 font-semibold">Durée</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each TREATMENTS as row (row.form)}
+							<tr class="border-b align-top">
+								<td class="py-2 pr-3 font-medium">{row.form}</td>
+								<td class="py-2 pr-3 text-muted-foreground">{row.why}</td>
+								<td class="py-2 pr-3 text-muted-foreground">{row.basis}</td>
+								<td class="py-2 text-muted-foreground">{row.duration}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 			<p class="text-sm">
-				Vos données sont lues par les bénévoles de l’association qui traitent votre demande. Elles
-				ne sont <strong>jamais vendues ni cédées</strong>, et ne servent pas à de la publicité.
+				Bénévoles et familles d’accueil : votre fiche est gardée le temps de votre engagement, puis
+				5 ans, pour organiser l’accueil et le suivi des chats. Passé ces délais, les données sont
+				supprimées ou rendues anonymes.
 			</p>
 		</section>
 
 		<section class="space-y-2 rounded-2xl bg-card p-6 shadow-sm">
-			<h2 class="text-lg font-semibold">Combien de temps nous les gardons</h2>
-			<ul class="divide-y text-sm">
-				{#each RETENTION as row (row.data)}
-					<li class="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between sm:gap-6">
-						<span>{row.data}</span>
-						<span class="shrink-0 font-medium">{row.duration}</span>
-					</li>
-				{/each}
+			<h2 class="text-lg font-semibold">Qui peut les voir ?</h2>
+			<ul class="list-disc space-y-1 pl-5 text-sm">
+				<li>Les bénévoles de l’association qui traitent votre demande.</li>
+				<li>
+					I-CAD, le fichier national d’identification, lors d’une adoption (le changement de
+					propriétaire y est obligatoire).
+				</li>
+				<li>
+					Nos prestataires, qui n’agissent que sur nos instructions :
+					<LegalValue value={LEGAL.host.name} label="nom de l’hébergeur" /> (site et base de données,
+					Union européenne), Cloudflare (photos et documents, Union européenne), Brevo (emails, France),
+					IGN (adresse à partir d’une position).
+				</li>
 			</ul>
-			<p class="text-sm text-muted-foreground">
-				Passé ce délai, elles sont supprimées ou rendues anonymes.
-			</p>
+			<p class="text-sm">Vos données ne sont jamais vendues ni cédées.</p>
 		</section>
 
 		<section class="space-y-2 rounded-2xl bg-card p-6 shadow-sm">
-			<h2 class="text-lg font-semibold">Où elles sont stockées</h2>
-			<ul class="space-y-1 text-sm">
-				<li>
-					Le site et sa base de données : chez
-					<LegalValue value={LEGAL.host.name} label="nom de l’hébergeur" />.
-				</li>
-				<li>
-					Les photos et documents : chez Cloudflare (Cloudflare R2), dans des espaces de stockage
-					situés dans l’Union européenne.
-				</li>
-				<li>
-					Les emails que le site envoie (confirmations, notifications) : via Brevo, société
-					française.
-				</li>
-				<li>
-					Si vous utilisez « utiliser ma position » dans un signalement SOS, votre position est
-					envoyée au service d’adresses de l’IGN (Géoplateforme) pour trouver l’adresse la plus
-					proche.
-				</li>
-			</ul>
-		</section>
-
-		<section class="space-y-2 rounded-2xl bg-card p-6 shadow-sm">
-			<h2 class="text-lg font-semibold">Cookies et mesure d’audience</h2>
+			<h2 class="text-lg font-semibold">Transfert hors de l’Union européenne</h2>
 			<p class="text-sm">
-				Le site n’utilise <strong>aucun cookie publicitaire</strong>. Le seul cookie sert à garder
-				les bénévoles connecté·es à l’outil de gestion ; il est indispensable et ne demande donc pas
-				votre accord. Les dons se font sur HelloAsso ou Teaming, qui ont leur propre politique de
-				confidentialité.
+				Cloudflare est une société américaine : un accès depuis les États-Unis ne peut être exclu.
+				Ce transfert est encadré par le Data Privacy Framework UE–États-Unis, auquel Cloudflare
+				adhère.
 			</p>
-			{#if analyticsEnabled}
-				<p class="text-sm">
-					Pour savoir quelles pages sont consultées, nous comptons les visites avec
-					<strong>Umami</strong>, installé sur notre propre serveur : <strong>sans cookie</strong>,
-					sans vous suivre d’un site à l’autre, et uniquement en statistiques anonymes (nombre de
-					visites, pages vues, type d’appareil, pays, site d’où vous venez). Ces statistiques ne
-					servent qu’à améliorer le site et ne sont partagées avec personne.
-				</p>
-			{/if}
+		</section>
+
+		<section class="space-y-2 rounded-2xl bg-card p-6 shadow-sm">
+			<h2 class="text-lg font-semibold">
+				La liste des personnes à qui l’association ne confie plus d’animal
+			</h2>
+			<p class="text-sm">
+				Pour protéger les chats, l’association tient une liste des personnes à qui elle ne confie
+				plus d’animal. Base légale : son intérêt légitime à protéger les animaux qu’elle place.
+				Seules ses bénévoles y ont accès. Une personne inscrite en est informée et peut contester
+				son inscription. Durée :
+				<LegalValue value={BLACKLIST_RETENTION} label="durée, après l’avis du juriste" />.
+			</p>
 		</section>
 
 		<section class="space-y-2 rounded-2xl bg-card p-6 shadow-sm">
 			<h2 class="text-lg font-semibold">Vos droits</h2>
 			<p class="text-sm">
-				Vous pouvez à tout moment demander à <strong>consulter</strong>, <strong>corriger</strong>
-				ou <strong>supprimer</strong> vos données, vous opposer à leur utilisation ou en demander
-				une copie. Écrivez à
-				<a href="mailto:{contact}" class="text-primary-text underline">{contact}</a> : nous répondons
-				sous un mois.
+				Vous pouvez consulter, corriger ou supprimer vos données, en limiter l’utilisation, vous y
+				opposer ou en demander une copie. Si vous avez partagé votre position, vous pouvez retirer
+				ce consentement à tout moment. Écrivez à {@render mail()} : nous répondons sous un mois.
 			</p>
 			<p class="text-sm">
 				Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (<a
 					href="https://www.cnil.fr/fr/plaintes"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="text-primary-text underline"
-					>cnil.fr<span class="sr-only"> (nouvel onglet)</span></a
+					class="text-primary-text underline">cnil.fr (nouvel onglet)</a
 				>).
 			</p>
 		</section>
