@@ -53,11 +53,16 @@ async function getAssociationStats() {
 	const now = new Date();
 	const yearStart = new Date(now.getFullYear(), 0, 1);
 
-	const [adoptions, catsIn, catsInHost, hostsWithCat] = await Promise.all([
-		// Les adoptions de l'année (une adoption annulée, chat revenu, ne compte pas)
+	const [adoptions, adoptedBeforeSite, catsIn, catsInHost, hostsWithCat] = await Promise.all([
+		// Les adoptions de l'année, à LEUR date (une adoption annulée, chat revenu, ne compte pas)
 		prisma.adoption.findMany({
-			where: { createdAt: { gte: yearStart }, status: { not: 'CANCELLED' } },
-			select: { createdAt: true }
+			where: { adoptedAt: { gte: yearStart }, status: { not: 'CANCELLED' } },
+			select: { adoptedAt: true }
+		}),
+		// Les chats repris des anciens tableaux, adoptés sans adoption enregistrée
+		prisma.cat.findMany({
+			where: { status: 'ADOPTED', adoptedAt: { gte: yearStart } },
+			select: { adoptedAt: true }
 		}),
 		// Les chats entrés à l'association cette année (les chats libres n'en font pas partie)
 		prisma.cat.findMany({
@@ -77,7 +82,10 @@ async function getAssociationStats() {
 
 	return {
 		adoptions: monthlySeries(
-			adoptions.map((adoption) => adoption.createdAt),
+			[
+				...adoptions.map((adoption) => adoption.adoptedAt),
+				...adoptedBeforeSite.flatMap((cat) => (cat.adoptedAt ? [cat.adoptedAt] : []))
+			],
 			now
 		),
 		catsIn: monthlySeries(

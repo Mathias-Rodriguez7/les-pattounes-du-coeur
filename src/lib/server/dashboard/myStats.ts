@@ -70,7 +70,7 @@ async function volunteerStats(volunteerId: string) {
 		// Les adoptions de ses chats, depuis toujours (une adoption annulée ne compte pas)
 		prisma.adoption.findMany({
 			where: { status: { not: 'CANCELLED' }, cat: followedByHer },
-			select: { createdAt: true }
+			select: { adoptedAt: true }
 		}),
 		// Ses liens en cours : des chats qu'elle gère cette année, quelle que soit la date de début
 		prisma.catVolunteer.findMany({
@@ -92,7 +92,7 @@ async function volunteerStats(volunteerId: string) {
 		})
 	]);
 
-	const adoptionDates = adoptions.map((adoption) => adoption.createdAt);
+	const adoptionDates = adoptions.map((adoption) => adoption.adoptedAt);
 	const lastYear = adoptionDates.filter(
 		(date) => date >= lastYearStart && date <= lastYearSameDay
 	).length;
@@ -135,11 +135,11 @@ async function communicationStats() {
 		// Les adoptions de l'année d'un chat qui avait été publié
 		prisma.adoption.findMany({
 			where: {
-				createdAt: { gte: yearStart },
+				adoptedAt: { gte: yearStart },
 				status: { not: 'CANCELLED' },
 				cat: { publishedAt: { not: null } }
 			},
-			select: { createdAt: true }
+			select: { adoptedAt: true }
 		})
 	]);
 
@@ -150,7 +150,7 @@ async function communicationStats() {
 		),
 		publishedAdopted: published.filter((cat) => cat.adoptions.length > 0).length,
 		adoptions: monthlySeries(
-			adoptedAfterPublication.map((adoption) => adoption.createdAt),
+			adoptedAfterPublication.map((adoption) => adoption.adoptedAt),
 			now
 		)
 	};
@@ -188,9 +188,9 @@ async function adminStats() {
 			}),
 			// Les adoptions de l'année (une adoption annulée ne compte pas), et l'arrivée du chat
 			prisma.adoption.findMany({
-				where: { createdAt: { gte: yearStart }, status: { not: 'CANCELLED' } },
+				where: { adoptedAt: { gte: yearStart }, status: { not: 'CANCELLED' } },
 				select: {
-					createdAt: true,
+					adoptedAt: true,
 					cat: { select: { createdAt: true, freeInfo: { select: { convertedAt: true } } } }
 				}
 			}),
@@ -229,8 +229,8 @@ async function adminStats() {
 			// De l'arrivée dans l'asso (ou du passage en chat asso) à l'adoption
 			averageDays: averageDays(
 				adoptions.map(
-					({ createdAt, cat }) =>
-						createdAt.getTime() - (cat.freeInfo?.convertedAt ?? cat.createdAt).getTime()
+					({ adoptedAt, cat }) =>
+						adoptedAt.getTime() - (cat.freeInfo?.convertedAt ?? cat.createdAt).getTime()
 				)
 			)
 		},

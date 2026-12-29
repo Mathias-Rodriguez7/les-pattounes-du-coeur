@@ -170,6 +170,11 @@
 	const canAdopt = $derived(
 		canManageCat && !!cat && ADOPTABLE_STATUSES.includes(cat.status) && !isAdopted
 	);
+	// Chat déjà adopté sans adoption enregistrée (repris des anciens tableaux) : on peut
+	// l'enregistrer après coup (adoptant, date ; documents facultatifs)
+	const canRecordAdoption = $derived(
+		canManageCat && !!cat && cat.status === 'ADOPTED' && !isAdopted
+	);
 
 	// ===== CHAT LIBRE =====
 	// Attrapé, stérilisé, relâché : sa fiche se limite à ses infos, ses soins et ses documents
@@ -219,6 +224,8 @@
 					{canAdopt}
 					onEditPhoto={() => (editingImage = true)}
 					onAdopt={startAdoption}
+					{canRecordAdoption}
+					onRecordAdoption={() => (showAdoptDialog = true)}
 					onEdit={startEditing}
 				/>
 
@@ -402,7 +409,7 @@
 	{/if}
 	<!-- Le même dialogue que la page Formulaires, sans demande imposée :
 	     la bénévole peut en lier une (pré-remplissage) ou adopter « hors formulaire » -->
-	{#if canAdopt}
+	{#if canAdopt || canRecordAdoption}
 		<AdoptionCreateDialog
 			bind:open={showAdoptDialog}
 			onCancel={() => (showAdoptDialog = false)}
@@ -410,6 +417,8 @@
 			requests={cat.forms ?? []}
 			catBirthDate={cat.birthDate}
 			canOverrideBlacklist={isAdmin}
+			past={canRecordAdoption}
+			defaultAdoptedAt={cat.adoptedAt}
 		/>
 	{/if}
 {:else}

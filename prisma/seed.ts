@@ -1640,6 +1640,7 @@ async function main() {
 					trialEndsAt: addMonths(cancelled.start, TRIAL_MONTHS),
 					endDate: cancelled.end,
 					cancelReason: cancelled.reason,
+					adoptedAt: cancelled.start,
 					createdAt: cancelled.start
 				}
 			});
@@ -1657,6 +1658,7 @@ async function main() {
 					status: isFinal ? 'FINAL' : 'TRIAL',
 					trialEndsAt,
 					finalizedAt,
+					adoptedAt,
 					createdAt: adoptedAt
 				}
 			});

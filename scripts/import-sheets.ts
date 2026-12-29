@@ -775,6 +775,10 @@ async function write(prisma: PrismaClient) {
 						color: c.color,
 						status: c.status,
 						diedAt: c.diedAt,
+						// Adopté avant le site : la date notée dans le Sheet (le graphique la compte tant
+						// que l'adoption n'est pas enregistrée). Sans date connue, rien n'est inventé
+						adoptedAt:
+							c.status === 'ADOPTED' && c.pastEnd && c.pastEnd <= NOW ? c.pastEnd : null,
 						origin: c.origin,
 						sosId: c.sosKey ? (sosIds.get(c.sosKey) ?? null) : null,
 						freeInfo:
@@ -891,7 +895,8 @@ async function report() {
 		'',
 		`Lu dans les fichiers : ${hosts.size} FA, ${cats.size} chats, ${soses.size} SOS`,
 		`Dont chats libres sans numéro (stérilisations mairie…) : ${[...cats.values()].filter((c) => !c.numbered).length}`,
-		`Chats par statut : ${[...byStatus].map(([s, n]) => `${s} ${n}`).join(', ')}`,
+`Chats adoptés avec leur date d’adoption (comptés dans le graphique) : ${[...cats.values()].filter((c) => c.status === 'ADOPTED' && c.pastEnd).length} sur ${[...cats.values()].filter((c) => c.status === 'ADOPTED').length}`,
+				`Chats par statut : ${[...byStatus].map(([s, n]) => `${s} ${n}`).join(', ')}`,
 		'',
 		`FA créées : ${counts.hosts} (déjà présentes : ${counts.hostsExisting}, dont coordonnées à compléter : ${counts.hostsIncomplete})`,
 		`Chats créés : ${counts.cats} (déjà présents : ${counts.catsExisting})`,
