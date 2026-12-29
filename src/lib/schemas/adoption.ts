@@ -6,6 +6,7 @@ import {
 	ADOPTION_TRIAL_MAX_MONTHS,
 	ADOPTION_TRIAL_MIN_MONTHS
 } from '#lib/constants/adoption.ts';
+import { todayDay } from '#lib/adoptions/dates.ts';
 
 // ✅ Convertir les enums Prisma en arrays pour z.enum()
 const districtEnum = z
@@ -32,6 +33,13 @@ export const createAdoptionSchema = z.object({
 
 	// Adoption
 	catId: z.uuid('ID de chat invalide'), // obligatoire pour créer une adoption
+	// Le jour où le chat part chez l'adoptant (aujourd'hui par défaut) : jamais dans le futur
+	adoptedAt: z
+		.string('La date de l’adoption est obligatoire')
+		.regex(/^\d{4}-\d{2}-\d{2}$/, 'La date de l’adoption est obligatoire')
+		.refine((day) => day <= todayDay(), 'La date de l’adoption ne peut pas être dans le futur'),
+	// Adoption ancienne, période d'essai déjà finie : enregistrée directement comme définitive
+	alreadyFinal: z.enum(['true', 'false']).optional(),
 	// La durée de la période d'essai, choisie par la bénévole
 	trialMonths: z.coerce
 		.number()
@@ -48,11 +56,15 @@ export const createAdoptionSchema = z.object({
 
 // Côté serveur : la même chose, PLUS le contrat et le certificat d'engagement (déjà envoyés sur S3
 // par le navigateur)
+// Obligatoires pour une nouvelle adoption ; facultatifs pour un chat DÉJÀ adopté (repris des anciens
+// tableaux) dont on enregistre l'adoption après coup : c'est l'action qui le vérifie
+const optionalKey = z.preprocess((value) => (value === '' ? undefined : value), z.string().max(500).optional());
+
 export const createAdoptionWithContractSchema = createAdoptionSchema.extend({
-	mediaStorageKey: z.string().min(1, 'Le contrat est obligatoire').max(500),
+	mediaStorageKey: optionalKey,
 	mediaOriginalName: z.string().max(255).nullish(),
 	// Le certificat d'engagement signé, obligatoire lui aussi (signalement n°10)
-	commitmentStorageKey: z.string().min(1, 'Le certificat d’engagement est obligatoire').max(500),
+	commitmentStorageKey: optionalKey,
 	commitmentOriginalName: z.string().max(255).nullish(),
 	// Adoptant blacklisté : l'admin coche « J'ai pris connaissance… » pour passer outre
 	// (la case envoie 'true' ou 'false' ; absente quand l'adoptant n'est pas blacklisté)

@@ -12,6 +12,7 @@ import { hostFullArgs } from '#lib/types/host.ts';
 import { placementHasDates } from '#lib/constants/placement.ts';
 import { hasAdminRole, requireAdmin } from '#lib/server/permissions/roles.ts';
 import { hostOverview, pageTasks } from '#lib/server/dashboard/pageTasks.ts';
+import { placeholderContactWhere } from '#lib/person/placeholderContact.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	// Accès : avant le try, pour que le catch n'attrape pas la redirection
@@ -56,7 +57,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 								{ lastName: '' },
 								{ phone: '' },
 								{ email: '' },
-								{ address: '' }
+								{ address: '' },
+								// Coordonnées provisoires (reprise des Sheets)
+								...placeholderContactWhere.OR
 							]
 						}
 					}
@@ -119,7 +122,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		// en pause depuis longtemps, les contrats à relancer, les FA indisponibles.
 		// (Les candidatures se traitent dans Formulaires ; les chats sans FA, dans Chats)
 		const [overviewTasks, overview] = await Promise.all([
-			pageTasks(user, (task) => ['F2', 'F5'].includes(task.rule)),
+			pageTasks(user, (task) => ['F2', 'F5', 'F6'].includes(task.rule)),
 			hostOverview()
 		]);
 

@@ -5,11 +5,14 @@
 	import { HOST_TYPES, healColors, socializeColors } from '#lib/constants/host.ts';
 	import type { HostType } from '@prisma/client';
 	import { ChevronRight } from '@lucide/svelte';
+	import { missingContact } from '#lib/person/placeholderContact.ts';
 
 	const { host, isSelected = false, onclick } = $props();
 
 	const fullName = $derived(`${host.profil.firstName} ${host.profil.lastName}`);
 	const placementsCount = $derived(host.placements?.length || 0);
+	// Reprise des Sheets sans téléphone ou sans email
+	const toComplete = $derived(missingContact(host.profil).length > 0);
 </script>
 
 <Table.Row
@@ -29,6 +32,11 @@
 		>
 			{HOST_TYPES[host.type as HostType]?.label ?? host.type}
 		</Badge>
+		{#if toComplete}
+			<Badge class="mt-0.5 bg-amber-100 px-1.5 py-0 text-[11px] text-amber-800">
+				Coordonnées à compléter
+			</Badge>
+		{/if}
 	</Table.Cell>
 
 	<Table.Cell class="hidden text-center sm:table-cell">

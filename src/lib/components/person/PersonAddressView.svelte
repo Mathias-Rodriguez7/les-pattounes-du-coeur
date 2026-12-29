@@ -1,7 +1,7 @@
 <script lang="ts">
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import { PERSON_SECTION_CONFIG } from '#lib/constants/person.ts';
-	import { districtLabel } from '#lib/utils/districts.ts';
+	import { districtOf } from '#lib/utils/districts.ts';
 
 	// Section « Adresse » en LECTURE
 	interface Props {
@@ -38,10 +38,13 @@
 				<p class="font-medium text-muted-foreground">CP</p>
 				<p class="font-medium text-gray-900">{postalCode || '—'}</p>
 			</div>
-			<div>
-				<p class="font-medium text-muted-foreground">Quartier</p>
-				<p class="font-medium">{districtLabel(district) ?? '—'}</p>
-			</div>
+			<!-- Le quartier n'existe qu'à Montpellier -->
+			{#if districtOf({ city, district })}
+				<div>
+					<p class="font-medium text-muted-foreground">Quartier</p>
+					<p class="font-medium">{districtOf({ city, district })}</p>
+				</div>
+			{/if}
 		</div>
 	</div>
 </SectionCard>

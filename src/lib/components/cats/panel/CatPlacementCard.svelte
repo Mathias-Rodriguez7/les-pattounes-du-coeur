@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
+	import { realEmail, realPhone } from '#lib/person/placeholderContact.ts';
 	import EntityLink from '#lib/components/links/EntityLink.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import PlacementEditForm from '#lib/components/placements/PlacementEditForm.svelte';
@@ -25,6 +26,9 @@
 	}
 
 	let { placement, cat, isHistory = false, canEdit = false }: Props = $props();
+	// Une coordonnée provisoire (reprise des Sheets) n'est jamais affichée
+	const phone = $derived(realPhone(placement.host.profil.phone));
+	const email = $derived(realEmail(placement.host.profil.email));
 </script>
 
 <div
@@ -56,21 +60,26 @@
 	<div class="ml-6 flex min-w-0 flex-wrap gap-2">
 		<div class="flex gap-2">
 			<Icon name="phone" iconClass="h-5 w-5 shrink-0 text-muted-foreground" />
-			<a
-				href={`tel:${placement.host.profil.phone}`}
-				class="text-xs text-blue-500 underline hover:text-primary-text"
-			>
-				{placement.host.profil.phone}
-			</a>
+			{#if phone}
+				<a href={`tel:${phone}`} class="text-xs text-blue-500 underline hover:text-primary-text">
+					{phone}
+				</a>
+			{:else}
+				<span class="text-xs font-medium text-amber-700">À compléter</span>
+			{/if}
 		</div>
 		<div class="flex min-w-0 gap-2">
 			<Icon name="mail" iconClass="h-5 w-5 shrink-0 text-muted-foreground" />
-			<a
-				href={`mailto:${placement.host.profil.email}`}
-				class="block text-xs break-all text-blue-500 underline hover:text-primary-text"
-			>
-				{placement.host.profil.email}
-			</a>
+			{#if email}
+				<a
+					href={`mailto:${email}`}
+					class="block text-xs break-all text-blue-500 underline hover:text-primary-text"
+				>
+					{email}
+				</a>
+			{:else}
+				<span class="text-xs font-medium text-amber-700">À compléter</span>
+			{/if}
 		</div>
 		<p class="block text-xs">
 			{placement.host.profil.address}

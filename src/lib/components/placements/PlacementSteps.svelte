@@ -43,14 +43,16 @@
 	const hostName = $derived(placement.host.profil.firstName);
 
 	// Le même style que les boutons Appeler / Écrire de la carte
+	// Pas de min-w-0 : un bouton ne devient jamais plus étroit que son texte (« Mettre en pause ») ;
+	// s'il n'y a pas la place, le second passe à la ligne (flex-wrap) et prend toute la largeur
 	const stepClass = buttonVariants({
 		variant: 'outline',
 		size: 'sm',
-		class: 'min-w-0 flex-1 rounded-2xl whitespace-nowrap'
+		class: 'flex-1 rounded-2xl whitespace-nowrap'
 	});
 	const mainClass = buttonVariants({
 		size: 'sm',
-		class: 'min-w-0 flex-1 rounded-2xl whitespace-nowrap'
+		class: 'flex-1 rounded-2xl whitespace-nowrap'
 	});
 
 	// Une seule action à la fois pour ce placement
@@ -118,7 +120,7 @@
 	</form>
 {/snippet}
 
-<div class="flex gap-1.5">
+<div class="flex flex-wrap gap-1.5">
 	{#if placement.status === 'PROPOSED'}
 		{@render stepForm('acceptPlacement', 'Accepter', mainClass)}
 		{@render stepForm('refusePlacement', 'Refuser', stepClass)}

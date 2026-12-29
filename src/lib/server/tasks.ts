@@ -8,6 +8,7 @@ import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type { AppUser } from '#lib/types/user.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
 import { buildTasks, volunteerTasks, type TaskSources } from '#lib/tasks/tasks.ts';
+import { missingContact, placeholderContactWhere } from '#lib/person/placeholderContact.ts';
 
 // =====================================================================
 // Les tâches de l'asso : lues en base ICI, calculées dans lib/tasks/tasks.ts.
@@ -27,128 +28,137 @@ const catName = (cat: { name: string | null; catNumber: string | null }) =>
 
 /** Tout ce qu'il faut pour calculer les tâches : des requêtes ciblées, en parallèle */
 async function loadTaskSources(): Promise<TaskSources> {
-	const [sos, adoptions, forms, cats, invitations, volunteers, hosts] = await Promise.all([
-		prisma.sos.findMany({
-			where: { status: { in: ['PENDING', 'NEW', 'IN_PROGRESS'] } },
-			select: {
-				id: true,
-				reportedAt: true,
-				updatedAt: true,
-				status: true,
-				handledById: true,
-				helpers: { select: { volunteerId: true } },
-				city: true,
-				danger: true,
-				_count: { select: { cats: true } }
-			}
-		}),
-		prisma.adoption.findMany({
-			where: { status: 'TRIAL' },
-			select: {
-				catId: true,
-				trialEndsAt: true,
-				cat: {
-					select: {
-						name: true,
-						catNumber: true,
-						volunteers: { select: { volunteerId: true } }
+	const [sos, adoptions, forms, cats, invitations, volunteers, hosts, hostsToComplete] =
+		await Promise.all([
+			prisma.sos.findMany({
+				where: { status: { in: ['PENDING', 'NEW', 'IN_PROGRESS'] } },
+				select: {
+					id: true,
+					reportedAt: true,
+					updatedAt: true,
+					status: true,
+					handledById: true,
+					helpers: { select: { volunteerId: true } },
+					city: true,
+					danger: true,
+					_count: { select: { cats: true } }
+				}
+			}),
+			prisma.adoption.findMany({
+				where: { status: 'TRIAL' },
+				select: {
+					catId: true,
+					trialEndsAt: true,
+					cat: {
+						select: {
+							name: true,
+							catNumber: true,
+							volunteers: { select: { volunteerId: true } }
+						}
 					}
 				}
-			}
-		}),
-		prisma.form.findMany({
-			where: {
-				status: 'PENDING',
-				type: { in: ['ADOPTION_SPECIFIC', 'ADOPTION_FLEXIBLE', 'HOST', 'VOLUNTEER'] }
-			},
-			select: {
-				id: true,
-				type: true,
-				createdAt: true,
-				assignedToId: true,
-				email: true,
-				data: true,
-				assignees: { select: { volunteerId: true } },
-				cat: {
-					select: {
-						name: true,
-						catNumber: true,
-						volunteers: { select: { volunteerId: true } }
-					}
-				}
-			}
-		}),
-		prisma.cat.findMany({
-			where: { status: { in: [...IN_CARE_STATUSES] } },
-			select: {
-				id: true,
-				name: true,
-				catNumber: true,
-				status: true,
-				createdAt: true,
-				isVisible: true,
-				publishedAt: true,
-				birthDate: true,
-				sex: true,
-				color: true,
-				hairLength: true,
-				origin: true,
-				description: true,
-				vaccinate: true,
-				isSterilize: true,
-				isAlreadySterilized: true,
-				isIdentify: true,
-				isDeworming: true,
-				isFivTest: true,
-				publicationRequestedAt: true,
-				publicationRefusalNote: true,
-				chipId: true,
-				tattooId: true,
-				volunteers: { select: { volunteerId: true } },
-				// Les placements en cours (proposés, en transfert, en place, en pause)
-				placements: {
-					where: { status: { in: ['PROPOSED', 'TRANSFER', 'ACTIVE', 'PAUSED'] } },
-					select: {
-						type: true,
-						status: true,
-						createdAt: true,
-						// L'acceptation d'une FA : le passage en transfert (C9)
-						updatedAt: true,
-						pauseEnd: true,
-						host: { select: { profil: { select: { firstName: true, lastName: true } } } },
-						// Le relais qui couvrait la pause : terminé ?
-						relays: { select: { status: true } }
-					}
+			}),
+			prisma.form.findMany({
+				where: {
+					status: 'PENDING',
+					type: { in: ['ADOPTION_SPECIFIC', 'ADOPTION_FLEXIBLE', 'HOST', 'VOLUNTEER'] }
 				},
-				// Le dernier vaccin (sa date de rappel : V1) et le dernier bilan senior (V5) :
-				// le plus récent de chaque type
-				cares: {
-					where: { type: { in: ['VACCINE', 'SENIOR_CHECKUP'] } },
-					orderBy: { date: 'desc' },
-					distinct: ['type'],
-					select: { type: true, date: true, nextDueDate: true }
-				},
-				_count: {
-					select: { forms: { where: { status: { in: OPEN_FORM_STATUSES } } }, media: true }
+				select: {
+					id: true,
+					type: true,
+					createdAt: true,
+					assignedToId: true,
+					email: true,
+					data: true,
+					assignees: { select: { volunteerId: true } },
+					cat: {
+						select: {
+							name: true,
+							catNumber: true,
+							volunteers: { select: { volunteerId: true } }
+						}
+					}
 				}
-			}
-		}),
-		prisma.invitation.findMany({
-			select: { id: true, kind: true, email: true, data: true, expiresAt: true }
-		}),
-		prisma.volunteer.findMany({
-			select: { id: true, profil: { select: { firstName: true, lastName: true } } }
-		}),
-		// Les FA actives qui se sont déclarées indisponibles (tâche F5)
-		prisma.host.findMany({
-			where: { actif: 'ACTIVE', isAvailable: false, unavailableSince: { not: null } },
-			select: {
-				id: true,
-				unavailableSince: true,
-				profil: { select: { firstName: true, lastName: true } }
-			}
-		})
-	]);
+			}),
+			prisma.cat.findMany({
+				where: { status: { in: [...IN_CARE_STATUSES] } },
+				select: {
+					id: true,
+					name: true,
+					catNumber: true,
+					status: true,
+					createdAt: true,
+					isVisible: true,
+					publishedAt: true,
+					birthDate: true,
+					sex: true,
+					color: true,
+					hairLength: true,
+					origin: true,
+					description: true,
+					vaccinate: true,
+					isSterilize: true,
+					isAlreadySterilized: true,
+					isIdentify: true,
+					isDeworming: true,
+					isFivTest: true,
+					publicationRequestedAt: true,
+					publicationRefusalNote: true,
+					chipId: true,
+					tattooId: true,
+					volunteers: { select: { volunteerId: true } },
+					// Les placements en cours (proposés, en transfert, en place, en pause)
+					placements: {
+						where: { status: { in: ['PROPOSED', 'TRANSFER', 'ACTIVE', 'PAUSED'] } },
+						select: {
+							type: true,
+							status: true,
+							createdAt: true,
+							// L'acceptation d'une FA : le passage en transfert (C9)
+							updatedAt: true,
+							pauseEnd: true,
+							host: { select: { profil: { select: { firstName: true, lastName: true } } } },
+							// Le relais qui couvrait la pause : terminé ?
+							relays: { select: { status: true } }
+						}
+					},
+					// Le dernier vaccin (sa date de rappel : V1) et le dernier bilan senior (V5) :
+					// le plus récent de chaque type
+					cares: {
+						where: { type: { in: ['VACCINE', 'SENIOR_CHECKUP'] } },
+						orderBy: { date: 'desc' },
+						distinct: ['type'],
+						select: { type: true, date: true, nextDueDate: true }
+					},
+					_count: {
+						select: { forms: { where: { status: { in: OPEN_FORM_STATUSES } } }, media: true }
+					}
+				}
+			}),
+			prisma.invitation.findMany({
+				select: { id: true, kind: true, email: true, data: true, expiresAt: true }
+			}),
+			prisma.volunteer.findMany({
+				select: { id: true, profil: { select: { firstName: true, lastName: true } } }
+			}),
+			// Les FA actives qui se sont déclarées indisponibles (tâche F5)
+			prisma.host.findMany({
+				where: { actif: 'ACTIVE', isAvailable: false, unavailableSince: { not: null } },
+				select: {
+					id: true,
+					unavailableSince: true,
+					profil: { select: { firstName: true, lastName: true } }
+				}
+			}),
+			// Les FA reprises des Sheets sans téléphone ou sans email (tâche F6), sauf celles arrêtées
+			prisma.host.findMany({
+				where: { actif: { not: 'STOP' }, profil: placeholderContactWhere },
+				select: {
+					id: true,
+					profil: { select: { firstName: true, lastName: true, phone: true, email: true } }
+				}
+			})
+		]);
 
 	return {
 		sos: sos.map(({ _count, helpers, ...row }) => ({
@@ -238,6 +248,11 @@ async function loadTaskSources(): Promise<TaskSources> {
 			id: host.id,
 			name: shortName(host.profil.firstName, host.profil.lastName),
 			unavailableSince: host.unavailableSince!
+		})),
+		hostsToComplete: hostsToComplete.map((host) => ({
+			id: host.id,
+			name: shortName(host.profil.firstName, host.profil.lastName),
+			missing: missingContact(host.profil)
 		}))
 	};
 }

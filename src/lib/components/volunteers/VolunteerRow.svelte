@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import { districtLabel } from '#lib/utils/districts.ts';
+	import { districtLabel, isMontpellier } from '#lib/utils/districts.ts';
 	import { VOLUNTEER_ROLE_OPTIONS, roleColors } from '#lib/constants/volunteer.ts';
 	import { ChevronRight } from '@lucide/svelte';
 	import { TASK_URGENCY } from '#lib/constants/tasks.ts';
@@ -31,13 +31,11 @@
 	const fullName = $derived(`${volunteer.profil.firstName} ${volunteer.profil.lastName}`);
 	const catsCount = $derived(volunteer.cats.length);
 	const formsCount = $derived(volunteer.assignedForms.length);
-	const isDistrict = $derived(volunteer.profil.city === 'Montpellier' && volunteer.profil.district);
+	const isDistrict = $derived(isMontpellier(volunteer.profil.city) && !!volunteer.profil.district);
 	const location = $derived(
-		volunteer.profil.city === 'Montpellier' && volunteer.profil.district
-			? districtLabel(volunteer.profil.district)
-			: volunteer.profil.city !== 'Montpellier'
-				? volunteer.profil.city
-				: '—'
+		isMontpellier(volunteer.profil.city)
+			? (districtLabel(volunteer.profil.district) ?? '—')
+			: volunteer.profil.city || '—'
 	);
 
 	const locationBadgeClass = $derived(

@@ -8,6 +8,7 @@ import { SOS_CATEGORY, SOS_STATUS } from '#lib/constants/sos.ts';
 import { sosTitle } from '#lib/sos/display.ts';
 import { DISTRICT_LABELS } from '#lib/utils/districts.ts';
 import type { MapPoint } from '#lib/map/points.ts';
+import { realPhone } from '#lib/person/placeholderContact.ts';
 
 // La page Carte (admins) : les bénévoles, les FA et les SOS, placés grâce à leur adresse
 // (ou la position GPS d'un SOS). Les filtres se font dans la page.
@@ -129,7 +130,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 					.filter(Boolean)
 					.join(' · '),
 				faded: h.actif === 'BREAK',
-				phone: h.profil.phone,
+				phone: realPhone(h.profil.phone),
 				place: placeLabel(h.profil),
 				fullAddress: addressLine(h.profil),
 				latitude: at?.latitude ?? null,

@@ -13,6 +13,11 @@
 	import { formatDateNum } from '#lib/utils/date.ts';
 	import { STATUS_CONFIG, TYPE_COLORS } from '#lib/constants/host.ts';
 	import type { HostFull } from '#lib/types/host.ts';
+	import {
+		isPlaceholderEmail,
+		missingContact,
+		missingContactLabel
+	} from '#lib/person/placeholderContact.ts';
 
 	// En-tête de la fiche d'une FA (l'en-tête commun des fiches) : statut, nom, âge, badges,
 	// depuis quand, ses chats du moment, sa pause, « Envoyer le formulaire bénévole », le crayon
@@ -49,7 +54,12 @@
 	const monthYear = (date: Date | string) =>
 		new Date(date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 	// L'admin peut lui envoyer le formulaire bénévole (si elle ne l'est pas, et n'est pas blacklistée)
-	const canBecomeVolunteer = $derived(isAdmin && !host.profil.volunteer && !blacklist);
+	// Sans vrai email, on ne peut rien lui envoyer
+	const canBecomeVolunteer = $derived(
+		isAdmin && !host.profil.volunteer && !blacklist && !isPlaceholderEmail(host.profil.email)
+	);
+	// Reprise des Sheets sans téléphone ou sans email
+	const missing = $derived(missingContact(host.profil));
 </script>
 
 <PanelHeader
@@ -100,6 +110,11 @@
 			<BlacklistBadge {blacklist} />
 		{/if}
 		<!-- Elle a demandé à ne plus être FA (depuis son profil bénévole) -->
+		{#if missing.length > 0}
+			<Badge class="bg-amber-100 text-amber-800" title="Manque : {missingContactLabel(missing)}">
+				Coordonnées à compléter
+			</Badge>
+		{/if}
 		{#if host.stopRequestedAt}
 			<Badge class="bg-amber-100 text-amber-800">
 				Arrêt demandé le {formatDateNum(host.stopRequestedAt)}

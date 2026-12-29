@@ -23,7 +23,9 @@
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
 	import { Ban, Euro } from '@lucide/svelte';
 	import { untrack } from 'svelte';
-	import { addMonths, formatDateNum } from '#lib/utils/date.ts';
+	import { formatDateNum } from '#lib/utils/date.ts';
+	import DatePicker from '#lib/components/fields/DatePicker.svelte';
+	import { dateToDay, dayToDate, isTrialOver, todayDay, trialEndFrom } from '#lib/adoptions/dates.ts';
 	import {
 		ADOPTION_TRIAL_DEFAULT_MONTHS,
 		ADOPTION_TRIAL_OPTIONS
@@ -55,6 +57,11 @@
 		canOverrideBlacklist?: boolean;
 		/** La date de naissance du chat : pour rappeler le montant des frais */
 		catBirthDate?: Date | string | null;
+		/** Le chat est DÉJÀ adopté (repris des anciens tableaux) : on enregistre son adoption après
+		 *  coup. Les documents deviennent facultatifs */
+		past?: boolean;
+		/** La date d'adoption proposée (celle notée dans les anciens tableaux), sinon aujourd'hui */
+		defaultAdoptedAt?: Date | string | null;
 	}
 
 	let {
@@ -66,7 +73,9 @@
 		catId,
 		blacklist = null,
 		canOverrideBlacklist = false,
-		catBirthDate = null
+		catBirthDate = null,
+		past = false,
+		defaultAdoptedAt = null
 	}: Props = $props();
 
 	// Le rappel des frais (outil de gestion seulement)
@@ -110,9 +119,21 @@
 	// ✅ Profil de l'adoptant : un seul objet (le même type que les autres formulaires « personne »)
 	let person = $state<PersonForm>(emptyPersonForm());
 
+	// ✅ La date de l'adoption : le jour où le chat part chez l'adoptant (aujourd'hui par défaut).
+	//    C'est elle que compte le graphique, et la période d'essai part d'elle
+	const initialDay = () =>
+		defaultAdoptedAt ? dateToDay(new Date(defaultAdoptedAt)) : todayDay();
+	let adoptedAt = $state(todayDay());
+	// Le calendrier rend un minuit LOCAL : on garde son jour tel quel (sans passer par l'UTC)
+	const localDay = (date: Date) =>
+		`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 	// ✅ La période d'essai : 1 mois par défaut, la bénévole choisit
 	let trialMonths = $state(String(ADOPTION_TRIAL_DEFAULT_MONTHS));
-	const trialEnd = $derived(formatDateNum(addMonths(new Date(), Number(trialMonths))));
+	const trialEnd = $derived(formatDateNum(trialEndFrom(adoptedAt, Number(trialMonths))));
+	// Une adoption ancienne : l'essai est déjà fini, on peut l'enregistrer comme définitive
+	const trialOver = $derived(isTrialOver(adoptedAt, Number(trialMonths)));
+	let alreadyFinal = $state(false);
 
 	// ✅ Le contrat et le certificat d'engagement (obligatoires tous les deux)
 	let files = $state<File[]>([]);
@@ -127,6 +148,8 @@
 		if (!open) return;
 		untrack(() => {
 			linkedFormId = formId ?? '';
+			adoptedAt = initialDay();
+			alreadyFinal = past;
 			trialMonths = String(ADOPTION_TRIAL_DEFAULT_MONTHS);
 			files = [];
 			progress = {};
@@ -151,7 +174,9 @@
 			// Avant, ces deux-là manquaient : la validation échouait toujours
 			formId: linkedFormId || undefined,
 			catId,
-			trialMonths
+			trialMonths,
+			adoptedAt,
+			alreadyFinal: trialOver && alreadyFinal ? 'true' : 'false'
 		});
 
 		if (!result.success) {
@@ -185,7 +210,8 @@
 
 		const file = files[0];
 		const commitmentFile = commitmentFiles[0];
-		if (!file || !commitmentFile) {
+		// Adoption enregistrée après coup : les documents sont facultatifs
+		if (!past && (!file || !commitmentFile)) {
 			fieldErrors = {};
 			if (!file) fieldErrors.media = 'Le contrat signé est obligatoire';
 			if (!commitmentFile)
@@ -203,22 +229,26 @@
 
 		isSubmitting = true;
 
-		// 1. Les deux documents partent sur S3 (bucket privé, dossier des documents de CE chat)
+		// 1. Les documents partent sur S3 (bucket privé, dossier des documents de CE chat)
 		try {
-			const uploaded = await uploadFile(file, {
-				purpose: 'catDocument',
-				targetId: catId,
-				onProgress: (percent) => (progress = { [fileKey(file)]: percent })
-			});
-			formData.set('mediaStorageKey', uploaded.storageKey);
-			formData.set('mediaOriginalName', uploaded.originalName);
-			const uploadedCommitment = await uploadFile(commitmentFile, {
-				purpose: 'catDocument',
-				targetId: catId,
-				onProgress: (percent) => (commitmentProgress = { [fileKey(commitmentFile)]: percent })
-			});
-			formData.set('commitmentStorageKey', uploadedCommitment.storageKey);
-			formData.set('commitmentOriginalName', uploadedCommitment.originalName);
+			if (file) {
+				const uploaded = await uploadFile(file, {
+					purpose: 'catDocument',
+					targetId: catId,
+					onProgress: (percent) => (progress = { [fileKey(file)]: percent })
+				});
+				formData.set('mediaStorageKey', uploaded.storageKey);
+				formData.set('mediaOriginalName', uploaded.originalName);
+			}
+			if (commitmentFile) {
+				const uploadedCommitment = await uploadFile(commitmentFile, {
+					purpose: 'catDocument',
+					targetId: catId,
+					onProgress: (percent) => (commitmentProgress = { [fileKey(commitmentFile)]: percent })
+				});
+				formData.set('commitmentStorageKey', uploadedCommitment.storageKey);
+				formData.set('commitmentOriginalName', uploadedCommitment.originalName);
+			}
 		} catch (e) {
 			isSubmitting = false;
 			progress = {};
@@ -264,10 +294,15 @@
 <Dialog.Root bind:open>
 	<Dialog.Content size="lg" class="max-h-[90dvh] overflow-y-auto">
 		<Dialog.Header>
-			<Dialog.Title>Valider l’adoption</Dialog.Title>
+			<Dialog.Title>{past ? 'Enregistrer l’adoption' : 'Valider l’adoption'}</Dialog.Title>
 			<Dialog.Description>
-				Vérifiez les coordonnées de l’adoptant, choisissez la durée de la période d’essai, puis
-				joignez le contrat et le certificat d’engagement signés.
+				{#if past}
+					Ce chat est déjà adopté : renseignez l’adoptant et la date de l’adoption. Les documents
+					sont facultatifs.
+				{:else}
+					Vérifiez les coordonnées de l’adoptant, choisissez la date et la durée de la période
+					d’essai, puis joignez le contrat et le certificat d’engagement signés.
+				{/if}
 			</Dialog.Description>
 		</Dialog.Header>
 		<!-- Le rappel des frais : jamais sur le site public, à la demande de l'association -->
@@ -351,18 +386,52 @@
 				</div>
 			{/if}
 
-			<!-- ⏳ La période d'essai (1 mois minimum) -->
-			<div class="grid gap-1 sm:max-w-xs">
-				<SelectField
-					id="adoption-trial-months"
-					name="trialMonths"
-					label="Période d’essai"
-					options={ADOPTION_TRIAL_OPTIONS}
-					bind:value={trialMonths}
-					disabled={isSubmitting}
-				/>
-				<p class="text-xs text-muted-foreground">Jusqu’au {trialEnd}</p>
+			<!-- 📅 La date de l'adoption, et ⏳ la période d'essai qui part d'elle -->
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="grid gap-1">
+					<DatePicker
+						name="adoptedAt"
+						label="Date de l’adoption"
+						value={dayToDate(adoptedAt)}
+						onSelect={(date) => (adoptedAt = localDay(date))}
+						error={getFieldError(fieldErrors, 'adoptedAt')}
+						required
+					/>
+					<p class="text-xs text-muted-foreground">Le jour où le chat part chez l’adoptant</p>
+				</div>
+				<div class="grid gap-1">
+					<SelectField
+						id="adoption-trial-months"
+						name="trialMonths"
+						label="Période d’essai"
+						options={ADOPTION_TRIAL_OPTIONS}
+						bind:value={trialMonths}
+						disabled={isSubmitting}
+					/>
+					<p class="text-xs text-muted-foreground">
+						{trialOver ? 'Terminée le' : 'Jusqu’au'}
+						{trialEnd}
+					</p>
+				</div>
 			</div>
+
+			<!-- Adoption ancienne (saisie après coup) : l'essai est fini, elle peut être définitive -->
+			{#if trialOver}
+				<input type="hidden" name="alreadyFinal" value={alreadyFinal ? 'true' : 'false'} />
+				<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+					<CheckboxField
+						id="adoption-already-final"
+						label="Adoption déjà définitive (stérilisation vérifiée, propriétaire changé sur l’I-CAD)"
+						checked={alreadyFinal}
+						onChange={(value) => (alreadyFinal = value)}
+						disabled={isSubmitting}
+					/>
+					<p class="mt-1 text-xs">
+						Sinon, elle apparaîtra dans « Adoptions à finaliser », puisque sa période d’essai est
+						terminée.
+					</p>
+				</div>
+			{/if}
 
 			<!-- 📄 Le contrat signé (obligatoire) -->
 			<MediaUpload
@@ -370,7 +439,7 @@
 				accept={['DOCUMENT']}
 				bind:files
 				{progress}
-				label="Contrat d’adoption signé (PDF) *"
+				label={past ? 'Contrat d’adoption signé (PDF, facultatif)' : 'Contrat d’adoption signé (PDF) *'}
 				disabled={isSubmitting}
 				error={getFieldError(fieldErrors, 'media') ?? getFieldError(fieldErrors, 'mediaStorageKey')}
 			/>
@@ -381,7 +450,9 @@
 				accept={['DOCUMENT']}
 				bind:files={commitmentFiles}
 				progress={commitmentProgress}
-				label="Certificat d’engagement signé (PDF) *"
+				label={past
+					? 'Certificat d’engagement signé (PDF, facultatif)'
+					: 'Certificat d’engagement signé (PDF) *'}
 				disabled={isSubmitting}
 				error={getFieldError(fieldErrors, 'commitment') ??
 					getFieldError(fieldErrors, 'commitmentStorageKey')}

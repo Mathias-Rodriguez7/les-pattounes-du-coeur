@@ -27,6 +27,7 @@ import { CONFIRMATIONS, type ConfirmationKind } from '#lib/constants/formConfirm
 import type { SosCatCount, SosDanger, SosSeenSince } from '@prisma/client';
 import type { NoticeItem } from '#lib/departure/plan.ts';
 import { ENTITY_PAGES, ENTITY_PARAM } from '#lib/navigation/entityPages.ts';
+import { isPlaceholderEmail } from '#lib/person/placeholderContact.ts';
 import type { InvitationKind } from '@prisma/client';
 
 const transporter = nodemailer.createTransport({
@@ -76,6 +77,11 @@ async function isAllowedRecipient(email: string) {
  * le mail part à MAIL_REDIRECT_TO avec un bandeau qui dit à qui il était destiné.
  */
 async function send(mail: Mail) {
+	// Adresse provisoire (FA reprise des Sheets sans email) : personne ne peut la recevoir
+	if (isPlaceholderEmail(mail.to)) {
+		console.info('✉️ [mail] Adresse provisoire « à compléter » : mail non envoyé');
+		return;
+	}
 	const replyTo = mail.replyTo ?? (ASSOCIATION_EMAIL || undefined);
 	// La base n'est interrogée que sur le site de test
 	const allowed = MAIL_REDIRECT_TO ? await isAllowedRecipient(mail.to) : true;

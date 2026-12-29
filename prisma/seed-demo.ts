@@ -985,6 +985,7 @@ async function main() {
 			profilId: thomas.id,
 			status: 'TRIAL',
 			trialEndsAt: addMonths(filouAdoptedAt, TRIAL_MONTHS),
+			adoptedAt: filouAdoptedAt,
 			createdAt: filouAdoptedAt
 		}
 	});
@@ -1021,6 +1022,7 @@ async function main() {
 			trialEndsAt: addMonths(pralineAdoptedAt, TRIAL_MONTHS),
 			finalizedAt: pralineFinal,
 			icadTransferredAt: pralineFinal,
+			adoptedAt: pralineAdoptedAt,
 			createdAt: pralineAdoptedAt
 		}
 	});
@@ -1065,6 +1067,7 @@ async function main() {
 			profilId: kevin.id,
 			status: 'CANCELLED',
 			trialEndsAt: addMonths(returnStart, TRIAL_MONTHS),
+			adoptedAt: returnStart,
 			endDate: returnEnd,
 			cancelReason: 'Chat rendu en mauvais état, refus de tout contact.',
 			createdAt: returnStart

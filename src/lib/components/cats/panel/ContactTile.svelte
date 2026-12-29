@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Mail, Phone } from '@lucide/svelte';
-	import { buttonVariants } from '#lib/components/ui/button/index.js';
+	import ContactButtons from '#lib/components/person/ContactButtons.svelte';
 
 	// Une personne qui s'occupe du chat (bénévole ou FA), en carte : son rôle, son nom, une info
 	// utile, et deux boutons pour la joindre. Les sections Bénévoles et FA de la fiche chat
@@ -48,17 +47,6 @@
 		extraBadges,
 		footer
 	}: Props = $props();
-
-	// Sur ordinateur, « Appeler » ne compose rien : au clic, le bouton montre aussi le numéro
-	// (à lire ou recopier). Sur téléphone, le même clic lance l'appel
-	let showPhone = $state(false);
-
-	// Le même style que les autres boutons de la fiche (« Ajouter », « Réserver »…)
-	const buttonClass = buttonVariants({
-		variant: 'outline',
-		size: 'sm',
-		class: 'min-w-0 flex-1 rounded-2xl whitespace-nowrap'
-	});
 </script>
 
 <article class="relative flex min-w-0 flex-col gap-2 rounded-xl border p-3 text-sm {tileClass}">
@@ -81,33 +69,7 @@
 		<div class="grid gap-0.5 text-xs text-muted-foreground">{@render details()}</div>
 	{/if}
 
-	{#if phone || email}
-		<div class="mt-auto flex gap-1.5 pt-1">
-			{#if phone}
-				<a
-					href="tel:{phone}"
-					title={phone}
-					aria-label="Appeler {firstName} ({phone})"
-					onclick={() => (showPhone = true)}
-					class={buttonClass}
-				>
-					<Phone class="size-4 shrink-0" aria-hidden="true" />
-					{showPhone ? phone : 'Appeler'}
-				</a>
-			{/if}
-			{#if email}
-				<a
-					href="mailto:{email}"
-					title={email}
-					aria-label="Écrire à {firstName} ({email})"
-					class={buttonClass}
-				>
-					<Mail class="size-4" aria-hidden="true" />
-					Écrire
-				</a>
-			{/if}
-		</div>
-	{/if}
+	<ContactButtons class="mt-auto pt-1" {firstName} {phone} {email} />
 	{#if footer}
 		<div class={phone || email ? '' : 'mt-auto pt-1'}>{@render footer()}</div>
 	{/if}

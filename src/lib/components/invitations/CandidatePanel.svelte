@@ -153,7 +153,12 @@
 				birthDate={person.birthDate}
 				class="@2xl:col-span-3"
 			/>
-			<PersonContactView phone={person.phone} email={person.email} class="@2xl:col-span-3" />
+			<PersonContactView
+				phone={person.phone}
+				firstName={person.firstName}
+				email={person.email}
+				class="@2xl:col-span-3"
+			/>
 			<PersonAddressView
 				address={person.address}
 				city={person.city}

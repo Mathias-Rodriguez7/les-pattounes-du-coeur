@@ -148,6 +148,9 @@ model Cat {
   // Le jour où il est passé « Décédé » : la fin du suivi, d'où partent les durées de
   // conservation des données de ses adoptants (lib/server/retention)
   diedAt              DateTime? @map("died_at") @db.Date
+  // Chat repris des anciens tableaux, adopté avant le site : la date notée dans le Sheet.
+  // Vidée quand son adoption est enregistrée (elle porte alors la date)
+  adoptedAt           DateTime? @map("adopted_at") @db.Date
   hairLength          HairLength? @map("hair_length")
   color               String? @db.VarChar(255)
   origin              String? @db.VarChar(255)
@@ -554,6 +557,9 @@ model Adoption {
   profil    Profil @relation(fields: [profilId], references: [id])
 
   status      AdoptionStatus @default(TRIAL)
+  // Le jour où le chat part chez l'adoptant (choisi dans le formulaire, aujourd'hui par défaut) :
+  // c'est lui que comptent le graphique et les statistiques, et la période d'essai part de lui
+  adoptedAt   DateTime       @map("adopted_at") @db.Date
   trialEndsAt DateTime       @map("trial_ends_at") @db.Date
   finalizedAt DateTime?      @map("finalized_at") @db.Date
   endDate     DateTime?      @map("end_date") @db.Date // date d'annulation / de retour

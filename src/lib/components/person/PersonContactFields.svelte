@@ -11,6 +11,9 @@
 		/** Un message par champ */
 		errors?: Record<string, string | undefined>;
 		disabled?: boolean;
+		/** Coordonnée provisoire (reprise des Sheets) : le champ peut rester vide pour l'instant */
+		phoneToComplete?: boolean;
+		emailToComplete?: boolean;
 		/** Largeur de la carte dans la grille du formulaire (ex : « @2xl:col-span-2 ») */
 		class?: string;
 	}
@@ -20,6 +23,8 @@
 		email = $bindable(),
 		errors = {},
 		disabled = false,
+		phoneToComplete = false,
+		emailToComplete = false,
 		class: className = ''
 	}: Props = $props();
 </script>
@@ -38,9 +43,11 @@
 				label="Téléphone"
 				type="tel"
 				bind:value={phone}
-				placeholder="ex. : 06 12 34 56 78"
+				placeholder={phoneToComplete
+					? 'À compléter (laisser vide si inconnu)'
+					: 'ex. : 06 12 34 56 78'}
 				error={errors.phone}
-				required
+				required={!phoneToComplete}
 				size="sm"
 				{disabled}
 			/>
@@ -50,9 +57,11 @@
 				label="Email"
 				type="email"
 				bind:value={email}
-				placeholder="ex. : jean@exemple.fr"
+				placeholder={emailToComplete
+					? 'À compléter (laisser vide si inconnu)'
+					: 'ex. : jean@exemple.fr'}
 				error={errors.email}
-				required
+				required={!emailToComplete}
 				size="sm"
 				{disabled}
 			/>

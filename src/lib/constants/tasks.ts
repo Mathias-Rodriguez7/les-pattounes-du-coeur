@@ -56,6 +56,7 @@ export type TaskRule =
 	| 'F2' // contrat FA à relancer (le lien expire bientôt)
 	| 'F4' // candidature FA à confier à une bénévole
 	| 'F5' // FA indisponible depuis longtemps
+	| 'F6' // FA reprise des Sheets : téléphone ou email à compléter
 	| 'B1' // candidature bénévole à étudier
 	| 'B2' // invitation bénévole expirée
 	| 'B3'; // bénévole surchargée
@@ -86,6 +87,7 @@ export const TASK_TAG = {
 	F2: 'FA',
 	F4: 'FA',
 	F5: 'FA',
+	F6: 'FA',
 	B1: 'Bénévole',
 	B2: 'Bénévole',
 	B3: 'Bénévole'
@@ -196,7 +198,9 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 				{ key: 'cat-volunteer', label: 'Sans bénévole', rules: ['C3'] },
 				{ key: 'cat-promote', label: 'À mettre en avant', rules: ['C6'] },
 				{ key: 'cat-publish', label: 'Publications à valider', rules: ['C7'] },
-				{ key: 'host-unavailable', label: 'FA indisponibles depuis 3 mois', rules: ['F5'] }
+				{ key: 'host-unavailable', label: 'FA indisponibles depuis 3 mois', rules: ['F5'] },
+				// Reprise des anciens tableaux : FA créées sans téléphone ou sans email
+				{ key: 'host-contact', label: 'FA à compléter', rules: ['F6'] }
 			]
 		},
 		{

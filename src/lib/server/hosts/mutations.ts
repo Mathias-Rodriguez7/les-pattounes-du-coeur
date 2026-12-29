@@ -12,6 +12,7 @@ import { zodFieldErrors } from '#lib/utils/zodErrors.ts';
 import { hasAdminRole } from '#lib/server/permissions/roles.ts';
 import { applyHostRules } from '#lib/hosts/rules.ts';
 import { inviteToJoin } from '#lib/server/invitations/mutations.ts';
+import { isPlaceholderEmail, isPlaceholderPhone } from '#lib/person/placeholderContact.ts';
 
 // ✅ Constantes pour éviter la duplication
 const PROFIL_FIELDS = [
@@ -205,6 +206,14 @@ export async function updateHost({ request, locals }: { request: Request; locals
 				errors: {}
 			};
 		}
+
+		// Coordonnée provisoire (reprise des Sheets) laissée vide : on la garde jusqu'à ce qu'on l'ait
+		const current = await prisma.profil.findFirst({
+			where: { host: { id: hostId } },
+			select: { phone: true, email: true }
+		});
+		if (!data.phone && isPlaceholderPhone(current?.phone)) delete data.phone;
+		if (!data.email && isPlaceholderEmail(current?.email)) delete data.email;
 
 		const result = updateHostSchema.safeParse({ ...data, hostId });
 

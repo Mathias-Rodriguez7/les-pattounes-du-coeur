@@ -3,10 +3,11 @@ import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type { CancelAdoptionInput, CreateAdoptionInput } from '#lib/schemas/adoption.ts';
 import { CatStatus, FormStatus } from '@prisma/client';
 import { isEmailBlacklisted } from '../accountStatus';
-import { addMonths, formatDateNum, todayDateOnly } from '#lib/utils/date.ts';
+import { formatDateNum, todayDateOnly } from '#lib/utils/date.ts';
 import type { MediaData } from '#lib/server/media/mutations.ts';
 import { deleteFiles } from '#lib/server/storage.ts';
 import { ADOPTABLE_STATUSES } from '#lib/constants/adoption.ts';
+import { dayToDate, isTrialOver, trialEndFrom } from '#lib/adoptions/dates.ts';
 
 /** L'adoptant est blacklisté et personne n'a autorisé l'adoption : l'action affiche la raison */
 export class BlacklistedAdopterError extends Error {
@@ -21,12 +22,15 @@ const REJECTED_NOTE = 'Chat adopté par une autre famille.';
 /**
  * @param allowBlacklisted true seulement si une ADMIN a coché « J'ai pris connaissance de la liste
  *        noire » (vérifié par l'action) : l'adoption est alors permise, et tracée dans la demande.
+ * @param past le chat est DÉJÀ adopté (repris des anciens tableaux) : on enregistre son adoption
+ *        après coup. Le certificat vétérinaire, le contrat et le certificat d'engagement sont
+ *        alors facultatifs (souvent sur papier).
  */
 export async function createAdoption(
 	input: CreateAdoptionInput,
-	contract: MediaData,
-	commitment: MediaData,
-	{ allowBlacklisted = false }: { allowBlacklisted?: boolean } = {}
+	contract: MediaData | null,
+	commitment: MediaData | null,
+	{ allowBlacklisted = false, past = false }: { allowBlacklisted?: boolean; past?: boolean } = {}
 ) {
 	return prisma.$transaction(async (tx) => {
 		// 0. Adoptant blacklisté : bloqué, sauf autorisation explicite d'une admin
@@ -47,11 +51,15 @@ export async function createAdoption(
 		});
 
 		if (!cat) throw new Error('Chat introuvable');
-		if (!ADOPTABLE_STATUSES.includes(cat.status)) {
-			throw new Error(`${cat.name} doit être « Disponible » pour être adopté`);
-		}
-		if (cat._count.documents === 0) {
-			throw new Error('Ajoutez d’abord le certificat vétérinaire dans les documents du chat');
+		if (past) {
+			if (cat.status !== CatStatus.ADOPTED) throw new Error(`${cat.name} n’est pas adopté`);
+		} else {
+			if (!ADOPTABLE_STATUSES.includes(cat.status)) {
+				throw new Error(`${cat.name} doit être « Disponible » pour être adopté`);
+			}
+			if (cat._count.documents === 0) {
+				throw new Error('Ajoutez d’abord le certificat vétérinaire dans les documents du chat');
+			}
 		}
 
 		// 2. Vérifier qu'il n'a pas déjà une adoption en cours (essai ou définitive)
@@ -87,23 +95,41 @@ export async function createAdoption(
 			}
 		});
 
-		// 4. Créer l'adoption : elle commence TOUJOURS par une période d'essai,
-		//    dont la bénévole a choisi la durée
+		// 4. Créer l'adoption, à SA date (choisie dans le formulaire). Elle commence par une période
+		//    d'essai, dont la bénévole a choisi la durée et qui part de cette date. Une adoption
+		//    ancienne dont l'essai est fini peut être enregistrée directement comme définitive
+		const adoptedAt = dayToDate(input.adoptedAt);
+		const trialEndsAt = trialEndFrom(input.adoptedAt, input.trialMonths);
+		const final = input.alreadyFinal === 'true';
+		if (final && !isTrialOver(input.adoptedAt, input.trialMonths)) {
+			throw new Error(
+				`La période d’essai se termine le ${formatDateNum(trialEndsAt)} : l’adoption ne peut pas encore être définitive`
+			);
+		}
 		const adoption = await tx.adoption.create({
 			data: {
 				catId: input.catId,
 				profilId: profil.id,
-				trialEndsAt: addMonths(new Date(), input.trialMonths)
+				adoptedAt,
+				trialEndsAt,
+				...(final && {
+					status: 'FINAL' as const,
+					// Le jour exact n'est pas connu : la fin de la période d'essai
+					finalizedAt: trialEndsAt,
+					icadTransferredAt: trialEndsAt
+				})
 			}
 		});
 
-		// 5. Passer le chat en ADOPTED (sa réservation, s'il en avait une, s'arrête là)
+		// 5. Passer le chat en ADOPTED (sa réservation, s'il en avait une, s'arrête là).
+		//    La date d'adoption reprise des Sheets est vidée : l'adoption la porte maintenant
 		await tx.cat.update({
 			where: { id: input.catId },
-			data: { status: CatStatus.ADOPTED, reservedAt: null, reservedById: null }
+			data: { status: CatStatus.ADOPTED, reservedAt: null, reservedById: null, adoptedAt: null }
 		});
 
-		const today = new Date();
+		// Le contrat et le départ de la FA : à la date de l'adoption
+		const today = adoptedAt;
 
 		// 6. Le contrat et le certificat d'engagement, liés au chat ET à l'adoption, créés dans la
 		//    MÊME transaction : jamais d'adoption sans eux, ni de document sans adoption
@@ -111,6 +137,8 @@ export async function createAdoption(
 			['ADOPTION_CONTRACT', contract],
 			['ADOPTION_COMMITMENT', commitment]
 		] as const) {
+			// Adoption enregistrée après coup : un document absent est simplement sauté
+			if (!media) continue;
 			await tx.catDocument.create({
 				data: {
 					cat: { connect: { id: input.catId } },

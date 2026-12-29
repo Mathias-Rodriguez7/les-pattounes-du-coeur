@@ -189,7 +189,11 @@
 
 		<!-- Lecture seule : seule la bénévole modifie ses coordonnées, dans son Profil -->
 		<div class="grid content-start gap-2">
-			<PersonContactView phone={editData.phone} email={editData.email} />
+			<PersonContactView
+				phone={editData.phone}
+				firstName={editData.firstName}
+				email={editData.email}
+			/>
 			<p class="text-xs text-muted-foreground">
 				Le téléphone et l’email se modifient par la bénévole, depuis sa page Profil.
 			</p>

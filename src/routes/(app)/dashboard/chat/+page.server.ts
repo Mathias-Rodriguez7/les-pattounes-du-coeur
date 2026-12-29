@@ -112,7 +112,15 @@ export const load: PageServerLoad = async ({ locals }) => {
 					where: {
 						...catsWhere,
 						status: 'ADOPTED',
-						updatedAt: { gte: yearStart }
+						// Adopté cette année : son adoption (à sa date), ou la date des anciens tableaux
+						OR: [
+							{ adoptedAt: { gte: yearStart } },
+							{
+								adoptions: {
+									some: { status: { not: 'CANCELLED' }, adoptedAt: { gte: yearStart } }
+								}
+							}
+						]
 					}
 				})
 			]);

@@ -153,9 +153,17 @@ export type TaskHost = {
 	unavailableSince: Date;
 };
 
+/** F6 : une FA reprise des Sheets sans téléphone ou sans email */
+export type TaskHostToComplete = {
+	id: string;
+	name: string;
+	missing: ('phone' | 'email')[];
+};
+
 export type TaskSources = {
 	sos: TaskSos[];
 	hosts?: TaskHost[];
+	hostsToComplete?: TaskHostToComplete[];
 	adoptions: TaskAdoption[];
 	forms: TaskForm[];
 	cats: TaskCat[];
@@ -760,6 +768,26 @@ function hostTasks(list: TaskHost[], now: Date): Task[] {
 		}));
 }
 
+/** F6 : une FA reprise des Sheets sans téléphone ou sans email : à compléter cette semaine */
+function hostContactTasks(list: TaskHostToComplete[]): Task[] {
+	return list.map((host) => {
+		const missing = host.missing.map((m) => (m === 'phone' ? 'téléphone' : 'email')).join(' et ');
+		return {
+			id: `F6:${host.id}`,
+			rule: 'F6',
+			title: `Compléter les coordonnées de ${host.name}`,
+			detail: `Manque : ${missing} (reprise des anciens tableaux)`,
+			short: host.name,
+			badge: missing,
+			urgency: 'WEEK',
+			audience: { kind: 'ADMIN' },
+			link: { kind: 'host', id: host.id },
+			action: 'Compléter',
+			since: new Date(0)
+		} satisfies Task;
+	});
+}
+
 /** B3 : les bénévoles qui ont trop de tâches urgentes */
 function overloadTasks(tasks: Task[], volunteers: TaskSources['volunteers']): Task[] {
 	const urgentCount = new Map<string, number>();
@@ -792,7 +820,8 @@ export function buildTasks(sources: TaskSources, now: Date): Task[] {
 		...formTasks(sources.forms, now),
 		...catTasks(sources.cats, now),
 		...invitationTasks(sources.invitations, now),
-		...hostTasks(sources.hosts ?? [], now)
+		...hostTasks(sources.hosts ?? [], now),
+		...hostContactTasks(sources.hostsToComplete ?? [])
 	];
 	return [...tasks, ...overloadTasks(tasks, sources.volunteers)];
 }

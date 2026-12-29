@@ -265,9 +265,11 @@
 				.length,
 			visibleCats: scopedAssoCats.filter((c) => c.isVisible).length,
 			socializingCats: scopedAssoCats.filter((c) => c.status === 'SOCIALIZE').length,
-			adoptedThisYear: scopedAssoCats.filter(
-				(c) => c.status === 'ADOPTED' && new Date(c.updatedAt) >= yearStart
-			).length
+			// À la date de l'adoption (la dernière), sinon celle des anciens tableaux
+			adoptedThisYear: scopedAssoCats.filter((c) => {
+				const adoptedOn = c.adoptions?.[0]?.adoptedAt ?? c.adoptedAt;
+				return c.status === 'ADOPTED' && !!adoptedOn && new Date(adoptedOn) >= yearStart;
+			}).length
 		};
 	});
 

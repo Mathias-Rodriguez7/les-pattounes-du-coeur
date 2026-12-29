@@ -93,32 +93,56 @@ export async function createAdoptionAction({ request, locals }: Args) {
 			}
 		}
 
-		// 3. Le contrat : vérifié sur S3, dans le dossier de CE chat, bucket privé
-		const prepared = await prepareMedia(
-			'catDocument',
-			{ storageKey: mediaStorageKey, originalName: mediaOriginalName },
-			catId
-		);
-		if (!prepared.ok) {
-			return fail(400, { error: prepared.error, errors: { media: [prepared.error] } });
+		// 3. Un chat DÉJÀ adopté (repris des anciens tableaux) : on enregistre son adoption après
+		//    coup, et les documents deviennent facultatifs. Sinon, contrat et certificat obligatoires
+		const catRow = await prisma.cat.findUnique({ where: { id: catId }, select: { status: true } });
+		const past = catRow?.status === 'ADOPTED';
+		if (!past && (!mediaStorageKey || !commitmentStorageKey)) {
+			return fail(400, {
+				error: 'Ajoutez le contrat et le certificat d’engagement signés',
+				errors: {
+					...(!mediaStorageKey && { media: ['Le contrat signé est obligatoire'] }),
+					...(!commitmentStorageKey && {
+						commitment: ['Le certificat d’engagement signé est obligatoire']
+					})
+				}
+			});
+		}
+
+		// Le contrat : vérifié sur S3, dans le dossier de CE chat, bucket privé
+		let contract = null;
+		if (mediaStorageKey) {
+			const prepared = await prepareMedia(
+				'catDocument',
+				{ storageKey: mediaStorageKey, originalName: mediaOriginalName },
+				catId
+			);
+			if (!prepared.ok) {
+				return fail(400, { error: prepared.error, errors: { media: [prepared.error] } });
+			}
+			contract = prepared.data;
 		}
 		// Le certificat d'engagement : les mêmes vérifications
-		const commitment = await prepareMedia(
-			'catDocument',
-			{ storageKey: commitmentStorageKey, originalName: commitmentOriginalName },
-			catId
-		);
-		if (!commitment.ok) {
-			return fail(400, { error: commitment.error, errors: { commitment: [commitment.error] } });
+		let commitment = null;
+		if (commitmentStorageKey) {
+			const prepared = await prepareMedia(
+				'catDocument',
+				{ storageKey: commitmentStorageKey, originalName: commitmentOriginalName },
+				catId
+			);
+			if (!prepared.ok) {
+				return fail(400, { error: prepared.error, errors: { commitment: [prepared.error] } });
+			}
+			commitment = prepared.data;
 		}
 
 		// 4. Tout est vérifié : on crée l'adoption (et tout le reste) en une transaction
 		try {
 			const { adoption, rejected, catName } = await createAdoption(
 				parsed.data,
-				prepared.data,
-				commitment.data,
-				{ allowBlacklisted }
+				contract,
+				commitment,
+				{ allowBlacklisted, past }
 			);
 			contractAttached = true;
 
@@ -156,7 +180,11 @@ export async function createAdoptionAction({ request, locals }: Args) {
 			return {
 				success: true,
 				adoptionId: adoption.id,
-				message: `Adoption créée (période d’essai de ${parsed.data.trialMonths} mois).${rejectedMessage}`
+				message:
+					(adoption.status === 'FINAL'
+						? 'Adoption enregistrée (définitive).'
+						: `Adoption créée (période d’essai de ${parsed.data.trialMonths} mois).`) +
+					rejectedMessage
 			};
 		} catch (err) {
 			// Blacklist : on renvoie la raison, pour que le dialogue l'affiche
@@ -177,8 +205,9 @@ export async function createAdoptionAction({ request, locals }: Args) {
 		}
 	} finally {
 		if (!contractAttached) {
-			await discardUpload(user, 'catDocument', mediaStorageKey, catId);
-			await discardUpload(user, 'catDocument', commitmentStorageKey, catId);
+			if (mediaStorageKey) await discardUpload(user, 'catDocument', mediaStorageKey, catId);
+			if (commitmentStorageKey)
+				await discardUpload(user, 'catDocument', commitmentStorageKey, catId);
 		}
 	}
 }

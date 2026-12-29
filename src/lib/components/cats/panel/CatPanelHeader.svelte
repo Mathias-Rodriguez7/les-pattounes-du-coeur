@@ -39,6 +39,10 @@
 		onEditPhoto: () => void;
 		/** Clic sur « Adopter » : CatPanel ouvre la fenêtre d'adoption */
 		onAdopt: () => void;
+		/** Chat déjà adopté sans adoption enregistrée (repris des anciens tableaux) :
+		 *  le bouton « Enregistrer l'adoption » est proposé */
+		canRecordAdoption?: boolean;
+		onRecordAdoption?: () => void;
 		/** Le crayon : modifier le chat */
 		onEdit: () => void;
 	}
@@ -52,6 +56,8 @@
 		canAdopt,
 		onEditPhoto,
 		onAdopt,
+		canRecordAdoption = false,
+		onRecordAdoption,
 		onEdit
 	}: Props = $props();
 
@@ -72,7 +78,7 @@
 	class="pl-0"
 	contentClass="py-5"
 	actionsInline
-	hasActions={(cat.status === 'FREE' && canManage) || (canAdopt && !isAdopted)}
+	hasActions={(cat.status === 'FREE' && canManage) || (canAdopt && !isAdopted) || canRecordAdoption}
 	{onEdit}
 	editLabel="Modifier le chat"
 >
@@ -160,9 +166,12 @@
 		<!-- (Qui le suit : la carte Bénévole, juste dessous) -->
 		{#if isAdopted && adoption}
 			<PanelMetaItem icon={Heart}>
-				Adopté{e} par {adoption.profil.firstName}
+				Adopté{e} le {formatDateNum(adoption.adoptedAt)} par {adoption.profil.firstName}
 				{adoption.profil.lastName.charAt(0)}.
 			</PanelMetaItem>
+		{:else if cat.status === 'ADOPTED' && cat.adoptedAt}
+			<!-- Repris des anciens tableaux : la date notée, en attendant que l'adoption soit enregistrée -->
+			<PanelMetaItem icon={Heart}>Adopté{e} le {formatDateNum(cat.adoptedAt)}</PanelMetaItem>
 		{/if}
 	{/snippet}
 	{#snippet primary()}
@@ -174,6 +183,11 @@
 			<Button onclick={onAdopt}>
 				<HeartHandshake class="size-4" />
 				Adopter
+			</Button>
+		{:else if canRecordAdoption}
+			<Button variant="outline" onclick={onRecordAdoption}>
+				<HeartHandshake class="size-4" />
+				Enregistrer l’adoption
 			</Button>
 		{/if}
 	{/snippet}
