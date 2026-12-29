@@ -35,6 +35,8 @@
 		profileId = '',
 		/** Déjà blacklisté : le bouton « Blacklister » est masqué */
 		isBlacklisted = false,
+		/** Coordonnées provisoires (reprise des Sheets) : ces champs peuvent rester vides */
+		missingContact = [] as ('phone' | 'email')[],
 		onSuccess,
 		onCancel
 	} = $props();
@@ -178,6 +180,8 @@
 		<PersonContactFields
 			bind:phone={editData.phone}
 			bind:email={editData.email}
+			phoneToComplete={missingContact.includes('phone')}
+			emailToComplete={missingContact.includes('email')}
 			errors={firstMessages(serverErrors)}
 		/>
 	</section>
@@ -240,7 +244,8 @@
 	<!-- PC : une ligne, comme avant | Mobile : Enregistrer en haut, actions dangereuses en dessous -->
 	<section class="flex flex-col-reverse gap-4 lg:flex-row lg:justify-between">
 		<div class="flex flex-wrap gap-2 lg:gap-4">
-			{#if !isBlacklisted}
+			<!-- La blacklist retrouve le compte par son email : il en faut un vrai -->
+			{#if !isBlacklisted && editData.email}
 				<!-- Même module que la page Blacklist : le compte est retrouvé par son email -->
 				<BlacklistAddDialog
 					email={editData.email}

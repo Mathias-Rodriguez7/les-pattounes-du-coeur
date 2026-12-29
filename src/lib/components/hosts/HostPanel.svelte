@@ -5,6 +5,7 @@
 	import type { HostFull, HostEditData } from '#lib/types/host.ts';
 	import HostEditForm from './HostEditForm.svelte';
 	import { emptyHostEditData, hostToEditData } from './hostEditData.ts';
+	import { missingContact } from '#lib/person/placeholderContact.ts';
 	import HostPanelHeader from './panel/HostPanelHeader.svelte';
 	import HostIdentity from './panel/HostIdentity.svelte';
 	import HostPlacements from './panel/HostPlacements.svelte';
@@ -74,6 +75,7 @@
 					hostId={host.id}
 					profileId={host.profilId}
 					isBlacklisted={!!blacklist}
+					missingContact={missingContact(host.profil)}
 					onSuccess={handleSuccessfulSave}
 					onCancel={handleCancelEdit}
 				/>

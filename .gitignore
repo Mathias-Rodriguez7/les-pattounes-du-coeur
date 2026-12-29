@@ -25,3 +25,7 @@ vite.config.ts.timestamp-*
 
 
 /../generated/prisma
+
+# Reprise des Google Sheets (données personnelles : jamais sur GitHub)
+prisma/data/import/
+import-report/

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import PlaceName from '#lib/components/places/PlaceName.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import Icon from '#lib/components/Icon.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
+	import ContactButtons from '#lib/components/person/ContactButtons.svelte';
+	import { realEmail, realPhone } from '#lib/person/placeholderContact.ts';
 	import { VOLUNTEER_SECTION_CONFIG } from '#lib/constants/volunteer.ts';
 	import type { VolunteerWithRelations } from '#lib/types/volunteer.ts';
 
@@ -47,29 +48,14 @@
 		color={VOLUNTEER_SECTION_CONFIG.contact.color}
 		class="@3xl:col-span-3"
 	>
-		<div class="ml-6 grid min-w-0 gap-3 text-sm">
-			<div class="min-w-0">
-				<p class="font-medium text-muted-foreground">Téléphone</p>
-				<a
-					href="tel:{volunteer.profil.phone}"
-					class="flex items-center gap-2 text-blue-600 hover:underline"
-				>
-					<Icon name="phone" iconClass="size-4 shrink-0 text-muted-foreground" />
-					{volunteer.profil.phone || '—'}
-				</a>
-			</div>
-			<div class="min-w-0">
-				<p class="font-medium text-muted-foreground">Email</p>
-				<a
-					href="mailto:{volunteer.profil.email}"
-					class="flex min-w-0 items-center gap-2 text-blue-600 hover:underline"
-					title={volunteer.profil.email}
-				>
-					<Icon name="mail" iconClass="size-4 shrink-0 text-muted-foreground" />
-					<span class="truncate">{volunteer.profil.email}</span>
-				</a>
-			</div>
-		</div>
+		<!-- Les mêmes boutons que la fiche chat : sur ordinateur, « Appeler » montre le numéro -->
+		<ContactButtons
+			class="ml-6"
+			firstName={volunteer.profil.firstName}
+			phone={realPhone(volunteer.profil.phone)}
+			email={realEmail(volunteer.profil.email)}
+			showMissing
+		/>
 	</SectionCard>
 
 	<!-- Adresse : pleine largeur en 2 colonnes, 3/8 en grand -->

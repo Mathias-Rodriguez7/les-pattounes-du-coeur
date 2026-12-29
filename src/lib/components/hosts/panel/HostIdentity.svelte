@@ -1,10 +1,11 @@
 <script lang="ts">
 	import PlaceName from '#lib/components/places/PlaceName.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import Icon from '#lib/components/Icon.svelte';
+	import ContactButtons from '#lib/components/person/ContactButtons.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import { HOST_SECTION_CONFIG } from '#lib/constants/host.ts';
 	import type { HostFull } from '#lib/types/host.ts';
+	import { realEmail, realPhone } from '#lib/person/placeholderContact.ts';
 
 	// Expérience (nombre de placements), adresse et contact d'une FA
 	interface Props {
@@ -14,6 +15,9 @@
 	let { host }: Props = $props();
 
 	const placementStats = $derived(host.placementStats || { long: 0, short: 0, total: 0 });
+	// Une coordonnée provisoire (reprise des Sheets) n'est jamais affichée : « … à compléter »
+	const phone = $derived(realPhone(host.profil.phone));
+	const email = $derived(realEmail(host.profil.email));
 </script>
 
 <section class="grid grid-cols-1 gap-4 lg:grid-cols-5">
@@ -73,31 +77,8 @@
 			title={HOST_SECTION_CONFIG.contact.label}
 			color={HOST_SECTION_CONFIG.contact.color}
 		>
-			<div class="ml-6 grid min-w-0 gap-4">
-				<div>
-					<p class="font-medium text-muted-foreground">Tel</p>
-					<div class="flex items-center gap-2">
-						<Icon name="phone" iconClass="h-4 w-4 text-muted-foreground" />
-						<a href="tel:{host.profil.phone}" class="text-sm text-blue-600 hover:underline">
-							{host.profil.phone || '—'}
-						</a>
-					</div>
-				</div>
-
-				<div class="min-w-0">
-					<p class="font-medium text-muted-foreground">Mail</p>
-					<div class="flex min-w-0 items-center gap-2">
-						<Icon name="mail" iconClass="h-4 w-4 shrink-0 text-muted-foreground" />
-						<a
-							href="mailto:{host.profil.email}"
-							class="truncate text-sm text-blue-600 hover:underline"
-							title={host.profil.email}
-						>
-							{host.profil.email}
-						</a>
-					</div>
-				</div>
-			</div>
+			<!-- Les mêmes boutons que la fiche chat : sur ordinateur, « Appeler » montre le numéro -->
+			<ContactButtons class="ml-6" firstName={host.profil.firstName} {phone} {email} showMissing />
 		</SectionCard>
 	</div>
 </section>

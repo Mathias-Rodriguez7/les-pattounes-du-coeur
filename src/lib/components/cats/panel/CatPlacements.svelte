@@ -18,6 +18,7 @@
 	} from '#lib/constants/placement.ts';
 	import type { CatFull, CatPlacement } from '#lib/types/cat.ts';
 	import type { HostFull } from '#lib/types/host.ts';
+	import { realEmail, realPhone } from '#lib/person/placeholderContact.ts';
 
 	// Section « Familles d'accueil » de la fiche d'un chat : les placements pas encore finis.
 	// Chaque carte : le type (classique / relais), l'étape, et les boutons pour la faire avancer
@@ -111,8 +112,8 @@
 						tileClass="border-violet-500 bg-violet-100"
 						firstName={profil.firstName}
 						date={datesOf(placement)}
-						phone={profil.phone}
-						email={profil.email}
+						phone={realPhone(profil.phone)}
+						email={realEmail(profil.email)}
 					>
 						{#snippet extraBadges()}
 							<span

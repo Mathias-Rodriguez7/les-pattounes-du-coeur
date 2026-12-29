@@ -1,5 +1,6 @@
 import type { ColabActivity, HostType, Heal, Socialize, BabyFeeding } from '@prisma/client';
 import type { HostEditData, HostFull } from '#lib/types/host.ts';
+import { realEmail, realPhone } from '#lib/person/placeholderContact.ts';
 
 // =====================================================================
 // Passage « FA en base » → « champs du formulaire d'édition » (HostEditForm).
@@ -61,8 +62,9 @@ export function hostToEditData(host: HostFull): HostEditData {
 		firstName: host.profil.firstName,
 		lastName: host.profil.lastName,
 		birthDate: host.profil.birthDate ? new Date(host.profil.birthDate) : new Date(),
-		email: host.profil.email,
-		phone: host.profil.phone,
+		// Coordonnée provisoire (reprise des Sheets) : champ vide, à remplir quand on l'aura
+		email: realEmail(host.profil.email) ?? '',
+		phone: realPhone(host.profil.phone) ?? '',
 		district: host.profil.district || '',
 		address: host.profil.address,
 		city: host.profil.city,

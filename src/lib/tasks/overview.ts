@@ -127,6 +127,7 @@ const KINDS: Partial<Record<TaskRule, { label: string; family: TaskFamily }>> = 
 	F2: { label: 'Relancer la signature du contrat', family: 'INVITATION' },
 	B2: { label: 'Relancer l’invitation', family: 'INVITATION' },
 	F5: { label: 'Toujours indisponible ?', family: 'AVAILABILITY' },
+	F6: { label: 'Compléter les coordonnées', family: 'PROFILE' },
 	B3: { label: 'Répartir ses tâches', family: 'OVERLOAD' },
 	S0: { label: 'SOS à valider', family: 'TO_STUDY' },
 	S1: { label: 'SOS à prendre en charge', family: 'TO_ASSIGN' },

@@ -3,12 +3,13 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { HOST_BABY_FEEDING, HOST_HEAL, HOST_SOCIALIZE, levelColor } from '#lib/constants/host.ts';
 	import BooleanIcon from '#lib/components/icons/BooleanIcon.svelte';
-	import { Separator } from '#lib/components/ui/separator/index.js';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import { HOST_SECTION_CONFIG } from '#lib/constants/host.ts';
 	import type { HostFull } from '#lib/types/host.ts';
 
-	// Ce que la FA peut accueillir : logement, animaux, capacités, chats acceptés
+	// Ce que la FA peut accueillir : une carte par thème, sur deux colonnes (une seule sur téléphone).
+	// Les deux cartes d'une même ligne ont la même hauteur (étirées par la grille).
+	// Dans chaque carte, une ligne par info, la valeur à droite ; une phrase passe sous son libellé.
 	interface Props {
 		/** Ce que la fiche affiche seulement : une candidature (pas encore de FA) peut aussi le passer */
 		host: Pick<
@@ -33,80 +34,45 @@
 	}
 
 	let { host }: Props = $props();
+
+	// Une ligne : le libellé à gauche, la valeur à droite, un trait fin au-dessus
+	const ROW = 'flex items-center justify-between gap-3 border-t border-black/5 py-2 text-sm';
+	const LABEL = 'text-muted-foreground';
+	const VALUE = 'text-right font-semibold text-gray-900';
+
+	const heal = $derived(HOST_HEAL[host.heal]);
+	// « Soins lourds : pansements, suivi quotidien » → « pansements, suivi quotidien »
+	const healDetail = $derived(heal?.label.split(' : ')[1] ?? null);
+	/** « 2 au plus », ou « Non précisé » */
+	const upTo = (n: number | null | undefined) => (n ? `${n} au plus` : 'Non précisé');
 </script>
 
-<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 	<!-- Zone d'accueil -->
 	<SectionCard
 		icon={HOST_SECTION_CONFIG.home.icon}
 		title={HOST_SECTION_CONFIG.home.label}
 		color={HOST_SECTION_CONFIG.home.color}
 	>
-		<div class="space-y-2 text-xs">
-			<div class="flex items-center justify-between">
-				<span class="flex items-center gap-1 text-sm">Espace</span>
-				<Badge class="bg-blue-100 text-xs text-blue-800">{host.space || '—'} m²</Badge>
+		<div>
+			<div class={ROW}>
+				<span class={LABEL}>Surface</span>
+				<span class={VALUE}>{host.space ? `${host.space} m²` : '—'}</span>
 			</div>
-			<div class="space-y-1">
-				<div class="flex items-center justify-between">
-					<span class="flex items-center gap-1 text-sm">Extérieur</span>
-					<BooleanIcon value={host.outside} />
-				</div>
-				<div class="flex items-center justify-between">
-					<span class="flex items-center gap-1 text-sm">Voiture</span>
-					<BooleanIcon value={host.car} />
-				</div>
-				<div class="flex items-center justify-between">
-					<span class="flex items-center gap-1 text-sm">Stock</span>
-					<BooleanIcon value={host.isStockFeed} />
-				</div>
+			<div class={ROW}>
+				<span class={LABEL}>Extérieur</span>
+				<BooleanIcon value={host.outside} />
+			</div>
+			<div class={ROW}>
+				<span class={LABEL}>Voiture</span>
+				<BooleanIcon value={host.car} />
+			</div>
+			<div class={ROW}>
+				<span class={LABEL}>Stock de nourriture</span>
+				<BooleanIcon value={host.isStockFeed} />
 			</div>
 		</div>
 	</SectionCard>
-
-	<!-- Animaux -->
-	<SectionCard
-		icon={HOST_SECTION_CONFIG.animals.icon}
-		title={HOST_SECTION_CONFIG.animals.label}
-		color={HOST_SECTION_CONFIG.animals.color}
-	>
-		<div class="space-y-2 text-xs">
-			<div class="flex items-center justify-between pb-2">
-				<span class="font-medium text-muted-foreground">Animaux dans le foyer</span>
-				<BooleanIcon value={host.hasAnimalsAtHome} />
-			</div>
-			<Separator />
-			{#if host.hasAnimalsAtHome}
-				<div class="space-y-1">
-					<div class="flex items-center justify-between">
-						<span class="flex items-center gap-1 text-sm">🐱 Chats</span>
-						<Badge variant="outline" class="h-fit text-xs">
-							{host.numberOfCatsAtHome || 0}
-						</Badge>
-					</div>
-					<div class="flex items-center justify-between">
-						<span class="flex items-center gap-1 text-sm">🐕 Chiens</span>
-						<Badge variant="outline" class="h-fit text-xs">
-							{host.numberOfDogsAtHome || 0}
-						</Badge>
-					</div>
-					{#if host.otherAnimalsAtHome}
-						<div class="flex items-center justify-between gap-2">
-							<span class="flex items-center gap-1 text-sm">🐾 Autres</span>
-							<Badge variant="outline" class="h-fit max-w-32 truncate text-xs">
-								{host.otherAnimalsAtHome}
-							</Badge>
-						</div>
-					{/if}
-				</div>
-			{:else}
-				<p class="text-muted-foreground italic">Aucun animal</p>
-			{/if}
-		</div>
-	</SectionCard>
-
-	<!-- Composition du foyer -->
-	<HostHouseholdView data={host} />
 
 	<!-- Capacités -->
 	<SectionCard
@@ -114,18 +80,18 @@
 		title={HOST_SECTION_CONFIG.capacity.label}
 		color={HOST_SECTION_CONFIG.capacity.color}
 	>
-		<div class="space-y-3">
-			<div class="flex items-center justify-between">
-				<p class="font-medium text-muted-foreground">Soins</p>
-				<Badge
-					class="h-fit text-xs {levelColor(HOST_HEAL[host.heal])}"
-					title={HOST_HEAL[host.heal]?.label}
-				>
-					{HOST_HEAL[host.heal]?.short}
-				</Badge>
+		<div>
+			<div class={ROW}>
+				<span class={LABEL}>Soins</span>
+				<span class="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+					<Badge class="h-fit text-xs {levelColor(heal)}" title={heal?.label}>{heal?.short}</Badge>
+					{#if healDetail}
+						<span class="text-right text-xs text-muted-foreground">{healDetail}</span>
+					{/if}
+				</span>
 			</div>
-			<div class="flex items-center justify-between">
-				<p class="font-medium text-muted-foreground">Socialisation</p>
+			<div class={ROW}>
+				<span class={LABEL}>Socialisation</span>
 				<Badge
 					class="h-fit text-xs {levelColor(HOST_SOCIALIZE[host.socialize])}"
 					title={HOST_SOCIALIZE[host.socialize]?.label}
@@ -133,8 +99,8 @@
 					{HOST_SOCIALIZE[host.socialize]?.short}
 				</Badge>
 			</div>
-			<div class="flex items-center justify-between">
-				<p class="font-medium text-muted-foreground">Biberonnage</p>
+			<div class={ROW}>
+				<span class={LABEL}>Biberonnage</span>
 				<Badge
 					class="h-fit text-xs {levelColor(HOST_BABY_FEEDING[host.babyFeeding])}"
 					title={HOST_BABY_FEEDING[host.babyFeeding]?.label}
@@ -145,25 +111,59 @@
 		</div>
 	</SectionCard>
 
-	<!-- Type de chat -->
+	<!-- Composition du foyer -->
+	<HostHouseholdView data={host} />
+
+	<!-- Type de chats -->
 	<SectionCard
 		icon={HOST_SECTION_CONFIG.cat.icon}
 		title={HOST_SECTION_CONFIG.cat.label}
 		color={HOST_SECTION_CONFIG.cat.color}
 	>
-		<div class="space-y-3">
-			<div class="flex items-center justify-between">
-				<span class="font-medium text-muted-foreground">Chat adulte</span>
-				<Badge class="bg-blue-100 text-xs text-blue-800">{host.catAdult || '—'}</Badge>
+		<div>
+			<div class={ROW}>
+				<span class={LABEL}>Chats adultes</span>
+				<span class={VALUE}>{upTo(host.catAdult)}</span>
 			</div>
-			<div class="flex items-center justify-between">
-				<span class="font-medium text-muted-foreground">Chatte avec portée</span>
+			<div class={ROW}>
+				<span class={LABEL}>Chatte avec sa portée</span>
 				<BooleanIcon value={host.kittyAndKitten} />
 			</div>
-			<div class="flex items-center justify-between">
-				<span class="font-medium text-muted-foreground">Chaton</span>
-				<Badge class="bg-blue-100 text-xs text-blue-800">{host.kitten || '—'}</Badge>
+			<div class={ROW}>
+				<span class={LABEL}>Chatons</span>
+				<span class={VALUE}>{upTo(host.kitten)}</span>
 			</div>
+		</div>
+	</SectionCard>
+
+	<!-- Animaux : toute la largeur, la phrase « Autres » s'affiche en entier -->
+	<SectionCard
+		icon={HOST_SECTION_CONFIG.animals.icon}
+		title={HOST_SECTION_CONFIG.animals.label}
+		color={HOST_SECTION_CONFIG.animals.color}
+		class="sm:col-span-2"
+	>
+		<div>
+			<div class={ROW}>
+				<span class={LABEL}>Animaux dans le foyer</span>
+				<BooleanIcon value={host.hasAnimalsAtHome} />
+			</div>
+			{#if host.hasAnimalsAtHome}
+				<div class={ROW}>
+					<span class={LABEL}>Chats</span>
+					<span class={VALUE}>{host.numberOfCatsAtHome || 0}</span>
+				</div>
+				<div class={ROW}>
+					<span class={LABEL}>Chiens</span>
+					<span class={VALUE}>{host.numberOfDogsAtHome || 0}</span>
+				</div>
+				{#if host.otherAnimalsAtHome}
+					<div class="flex flex-col gap-0.5 border-t border-black/5 py-2 text-sm">
+						<span class={LABEL}>Autres</span>
+						<span class="whitespace-pre-line text-gray-900">{host.otherAnimalsAtHome}</span>
+					</div>
+				{/if}
+			{/if}
 		</div>
 	</SectionCard>
 </section>

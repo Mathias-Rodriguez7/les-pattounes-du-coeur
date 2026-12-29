@@ -346,6 +346,21 @@ describe('Rappels et FA indisponibles', () => {
 		expect(tasks[0].audience.kind).toBe('ADMIN');
 	});
 
+	it('F6 : une FA reprise sans téléphone ou sans email, pour l’admin', () => {
+		const hostsToComplete = [{ id: 'h3', name: 'Lea M.', missing: ['phone', 'email'] as const }];
+		const tasks = buildTasks(
+			{
+				...empty(),
+				hostsToComplete: hostsToComplete.map((h) => ({ ...h, missing: [...h.missing] }))
+			},
+			NOW
+		);
+		expect(tasks.map((t) => t.id)).toEqual(['F6:h3']);
+		expect(tasks[0].audience.kind).toBe('ADMIN');
+		expect(tasks[0].detail).toContain('téléphone et email');
+		expect(tasks[0].link).toEqual({ kind: 'host', id: 'h3' });
+	});
+
 	it('A3 : la demande précise va aussi aux bénévoles du chat ; la libre, à celle qui l’a', () => {
 		const specific = form({ assignedToId: null, catVolunteerIds: ['julie', 'paul'] });
 		const [task] = buildTasks({ ...empty(), forms: [specific] }, NOW);
