@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PlaceName from '#lib/components/places/PlaceName.svelte';
+	import { districtOf } from '#lib/utils/districts.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import ContactButtons from '#lib/components/person/ContactButtons.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
@@ -13,6 +13,8 @@
 	}
 
 	let { host }: Props = $props();
+
+	const district = $derived(districtOf(host.profil));
 
 	const placementStats = $derived(host.placementStats || { long: 0, short: 0, total: 0 });
 	// Une coordonnée provisoire (reprise des Sheets) n'est jamais affichée : « … à compléter »
@@ -61,12 +63,13 @@
 						<p class="font-medium text-muted-foreground">CP</p>
 						<p class="font-medium text-gray-900">{host.profil.postalCode || '—'}</p>
 					</div>
-					<div>
-						<p class="font-medium text-muted-foreground">Quartier</p>
-						<Badge variant="secondary" class="mt-1 h-fit text-xs">
-							<PlaceName city={host.profil.city} district={host.profil.district} />
-						</Badge>
-					</div>
+					<!-- Le quartier n'existe qu'à Montpellier -->
+					{#if district}
+						<div>
+							<p class="font-medium text-muted-foreground">Quartier</p>
+							<Badge variant="secondary" class="mt-1 h-fit text-xs">{district}</Badge>
+						</div>
+					{/if}
 				</div>
 			</div>
 		</SectionCard>
@@ -78,7 +81,14 @@
 			color={HOST_SECTION_CONFIG.contact.color}
 		>
 			<!-- Les mêmes boutons que la fiche chat : sur ordinateur, « Appeler » montre le numéro -->
-			<ContactButtons class="ml-6" firstName={host.profil.firstName} {phone} {email} showMissing />
+			<ContactButtons
+				class="ml-6"
+				firstName={host.profil.firstName}
+				{phone}
+				{email}
+				showMissing
+				stacked
+			/>
 		</SectionCard>
 	</div>
 </section>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PlaceName from '#lib/components/places/PlaceName.svelte';
+	import { districtOf } from '#lib/utils/districts.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import ContactButtons from '#lib/components/person/ContactButtons.svelte';
@@ -13,6 +13,8 @@
 	}
 
 	let { volunteer }: Props = $props();
+
+	const district = $derived(districtOf(volunteer.profil));
 
 	const adoptedCatsCount = $derived(
 		volunteer.cats.filter((catVolunteer) => catVolunteer.cat.status === 'ADOPTED').length
@@ -55,6 +57,7 @@
 			phone={realPhone(volunteer.profil.phone)}
 			email={realEmail(volunteer.profil.email)}
 			showMissing
+			stacked
 		/>
 	</SectionCard>
 
@@ -79,12 +82,13 @@
 					<p class="font-medium text-muted-foreground">CP</p>
 					<p class="font-medium text-gray-900">{volunteer.profil.postalCode || '—'}</p>
 				</div>
-				<div>
-					<p class="font-medium text-muted-foreground">Quartier</p>
-					<Badge variant="secondary" class="mt-1 text-xs">
-						<PlaceName city={volunteer.profil.city} district={volunteer.profil.district} />
-					</Badge>
-				</div>
+				<!-- Le quartier n'existe qu'à Montpellier -->
+				{#if district}
+					<div>
+						<p class="font-medium text-muted-foreground">Quartier</p>
+						<Badge variant="secondary" class="mt-1 text-xs">{district}</Badge>
+					</div>
+				{/if}
 			</div>
 		</div>
 	</SectionCard>

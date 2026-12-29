@@ -198,7 +198,9 @@ export const TASK_BOARDS: Record<TaskBoardKind, TaskBoardCard[]> = {
 				{ key: 'cat-volunteer', label: 'Sans bénévole', rules: ['C3'] },
 				{ key: 'cat-promote', label: 'À mettre en avant', rules: ['C6'] },
 				{ key: 'cat-publish', label: 'Publications à valider', rules: ['C7'] },
-				{ key: 'host-unavailable', label: 'FA indisponibles depuis 3 mois', rules: ['F5'] }
+				{ key: 'host-unavailable', label: 'FA indisponibles depuis 3 mois', rules: ['F5'] },
+				// Reprise des anciens tableaux : FA créées sans téléphone ou sans email
+				{ key: 'host-contact', label: 'FA à compléter', rules: ['F6'] }
 			]
 		},
 		{

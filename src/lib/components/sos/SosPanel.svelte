@@ -31,7 +31,7 @@
 	import PanelMetaItem from '#lib/components/panels/PanelMetaItem.svelte';
 	import { SOS_CATEGORY, SOS_DISMISS_REASON, SOS_SOURCE, SOS_STATUS } from '#lib/constants/sos.ts';
 	import { formatDateNum } from '#lib/utils/date.ts';
-	import { districtLabel } from '#lib/utils/districts.ts';
+	import { districtOf } from '#lib/utils/districts.ts';
 	import { formatAddress, formatCoordinates, mapsAddressUrl, mapsUrl } from '#lib/utils/geo.ts';
 	import type { SosView } from '#lib/server/sos/queries.ts';
 	import { enhance, type SubmitFunction } from '$app/forms';
@@ -63,7 +63,7 @@
 	});
 
 	const place = $derived(sos ? formatAddress(sos) : null);
-	const districtName = $derived(sos ? districtLabel(sos.district) : null);
+	const districtName = $derived(sos ? districtOf(sos) : null);
 	const point = $derived(
 		sos?.latitude != null && sos?.longitude != null
 			? { latitude: sos.latitude, longitude: sos.longitude }

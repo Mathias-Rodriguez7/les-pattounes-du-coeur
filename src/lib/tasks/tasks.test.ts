@@ -358,6 +358,7 @@ describe('Rappels et FA indisponibles', () => {
 		expect(tasks.map((t) => t.id)).toEqual(['F6:h3']);
 		expect(tasks[0].audience.kind).toBe('ADMIN');
 		expect(tasks[0].detail).toContain('téléphone et email');
+		expect(tasks[0].urgency).toBe('WEEK');
 		expect(tasks[0].link).toEqual({ kind: 'host', id: 'h3' });
 	});
 

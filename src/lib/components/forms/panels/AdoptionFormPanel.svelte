@@ -206,6 +206,7 @@
 					/>
 					<PersonContactView
 						phone={adoptionData.phone}
+						firstName={adoptionData.firstName}
 						email={form.email}
 						class="@2xl:col-span-3"
 					/>

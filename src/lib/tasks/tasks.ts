@@ -768,7 +768,7 @@ function hostTasks(list: TaskHost[], now: Date): Task[] {
 		}));
 }
 
-/** F6 : une FA reprise des Sheets sans téléphone ou sans email : à compléter dès qu'on les a */
+/** F6 : une FA reprise des Sheets sans téléphone ou sans email : à compléter cette semaine */
 function hostContactTasks(list: TaskHostToComplete[]): Task[] {
 	return list.map((host) => {
 		const missing = host.missing.map((m) => (m === 'phone' ? 'téléphone' : 'email')).join(' et ');
@@ -779,7 +779,7 @@ function hostContactTasks(list: TaskHostToComplete[]): Task[] {
 			detail: `Manque : ${missing} (reprise des anciens tableaux)`,
 			short: host.name,
 			badge: missing,
-			urgency: 'WATCH',
+			urgency: 'WEEK',
 			audience: { kind: 'ADMIN' },
 			link: { kind: 'host', id: host.id },
 			action: 'Compléter',

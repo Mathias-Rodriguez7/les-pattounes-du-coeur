@@ -151,7 +151,12 @@
 						</div>
 					</SectionCard>
 
-					<PersonContactView phone={colabData.phone} email={form.email} class="@2xl:col-span-5" />
+					<PersonContactView
+						phone={colabData.phone}
+						firstName={colabData.firstName}
+						email={form.email}
+						class="@2xl:col-span-5"
+					/>
 				</section>
 
 				<Separator />

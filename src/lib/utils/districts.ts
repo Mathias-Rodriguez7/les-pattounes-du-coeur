@@ -24,6 +24,22 @@ export function districtLabel(district: string | null | undefined): string | nul
 	return district && district in DISTRICT_LABELS ? DISTRICT_LABELS[district as District] : null;
 }
 
+/** La ville est Montpellier (sans tenir compte des majuscules ni des espaces) */
+export function isMontpellier(city: string | null | undefined): boolean {
+	return city?.trim().toLowerCase() === 'montpellier';
+}
+
+/**
+ * Le quartier à afficher : il n'existe qu'à Montpellier. Ailleurs, null (on n'affiche pas la case).
+ * Sans ville (un SOS repéré par sa position), le quartier enregistré est gardé.
+ */
+export function districtOf(place: {
+	city?: string | null;
+	district?: string | null;
+}): string | null {
+	return isMontpellier(place.city) || !place.city ? districtLabel(place.district) : null;
+}
+
 /**
  * Le lieu court d'une personne ou d'un SOS : le quartier à Montpellier, sinon la ville.
  * `isCity` : c'est une ville (affichée en italique, pour la distinguer d'un quartier).
@@ -32,8 +48,7 @@ export function placeLabel(place: { city?: string | null; district?: string | nu
 	label: string;
 	isCity: boolean;
 } {
-	const isMontpellier = place.city?.trim().toLowerCase() === 'montpellier';
-	const district = isMontpellier || !place.city ? districtLabel(place.district) : null;
+	const district = districtOf(place);
 	if (district) return { label: district, isCity: false };
 	if (place.city) return { label: place.city, isCity: true };
 	return { label: '—', isCity: false };

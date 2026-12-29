@@ -170,7 +170,12 @@
 						birthDate={hostData.birthDate}
 						class="@2xl:col-span-3"
 					/>
-					<PersonContactView phone={hostData.phone} email={form.email} class="@2xl:col-span-3" />
+					<PersonContactView
+						phone={hostData.phone}
+						firstName={hostData.firstName}
+						email={form.email}
+						class="@2xl:col-span-3"
+					/>
 					<PersonAddressView
 						address={hostData.address}
 						city={hostData.city}

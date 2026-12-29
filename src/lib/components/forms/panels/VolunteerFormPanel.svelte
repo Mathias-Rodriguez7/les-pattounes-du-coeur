@@ -193,6 +193,7 @@
 					/>
 					<PersonContactView
 						phone={VolunteerData.phone}
+						firstName={VolunteerData.firstName}
 						email={form.email}
 						class="@2xl:col-span-3"
 					/>
