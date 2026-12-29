@@ -5,6 +5,7 @@ import { endFinishedRelays } from '#lib/server/placements/mutations.ts';
 import { generateCatsNews } from '#lib/server/news/catsNews.ts';
 import { applyRetention, describeReport } from '#lib/server/retention/run.ts';
 import { RETENTION_APPLY } from '$app/env/private';
+import { geocodeMapAddresses } from '#lib/server/geo/mapAddresses.ts';
 
 const TIMEZONE = 'Europe/Paris';
 
@@ -26,6 +27,12 @@ async function updateBreaks() {
 	// en pause, et la tâche C8 rappelle de faire « Reprendre »
 	const relays = await endFinishedRelays();
 	if (relays > 0) console.log(`⏰ [cron] ${relays} relais terminé(s)`);
+}
+
+/** Localise les adresses de la carte jamais cherchées, et dit combien */
+async function locateAddresses() {
+	const { asked, found } = await geocodeMapAddresses();
+	if (asked > 0) console.log(`🗺️ [carte] ${asked} adresse(s) cherchée(s), ${found} trouvée(s)`);
 }
 
 export function startCrons() {
@@ -63,6 +70,14 @@ export function startCrons() {
 		{ timezone: TIMEZONE }
 	);
 
+	// Tous les jours à 2 h 30 : localiser les adresses nouvelles ou modifiées pour la page Carte
+	// (la page n'en cherche que quelques-unes à chaque chargement)
+	cron.schedule('30 2 * * *', () => run('Localisation des adresses', locateAddresses), {
+		timezone: TIMEZONE
+	});
+
 	// Au démarrage : rattraper les pauses finies ou commencées pendant que le serveur était arrêté
 	void run('Pauses (démarrage)', updateBreaks);
+	// … et localiser les adresses arrivées entre-temps (un import, par exemple)
+	void run('Localisation des adresses (démarrage)', locateAddresses);
 }
