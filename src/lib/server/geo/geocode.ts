@@ -52,17 +52,48 @@ async function askIgn(line: string): Promise<Position | null> {
 	return { latitude, longitude };
 }
 
+/** Ce qu'une recherche a donné : adresses demandées à l'IGN, et trouvées parmi elles */
+export type GeocodeReport = { asked: number; found: number };
+
 /**
- * Les positions d'une liste d'adresses (lignes de addressLine). Renvoie une Map clé → position
- * (null : introuvable). Les adresses jamais vues sont demandées à l'IGN puis gardées ; en cas
- * de panne du service, elles restent simplement sans position cette fois-ci.
+ * Demande à l'IGN les adresses `keys` (jamais vues), par paquets de PARALLEL, et garde chaque
+ * réponse dans le cache. `pauseMs` : une pause entre deux paquets, pour ménager le service.
  */
-export async function geocodeAll(lines: string[]): Promise<Map<string, Position | null>> {
-	const byKey = new Map(lines.map((line) => [addressKey(line), line]));
-	const keys = [...byKey.keys()];
+async function lookUp(
+	keys: string[],
+	byKey: Map<string, string>,
+	result: Map<string, Position | null>,
+	pauseMs = 0
+): Promise<GeocodeReport> {
+	const report: GeocodeReport = { asked: 0, found: 0 };
+	for (let start = 0; start < keys.length; start += PARALLEL) {
+		if (start > 0 && pauseMs > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+		await Promise.all(
+			keys.slice(start, start + PARALLEL).map(async (key) => {
+				try {
+					const position = await askIgn(byKey.get(key) ?? key);
+					result.set(key, position);
+					report.asked++;
+					if (position) report.found++;
+					await prisma.geocodeCache.upsert({
+						where: { address: key },
+						create: { address: key, found: !!position, ...position },
+						update: { found: !!position, ...position }
+					});
+				} catch (error) {
+					// Service indisponible : on réessaiera plus tard (rien n'est gardé)
+					console.error('Géocodage impossible :', error);
+				}
+			})
+		);
+	}
+	return report;
+}
+
+/** Les adresses (lignes de addressLine) déjà connues du cache : clé → position (null : introuvable) */
+async function cachedPositions(keys: string[]): Promise<Map<string, Position | null>> {
 	const result = new Map<string, Position | null>();
 	if (keys.length === 0) return result;
-
 	const cached = await prisma.geocodeCache.findMany({ where: { address: { in: keys } } });
 	for (const row of cached) {
 		result.set(
@@ -72,25 +103,32 @@ export async function geocodeAll(lines: string[]): Promise<Map<string, Position 
 				: null
 		);
 	}
-
-	const missing = keys.filter((key) => !result.has(key)).slice(0, MAX_NEW_PER_LOAD);
-	for (let start = 0; start < missing.length; start += PARALLEL) {
-		await Promise.all(
-			missing.slice(start, start + PARALLEL).map(async (key) => {
-				try {
-					const position = await askIgn(byKey.get(key) ?? key);
-					result.set(key, position);
-					await prisma.geocodeCache.upsert({
-						where: { address: key },
-						create: { address: key, found: !!position, ...position },
-						update: { found: !!position, ...position }
-					});
-				} catch (error) {
-					// Service indisponible : on réessaiera au prochain chargement (rien n'est gardé)
-					console.error('Géocodage impossible :', error);
-				}
-			})
-		);
-	}
 	return result;
+}
+
+/**
+ * Les positions d'une liste d'adresses (lignes de addressLine). Renvoie une Map clé → position
+ * (null : introuvable). Les adresses jamais vues sont demandées à l'IGN puis gardées, au plus
+ * MAX_NEW_PER_LOAD par appel (la page reste rapide) ; les autres attendent la nuit
+ * (geocodeEverything). En cas de panne du service, elles restent sans position cette fois-ci.
+ */
+export async function geocodeAll(lines: string[]): Promise<Map<string, Position | null>> {
+	const byKey = new Map(lines.map((line) => [addressKey(line), line]));
+	const keys = [...byKey.keys()];
+	const result = await cachedPositions(keys);
+	const missing = keys.filter((key) => !result.has(key)).slice(0, MAX_NEW_PER_LOAD);
+	await lookUp(missing, byKey, result);
+	return result;
+}
+
+/**
+ * Pour la tâche de nuit : TOUTES les adresses jamais vues sont demandées à l'IGN (sans limite,
+ * avec une petite pause entre les paquets). La page Carte n'a ensuite plus rien à chercher.
+ */
+export async function geocodeEverything(lines: string[]): Promise<GeocodeReport> {
+	const byKey = new Map(lines.map((line) => [addressKey(line), line]));
+	const keys = [...byKey.keys()];
+	const result = await cachedPositions(keys);
+	const missing = keys.filter((key) => !result.has(key));
+	return lookUp(missing, byKey, result, 300);
 }

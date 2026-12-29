@@ -3,6 +3,7 @@ import prisma from '#lib/server/prisma.ts';
 import { requireAdmin } from '#lib/server/permissions/roles.ts';
 import { IN_HOME_PLACEMENT } from '#lib/server/dashboard/myStats.ts';
 import { addressKey, addressLine, geocodeAll, type Place } from '#lib/server/geo/geocode.ts';
+import { MAP_HOSTS_WHERE } from '#lib/server/geo/mapAddresses.ts';
 import { HOST_TYPES } from '#lib/constants/host.ts';
 import { SOS_CATEGORY, SOS_STATUS } from '#lib/constants/sos.ts';
 import { sosTitle } from '#lib/sos/display.ts';
@@ -51,7 +52,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			select: { id: true, role: true, actif: true, profil: { select: profilSelect } }
 		}),
 		prisma.host.findMany({
-			where: { actif: { not: 'STOP' } },
+			where: MAP_HOSTS_WHERE,
 			select: {
 				id: true,
 				type: true,

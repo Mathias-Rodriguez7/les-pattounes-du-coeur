@@ -94,8 +94,10 @@ Coolify → l'application → **Scheduled Tasks** → **+ Add** :
 - **Name** : `Récapitulatif du lundi`
 - **Command** :
   ```bash
-  wget -qO- --header="Authorization: Bearer $CRON_SECRET" --post-data="" http://127.0.0.1:3000/api/cron/weekly-digest
+  wget -qO- --header="Authorization: Bearer $CRON_SECRET" --header="Content-Type: application/json" --post-data="{}" http://127.0.0.1:3000/api/cron/weekly-digest
   ```
+  (Le `Content-Type: application/json` est indispensable : sans lui, wget envoie un « formulaire »
+  sans origine, et la protection CSRF de SvelteKit répond `403 Forbidden`.)
 - **Frequency** : `0 8 * * 1` (le lundi à 8 h, heure de l'instance Coolify : Europe/Paris)
 
 Les autres tâches (pauses, news des chats) tournent déjà toutes seules dans le site.
@@ -158,6 +160,25 @@ On les copie dans le conteneur, on importe, puis on les efface.
    ```
 4. Récupérer le rapport si besoin (`docker cp <conteneur>:/tmp/import-report /tmp/`), puis
    effacer les copies : `rm /tmp/fa.csv /tmp/sos.csv` sur le VPS, et dans le conteneur.
+
+### Sauvegardes de la base
+
+Chaque nuit, Coolify copie la base dans un bucket R2 à part, privé et en juridiction UE.
+
+1. **R2** : créer le bucket `pattounes-prod-backups`, juridiction UE, sans accès public ni CORS.
+   Créer un jeton d'API **à part** : « Lecture/écriture objet », limité à ce seul bucket.
+2. **Coolify → Integrations → Storage → New Storage** (type S3) :
+   - Host : l'endpoint R2 **sans** `https://` (`<id-du-compte>.eu.r2.cloudflarestorage.com`) ;
+   - Port et Path vides, Bucket `pattounes-prod-backups`, Region `auto` ;
+   - « Use path-style URLs » coché, « Skip TLS » décoché.
+3. **La base PostgreSQL → Backups → + Add** :
+   - Frequency `0 3 * * *` (heure du serveur : UTC) ;
+   - **Enable S3**, avec le stockage ci-dessus ;
+   - Retention : en local 7 sauvegardes / 7 jours / 2 Go, sur S3 30 / 30 / 0.
+     Dans Coolify, `0` veut dire « sans limite » : ne pas tout laisser à 0.
+4. **Back Up Now**, puis vérifier le fichier dans le bucket.
+
+Les sauvegardes contiennent des données personnelles. Elles sont gardées 30 jours au plus.
 
 ## Les mails sur le site de test
 
