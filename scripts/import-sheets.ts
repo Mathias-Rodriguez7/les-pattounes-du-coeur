@@ -556,6 +556,56 @@ const counts = {
 	notes: 0
 };
 
+// ---------------------------------------------------------------------
+// Les vraies dates : une fiche reprend la date d'arrivée du chat, pas le jour de l'import
+// (le graphique de l'accueil et les compteurs « cette année » s'en servent)
+// ---------------------------------------------------------------------
+const NOW = new Date();
+
+/** La plus ancienne date connue (une date dans le futur, erreur de saisie, est ignorée) */
+function earliest(dates: (Date | null | undefined)[]): Date | null {
+	const known = dates.filter((d): d is Date => !!d && d <= NOW);
+	return known.length ? new Date(Math.min(...known.map((d) => d.getTime()))) : null;
+}
+const sameMonth = (a: Date, b: Date) =>
+	a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth();
+
+/**
+ * L'arrivée du chat dans l'asso. Le mois de son numéro fait foi (C2610… : octobre 2026) ;
+ * le jour vient du SOS ou de la mise en FA quand ils tombent ce mois-là, sinon le 1er.
+ * Sans numéro (chat libre) : la date du SOS.
+ */
+function arrivalOf(c: CatDraft): Date {
+	const sos = c.sosKey ? soses.get(c.sosKey) : null;
+	const exact = earliest([sos?.reportedAt, c.placementStart, c.pastStart]);
+	const month = c.numbered ? S.catNumberMonth(c.number) : null;
+	if (month) return exact && sameMonth(exact, month) ? exact : month;
+	return exact ?? NOW;
+}
+
+/** Sa dernière modification : le jour de son adoption ou de son décès (« adoptés cette année ») */
+function lastChangeOf(c: CatDraft, arrival: Date): Date {
+	const end = c.status === 'ADOPTED' ? c.pastEnd : c.status === 'DEAD' ? c.diedAt : null;
+	return end && end > arrival && end <= NOW ? end : arrival;
+}
+
+/** Depuis quand une FA accueille : sa plus ancienne mise en FA connue (« FA depuis… ») */
+function hostSinceDates(): Map<string, Date> {
+	const keyByName = new Map(
+		[...hosts.values()].map((h) => [S.normalize(`${h.lastName} ${h.firstName}`), h.key])
+	);
+	const since = new Map<string, Date>();
+	const seen = (key: string | null | undefined, date: Date | null) => {
+		const d = key ? earliest([date, since.get(key)]) : null;
+		if (key && d) since.set(key, d);
+	};
+	for (const c of cats.values()) {
+		seen(c.hostKey, c.placementStart);
+		if (c.pastHostName) seen(keyByName.get(S.normalize(c.pastHostName)), c.pastStart);
+	}
+	return since;
+}
+
 async function write(prisma: PrismaClient) {
 	await prisma.$transaction(
 		async (tx) => {
@@ -570,6 +620,7 @@ async function write(prisma: PrismaClient) {
 			let nextPlaceholderPhone =
 				Math.max(0, ...usedPlaceholderPhones.map((p) => Number(p.phone.slice(4)) || 0)) + 1;
 			const placeholderEmailsNow = new Set<string>();
+			const hostSince = hostSinceDates();
 			for (const h of hosts.values()) {
 				// Un email provisoire tiré du nom : le même à chaque import, donc retrouvé si on rejoue
 				let email = h.email;
@@ -608,7 +659,12 @@ async function write(prisma: PrismaClient) {
 					heal: h.heal,
 					socialize: h.socialize,
 					car: h.car,
-					babyFeeding: h.babyFeeding
+					babyFeeding: h.babyFeeding,
+					// Sans chat daté, la FA garde le jour de l'import
+					...(hostSince.has(h.key) && {
+						createdAt: hostSince.get(h.key),
+						updatedAt: hostSince.get(h.key)
+					})
 				};
 				const created = profil
 					? await tx.host.create({ data: { ...hostData, profilId: profil.id } })
@@ -624,7 +680,11 @@ async function write(prisma: PrismaClient) {
 										address: h.address,
 										city: h.city,
 										postalCode: h.postalCode,
-										district: h.district
+										district: h.district,
+										...(hostSince.has(h.key) && {
+											createdAt: hostSince.get(h.key),
+											updatedAt: hostSince.get(h.key)
+										})
 									}
 								}
 							}
@@ -658,6 +718,8 @@ async function write(prisma: PrismaClient) {
 				const created = await tx.sos.create({
 					data: {
 						reportedAt: s.reportedAt,
+						createdAt: s.reportedAt,
+						updatedAt: s.reportedAt,
 						source: 'OTHER',
 						status: s.status,
 						category: s.category,
@@ -701,8 +763,11 @@ async function write(prisma: PrismaClient) {
 					continue;
 				}
 				const sos = c.sosKey ? soses.get(c.sosKey) : null;
+				const arrival = arrivalOf(c);
 				const created = await tx.cat.create({
 					data: {
+						createdAt: arrival,
+						updatedAt: lastChangeOf(c, arrival),
 						catNumber: c.numbered ? c.number : null,
 						name: c.name,
 						sex: c.sex,
@@ -717,6 +782,8 @@ async function write(prisma: PrismaClient) {
 								? {
 										create: {
 											payer: c.payer,
+											createdAt: arrival,
+											updatedAt: arrival,
 											feederName: '',
 											feederContact: '',
 											address: sos?.address ?? null,
@@ -741,7 +808,9 @@ async function write(prisma: PrismaClient) {
 							hostId,
 							status: 'ACTIVE',
 							type: 'LONG',
-							startDate: c.placementStart
+							startDate: c.placementStart,
+							createdAt: c.placementStart ?? arrival,
+							updatedAt: c.placementStart ?? arrival
 						}
 					});
 					counts.placements++;
@@ -755,7 +824,9 @@ async function write(prisma: PrismaClient) {
 							status: 'ENDED',
 							type: 'LONG',
 							startDate: c.pastStart,
-							endDate: c.pastEnd ?? c.diedAt
+							endDate: c.pastEnd ?? c.diedAt,
+							createdAt: c.pastStart ?? arrival,
+							updatedAt: c.pastEnd ?? c.diedAt ?? c.pastStart ?? arrival
 						}
 					});
 					counts.pastPlacements++;
@@ -764,7 +835,12 @@ async function write(prisma: PrismaClient) {
 				const notes = [...new Set(c.notes)];
 				if (notes.length) {
 					await tx.catNote.create({
-						data: { catId: created.id, authorName: NOTE_AUTHOR, body: notes.join('\n') }
+						data: {
+							catId: created.id,
+							authorName: NOTE_AUTHOR,
+							body: notes.join('\n'),
+							createdAt: arrival
+						}
 					});
 					counts.notes++;
 				}

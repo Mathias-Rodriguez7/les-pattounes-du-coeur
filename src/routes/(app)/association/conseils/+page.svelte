@@ -7,6 +7,11 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { fade, fly } from '#lib/utils/motion.ts';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { asset } from '$app/paths';
+
+	// Le protocole est servi par le site (static/documents) : la nouvelle version, et plus de
+	// dépendance à un Google Drive. Pour le mettre à jour, remplacer ce fichier.
+	const PROTOCOL_URL = asset('documents/protocole-cohabitation-entre-chats.pdf');
 </script>
 
 <Seo
@@ -44,8 +49,9 @@
 							</p>
 
 							<a
-								href="https://drive.google.com/file/d/1RykO1L_D0e1Jdfy_5t_NbNuRKgk5JTIk/view?usp=sharing"
+								href={PROTOCOL_URL}
 								target="_blank"
+								rel="noopener"
 								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover"
 							>
 								📄 Télécharger le protocole
@@ -74,8 +80,9 @@
 							<!-- Un seul protocole (entre chats) : les précautions chien d'abord, puis le document,
 							     nommé clairement pour qu'on ne s'étonne pas d'y lire « deux chats » -->
 							<a
-								href="https://drive.google.com/file/d/1RykO1L_D0e1Jdfy_5t_NbNuRKgk5JTIk/view?usp=sharing"
+								href={PROTOCOL_URL}
 								target="_blank"
+								rel="noopener"
 								class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover"
 							>
 								📄 Télécharger le protocole (entre chats)
