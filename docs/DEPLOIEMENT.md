@@ -100,6 +100,65 @@ Coolify → l'application → **Scheduled Tasks** → **+ Add** :
 
 Les autres tâches (pauses, news des chats) tournent déjà toutes seules dans le site.
 
+## 8. Le site final (lespattounesducoeur.fr)
+
+Mêmes étapes 1 à 5 et 7, dans un **environnement séparé** du site de test (`production`) :
+sa propre base PostgreSQL, ses propres buckets R2 et ses propres clés. Le site de test et le
+site final ne partagent rien.
+
+### Ce qui change dans les variables
+
+| Variable                       | Site final                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| `ORIGIN`, `SITE_URL`           | `https://lespattounesducoeur.fr` (sans « / » final)                             |
+| `MAIL_REDIRECT_TO`             | **vide** (tout le monde reçoit ses mails)                                       |
+| `SITE_INDEXABLE`               | **vide** pendant la vérification, `true` le jour du lancement (puis redéployer) |
+| `SEED_ADMIN_*`, `SEED_CONFIRM` | inutiles : pas de seed sur le site final                                        |
+| `RETENTION_APPLY`              | vide au début ; `true` après avoir relu les lignes `[conservation]` des logs    |
+| `PUBLIC_UMAMI_*`               | remplies si la mesure d'audience est installée                                  |
+
+Domaines de l'application : `https://lespattounesducoeur.fr` et `https://www.lespattounesducoeur.fr`
+(redirigé vers le premier). DNS : les enregistrements A des deux noms pointent vers l'IP du VPS.
+Buckets R2 : la règle CORS autorise `https://lespattounesducoeur.fr`.
+Mails : le domaine d'envoi est authentifié dans Brevo (SPF et DKIM dans le DNS).
+
+### Remplir la base (une seule fois)
+
+⚠️ **Jamais de seed** sur le site final : il efface toute la base.
+
+Dans Coolify → l'application → **Terminal** :
+
+```bash
+npx tsx scripts/setup-storage.ts
+npx tsx scripts/import-info-documents.ts
+npx tsx scripts/create-admin.ts
+```
+
+La dernière commande crée ton compte admin (questions dans le terminal, mot de passe masqué).
+
+### Reprendre les Google Sheets (FA et suivi des SOS)
+
+Les CSV contiennent des données personnelles : ils ne sont ni dans git ni dans l'image.
+On les copie dans le conteneur, on importe, puis on les efface.
+
+1. Depuis ton ordinateur, envoyer les fichiers sur le VPS :
+   ```bash
+   scp prisma/data/import/fa.csv prisma/data/import/sos.csv root@<IP du VPS>:/tmp/
+   ```
+2. Sur le VPS (en SSH), les copier dans le conteneur du site (son nom : `docker ps`) :
+   ```bash
+   docker cp /tmp/fa.csv <conteneur>:/tmp/fa.csv
+   docker cp /tmp/sos.csv <conteneur>:/tmp/sos.csv
+   ```
+3. Dans le terminal Coolify, l'essai d'abord, puis l'import (le dossier de l'app n'est pas
+   modifiable : le rapport va dans `/tmp`) :
+   ```bash
+   npx tsx scripts/import-sheets.ts --fa /tmp/fa.csv --sos /tmp/sos.csv --out /tmp/import-report
+   npx tsx scripts/import-sheets.ts --fa /tmp/fa.csv --sos /tmp/sos.csv --out /tmp/import-report --apply
+   ```
+4. Récupérer le rapport si besoin (`docker cp <conteneur>:/tmp/import-report /tmp/`), puis
+   effacer les copies : `rm /tmp/fa.csv /tmp/sos.csv` sur le VPS, et dans le conteneur.
+
 ## Les mails sur le site de test
 
 Les données de test sont fausses : un mail ne doit pas partir chez un inconnu.
