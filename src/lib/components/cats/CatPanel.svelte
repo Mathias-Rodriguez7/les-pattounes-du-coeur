@@ -83,7 +83,7 @@
 		isOkCat: null,
 		isOkDog: null,
 		isOkChild: null,
-		isOutside: null,
+		outdoorNeed: null,
 		isIdentify: false,
 		chipId: ''
 	});
@@ -110,7 +110,7 @@
 			isOkCat: cat.isOkCat ?? null,
 			isOkDog: cat.isOkDog ?? null,
 			isOkChild: cat.isOkChild ?? null,
-			isOutside: cat.isOutside ?? null,
+			outdoorNeed: cat.outdoorNeed ?? null,
 			isIdentify: cat.isIdentify ?? false,
 			chipId: cat.chipId ?? ''
 		};
@@ -392,7 +392,7 @@
 				{/if}
 			{:else if editingImage}
 				<Card.Content>
-					<CatMediaGallery {cat} onClose={handleCloseImageEditor} />
+					<CatMediaGallery {cat} canManage={canManageCat} onClose={handleCloseImageEditor} />
 				</Card.Content>
 			{:else}
 				<Card.Content class="space-y-6">

@@ -89,7 +89,7 @@
 			type="button"
 			onclick={onEditPhoto}
 			class="group relative min-h-35 w-38 shrink-0 self-stretch overflow-hidden rounded-r-[4rem] bg-muted sm:w-42"
-			aria-label="Gérer les photos de {cat.name ?? 'ce chat'}"
+			aria-label="{canManage ? 'Gérer' : 'Voir'} les photos de {cat.name ?? 'ce chat'}"
 		>
 			{#if primaryMedia}
 				<LoadingImage

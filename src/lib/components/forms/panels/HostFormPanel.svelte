@@ -22,7 +22,13 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { HOST_SECTION_CONFIG, TYPE_COLORS } from '#lib/constants/host.ts';
 	import BooleanIcon from '#lib/components/icons/BooleanIcon.svelte';
-	import { HOST_BABY_FEEDING, HOST_HEAL, HOST_SOCIALIZE, levelColor } from '#lib/constants/host.ts';
+	import {
+		HOST_BABY_FEEDING,
+		HOST_HEAL,
+		HOST_OUTDOOR,
+		HOST_SOCIALIZE,
+		levelColor
+	} from '#lib/constants/host.ts';
 	import type { Heal, Socialize, BabyFeeding } from '@prisma/client';
 	import NewHostDialog from '#lib/components/hosts/NewHostDialog.svelte';
 	import AssignVolunteerDialog from '../AssignVolunteerDialog.svelte';
@@ -205,8 +211,10 @@
 							</div>
 
 							<div class="flex items-center justify-between">
-								<span class="items-centern flex gap-1 text-sm">Exterieur</span>
-								<BooleanIcon value={hostData.outside} />
+								<span class="items-centern flex gap-1 text-sm">Extérieur</span>
+								<Badge class={levelColor(HOST_OUTDOOR[hostData.outdoor])}>
+									{HOST_OUTDOOR[hostData.outdoor]?.label ?? '—'}
+								</Badge>
 							</div>
 							<div class="flex items-center justify-between">
 								<span class="items-centern flex gap-1 text-sm">Voiture</span>
@@ -353,9 +361,9 @@
 						color={HOST_SECTION_CONFIG.outsideDescription.color}
 					>
 						<div>
-							{#if hostData.outside && hostData.outsideDescription}
+							{#if hostData.outdoor !== 'NONE' && hostData.outsideDescription}
 								<div>
-									<p class="text-xs text-muted-foreground">Exterieur</p>
+									<p class="text-xs text-muted-foreground">Extérieur</p>
 									<p class="text-xs">{hostData.outsideDescription}</p>
 								</div>
 							{/if}

@@ -1,4 +1,11 @@
-import type { ColabActivity, HostType, Heal, Socialize, BabyFeeding } from '@prisma/client';
+import type {
+	ColabActivity,
+	HostType,
+	Heal,
+	Socialize,
+	BabyFeeding,
+	Outdoor
+} from '@prisma/client';
 import type { HostEditData, HostFull } from '#lib/types/host.ts';
 import { realEmail, realPhone } from '#lib/person/placeholderContact.ts';
 
@@ -28,7 +35,7 @@ export function emptyHostEditData(): HostEditData {
 		isAvailable: false,
 		// Zone d'accueil
 		space: 0,
-		outside: false,
+		outdoor: 'NONE' as Outdoor,
 		car: false,
 		isStockFeed: false,
 		// Animaux
@@ -77,7 +84,7 @@ export function hostToEditData(host: HostFull): HostEditData {
 		isAvailable: host.isAvailable,
 
 		space: host.space,
-		outside: host.outside,
+		outdoor: host.outdoor,
 		car: host.car,
 		isStockFeed: host.isStockFeed,
 

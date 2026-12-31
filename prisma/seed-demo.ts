@@ -308,7 +308,7 @@ const HOST_ANSWERS = {
 	space: 80,
 	homeDescription: 'Appartement lumineux avec une pièce dédiée aux chats',
 	presence: 'Télétravail 3 jours par semaine',
-	outside: false,
+	outdoor: 'NONE' as const,
 	heal: 'LIGHT' as const,
 	socialize: 'WITHOUT_EX' as const,
 	car: true,
@@ -1090,7 +1090,7 @@ async function main() {
 			vaccinate: 'NO',
 			isIdentify: true,
 			chipId: chip(),
-			isOutside: true,
+			outdoorNeed: 'GARDEN',
 			description: 'Chat de colonie, stérilisée puis relâchée sur son lieu de vie.',
 			freeInfo: {
 				create: {

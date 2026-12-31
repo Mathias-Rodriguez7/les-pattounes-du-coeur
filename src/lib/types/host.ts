@@ -1,4 +1,12 @@
-import type { Prisma, Heal, Socialize, BabyFeeding, HostType, ColabActivity } from '@prisma/client';
+import type {
+	Prisma,
+	Heal,
+	Socialize,
+	BabyFeeding,
+	HostType,
+	ColabActivity,
+	Outdoor
+} from '@prisma/client';
 import { volunteerSecretFields } from '#lib/types/volunteer.ts';
 import { activeBlacklistArgs } from '#lib/types/blacklist.ts';
 
@@ -48,7 +56,7 @@ export type HostEditData = {
 
 	// Domicile
 	space: number;
-	outside: boolean;
+	outdoor: Outdoor;
 	isStockFeed: boolean;
 	car: boolean;
 

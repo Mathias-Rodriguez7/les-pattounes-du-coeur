@@ -32,14 +32,14 @@ describe('withoutAnimalCounts', () => {
 
 describe('withoutOutsideDescription', () => {
 	it('« pas d’extérieur » : efface la description de l’extérieur', () => {
-		expect(withoutOutsideDescription({ outside: false, outsideDescription: 'Jardin' })).toEqual({
-			outside: false,
+		expect(withoutOutsideDescription({ outdoor: 'NONE', outsideDescription: 'Jardin' })).toEqual({
+			outdoor: 'NONE',
 			outsideDescription: null
 		});
 	});
 
 	it('« extérieur » ou champ absent : ne touche à rien', () => {
-		const withOutside = { outside: true, outsideDescription: 'Jardin' };
+		const withOutside = { outdoor: 'GARDEN', outsideDescription: 'Jardin' };
 		const partial = { space: 40 };
 		expect(withoutOutsideDescription(withOutside)).toBe(withOutside);
 		expect(withoutOutsideDescription(partial)).toBe(partial);
@@ -51,7 +51,7 @@ describe('applyHostRules', () => {
 		const result = applyHostRules({
 			hasAnimalsAtHome: false,
 			numberOfCatsAtHome: 2,
-			outside: false,
+			outdoor: 'NONE',
 			outsideDescription: 'Balcon'
 		});
 		expect(result.numberOfCatsAtHome).toBeNull();

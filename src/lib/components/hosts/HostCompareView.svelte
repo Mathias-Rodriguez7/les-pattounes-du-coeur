@@ -10,6 +10,7 @@
 	import {
 		HOST_BABY_FEEDING,
 		HOST_HEAL,
+		HOST_OUTDOOR,
 		HOST_SOCIALIZE,
 		HOST_TYPES,
 		levelColor
@@ -110,7 +111,7 @@
 			title: 'Logement',
 			rows: [
 				{ label: 'Espace', key: (h) => (h.space ? `${h.space} m²` : '—') },
-				{ label: 'Extérieur', key: (h) => String(h.outside), cell: outsideCell },
+				{ label: 'Extérieur', key: (h) => h.outdoor, cell: outsideCell },
 				{ label: 'Voiture', key: (h) => String(h.car), cell: carCell },
 				{ label: 'Stock de nourriture', key: (h) => String(h.isStockFeed), cell: stockCell },
 				{ label: 'Le domicile', key: (h) => h.homeDescription || '—', long: true },
@@ -174,8 +175,8 @@
 
 {#snippet outsideCell(host: HostFull)}
 	<div class="grid justify-items-start gap-1">
-		<BooleanIcon value={host.outside} />
-		{#if host.outside && host.outsideDescription}
+		<Badge class={levelColor(HOST_OUTDOOR[host.outdoor])}>{HOST_OUTDOOR[host.outdoor].label}</Badge>
+		{#if host.outdoor !== 'NONE' && host.outsideDescription}
 			<p class="text-xs whitespace-pre-line text-muted-foreground">{host.outsideDescription}</p>
 		{/if}
 	</div>

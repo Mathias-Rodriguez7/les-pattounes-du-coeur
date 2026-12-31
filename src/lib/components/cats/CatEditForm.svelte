@@ -22,6 +22,7 @@
 	import SwitchField from '../fields/SwitchField.svelte';
 	import CheckboxField from '../fields/CheckboxField.svelte';
 	import TriStateField from '#lib/components/fields/TriStateField.svelte';
+	import OutdoorField from '#lib/components/fields/OutdoorField.svelte';
 	import TextareaField from '../fields/TextareaField.svelte';
 	import DatePicker from '../fields/DatePicker.svelte';
 	import SectionCard from '../cards/SectionCard.svelte';
@@ -208,10 +209,10 @@
 			icon={CAT_SECTION_CONFIG.compatibility.icon}
 			title={CAT_SECTION_CONFIG.compatibility.label}
 			color={CAT_SECTION_CONFIG.compatibility.color}
-			class="lg:col-span-1"
+			class="lg:col-span-2"
 		>
-			<!-- 2 colonnes quand le bloc est large (mobile, tablette), 1 quand il est étroit (PC) -->
-			<div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
+			<!-- Compatibilité et Santé à 50/50 sur PC : 2 colonnes de pastilles partout -->
+			<div class="grid grid-cols-2 gap-x-4 gap-y-2">
 				<TriStateField id="isOkDog" name="isOkDog" label="Chien" bind:value={editData.isOkDog} />
 				<TriStateField id="isOkCat" name="isOkCat" label="Chat" bind:value={editData.isOkCat} />
 				<TriStateField
@@ -220,12 +221,16 @@
 					label="Enfant"
 					bind:value={editData.isOkChild}
 				/>
-				<TriStateField
-					id="isOutside"
-					name="isOutside"
-					label="Accès extérieur"
-					bind:value={editData.isOutside}
-				/>
+				<!-- Toute la ligne : 4 pastilles -->
+				<div class="col-span-2">
+					<OutdoorField
+						id="outdoorNeed"
+						name="outdoorNeed"
+						label="Besoin d’extérieur"
+						kind="cat"
+						bind:value={editData.outdoorNeed}
+					/>
+				</div>
 			</div>
 		</SectionCard>
 
@@ -234,10 +239,10 @@
 			icon={CAT_SECTION_CONFIG.health.icon}
 			title={CAT_SECTION_CONFIG.health.label}
 			color={CAT_SECTION_CONFIG.health.color}
-			class="lg:col-span-3"
+			class="lg:col-span-2"
 		>
 			<div class="grid gap-4">
-				<div class="sm:w-1/2 lg:w-1/3">
+				<div class="sm:w-1/2">
 					<SelectField
 						id="vaccinate"
 						name="vaccinate"
@@ -248,7 +253,7 @@
 					/>
 				</div>
 
-				<div class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+				<div class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
 					<CheckboxField
 						id="isSterilize"
 						name="isSterilize"

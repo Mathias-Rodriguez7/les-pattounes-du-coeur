@@ -12,6 +12,8 @@
 	import { format } from 'date-fns';
 	import CheckboxField from '../fields/CheckboxField.svelte';
 	import TriStateField from '#lib/components/fields/TriStateField.svelte';
+	import OutdoorField from '#lib/components/fields/OutdoorField.svelte';
+	import type { Outdoor } from '@prisma/client';
 	import DatePicker from '../fields/DatePicker.svelte';
 	import InputField from '../fields/InputField.svelte';
 	import SelectField from '../fields/SelectField.svelte';
@@ -59,7 +61,7 @@
 	let isOkDog = $state<boolean | null>(null);
 	let isOkCat = $state<boolean | null>(null);
 	let isOkChild = $state<boolean | null>(null);
-	let isOutside = $state<boolean | null>(null);
+	let outdoorNeed = $state<Outdoor | null>(null);
 
 	// Santé
 	let vaccinate = $state('');
@@ -90,7 +92,7 @@
 			isOkDog,
 			isOkCat,
 			isOkChild,
-			isOutside,
+			outdoorNeed,
 
 			vaccinate: vaccinate || null,
 			isFivTest,
@@ -130,7 +132,7 @@
 		isOkDog = null;
 		isOkCat = null;
 		isOkChild = null;
-		isOutside = null;
+		outdoorNeed = null;
 
 		vaccinate = '';
 		isFivTest = false;
@@ -352,13 +354,17 @@
 							bind:value={isOkChild}
 							disabled={isSubmitting}
 						/>
-						<TriStateField
-							id="isOutside"
-							name="isOutside"
-							label="Accès extérieur"
-							bind:value={isOutside}
-							disabled={isSubmitting}
-						/>
+						<!-- Toute la ligne : 4 pastilles -->
+						<div class="col-span-2">
+							<OutdoorField
+								id="outdoorNeed"
+								name="outdoorNeed"
+								label="Besoin d’extérieur"
+								kind="cat"
+								bind:value={outdoorNeed}
+								disabled={isSubmitting}
+							/>
+						</div>
 					</div>
 				</SectionCard>
 

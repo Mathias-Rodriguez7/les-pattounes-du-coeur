@@ -5,7 +5,7 @@
 // les champs qui en dépendent disparaissent de la page : le navigateur ne les envoie plus.
 // Le serveur, qui ne met à jour que les champs reçus, gardait les anciennes valeurs en base.
 //
-// Chaque règle ne fait rien si la case n'est pas explicitement `false`
+// Chaque règle ne fait rien si la case n'est pas explicitement `false` (ou l'extérieur 'NONE')
 // (champ absent = modification partielle, pas de changement).
 // =====================================================================
 
@@ -17,7 +17,7 @@ export function withoutAnimalCounts<T extends Record<string, unknown>>(data: T):
 
 /** Pas d'extérieur ⇒ pas de description de l'extérieur */
 export function withoutOutsideDescription<T extends Record<string, unknown>>(data: T): T {
-	if (data.outside !== false) return data;
+	if (data.outdoor !== 'NONE') return data;
 	return { ...data, outsideDescription: null };
 }
 

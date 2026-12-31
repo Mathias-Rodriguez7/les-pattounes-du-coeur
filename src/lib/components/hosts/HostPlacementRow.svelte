@@ -7,7 +7,8 @@
 		HOST_TYPES,
 		healColors,
 		socializeColors,
-		babyFeedingColors
+		babyFeedingColors,
+		outdoorColors
 	} from '#lib/constants/host.ts';
 	import { healLabel, socializeLabel, babyFeedingLabel } from '#lib/types/labels.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -148,7 +149,11 @@
 				</span>
 			{:else if col.id === 'space'}
 				{value ? `${value} m²` : '—'}
-			{:else if col.id === 'outside' || col.id === 'car'}
+			{:else if col.id === 'outside'}
+				<Badge class={outdoorColors[host.outdoor]?.color ?? NEUTRAL}>
+					{outdoorColors[host.outdoor]?.label ?? host.outdoor}
+				</Badge>
+			{:else if col.id === 'car'}
 				<BooleanIcon value={value === true} />
 			{:else}
 				{value}

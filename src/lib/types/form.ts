@@ -1,4 +1,4 @@
-import type { FormStatus, Prisma } from '@prisma/client';
+import type { FormStatus, Outdoor, Prisma } from '@prisma/client';
 import { catProfileSelect } from './catProfile';
 
 export type FormType = 'ADOPTION' | 'VOLUNTEER' | 'HOST' | 'COLAB' | 'OTHER';
@@ -73,7 +73,7 @@ export type HostFormData = {
 	postalCode: string;
 	district: string;
 	space: number;
-	outside: boolean;
+	outdoor: Outdoor;
 	outsideDescription?: string;
 	hasAnimalsAtHome: boolean;
 	numberOfCatsAtHome?: number;

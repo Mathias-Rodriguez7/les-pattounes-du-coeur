@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { householdShape } from '#lib/hosts/household.ts';
 import { District, HostType, Heal, Socialize, BabyFeeding, ColabActivity } from '@prisma/client';
 import { emailField, phoneField } from '#lib/schemas/fields.ts';
+import { OUTDOOR_VALUES } from '#lib/hosts/outdoor.ts';
 
 // ✅ Convertir les enums Prisma en arrays pour z.enum()
 const districtEnum = z
@@ -59,7 +60,7 @@ export const createHostSchema = z.object({
 		.int()
 		.min(10)
 		.positive('L’espace doit être un nombre positif d’au moins 10 m²'),
-	outside: stringToBoolean.default(false),
+	outdoor: z.enum(OUTDOOR_VALUES).default('NONE'),
 	isStockFeed: stringToBoolean.default(false),
 	car: stringToBoolean.default(false),
 

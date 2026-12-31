@@ -1,4 +1,4 @@
-import type { BabyFeeding, Heal, HostType, Socialize } from '@prisma/client';
+import type { BabyFeeding, Heal, HostType, Outdoor, Socialize } from '@prisma/client';
 import { PERSON_SECTION_CONFIG } from '#lib/constants/person.ts';
 
 /**
@@ -66,6 +66,13 @@ export const HOST_BABY_FEEDING: Record<BabyFeeding, LevelInfo> = {
 	RELAY: { label: 'En relais seulement', short: 'Relais', level: 3 }
 };
 
+/** L'extérieur de la FA (le besoin d'un chat : CAT_OUTDOOR_NEED, constants/cat.ts) */
+export const HOST_OUTDOOR: Record<Outdoor, LevelInfo> = {
+	NONE: { label: 'Pas d’extérieur', short: 'Aucun', level: 0 },
+	TERRACE: { label: 'Balcon ou terrasse', short: 'Terrasse', level: 1 },
+	GARDEN: { label: 'Jardin', short: 'Jardin', level: 2 }
+};
+
 /** La couleur du badge d'une option (gris si la valeur est inconnue) */
 export function levelColor(info: LevelInfo | undefined): string {
 	return LEVEL_COLORS[info?.level ?? 0];
@@ -87,6 +94,7 @@ const toColors = <K extends string>(levels: Record<K, LevelInfo>) =>
 export const HOST_HEAL_OPTIONS = toOptions(HOST_HEAL);
 export const HOST_SOCIALIZE_OPTIONS = toOptions(HOST_SOCIALIZE);
 export const HOST_BABY_FEEDING_OPTIONS = toOptions(HOST_BABY_FEEDING);
+export const HOST_OUTDOOR_OPTIONS = toOptions(HOST_OUTDOOR);
 
 export const HOST_SECTION_CONFIG = {
 	statuts: { icon: 'Eye', label: 'Statuts', color: 'cyan' },
@@ -100,7 +108,7 @@ export const HOST_SECTION_CONFIG = {
 	cat: { icon: 'cat', label: 'Type de chats', color: 'fuchsia' },
 	homeDescription: { icon: 'house', label: 'Description du domicile', color: 'blue' },
 	presence: { icon: 'clock', label: 'Présence à domicile', color: 'indigo' },
-	outsideDescription: { icon: 'trees', label: 'Description du jardin', color: 'green' },
+	outsideDescription: { icon: 'trees', label: 'Description de l’extérieur', color: 'green' },
 	stopActivity: { icon: 'CircleX', label: 'Raison d’arrêt', color: 'red' },
 	additionalInformation: { icon: 'bookPlus', label: 'Infos additionnelles', color: 'gray' },
 	placements: { icon: 'house', label: 'Placements', color: 'emerald' },
@@ -126,6 +134,8 @@ export const statusColors: Record<string, { label: string; color: string }> = {
 };
 
 export const babyFeedingColors = toColors(HOST_BABY_FEEDING);
+
+export const outdoorColors = toColors(HOST_OUTDOOR);
 
 export const STATUS_CONFIG: Record<string, { label: string; icon: string; theme: string }> = {
 	ACTIVE: { label: 'En activité', icon: 'CirclePlay', theme: 'activ' },

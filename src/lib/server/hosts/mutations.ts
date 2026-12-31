@@ -37,7 +37,7 @@ const HOST_FIELDS = [
 	'space',
 	'homeDescription',
 	'presence',
-	'outside',
+	'outdoor',
 	'outsideDescription',
 	'isStockFeed',
 	'car',

@@ -2,10 +2,10 @@
 	import type { Cat } from '@prisma/client';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import BooleanIcon from '#lib/components/icons/BooleanIcon.svelte';
-	import { CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
+	import { CAT_OUTDOOR_NEED, CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
 
 	interface Props {
-		cat: Pick<Cat, 'isOkDog' | 'isOkCat' | 'isOkChild' | 'isOutside'>;
+		cat: Pick<Cat, 'isOkDog' | 'isOkCat' | 'isOkChild' | 'outdoorNeed'>;
 		class?: string;
 	}
 
@@ -14,8 +14,7 @@
 	const rows = $derived([
 		{ label: 'Chien', value: cat.isOkDog },
 		{ label: 'Chat', value: cat.isOkCat },
-		{ label: 'Enfant', value: cat.isOkChild },
-		{ label: 'Jardin', value: cat.isOutside }
+		{ label: 'Enfant', value: cat.isOkChild }
 	]);
 </script>
 
@@ -33,5 +32,14 @@
 				<BooleanIcon value={row.value} />
 			</div>
 		{/each}
+		<!-- Ce dont il a besoin dehors -->
+		<div class="flex items-center justify-between gap-3">
+			<span class="text-muted-foreground">Extérieur</span>
+			{#if cat.outdoorNeed}
+				<span class="text-right text-sm">{CAT_OUTDOOR_NEED[cat.outdoorNeed].label}</span>
+			{:else}
+				<BooleanIcon value={null} />
+			{/if}
+		</div>
 	</div>
 </SectionCard>

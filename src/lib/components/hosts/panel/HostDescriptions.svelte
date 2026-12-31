@@ -11,7 +11,7 @@
 			| 'actif'
 			| 'homeDescription'
 			| 'presence'
-			| 'outside'
+			| 'outdoor'
 			| 'outsideDescription'
 			| 'stopActivity'
 			| 'additionalInformation'
@@ -42,7 +42,7 @@
 		</SectionCard>
 	{/if}
 
-	{#if host.outside && host.outsideDescription}
+	{#if host.outdoor !== 'NONE' && host.outsideDescription}
 		<SectionCard
 			icon={HOST_SECTION_CONFIG.outsideDescription.icon}
 			title={HOST_SECTION_CONFIG.outsideDescription.label}

@@ -13,7 +13,7 @@ export const catProfileSelect = {
 	isOkDog: true,
 	isOkCat: true,
 	isOkChild: true,
-	isOutside: true,
+	outdoorNeed: true,
 	vaccinate: true,
 	isFivTest: true,
 	isDeworming: true,

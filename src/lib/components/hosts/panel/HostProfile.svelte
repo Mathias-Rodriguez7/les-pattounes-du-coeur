@@ -1,7 +1,13 @@
 <script lang="ts">
 	import HostHouseholdView from './HostHouseholdView.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import { HOST_BABY_FEEDING, HOST_HEAL, HOST_SOCIALIZE, levelColor } from '#lib/constants/host.ts';
+	import {
+		HOST_BABY_FEEDING,
+		HOST_HEAL,
+		HOST_OUTDOOR,
+		HOST_SOCIALIZE,
+		levelColor
+	} from '#lib/constants/host.ts';
 	import BooleanIcon from '#lib/components/icons/BooleanIcon.svelte';
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import { HOST_SECTION_CONFIG } from '#lib/constants/host.ts';
@@ -15,7 +21,7 @@
 		host: Pick<
 			HostFull,
 			| 'space'
-			| 'outside'
+			| 'outdoor'
 			| 'isStockFeed'
 			| 'car'
 			| 'hasAnimalsAtHome'
@@ -61,7 +67,7 @@
 			</div>
 			<div class={ROW}>
 				<span class={LABEL}>Extérieur</span>
-				<BooleanIcon value={host.outside} />
+				<span class={VALUE}>{HOST_OUTDOOR[host.outdoor].label}</span>
 			</div>
 			<div class={ROW}>
 				<span class={LABEL}>Voiture</span>

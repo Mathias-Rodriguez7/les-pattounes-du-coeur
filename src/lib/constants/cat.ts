@@ -1,4 +1,4 @@
-import type { CatDocumentKind, CareType } from '@prisma/client';
+import type { CatDocumentKind, CareType, Outdoor } from '@prisma/client';
 
 export const CAT_SEX = [
 	{ value: 'MALE', label: 'Mâle' },
@@ -48,6 +48,16 @@ export const CAT_VACCINATE = [
 	{ value: 'NO', label: 'Non' },
 	{ value: 'PARTIAL', label: 'Partiel' }
 ] satisfies Array<{ value: string; label: string }>;
+
+/**
+ * Ce dont un chat a besoin dehors (null : « Non renseigné »). label : sa fiche (« Extérieur :
+ * Pas nécessaire ») | short : les pastilles des formulaires. L'extérieur d'une FA : HOST_OUTDOOR
+ */
+export const CAT_OUTDOOR_NEED: Record<Outdoor, { label: string; short: string }> = {
+	NONE: { label: 'Pas nécessaire', short: 'Pas besoin' },
+	TERRACE: { label: 'Balcon ou terrasse', short: 'Terrasse' },
+	GARDEN: { label: 'Jardin', short: 'Jardin' }
+};
 
 export const CAT_AGE = [
 	{ value: 'Chaton', label: 'Chaton (< 6 mois)' },

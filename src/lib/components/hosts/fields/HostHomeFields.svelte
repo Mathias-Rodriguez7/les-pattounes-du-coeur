@@ -1,7 +1,9 @@
 <script lang="ts" module>
+	import type { Outdoor } from '@prisma/client';
+
 	export type HomeData = {
 		space?: string | number | null;
-		outside: boolean;
+		outdoor: Outdoor;
 		car: boolean;
 		isStockFeed?: boolean;
 		outsideDescription?: string | null;
@@ -12,6 +14,7 @@
 	import SectionCard from '#lib/components/cards/SectionCard.svelte';
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
 	import InputField from '#lib/components/fields/InputField.svelte';
+	import OutdoorField from '#lib/components/fields/OutdoorField.svelte';
 	import { HOST_SECTION_CONFIG } from '#lib/constants/host.ts';
 
 	// Section « Logement » des 3 formulaires admin d'une FA
@@ -27,10 +30,10 @@
 
 	let { data = $bindable(), errors = {}, withStockFeed = true, disabled = false }: Props = $props();
 
-	// Décocher « Extérieur » vide sa description (même règle que le serveur : hosts/rules.ts)
-	function setOutside(value: boolean) {
-		data.outside = value;
-		if (!value) data.outsideDescription = '';
+	// « Aucun » extérieur vide sa description (même règle que le serveur : hosts/rules.ts)
+	function setOutdoor(value: Outdoor | null) {
+		data.outdoor = value ?? 'NONE';
+		if (data.outdoor === 'NONE') data.outsideDescription = '';
 	}
 </script>
 
@@ -53,12 +56,13 @@
 			{disabled}
 		/>
 
-		<CheckboxField
-			id="outside"
-			name="outside"
+		<OutdoorField
+			id="outdoor"
+			name="outdoor"
 			label="Extérieur"
-			checked={data.outside}
-			onChange={setOutside}
+			kind="host"
+			value={data.outdoor}
+			onChange={setOutdoor}
 			{disabled}
 		/>
 

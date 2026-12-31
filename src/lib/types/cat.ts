@@ -3,6 +3,7 @@ import type { SosView } from '#lib/server/sos/queries.ts';
 import { OPEN_FORM_STATUSES } from '#lib/constants/forms.ts';
 import type {
 	Prisma,
+	Outdoor,
 	SexCat,
 	CatStatus,
 	HairLength,
@@ -149,7 +150,7 @@ export type CatEditData = {
 	isOkDog: boolean | null;
 	isOkCat: boolean | null;
 	isOkChild: boolean | null;
-	isOutside: boolean | null;
+	outdoorNeed: Outdoor | null;
 
 	// Apparence
 	hairLength: HairLength | '';
@@ -206,7 +207,7 @@ export const catPublicSelect = {
 	isOkCat: true,
 	isOkDog: true,
 	isOkChild: true,
-	isOutside: true,
+	outdoorNeed: true,
 	isSterilize: true,
 	isAlreadySterilized: true,
 	isDeworming: true,

@@ -145,16 +145,19 @@
 		<Separator />
 
 		<!-- 🏠 SECTION 2: Logement & Animaux -->
-		<section class="grid grid-cols-1 gap-4 @lg:grid-cols-2 @2xl:grid-cols-4">
+		<!-- Les cartes au même endroit que sur la fiche FA : 2 colonnes, Animaux en entier -->
+		<section class="grid grid-cols-1 gap-4 @lg:grid-cols-2">
 			<HostHomeFields bind:data={editData.data} errors={formErrors} withStockFeed={false} />
-
-			<HostAnimalsFields bind:data={editData.data} errors={formErrors} />
-
-			<HostHouseholdFields bind:data={editData.data} errors={formErrors} />
 
 			<HostCapacityFields bind:data={editData.data} withType />
 
+			<HostHouseholdFields bind:data={editData.data} errors={formErrors} />
+
 			<HostCatTypeFields bind:data={editData.data} errors={formErrors} />
+
+			<div class="@lg:col-span-2">
+				<HostAnimalsFields bind:data={editData.data} errors={formErrors} />
+			</div>
 		</section>
 
 		<Separator />

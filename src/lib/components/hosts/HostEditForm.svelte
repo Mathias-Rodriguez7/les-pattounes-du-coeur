@@ -188,17 +188,21 @@
 
 	<Separator />
 
-	<!-- SECTION 2 : PC 4 colonnes (comme avant) | Tablette 2 | Mobile 1 -->
-	<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+	<!-- SECTION 2 : les mêmes cartes, au même endroit qu'en lecture (HostProfile) :
+	     Zone d'accueil | Capacités, Composition du foyer | Type de chats, puis Animaux en entier.
+	     2 colonnes dès la tablette, de même hauteur sur une ligne | Mobile 1 -->
+	<section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 		<HostHomeFields bind:data={editData} errors={firstMessages(serverErrors)} />
-
-		<HostAnimalsFields bind:data={editData} errors={firstMessages(serverErrors)} />
-
-		<HostHouseholdFields bind:data={editData} errors={firstMessages(serverErrors)} />
 
 		<HostCapacityFields bind:data={editData} />
 
+		<HostHouseholdFields bind:data={editData} errors={firstMessages(serverErrors)} />
+
 		<HostCatTypeFields bind:data={editData} errors={firstMessages(serverErrors)} />
+
+		<div class="sm:col-span-2">
+			<HostAnimalsFields bind:data={editData} errors={firstMessages(serverErrors)} />
+		</div>
 	</section>
 
 	<Separator />

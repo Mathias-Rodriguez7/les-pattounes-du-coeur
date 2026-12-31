@@ -96,8 +96,9 @@
 		if (compat.okChild && !cat.isOkChild) return false;
 		if (compat.okDog && !cat.isOkDog) return false;
 		if (compat.okCat && !cat.isOkCat) return false;
-		if (outsideFilter === 'besoin' && cat.isOutside !== true) return false;
-		if (outsideFilter === 'appartement' && cat.isOutside !== false) return false;
+		// « A besoin d'un extérieur » : balcon, terrasse ou jardin | « appartement » : pas besoin
+		if (outsideFilter === 'besoin' && (cat.outdoorNeed ?? 'NONE') === 'NONE') return false;
+		if (outsideFilter === 'appartement' && cat.outdoorNeed !== 'NONE') return false;
 		return true;
 	}
 

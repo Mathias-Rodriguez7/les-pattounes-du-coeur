@@ -21,6 +21,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as S from '../src/lib/import/sheets.ts';
+import { outdoorFromDescription } from '../src/lib/hosts/outdoor.ts';
 import {
 	placeholderEmail,
 	placeholderPhone,
@@ -103,7 +104,7 @@ type HostDraft = {
 	presence: string;
 	homeDescription: string;
 	space: number;
-	outside: boolean;
+	outdoor: 'NONE' | 'TERRACE' | 'GARDEN';
 	outsideDescription: string | null;
 	car: boolean;
 	hasAnimalsAtHome: boolean;
@@ -286,7 +287,8 @@ async function readFaFile(path: string) {
 							['Pièce pour isoler', isoler]
 						]) || '—',
 					space: S.parseSurface(conditions),
-					outside: !!ext && S.parseYesNo(ext) !== false,
+					// « jardin » dans la colonne : un jardin ; sinon balcon ou terrasse
+					outdoor: outdoorFromDescription(!!ext && S.parseYesNo(ext) !== false, ext),
 					outsideDescription: ext || null,
 					car: car ?? false,
 					hasAnimalsAtHome: !!animals && S.parseYesNo(animals) !== false,
@@ -653,7 +655,7 @@ async function write(prisma: PrismaClient) {
 					space: h.space,
 					homeDescription: h.homeDescription,
 					presence: h.presence,
-					outside: h.outside,
+					outdoor: h.outdoor,
 					outsideDescription: h.outsideDescription,
 					isStockFeed: false,
 					heal: h.heal,
@@ -777,8 +779,7 @@ async function write(prisma: PrismaClient) {
 						diedAt: c.diedAt,
 						// Adopté avant le site : la date notée dans le Sheet (le graphique la compte tant
 						// que l'adoption n'est pas enregistrée). Sans date connue, rien n'est inventé
-						adoptedAt:
-							c.status === 'ADOPTED' && c.pastEnd && c.pastEnd <= NOW ? c.pastEnd : null,
+						adoptedAt: c.status === 'ADOPTED' && c.pastEnd && c.pastEnd <= NOW ? c.pastEnd : null,
 						origin: c.origin,
 						sosId: c.sosKey ? (sosIds.get(c.sosKey) ?? null) : null,
 						freeInfo:
@@ -895,8 +896,8 @@ async function report() {
 		'',
 		`Lu dans les fichiers : ${hosts.size} FA, ${cats.size} chats, ${soses.size} SOS`,
 		`Dont chats libres sans numéro (stérilisations mairie…) : ${[...cats.values()].filter((c) => !c.numbered).length}`,
-`Chats adoptés avec leur date d’adoption (comptés dans le graphique) : ${[...cats.values()].filter((c) => c.status === 'ADOPTED' && c.pastEnd).length} sur ${[...cats.values()].filter((c) => c.status === 'ADOPTED').length}`,
-				`Chats par statut : ${[...byStatus].map(([s, n]) => `${s} ${n}`).join(', ')}`,
+		`Chats adoptés avec leur date d’adoption (comptés dans le graphique) : ${[...cats.values()].filter((c) => c.status === 'ADOPTED' && c.pastEnd).length} sur ${[...cats.values()].filter((c) => c.status === 'ADOPTED').length}`,
+		`Chats par statut : ${[...byStatus].map(([s, n]) => `${s} ${n}`).join(', ')}`,
 		'',
 		`FA créées : ${counts.hosts} (déjà présentes : ${counts.hostsExisting}, dont coordonnées à compléter : ${counts.hostsIncomplete})`,
 		`Chats créés : ${counts.cats} (déjà présents : ${counts.catsExisting})`,

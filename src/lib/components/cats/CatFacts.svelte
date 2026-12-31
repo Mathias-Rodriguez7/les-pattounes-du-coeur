@@ -4,7 +4,7 @@
 	import type { CatPublic } from '#lib/types/cat.ts';
 	import { hairLabel, getLabel } from '#lib/utils/catHelpers.ts';
 	import { formatAge } from '#lib/utils/age.ts';
-	import { CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
+	import { CAT_OUTDOOR_NEED, CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
 	import CatDescription from '#lib/components/cats/CatDescription.svelte';
 	import { publicHealth } from '#lib/cats/publicHealth.ts';
 
@@ -19,8 +19,7 @@
 	const compatibilities = $derived([
 		{ key: 'dog', label: 'Chien', value: cat.isOkDog },
 		{ key: 'cat', label: 'Chat', value: cat.isOkCat },
-		{ key: 'child', label: 'Enfant', value: cat.isOkChild },
-		{ key: 'outside', label: 'Accès extérieur', value: cat.isOutside }
+		{ key: 'child', label: 'Enfant', value: cat.isOkChild }
 	]);
 
 	// La santé selon les règles de l'association (identification et vermifuge toujours faits, etc.)
@@ -65,6 +64,15 @@
 					<BooleanIcon value={c.value} />
 				</div>
 			{/each}
+			<!-- Ce dont il a besoin dehors (non renseigné : le point d'interrogation, comme au-dessus) -->
+			<div class="flex justify-between gap-3">
+				<span class="text-muted-foreground">Extérieur</span>
+				{#if cat.outdoorNeed}
+					<span class="text-right">{CAT_OUTDOOR_NEED[cat.outdoorNeed].label}</span>
+				{:else}
+					<BooleanIcon value={null} />
+				{/if}
+			</div>
 		</div>
 	</SectionCard>
 

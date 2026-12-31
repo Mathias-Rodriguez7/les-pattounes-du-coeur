@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
 import prisma from '#lib/server/prisma.ts';
 import { canManageCat } from '#lib/server/permissions/cat.ts';
 import { prepareMedia, deleteMedia, discardUploads } from '#lib/server/media/mutations.ts';
@@ -14,21 +15,33 @@ type Result = {
 
 type Args = { request: Request; locals: App.Locals };
 
+/** Sans droits sur le chat : on le dit (avant : « Photo introuvable », qui égarait) */
+const FORBIDDEN = 'Vous ne pouvez pas modifier les photos de ce chat';
+
+type MediaLookup =
+	| { media: Prisma.MediaCatGetPayload<{ include: { file: true } }>; error?: never }
+	| { media?: never; error: string };
+
 /**
  * Lit un média de la galerie ET vérifie les droits sur SON chat (lu en base).
- * Renvoie null si l'id est invalide, si le média n'existe pas, ou sans droits.
+ * Renvoie le média, ou le message à afficher (introuvable, ou pas le droit).
  */
-async function getManageableMedia(user: App.Locals['user'], mediaId: unknown) {
+async function getManageableMedia(
+	user: App.Locals['user'],
+	mediaId: unknown
+): Promise<MediaLookup> {
+	if (!user) return { error: 'Non autorisé' };
 	const id = z.string().uuid().safeParse(mediaId);
-	if (!user || !id.success) return null;
+	if (!id.success) return { error: 'Fichier introuvable' };
 
 	const media = await prisma.mediaCat.findUnique({
 		where: { id: id.data },
 		include: { file: true }
 	});
-	if (!media || !(await canManageCat(user, media.catId))) return null;
+	if (!media) return { error: 'Fichier introuvable' };
+	if (!(await canManageCat(user, media.catId))) return { error: FORBIDDEN };
 
-	return media;
+	return { media };
 }
 
 // ==========================================
@@ -43,7 +56,7 @@ export async function addCatMedia({ request, locals }: Args): Promise<Result> {
 	const catId = parsedCatId.data;
 
 	if (!(await canManageCat(locals.user, catId))) {
-		return { success: false, error: 'Vous n’avez pas le droit de modifier la galerie de ce chat' };
+		return { success: false, error: FORBIDDEN };
 	}
 
 	// Plusieurs fichiers : même méthode que pour les soins
@@ -104,8 +117,8 @@ export async function addCatMedia({ request, locals }: Args): Promise<Result> {
 // ==========================================
 export async function setPrimaryCatMedia({ request, locals }: Args): Promise<Result> {
 	const formData = await request.formData();
-	const media = await getManageableMedia(locals.user, formData.get('mediaId'));
-	if (!media) return { success: false, error: 'Photo introuvable' };
+	const { media, error } = await getManageableMedia(locals.user, formData.get('mediaId'));
+	if (!media) return { success: false, error };
 
 	if (media.file.type !== 'IMAGE') {
 		return { success: false, error: 'Seule une photo peut être la photo principale' };
@@ -129,8 +142,8 @@ export async function setPrimaryCatMedia({ request, locals }: Args): Promise<Res
 // ==========================================
 export async function deleteCatMedia({ request, locals }: Args): Promise<Result> {
 	const formData = await request.formData();
-	const media = await getManageableMedia(locals.user, formData.get('mediaId'));
-	if (!media) return { success: false, error: 'Fichier introuvable' };
+	const { media, error } = await getManageableMedia(locals.user, formData.get('mediaId'));
+	if (!media) return { success: false, error };
 
 	await prisma.$transaction(async (tx) => {
 		await tx.mediaCat.delete({ where: { id: media.id } });
@@ -160,8 +173,8 @@ const percent = z.coerce.number().min(0).max(100);
 
 export async function updateCatMediaFocalPoint({ request, locals }: Args): Promise<Result> {
 	const formData = await request.formData();
-	const media = await getManageableMedia(locals.user, formData.get('mediaId'));
-	if (!media) return { success: false, error: 'Photo introuvable' };
+	const { media, error } = await getManageableMedia(locals.user, formData.get('mediaId'));
+	if (!media) return { success: false, error };
 
 	if (media.file.type !== 'IMAGE') {
 		return { success: false, error: 'Le point focal ne concerne que les photos' };

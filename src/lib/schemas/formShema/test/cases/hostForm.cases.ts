@@ -23,13 +23,13 @@ export const hostFormCases: Record<string, Case[]> = {
 		{ name: 'space too small', override: { space: 5 }, expected: false },
 		{ name: 'space not a number', override: { space: 'abc' }, expected: false },
 		{
-			name: 'outside without description',
-			override: { outside: true, outsideDescription: '' },
+			name: 'outdoor without description',
+			override: { outdoor: 'TERRACE', outsideDescription: '' },
 			expected: false
 		},
 		{
-			name: 'no outside, no description',
-			override: { outside: false, outsideDescription: '' },
+			name: 'no outdoor, no description',
+			override: { outdoor: 'NONE', outsideDescription: '' },
 			expected: true
 		},
 		{

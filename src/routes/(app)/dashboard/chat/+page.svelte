@@ -261,8 +261,10 @@
 
 		return {
 			managedByUser: cats.filter((c) => c.isMine && kindOf(c) === 'ASSO').length,
-			incompleteProfiles: scopedAssoCats.filter((c) => !c.isOkCat || !c.isOkDog || !c.isOutside)
-				.length,
+			// Incomplet = pas encore renseigné (null) : « Non » est une réponse (comme le serveur)
+			incompleteProfiles: scopedAssoCats.filter(
+				(c) => c.isOkCat === null || c.isOkDog === null || c.outdoorNeed === null
+			).length,
 			visibleCats: scopedAssoCats.filter((c) => c.isVisible).length,
 			socializingCats: scopedAssoCats.filter((c) => c.status === 'SOCIALIZE').length,
 			// À la date de l'adoption (la dernière), sinon celle des anciens tableaux

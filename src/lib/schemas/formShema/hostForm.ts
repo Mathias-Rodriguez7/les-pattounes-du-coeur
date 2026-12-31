@@ -3,6 +3,7 @@ import { spamShape } from '#lib/schemas/spam.ts';
 import { householdShape } from '#lib/hosts/household.ts';
 import { District, HostType, Heal, Socialize, BabyFeeding } from '@prisma/client';
 import { booleanField, emailField, phoneField, postalCodeField } from '#lib/schemas/fields.ts';
+import { OUTDOOR_VALUES } from '#lib/hosts/outdoor.ts';
 
 // ✅ Convertir les enums Prisma en arrays pour z.enum()
 const districtEnum = z
@@ -53,7 +54,7 @@ export const hostStep2Schema = z.object({
 		.int()
 		.min(10)
 		.positive('L’espace doit être un nombre positif d’au moins 10 m²'),
-	outside: stringToBoolean.default(false),
+	outdoor: z.enum(OUTDOOR_VALUES).default('NONE'),
 	outsideDescription: z.string().optional().nullable(),
 	hasAnimalsAtHome: stringToBoolean.default(false),
 	numberOfCatsAtHome: z.coerce.number().int().min(0).nullable().optional(),
@@ -106,12 +107,12 @@ const hostFormRefinements = (
 	data: Partial<z.infer<typeof hostFormSchemaBase>>,
 	ctx: z.RefinementCtx
 ) => {
-	// VALIDATION OUTSIDE
-	if (data.outside && !data.outsideDescription?.trim()) {
+	// UN EXTÉRIEUR (balcon, terrasse, jardin) : on demande à quoi il ressemble
+	if (data.outdoor && data.outdoor !== 'NONE' && !data.outsideDescription?.trim()) {
 		ctx.addIssue({
 			code: 'custom',
 			path: ['outsideDescription'],
-			message: 'Veuillez décrire l’accès extérieur'
+			message: 'Veuillez décrire votre extérieur'
 		});
 	}
 

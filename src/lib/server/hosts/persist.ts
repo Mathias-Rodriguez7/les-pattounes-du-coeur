@@ -31,7 +31,7 @@ export async function persistHost(tx: Prisma.TransactionClient, data: CreateHost
 			space: data.space,
 			homeDescription: data.homeDescription,
 			presence: data.presence,
-			outside: data.outside,
+			outdoor: data.outdoor,
 			outsideDescription: data.outsideDescription,
 			isStockFeed: data.isStockFeed,
 			car: data.car,

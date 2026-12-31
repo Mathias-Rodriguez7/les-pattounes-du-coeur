@@ -1,6 +1,8 @@
 <script lang="ts" module>
+	import type { Outdoor } from '@prisma/client';
+
 	export type DescriptionData = {
-		outside: boolean;
+		outdoor: Outdoor;
 		homeDescription?: string | null;
 		presence?: string | null;
 		outsideDescription?: string | null;
@@ -57,8 +59,8 @@
 	/>
 </SectionCard>
 
-<!-- Seulement si la FA a un extérieur (case « Extérieur » de la section Logement) -->
-{#if data.outside}
+<!-- Seulement si la FA a un extérieur (« Extérieur » de la section Logement) -->
+{#if data.outdoor !== 'NONE'}
 	<SectionCard
 		icon={HOST_SECTION_CONFIG.outsideDescription.icon}
 		title={HOST_SECTION_CONFIG.outsideDescription.label}

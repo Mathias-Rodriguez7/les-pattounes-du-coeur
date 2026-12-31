@@ -17,10 +17,12 @@
 
 	interface Props {
 		cat: CatFull;
+		/** Admin, ou bénévole qui suit ce chat (même règle que le serveur) : sinon, on regarde */
+		canManage?: boolean;
 		onClose?: () => void;
 	}
 
-	let { cat, onClose }: Props = $props();
+	let { cat, canManage = false, onClose }: Props = $props();
 
 	const MAX_FILES = 10;
 	const catLabel = $derived(catDisplayName(cat));
@@ -133,52 +135,54 @@
 		{/if}
 
 		<!-- Souris : visibles au survol | Tactile : toujours visibles -->
-		<div
-			class="absolute top-1.5 right-1.5 flex gap-1 transition pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
-		>
-			{#if !isPrimary}
-				<form
-					method="POST"
-					action="?/setPrimaryCatMedia"
-					use:enhance={quickAction('Photo principale modifiée')}
-				>
-					<input type="hidden" name="mediaId" value={item.id} />
-					<button
-						type="submit"
-						class={overlayButton}
-						aria-label="Définir comme photo principale"
-						title="Définir comme photo principale"
-					>
-						<Star class="size-4" />
-					</button>
-				</form>
-			{/if}
-
-			<button
-				type="button"
-				class={overlayButton}
-				onclick={() => openFocal(item)}
-				aria-label="Régler le cadrage"
-				title="Régler le cadrage"
+		{#if canManage}
+			<div
+				class="absolute top-1.5 right-1.5 flex gap-1 transition pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
 			>
-				<Crosshair class="size-4" />
-			</button>
+				{#if !isPrimary}
+					<form
+						method="POST"
+						action="?/setPrimaryCatMedia"
+						use:enhance={quickAction('Photo principale modifiée')}
+					>
+						<input type="hidden" name="mediaId" value={item.id} />
+						<button
+							type="submit"
+							class={overlayButton}
+							aria-label="Définir comme photo principale"
+							title="Définir comme photo principale"
+						>
+							<Star class="size-4" />
+						</button>
+					</form>
+				{/if}
 
-			<div class="rounded-full bg-white/90">
-				<DeleteButton
-					iconOnly
-					entityId={item.id}
-					firstName={isPrimary ? 'la photo principale' : 'cette photo'}
-					showDelete={true}
-					actionName="?/deleteCatMedia"
-					fieldName="mediaId"
-					successMessage="Photo supprimée"
-					deleteConfirmMessage={isPrimary
-						? 'Supprimer la photo principale ? La photo suivante prendra sa place.'
-						: 'Supprimer cette photo ? Cette action est définitive.'}
-				/>
+				<button
+					type="button"
+					class={overlayButton}
+					onclick={() => openFocal(item)}
+					aria-label="Régler le cadrage"
+					title="Régler le cadrage"
+				>
+					<Crosshair class="size-4" />
+				</button>
+
+				<div class="rounded-full bg-white/90">
+					<DeleteButton
+						iconOnly
+						entityId={item.id}
+						firstName={isPrimary ? 'la photo principale' : 'cette photo'}
+						showDelete={true}
+						actionName="?/deleteCatMedia"
+						fieldName="mediaId"
+						successMessage="Photo supprimée"
+						deleteConfirmMessage={isPrimary
+							? 'Supprimer la photo principale ? La photo suivante prendra sa place.'
+							: 'Supprimer cette photo ? Cette action est définitive.'}
+					/>
+				</div>
 			</div>
-		</div>
+		{/if}
 	</div>
 {/snippet}
 
@@ -199,35 +203,42 @@
 		{/if}
 	</div>
 
-	<!-- ===== AJOUT ===== -->
-	<form method="POST" action="?/addCatMedia" use:enhance={handleUpload} class="space-y-3">
-		<input type="hidden" name="catId" value={cat.id} />
+	<!-- ===== AJOUT (ou, sans droits, pourquoi on ne peut que regarder) ===== -->
+	{#if canManage}
+		<form method="POST" action="?/addCatMedia" use:enhance={handleUpload} class="space-y-3">
+			<input type="hidden" name="catId" value={cat.id} />
 
-		<MediaUpload
-			id="gallery-files"
-			accept={['IMAGE', 'VIDEO']}
-			bind:files
-			{progress}
-			multiple
-			maxFiles={MAX_FILES}
-			preview={false}
-			label="Ajouter des photos ou des vidéos"
-			disabled={uploading}
-		/>
+			<MediaUpload
+				id="gallery-files"
+				accept={['IMAGE', 'VIDEO']}
+				bind:files
+				{progress}
+				multiple
+				maxFiles={MAX_FILES}
+				preview={false}
+				label="Ajouter des photos ou des vidéos"
+				disabled={uploading}
+			/>
 
-		{#if files.length > 0}
-			<div class="flex justify-end">
-				<Button type="submit" class="rounded-2xl" disabled={uploading}>
-					{#if uploading}
-						<LoaderCircle class="size-4 animate-spin" />
-						Envoi…
-					{:else}
-						Envoyer {files.length} fichier{files.length > 1 ? 's' : ''}
-					{/if}
-				</Button>
-			</div>
-		{/if}
-	</form>
+			{#if files.length > 0}
+				<div class="flex justify-end">
+					<Button type="submit" class="rounded-2xl" disabled={uploading}>
+						{#if uploading}
+							<LoaderCircle class="size-4 animate-spin" />
+							Envoi…
+						{:else}
+							Envoyer {files.length} fichier{files.length > 1 ? 's' : ''}
+						{/if}
+					</Button>
+				</div>
+			{/if}
+		</form>
+	{:else}
+		<p class="rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
+			Seules les admins et les bénévoles qui suivent ce chat peuvent ajouter, supprimer ou changer
+			ses photos.
+		</p>
+	{/if}
 
 	<Separator />
 
@@ -276,18 +287,20 @@
 							mimeType={item.file.mimeType}
 							label={item.file.originalName ?? `Vidéo de ${catLabel}`}
 						/>
-						<div class="absolute top-2 right-2 rounded-full bg-white/90">
-							<DeleteButton
-								iconOnly
-								entityId={item.id}
-								firstName="cette vidéo"
-								showDelete={true}
-								actionName="?/deleteCatMedia"
-								fieldName="mediaId"
-								successMessage="Vidéo supprimée"
-								deleteConfirmMessage="Supprimer cette vidéo ? Cette action est définitive."
-							/>
-						</div>
+						{#if canManage}
+							<div class="absolute top-2 right-2 rounded-full bg-white/90">
+								<DeleteButton
+									iconOnly
+									entityId={item.id}
+									firstName="cette vidéo"
+									showDelete={true}
+									actionName="?/deleteCatMedia"
+									fieldName="mediaId"
+									successMessage="Vidéo supprimée"
+									deleteConfirmMessage="Supprimer cette vidéo ? Cette action est définitive."
+								/>
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</div>

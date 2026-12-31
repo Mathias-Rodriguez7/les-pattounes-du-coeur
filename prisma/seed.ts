@@ -6,6 +6,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 // fakerFR : prénoms, noms, rues et entreprises en français
 import { fakerFR as faker } from '@faker-js/faker';
 import { hashPassword } from '../src/lib/server/hashing';
+import { outdoorFromDescription } from '../src/lib/hosts/outdoor.ts';
 import { randomUUID } from 'node:crypto';
 
 type OrgDutySeedSection = 'ENTRY' | 'STEP' | 'SUPPORT';
@@ -643,6 +644,12 @@ function generateBreakDates() {
  * Les réponses d'une FA. Les champs « dépendants » suivent leur case :
  * pas d'animaux → pas de nombres ; pas d'extérieur → pas de description.
  */
+/** Un extérieur et sa description, cohérents (« Jardin clos… » : un jardin) */
+function outdoorAnswers(outside: boolean) {
+	const outsideDescription = outside ? pick(OUTSIDE_DESCRIPTIONS) : null;
+	return { outdoor: outdoorFromDescription(outside, outsideDescription), outsideDescription };
+}
+
 function hostAnswers() {
 	const hasAnimalsAtHome = randomBool(0.5);
 	const animals = hasAnimalsAtHome ? someAnimals(3, 2) : null;
@@ -670,8 +677,7 @@ function hostAnswers() {
 		space: int(25, 180),
 		homeDescription: pick(HOME_DESCRIPTIONS),
 		presence: pick(PRESENCES),
-		outside,
-		outsideDescription: outside ? pick(OUTSIDE_DESCRIPTIONS) : null,
+		...outdoorAnswers(outside),
 		heal: pick(HEAL),
 		socialize: pick(SOCIALIZE),
 		car: randomBool(0.7),
@@ -1460,7 +1466,16 @@ async function main() {
 				isDeworming: has('DEWORMING'),
 				description: catDescription(status, ageMonths, ok),
 				...ok,
-				isOutside: status === 'FREE' ? true : randomBool(0.25),
+				// Un chat libre vit dehors ; les autres : surtout « pas besoin », parfois non renseigné
+				outdoorNeed:
+					status === 'FREE'
+						? 'GARDEN'
+						: faker.helpers.weightedArrayElement([
+								{ weight: 5, value: 'NONE' as const },
+								{ weight: 2, value: 'TERRACE' as const },
+								{ weight: 1, value: 'GARDEN' as const },
+								{ weight: 1, value: null }
+							]),
 				isIdentify,
 				// Numéro de puce français : 250 + 12 chiffres
 				chipId: isIdentify ? `250269${faker.string.numeric(9)}` : null,

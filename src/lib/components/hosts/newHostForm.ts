@@ -4,6 +4,8 @@ import {
 	toPersonInput,
 	type PersonForm
 } from '#lib/person/personForm.ts';
+import type { Outdoor } from '@prisma/client';
+import { isOutdoor } from '#lib/hosts/outdoor.ts';
 
 // =====================================================================
 // Le formulaire « Nouvelle FA » (NewHostDialog) : UN objet pour tous les champs.
@@ -19,7 +21,7 @@ export type NewHostForm = PersonForm & {
 	isAvailable: boolean;
 	// Zone d'accueil
 	space: string;
-	outside: boolean;
+	outdoor: Outdoor;
 	car: boolean;
 	isStockFeed: boolean;
 	// Animaux
@@ -53,7 +55,7 @@ export function emptyNewHostForm(): NewHostForm {
 		type: 'CLASSIC',
 		isAvailable: true,
 		space: '',
-		outside: false,
+		outdoor: 'NONE',
 		car: false,
 		isStockFeed: false,
 		hasAnimalsAtHome: false,
@@ -97,7 +99,7 @@ export function newHostFormFrom(data: NewHostInitialData): NewHostForm {
 		type: text('type'),
 		isAvailable: flag('isAvailable'),
 		space: text('space'),
-		outside: flag('outside'),
+		outdoor: isOutdoor(data.outdoor) ? data.outdoor : empty.outdoor,
 		car: flag('car'),
 		isStockFeed: flag('isStockFeed'),
 		hasAnimalsAtHome: flag('hasAnimalsAtHome'),
@@ -128,7 +130,7 @@ export function toCreateHostInput(form: NewHostForm) {
 		actif: form.actif,
 		isAvailable: form.isAvailable,
 		space: int(form.space),
-		outside: form.outside,
+		outdoor: form.outdoor,
 		car: form.car,
 		isStockFeed: form.isStockFeed,
 		hasAnimalsAtHome: form.hasAnimalsAtHome,

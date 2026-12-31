@@ -15,11 +15,12 @@ describe('newHostFormFrom (pré-remplissage depuis une demande FA)', () => {
 		expect(form.city).toBe('Montpellier');
 		expect(form.isAvailable).toBe(true);
 		expect(form.heal).toBe('NO');
+		expect(form.outdoor).toBe('NONE');
 	});
 
-	it('reprend les cases cochées', () => {
-		const form = newHostFormFrom({ outside: true, hasAnimalsAtHome: true });
-		expect(form.outside).toBe(true);
+	it('reprend les cases cochées et l’extérieur', () => {
+		const form = newHostFormFrom({ outdoor: 'GARDEN', hasAnimalsAtHome: true });
+		expect(form.outdoor).toBe('GARDEN');
 		expect(form.hasAnimalsAtHome).toBe(true);
 		expect(form.car).toBe(false);
 	});

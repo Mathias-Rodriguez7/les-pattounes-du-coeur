@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isOutdoor, OUTDOOR_VALUES } from '#lib/hosts/outdoor.ts';
 
 /**
  * Booléen venu d'un formulaire HTML : un input envoie toujours du TEXTE.
@@ -22,6 +23,16 @@ export const triStateField = () =>
 		if (value === false || value === 'no' || value === 'false') return false;
 		return null;
 	}, z.boolean().nullable().optional());
+
+/**
+ * Le besoin d'extérieur d'un chat : 'NONE' / 'TERRACE' / 'GARDEN', ou 'unknown' (vide) = « Non
+ * renseigné » (null). Champ absent : pas de changement (modification partielle)
+ */
+export const outdoorNeedField = () =>
+	z.preprocess(
+		(value) => (value === undefined ? undefined : isOutdoor(value) ? value : null),
+		z.enum(OUTDOOR_VALUES).nullable().optional()
+	);
 
 /** Les messages d'un champ vide : « obligatoire » passe avant « invalide » */
 export const REQUIRED_EMAIL = 'L’email est obligatoire';

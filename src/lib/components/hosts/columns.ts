@@ -4,7 +4,8 @@ import {
 	HOST_TYPE_OPTIONS,
 	HOST_HEAL_OPTIONS,
 	HOST_SOCIALIZE_OPTIONS,
-	HOST_BABY_FEEDING_OPTIONS
+	HOST_BABY_FEEDING_OPTIONS,
+	HOST_OUTDOOR_OPTIONS
 } from '#lib/constants/host.ts';
 import { truncate } from '#lib/utils/string.ts';
 import { placeLabel } from '#lib/utils/districts.ts';
@@ -245,8 +246,8 @@ export const columns: ColumnDef[] = [
 		header: 'Ext.',
 		title: 'Extérieur',
 		group: 'Pratique',
-		accessor: (row) => row.outside,
-		filter: { type: 'boolean' }
+		accessor: (row) => row.outdoor,
+		filter: { type: 'select', options: HOST_OUTDOOR_OPTIONS }
 	},
 	{
 		id: 'car',

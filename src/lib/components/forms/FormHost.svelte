@@ -20,6 +20,7 @@
 	import InputField from '#lib/components/fields/InputField.svelte';
 	import SelectField from '#lib/components/fields/SelectField.svelte';
 	import CheckboxField from '#lib/components/fields/CheckboxField.svelte';
+	import OutdoorField from '#lib/components/fields/OutdoorField.svelte';
 	import TextareaField from '#lib/components/fields/TextareaField.svelte';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
 	import { PERSON_MAX_YEARS, yearsAgo } from '#lib/utils/dateLimits.ts';
@@ -332,22 +333,23 @@
 			required
 		/>
 
-		<CheckboxField
-			id="outside"
-			name="outside"
-			label="Accès extérieur"
-			checked={$formData.outside}
+		<OutdoorField
+			id="outdoor"
+			name="outdoor"
+			label="Votre extérieur"
+			kind="host"
+			value={$formData.outdoor}
 			onChange={(value) => {
-				$formData.outside = value;
-				if (!value) $formData.outsideDescription = null;
+				$formData.outdoor = value ?? 'NONE';
+				if ($formData.outdoor === 'NONE') $formData.outsideDescription = null;
 			}}
 		/>
 
-		{#if $formData.outside}
+		{#if $formData.outdoor !== 'NONE'}
 			<TextareaField
 				id="outsideDescription"
 				name="outsideDescription"
-				label="Description extérieur"
+				label="Description de l’extérieur"
 				placeholder="Jardin, balcon sécurisé…"
 				bind:value={
 					() => $formData.outsideDescription ?? '',

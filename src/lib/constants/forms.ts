@@ -10,7 +10,7 @@ export const FORM_SECTION_CONFIG = {
 	cat: { icon: 'cat', label: 'Type de chats', color: 'fuchsia' },
 	homeDescription: { icon: 'house', label: 'Description du domicile', color: 'blue' },
 	presence: { icon: 'clock', label: 'Présence à domicile', color: 'indigo' },
-	outsideDescription: { icon: 'trees', label: 'Description du jardin', color: 'green' },
+	outsideDescription: { icon: 'trees', label: 'Description de l’extérieur', color: 'green' },
 	additionalInformation: { icon: 'bookPlus', label: 'Infos additionnelles', color: 'gray' },
 	foyer: { icon: 'house', label: 'Description du foyer', color: 'blue' },
 	notes: { icon: 'note', label: 'Notes de la bénévole', color: 'gray' }

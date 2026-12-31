@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SexCat, CatStatus, HairLength, Vaccinate } from '@prisma/client';
-import { booleanField, triStateField } from '#lib/schemas/fields.ts';
+import { booleanField, outdoorNeedField, triStateField } from '#lib/schemas/fields.ts';
 import { CAT_DATE_MESSAGE, isWithinCatYears } from '#lib/utils/dateLimits.ts';
 
 const sexEnum = z
@@ -60,7 +60,8 @@ export const createCatSchema = z.object({
 	isOkDog: triStateField(),
 	isOkCat: triStateField(),
 	isOkChild: triStateField(),
-	isOutside: triStateField(),
+	// Ce dont il a besoin dehors : aucun, balcon ou terrasse, jardin (ou non renseigné)
+	outdoorNeed: outdoorNeedField(),
 
 	// Santé
 	vaccinate: vaccinateEnum,

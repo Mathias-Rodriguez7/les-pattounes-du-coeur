@@ -19,7 +19,7 @@ export function makeValidHostForm(override: FormOverride<HostInput> = {}): HostI
 
 		// STEP 2
 		space: 40,
-		outside: true,
+		outdoor: 'GARDEN',
 		outsideDescription: 'J’ai un accès à un jardin sécurisé',
 		hasAnimalsAtHome: true,
 		numberOfCatsAtHome: 1,

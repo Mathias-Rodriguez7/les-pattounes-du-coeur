@@ -95,7 +95,8 @@ model Host {
   space                 Int
   homeDescription       String @map("home_description") @db.Text
   presence              String @db.VarChar(255)
-  outside               Boolean
+  // Son extérieur : aucun, balcon ou terrasse, jardin
+  outdoor               Outdoor @default(NONE)
   outsideDescription    String? @map("outside_description") @db.Text
   isStockFeed           Boolean @map("is_stock_feed")
   heal                  Heal
@@ -167,7 +168,8 @@ model Cat {
   isOkCat             Boolean? @map("is_ok_cat")
   isOkDog             Boolean? @map("is_ok_dog")
   isOkChild           Boolean? @map("is_ok_child")
-  isOutside           Boolean? @map("is_outside")
+  // Ce dont il a besoin dehors (null = « Non renseigné ») : voir hosts/outdoor.ts
+  outdoorNeed         Outdoor? @map("outdoor_need")
   isIdentify          Boolean @default(false) @map("is_identify")
   chipId              String? @unique @db.VarChar(255) @map("chip_id")
   tattooId            String? @unique @db.VarChar(50) @map("tattoo_id")
@@ -690,6 +692,14 @@ enum HostType {
   ADOPT
   PROPRIO
   RELAY
+}
+
+// Un extérieur, du plus petit au plus grand : celui d'une FA, ou le besoin d'un chat.
+// L'ordre compte (une FA avec jardin convient à un chat qui a besoin d'une terrasse)
+enum Outdoor {
+  NONE
+  TERRACE
+  GARDEN
 }
 
 enum Heal {

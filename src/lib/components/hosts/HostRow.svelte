@@ -2,7 +2,7 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import BooleanIcon from '../icons/BooleanIcon.svelte';
-	import { HOST_TYPES, healColors, socializeColors } from '#lib/constants/host.ts';
+	import { HOST_TYPES, healColors, outdoorColors, socializeColors } from '#lib/constants/host.ts';
 	import type { HostType } from '@prisma/client';
 	import { ChevronRight } from '@lucide/svelte';
 	import { missingContact } from '#lib/person/placeholderContact.ts';
@@ -60,7 +60,7 @@
 	</Table.Cell>
 
 	<Table.Cell class="hidden text-center sm:table-cell">
-		<BooleanIcon value={host.outside} />
+		<Badge class={outdoorColors[host.outdoor]?.color}>{outdoorColors[host.outdoor]?.label}</Badge>
 	</Table.Cell>
 
 	<Table.Cell class="w-8 text-muted-foreground sm:hidden">

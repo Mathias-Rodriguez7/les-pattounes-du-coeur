@@ -6,7 +6,7 @@
 	import type { PlacementFull } from '#lib/types/placement.ts';
 	import type { CatFull } from '#lib/types/cat.ts';
 	import type { HostFull } from '#lib/types/host.ts';
-	import { CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
+	import { CAT_OUTDOOR_NEED, CAT_SECTION_CONFIG } from '#lib/constants/cat.ts';
 	import { getAgeBadge } from '#lib/utils/age.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { getLabel, getSexIcon, vaccinateLabel } from '#lib/utils/catHelpers.ts';
@@ -162,8 +162,14 @@
 						<div class="flex justify-start"><BooleanIcon value={cat.isOkCat} /></div>
 						<span class="text-muted-foreground">Enfant</span>
 						<div class="flex justify-start"><BooleanIcon value={cat.isOkChild} /></div>
-						<span class="text-muted-foreground">Jardin</span>
-						<div class="flex justify-start"><BooleanIcon value={cat.isOutside} /></div>
+						<span class="text-muted-foreground">Extérieur</span>
+						<div class="flex justify-start">
+							{#if cat.outdoorNeed}
+								{CAT_OUTDOOR_NEED[cat.outdoorNeed].label}
+							{:else}
+								<BooleanIcon value={null} />
+							{/if}
+						</div>
 					</div>
 				</SectionCard>
 

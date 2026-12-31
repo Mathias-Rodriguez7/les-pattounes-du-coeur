@@ -103,7 +103,7 @@
 		// Booléens envoyés explicitement, indépendamment du rendu DOM
 		formData.set('actif', form.actif);
 		formData.set('isAvailable', String(form.isAvailable));
-		formData.set('outside', String(form.outside));
+		formData.set('outdoor', form.outdoor);
 		formData.set('car', String(form.car));
 		formData.set('isStockFeed', String(form.isStockFeed));
 		formData.set('hasAnimalsAtHome', String(form.hasAnimalsAtHome));
@@ -247,21 +247,24 @@
 			<Separator />
 
 			<!-- SECTION 2 : PC 4 colonnes (comme avant) | Tablette 2 | Mobile 1 -->
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<!-- Les cartes au même endroit que sur la fiche (HostProfile) : 2 colonnes, Animaux en entier -->
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<!-- Zone d'accueil -->
 				<HostHomeFields bind:data={form} errors={fieldErrors} disabled={isSubmitting} />
-
-				<!-- Animaux -->
-				<HostAnimalsFields bind:data={form} errors={fieldErrors} disabled={isSubmitting} />
-
-				<!-- Composition du foyer -->
-				<HostHouseholdFields bind:data={form} errors={fieldErrors} disabled={isSubmitting} />
 
 				<!-- Capacités -->
 				<HostCapacityFields bind:data={form} disabled={isSubmitting} />
 
+				<!-- Composition du foyer -->
+				<HostHouseholdFields bind:data={form} errors={fieldErrors} disabled={isSubmitting} />
+
 				<!-- Chats -->
 				<HostCatTypeFields bind:data={form} errors={fieldErrors} disabled={isSubmitting} />
+
+				<!-- Animaux -->
+				<div class="sm:col-span-2">
+					<HostAnimalsFields bind:data={form} errors={fieldErrors} disabled={isSubmitting} />
+				</div>
 			</div>
 
 			<Separator />

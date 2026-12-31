@@ -96,7 +96,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 					where: {
 						...catsWhere,
 						// Incomplet = compatibilité pas encore renseignée (null), et non plus « Non »
-						OR: [{ isOkCat: null }, { isOkDog: null }, { isOutside: null }]
+						OR: [{ isOkCat: null }, { isOkDog: null }, { outdoorNeed: null }]
 					}
 				}),
 
