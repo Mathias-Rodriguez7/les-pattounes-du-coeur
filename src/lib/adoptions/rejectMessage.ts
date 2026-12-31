@@ -21,7 +21,7 @@ export function defaultRejectMessage(requesterName: string, catName?: string | n
 	].join('\n');
 }
 
-/** Candidature bénévole ou famille d'accueil : le même principe, d'autres mots */
+/** Candidature bénévole ou famille d'accueil : le même principe, au nom de l'association */
 export function defaultApplicationRejectMessage(
 	requesterName: string,
 	kind: 'volunteer' | 'host'
@@ -35,7 +35,8 @@ export function defaultApplicationRejectMessage(
 		'',
 		REJECT_PLACEHOLDER,
 		'',
-		'N’hésitez pas à me répondre directement si vous avez des questions.'
+		// Envoyé au nom de l'association (signalement n°31) : « nous », pas « me »
+		'N’hésitez pas à nous répondre si vous avez des questions.'
 	].join('\n');
 }
 

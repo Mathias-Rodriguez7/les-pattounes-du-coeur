@@ -1,4 +1,4 @@
-import type { CatDocumentKind, CareType, Outdoor } from '@prisma/client';
+import type { CatDocumentKind, CareType, CatStatus, Outdoor } from '@prisma/client';
 
 export const CAT_SEX = [
 	{ value: 'MALE', label: 'Mâle' },
@@ -16,6 +16,19 @@ export const CAT_STATUS = [
 	{ value: 'FREE', label: 'Libre' },
 	{ value: 'DEAD', label: 'Décédé' }
 ] satisfies Array<{ value: string; label: string }>;
+
+/**
+ * Le badge de catégorie du tableau des chats, à côté du N° (signalement n°34) : on voit d'un
+ * coup d'œil qui est en socia, en soins, bébé… « Disponible » n'en a pas (le cas le plus
+ * courant) ; un chat adopté (couleur du nom) ou libre (ville du relâchage) se reconnaît déjà.
+ */
+export const CAT_STATUS_BADGE: Partial<Record<CatStatus, { label: string; badgeClass: string }>> = {
+	SOCIALIZE: { label: 'En socia', badgeClass: 'bg-orange-100 text-orange-800' },
+	MEDICAL: { label: 'En soins', badgeClass: 'bg-red-100 text-red-800' },
+	BABY: { label: 'Bébé', badgeClass: 'bg-pink-100 text-pink-800' },
+	LONG_TERM: { label: 'FALD', badgeClass: 'bg-violet-100 text-violet-800' },
+	DEAD: { label: 'Décédé', badgeClass: 'bg-gray-100 text-gray-700' }
+};
 
 /**
  * Pris en charge par l'asso (signalement n°11) : disponible, ou pas adoptable pour l'instant

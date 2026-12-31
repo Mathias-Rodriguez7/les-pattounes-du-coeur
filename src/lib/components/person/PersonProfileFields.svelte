@@ -11,6 +11,8 @@
 		firstName: string;
 		lastName: string;
 		birthDate?: Date;
+		/** false : pas de date de naissance (l'adoptant : on ne la demande pas, signalement n°32) */
+		withBirthDate?: boolean;
 		/** Un message par champ */
 		errors?: Record<string, string | undefined>;
 		disabled?: boolean;
@@ -22,6 +24,7 @@
 		firstName = $bindable(),
 		lastName = $bindable(),
 		birthDate = $bindable(),
+		withBirthDate = true,
 		errors = {},
 		disabled = false,
 		class: className = ''
@@ -57,14 +60,16 @@
 				size="sm"
 				{disabled}
 			/>
-			<DatePicker
-				minValue={yearsAgo(PERSON_MAX_YEARS)}
-				name="birthDate"
-				value={birthDate}
-				onSelect={(date) => (birthDate = date)}
-				label="Date de naissance"
-				error={errors.birthDate}
-			/>
+			{#if withBirthDate}
+				<DatePicker
+					minValue={yearsAgo(PERSON_MAX_YEARS)}
+					name="birthDate"
+					value={birthDate}
+					onSelect={(date) => (birthDate = date)}
+					label="Date de naissance"
+					error={errors.birthDate}
+				/>
+			{/if}
 		</div>
 	</div>
 </SectionCard>

@@ -15,6 +15,7 @@
 	import { getAdoptionTone } from '#lib/utils/adoption.ts';
 	import { ADOPTION_TONE } from '#lib/constants/adoption.ts';
 	import { PUBLICATION_STATE, type PublicationState } from '#lib/permissions/publication.ts';
+	import { CAT_STATUS_BADGE } from '#lib/constants/cat.ts';
 
 	const {
 		cat,
@@ -40,6 +41,8 @@
 	// Chat adopté : le nom prend la couleur de l'état de l'adoption (essai, à finaliser, définitive)
 	const adoptionTone = $derived(getAdoptionTone(cat));
 	const tone = $derived(adoptionTone ? ADOPTION_TONE[adoptionTone] : null);
+	// Sa catégorie (socia, soins, bébé, FALD…) : un badge à côté du N° (signalement n°34)
+	const statusBadge = $derived(CAT_STATUS_BADGE[cat.status] ?? null);
 	const volunteerNames = $derived(
 		cat.volunteers
 			.map((cv) => `${cv.volunteer.profil.firstName} ${cv.volunteer.profil.lastName.charAt(0)}.`)
@@ -76,6 +79,11 @@
 					.filter(Boolean)
 					.join(' · ') || '—'}
 			</span>
+			{#if statusBadge}
+				<span class="shrink-0 rounded-md px-1.5 font-medium {statusBadge.badgeClass}">
+					{statusBadge.label}
+				</span>
+			{/if}
 			{#if publication}
 				<span
 					class="shrink-0 rounded-md px-1.5 font-medium {PUBLICATION_STATE[publication].badgeClass}"

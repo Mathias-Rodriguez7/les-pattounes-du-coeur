@@ -392,9 +392,23 @@ function volunteerSignature(volunteer: VolunteerContact) {
 	};
 }
 
+/** La signature de l'association (candidatures : c'est l'asso qui répond, pas une bénévole) */
+function associationSignature() {
+	const email = ASSOCIATION_EMAIL ? `\n${ASSOCIATION_EMAIL}` : '';
+	const emailHtml = ASSOCIATION_EMAIL
+		? `<br><a href="mailto:${escapeHtml(ASSOCIATION_EMAIL)}">${escapeHtml(ASSOCIATION_EMAIL)}</a>`
+		: '';
+	return {
+		text: `L’équipe des Pattounes du Cœur${email}`,
+		html: `<p>L’équipe des Pattounes du Cœur${emailHtml}</p>`
+	};
+}
+
 /**
- * Refus d'une demande d'adoption : le message écrit par la bénévole.
- * « Répondre » écrit directement à la bénévole (replyTo).
+ * Refus d'une demande : le message écrit par la bénévole.
+ * - une demande d'adoption (volunteer) : signée de la gestionnaire, « Répondre » lui écrit ;
+ * - une candidature bénévole ou FA (volunteer: null) : signée de l'association, « Répondre »
+ *   écrit à l'association (signalement n°31 : ces candidatures sont l'affaire de l'asso).
  */
 export async function sendAdoptionRejectedEmail({
 	to,
@@ -404,14 +418,16 @@ export async function sendAdoptionRejectedEmail({
 }: {
 	to: string;
 	message: string;
-	volunteer: VolunteerContact;
+	/** null : au nom de l'association */
+	volunteer: VolunteerContact | null;
 	/** Une candidature bénévole ou FA : « Votre candidature » */
 	subject?: string;
 }) {
-	const signature = volunteerSignature(volunteer);
+	const signature = volunteer ? volunteerSignature(volunteer) : associationSignature();
 	await send({
 		to,
-		replyTo: volunteer.email,
+		// Sans bénévole : l'adresse de l'association (valeur par défaut de send)
+		replyTo: volunteer?.email,
 		subject: `${subject} – Les Pattounes du Cœur`,
 		text: `${message}\n\n${signature.text}`,
 		html: `<p style="white-space: pre-line">${escapeHtml(message)}</p>\n${signature.html}`

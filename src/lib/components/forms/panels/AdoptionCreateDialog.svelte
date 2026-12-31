@@ -25,7 +25,13 @@
 	import { untrack } from 'svelte';
 	import { formatDateNum } from '#lib/utils/date.ts';
 	import DatePicker from '#lib/components/fields/DatePicker.svelte';
-	import { dateToDay, dayToDate, isTrialOver, todayDay, trialEndFrom } from '#lib/adoptions/dates.ts';
+	import {
+		dateToDay,
+		dayToDate,
+		isTrialOver,
+		todayDay,
+		trialEndFrom
+	} from '#lib/adoptions/dates.ts';
 	import {
 		ADOPTION_TRIAL_DEFAULT_MONTHS,
 		ADOPTION_TRIAL_OPTIONS
@@ -121,8 +127,7 @@
 
 	// ✅ La date de l'adoption : le jour où le chat part chez l'adoptant (aujourd'hui par défaut).
 	//    C'est elle que compte le graphique, et la période d'essai part d'elle
-	const initialDay = () =>
-		defaultAdoptedAt ? dateToDay(new Date(defaultAdoptedAt)) : todayDay();
+	const initialDay = () => (defaultAdoptedAt ? dateToDay(new Date(defaultAdoptedAt)) : todayDay());
 	let adoptedAt = $state(todayDay());
 	// Le calendrier rend un minuit LOCAL : on garde son jour tel quel (sans passer par l'UTC)
 	const localDay = (date: Date) =>
@@ -340,6 +345,7 @@
 					bind:firstName={person.firstName}
 					bind:lastName={person.lastName}
 					bind:birthDate={person.birthDate}
+					withBirthDate={false}
 					errors={fieldErrors}
 					disabled={isSubmitting}
 				/>
@@ -439,7 +445,9 @@
 				accept={['DOCUMENT']}
 				bind:files
 				{progress}
-				label={past ? 'Contrat d’adoption signé (PDF, facultatif)' : 'Contrat d’adoption signé (PDF) *'}
+				label={past
+					? 'Contrat d’adoption signé (PDF, facultatif)'
+					: 'Contrat d’adoption signé (PDF) *'}
 				disabled={isSubmitting}
 				error={getFieldError(fieldErrors, 'media') ?? getFieldError(fieldErrors, 'mediaStorageKey')}
 			/>

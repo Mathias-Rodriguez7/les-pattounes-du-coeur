@@ -361,7 +361,8 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 		};
 	}
 
-	// L'email part au nom de la bénévole : « Répondre » lui écrit directement.
+	// Une demande d'adoption : l'email part au nom de la gestionnaire (« Répondre » lui écrit).
+	// Une candidature bénévole ou FA : au nom de l'association (signalement n°31).
 	// Un email qui échoue ne bloque pas le refus : on le note, et on le dit.
 	const volunteer = {
 		name: `${locals.user.profil.firstName} ${locals.user.profil.lastName}`,
@@ -372,7 +373,7 @@ export async function rejectForm({ request, locals }: { request: Request; locals
 		await sendAdoptionRejectedEmail({
 			to: form.email,
 			message,
-			volunteer,
+			volunteer: isApplication ? null : volunteer,
 			subject: isApplication ? 'Votre candidature' : 'Votre demande d’adoption'
 		});
 	} catch (error) {

@@ -95,10 +95,14 @@
 		<Dialog.Header>
 			<Dialog.Title>Refuser {what} de {requesterName}</Dialog.Title>
 			<Dialog.Description>
-				Le message part par email à la personne, signé de votre nom : si elle répond, la réponse
-				arrive sur votre adresse. La raison reste interne, dans les notes {isApplication
-					? 'de la candidature'
-					: 'de la demande'}.
+				{#if isApplication}
+					Le message part par email à la personne, au nom de l’association : si elle répond, la
+					réponse arrive sur l’adresse de l’association. La raison reste interne, dans les notes de
+					la candidature.
+				{:else}
+					Le message part par email à la personne, signé de votre nom : si elle répond, la réponse
+					arrive sur votre adresse. La raison reste interne, dans les notes de la demande.
+				{/if}
 			</Dialog.Description>
 		</Dialog.Header>
 		<RequiredLegend class="-mt-3" />
